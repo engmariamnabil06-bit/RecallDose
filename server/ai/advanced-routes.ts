@@ -28,10 +28,21 @@ router.post("/advanced-chat", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ message: "Please sign in to use RecallDose AI." });
+  res.setHeader("Cache-Control", "no-store");
   const now = Date.now();
+  const configuredLimit = Number.parseInt(process.env.AI_USER_RATE_LIMIT || "12", 10);
+  const limit = Number.isFinite(configuredLimit) ? Math.max(1, Math.min(120, configuredLimit)) : 12;
   const active = (windows.get(user.id) || []).filter((stamp) => now - stamp < 60_000);
-  if (active.length >= Number(process.env.AI_USER_RATE_LIMIT || 12)) return res.status(429).json({ message: "AI request limit reached. Please wait a minute and try again." });
-  active.push(now); windows.set(user.id, active);
+  if (active.length >= limit) {
+    return res.status(429).json({ message: "AI request limit reached. Please wait a minute and try again." });
+  }
+  active.push(now);
+  windows.set(user.id, active);
+  if (windows.size > 5000) {
+    for (const [userId, stamps] of windows) {
+      if (!stamps.some((stamp) => now - stamp < 60_000)) windows.delete(userId);
+    }
+  }
   const mode = req.body?.mode === "oral-exam" ? "oral-exam" : req.body?.mode === "lecture-grounded" ? "lecture-grounded" : null;
   const message = typeof req.body?.message === "string" ? req.body.message.trim().slice(0, 4000) : "";
   const source = typeof req.body?.source === "string" ? req.body.source.trim().slice(0, 18000) : "";
@@ -52,7 +63,7 @@ router.post("/advanced-chat", async (req, res) => {
       const payload = await response.json() as { choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }> };
       const raw = payload.choices?.[0]?.message?.content;
       const answer = Array.isArray(raw) ? raw.map((part) => part.text || "").join("\n") : raw;
-      if (typeof answer === "string" && answer.trim()) return res.json({ answer: answer.trim(), mode, provider: provider.name, disclaimer: "Educational simulation only; not for patient care." });
+      if (typeof answer === "string" && answer.trim()) return res.json({ answer: answer.trim(), mode, disclaimer: "Educational simulation only; not for patient care." });
     } catch (error) { console.warn("Advanced AI provider failed", provider.name, error instanceof Error ? error.message : "unknown error"); }
   }
   return res.status(502).json({ message: "No configured AI provider responded successfully. Please try again shortly." });
