@@ -128,17 +128,21 @@ async function migrateLegacyStudyData(userId: string) {
   migratedLegacyUsers.add(userId);
 }
 
-async function extractText(filePath: string, ext: string): Promise<{ text: string; method: string }> {
-  if (ext === ".txt" || ext === ".md") return { text: (await fs.readFile(filePath, "utf8")).slice(0, 200_000), method: "text-file" };
+async function extractText(filePath: string, ext: string, language: "eng" | "ara" | "eng+ara"): Promise<{ text: string; method: string }> {
+  if (ext === ".txt" || ext === ".md") {
+    return { text: (await fs.readFile(filePath, "utf8")).slice(0, 200_000), method: "text-file" };
+  }
   if (ext === ".pdf") {
     const parsed = await pdfParse(await fs.readFile(filePath));
     return { text: (parsed.text || "").trim().slice(0, 200_000), method: "pdf-text-extraction" };
   }
-  const worker = await createWorker("eng");
+  const worker = await createWorker(language);
   try {
     const result = await worker.recognize(filePath);
-    return { text: (result.data.text || "").trim().slice(0, 100_000), method: "image-ocr-eng" };
-  } finally { await worker.terminate(); }
+    return { text: (result.data.text || "").trim().slice(0, 100_000), method: `image-ocr-${language}` };
+  } finally {
+    await worker.terminate();
+  }
 }
 router.put("/notes/sync", async (req, res) => {
   const user = await userFor(req);
@@ -353,7 +357,10 @@ router.post("/upload", async (req, res) => {
     try {
       const buffer = await fs.readFile(file.path);
       const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
-      const extracted = await extractText(file.path, ext);
+      const requestedLanguage = req.body?.ocrLanguage;
+      const ocrLanguage: "eng" | "ara" | "eng+ara" =
+        requestedLanguage === "ara" || requestedLanguage === "eng+ara" ? requestedLanguage : "eng";
+      const extracted = await extractText(file.path, ext, ocrLanguage);
       const now = new Date();
       const record = await db.orm.public.File.create({ originalName: path.basename(file.originalname).slice(0, 255), storageKey: path.basename(file.filename), mimeType: file.mimetype, extension: ext, sizeBytes: BigInt(file.size), sha256, type: ext === ".pdf" ? "PDF" : [".txt", ".md"].includes(ext) ? "TXT" : "OTHER", status: "READY", processingError: extracted.text ? null : "No selectable text was found. Image OCR or a scanned PDF may need a better scan.", uploadedAt: now, processedAt: now });
       await db.orm.public.FileAccess.create({ fileId: record.id, userId: user.id });
