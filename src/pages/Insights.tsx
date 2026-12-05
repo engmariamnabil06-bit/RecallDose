@@ -214,6 +214,7 @@ export function ProgressPage() {
             <article className="insight-stat"><span>Questions answered</span><strong>{data.stats.questionsRecalled}</strong><small>Across all recorded topics</small></article>
             <article className="insight-stat"><span>Sessions completed</span><strong>{data.sessions.completed}</strong><small>{data.sessions.total} total sessions</small></article>
             <article className="insight-stat"><span>Active weak spots</span><strong>{data.stats.weakSpots}</strong><small>Topics to revisit</small></article>
+            <article className="insight-stat"><span>Current study streak</span><strong>{data.stats.dayStreak}</strong><small>Consecutive active days</small></article>
           </section>
           <section className="insight-panel">
             <div className="insight-panel-title"><TrendingUp size={19} /><h2>Subject performance</h2></div>
@@ -226,7 +227,7 @@ export function ProgressPage() {
               </div>
             ))}
           </section>
-          <p className="insight-note">A daily streak is not shown yet because the current data model does not retain a complete day-by-day activity history.</p>
+          <p className="insight-note">A day counts when you record recall or exam activity. The calendar follows the learner timezone configured by the platform.</p>
         </>
       )}
     </PageShell>
