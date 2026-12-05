@@ -69,4 +69,4 @@ Provider credentials must be configured only in the backend host environment. Ne
 
 ## Release status
 
-The feature branch is separate from `main`. A previous CI run passed build, server typecheck, Prisma validation and source packaging; the CI pipeline must be rerun after the latest changes. No production database migration, AI key setup, merchant onboarding, payment activation or deployment has been performed here.
+The feature branch is separate from `main`. CI run [47542723339](https://github.com/engmariamnabil06-bit/RecallDose/actions/runs/47542723339) passed Prisma validation, frontend build, server typecheck and source archive packaging. The archive was downloaded and its ZIP integrity verified. No production database migration, AI key setup, merchant onboarding, payment activation or deployment has been performed here.
