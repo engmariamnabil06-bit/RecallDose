@@ -47,26 +47,34 @@ export async function registerUser(input: RegisterInput) {
     lastName: input.lastName.trim(),
   });
 
-  const trialStartedAt = new Date();
-  const trialEndsAt = new Date(trialStartedAt.getTime() + 60 * 24 * 60 * 60 * 1000);
+  try {
+    const trialStartedAt = new Date();
+    const trialEndsAt = new Date(trialStartedAt.getTime() + 60 * 24 * 60 * 60 * 1000);
 
-  // Every new student starts with a full-access 60-day trial.
-  await db.orm.public.Subscription.create({
-    userId: user.id,
-    plan: "FREE_TRIAL",
-    status: "TRIALING",
-    trialStartedAt,
-    trialEndsAt,
-  });
+    // Every new student starts with a full-access 60-day trial.
+    await db.orm.public.Subscription.create({
+      userId: user.id,
+      plan: "FREE_TRIAL",
+      status: "TRIALING",
+      trialStartedAt,
+      trialEndsAt,
+    });
 
-  // Create profile
-  await db.orm.public.Profile.create({
-    userId: user.id,
-    university: input.university?.trim() || null,
-    faculty: input.faculty?.trim() || null,
-    year: input.year?.trim() || null,
-    specialization: input.specialization?.trim() || null,
-  });
+    // Create the learner profile before returning a usable account.
+    await db.orm.public.Profile.create({
+      userId: user.id,
+      university: input.university?.trim() || null,
+      faculty: input.faculty?.trim() || null,
+      year: input.year?.trim() || null,
+      specialization: input.specialization?.trim() || null,
+    });
+  } catch (error) {
+    // Avoid leaving a half-created account if trial/profile initialization fails.
+    await db.orm.public.User.where({ id: user.id }).delete().catch((cleanupError) => {
+      console.error("Could not roll back incomplete registration", cleanupError);
+    });
+    throw error;
+  }
 
   // Never return passwordHash
   return {
