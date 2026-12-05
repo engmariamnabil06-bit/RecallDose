@@ -18,8 +18,8 @@ const items: Resource[] = [
     category: "Open medical-education resource catalog",
     description: "An educator-focused catalog with medical teaching resources, question-bank materials, flashcards, visual assets and tools. Availability and permissions vary by individual resource.",
     url: "https://www.entermedschool.org/en",
-    access: "Free resource catalog · attribution required for permitted open materials",
-    note: "Use the specific download/license terms shown for each item. Link out only; do not scrape or bulk-copy the site's protected question content.",
+    access: "Free resource catalog · non-commercial terms on the .org resource collection",
+    note: "The .org collection states non-commercial use and attribution. Because RecallDose may offer paid plans, do not adapt or redistribute these materials in paid product content without separate written permission. Link out only.",
     kind: "open",
   },
   {
