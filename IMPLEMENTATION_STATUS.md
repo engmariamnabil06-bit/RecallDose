@@ -1,104 +1,52 @@
-# Recalldose implementation status
+# RecallDose implementation status
 
-This document distinguishes current implementation from planned product scope.
+Last reviewed: 2026-12-05  
+Working branch: `feature/learning-engine-completion`  
+Pull request: #4 — remains separate from `main`
 
-## Review pass applied to the uploaded snapshot
+## Implemented in this branch
 
-- Added protected routes for the dashboard destinations `/daily-dose`, `/progress`, `/weak-spots`, `/mistakes`, `/profile`, `/dr-recall`, and `/exams` so these links no longer lead to a blank route.
-- Added real progress, weak-spot, unresolved-mistake, profile, daily-dose, and rule-based Recall Twin pages backed by existing authenticated APIs.
-- Added `GET /api/recall-twin` and connected the dashboard's active weak-spot count to saved weak-spot records.
-- Recall answer responses now include the actual correct option ID and text, so the session UI can highlight the right answer reliably and show it after a wrong response.
-- Daily Dose sessions can carry a `dailyDoseId` in the session URL and move to the first unanswered question when an existing session is reopened.
-- The server now honours the hosting platform's `PORT` environment variable and rejects state-changing browser requests whose Origin does not match `FRONTEND_ORIGIN`.
-- Session cookie SameSite behavior can be configured with `COOKIE_SAME_SITE`; keep `Lax` unless a cross-site deployment requires `None` and its security configuration has been reviewed.
-- Removed the tracked test-password reset utility from this review copy because it contained a fixed test email/password. It must also be removed from the public GitHub repository, and the test account password should be changed if that account exists.
+### Learning experience
+- Authenticated learner dashboard, profile editing, progress summaries, active weak spots, mistake review, daily dose and sign-out.
+- Daily activity records and current streak calculation using `ACTIVITY_TIME_ZONE` (set to `Africa/Cairo` in the example environment).
+- Rule-based Recall Twin using saved accuracy, repeated mistakes and time since activity. Its priority scores are heuristic study guidance, not validated probabilities or exam predictions.
+- Persistent study notes and flashcards, with review ratings and next-review dates for spaced repetition.
+- Medical/health-science starter curriculum with program, year, university and specialty context. It is not an official syllabus for any institution.
+- Upload & OCR for PDF text extraction, image OCR in English, Arabic or both, and saved extracted text. Scanned-PDF OCR is not implemented; PDF extraction only reads selectable text.
+- AI specialist tutor modes, subject-doctor mistake coaching, simulated oral exam and lecture-grounded answers with citations only where page/section markers exist.
+- External medical learning-resource directory. These are links to external resources, not imported or licensed RecallDose content.
+- Admin question authoring/review queue. New authored questions remain drafts until source details, explanation and answer correctness are reviewed.
+- Exam builder with fixed approved question sets, persisted attempts, skipped-question capture, per-question feedback, source provenance and subject-level analytics.
+- 60-day trial record for new accounts and existing accounts that first open Membership. The essential FREE plan remains after trial expiry.
+- Membership preview names Fawry Plus and Orange Wallet as planned payment routes. Checkout is disabled.
 
-## Implemented in this working pass
+### Reliability and security work
+- Server-side session revocation and HttpOnly session cookie.
+- Password reset flow with expiring, signed, single-use tokens and generic public response to reduce account enumeration. Production email requires configured Resend credentials and a verified sender.
+- Origin checking for state-changing requests, bounded in-memory request limiting on the advanced AI endpoint, and no-store response headers for its private AI output.
+- AI provider failover credentials are server-only; provider names are no longer returned to the learner.
+- Image OCR now honors the learner's selected English, Arabic or bilingual language.
 
-- Added a completed-session summary screen showing accuracy, correct answers, incorrect answers, skipped answers, and total questions, with direct links to mistake review and the dashboard.
-- Added responsive summary styling, subtle entrance motion, and reduced-motion support.
-- Confirmed the existing recall service sizes a Daily Dose session from its saved target count (capped at 10 questions) and the answer handler marks the linked dose complete only after all session questions have been answered.
+## Verification completed
+- The previous CI run succeeded for frontend build, server typecheck, Prisma contract/migration validation and source archive packaging.
+- CI must run again after the latest 2026-12-05 changes. Do not treat the previous green run as verification of the new changes.
 
-- Added `POST /api/auth/logout` to revoke the current server-side session and expire the HttpOnly session cookie.
-- Added a Sign out action to the dashboard sidebar and wired it to the API.
-- Removed login debug logging that printed the user object to the browser console.
-- Removed a duplicated `to` prop in the Dashboard Recall Engine link.
-- Kept API base URL configuration centralized in `src/lib/api.ts`.
-- Kept the custom blue R + capsule SVG favicon in `public/favicon.svg` and linked it from `index.html`.
+## Not production-ready yet — external or high-risk blockers
 
-## Still incomplete / must not be represented as shipped
+1. **Database deployment:** review and apply the generated migrations to the intended Neon/PostgreSQL database, then run smoke tests. No live migration has been applied by this work.
+2. **AI:** add a real primary AI provider key and at least one fallback key to the server environment; test quotas, latency, model compatibility and failure handling. No credentials are included in the repository.
+3. **Private durable file storage:** uploads and extracted text currently use local disk. Configure private persistent object storage, per-user authorization, retention/deletion, backups and malware scanning before relying on uploaded lectures in production.
+4. **Payments and entitlements:** Fawry Plus and Orange Wallet checkout, signed provider webhooks, idempotency, invoices, renewals, refunds and backend feature-entitlement enforcement are not implemented. Do not collect money or claim paid access is active.
+5. **Email:** production password reset requires a verified domain and working email-provider credentials.
+6. **Security/operations:** replace process-local rate limits with a shared store, add security headers and request-size/abuse monitoring, configure database backups/restore drills, and review logging and privacy retention.
+7. **Testing:** add automated integration/E2E coverage for registration, login/logout, password recovery, profile, exam attempts, notes/cards, uploads and multi-user authorization. Browser/device testing is still required.
+8. **Academic validation:** have qualified reviewers verify medical questions, explanations, citations and curriculum mapping. Generated practice is not an official exam or clinical reference.
 
-- Full build and typecheck: dependencies are not installed in this environment; `npm ci --ignore-scripts --no-audit --no-fund` timed out. TypeScript syntax transpilation passed for the included `.ts`/`.tsx` files, but dependency-aware typechecking, production build, database tests, and browser testing are not verified. Run the checks locally after installing dependencies.
-- Forgot-password/reset flow: still intentionally disabled in the UI; token issuance, secure storage, email delivery, expiry, and reset completion are not implemented.
-- Register/profile writes should be reviewed for transactional guarantees and duplicate-submission behavior.
-- Rate limiting, stronger request validation, production CORS/origin strategy, and security review remain required before public launch.
-- Full question engine, written-answer rubrics, visual question data model, source provenance, pharma persistence, adaptive scheduling, and AI service integration remain to be implemented.
-- Several dashboard navigation destinations are placeholders or do not yet have corresponding routes.
-- The sample Pharma Memory Lab cards are illustrative content, not a validated medical content library.
-
-## Verification note
-
-No successful full build is claimed. Install dependencies, run `npm run build` and `npm run typecheck:server`, then resolve any errors before deployment.
-
-
-## Learning-engine completion branch — 2026-11-28
-
-- Added per-account daily activity records and a current streak calculation; each saved recall or exam answer contributes to the day record.
-- Exam answers now update the same topic progress and weak-spot analytics as recall answers.
-- Dashboard subject cards and headline counts are based on saved account data rather than fabricated demo counters.
-- Recall Twin now provides transparent risk-ranked study actions based on accuracy, repeated mistakes and elapsed time. It is a heuristic, not a validated memory model or exam predictor.
-- Pharma Memory Lab reads the user's persisted Study Cards and saves ratings/next-review dates through an authenticated endpoint.
-- Image OCR supports English, Arabic or both; scanned-PDF OCR is still not included (PDF text extraction only).
-- Added an administrator-only question authoring and review queue. Newly authored questions remain inactive drafts until a source, explanation and exactly one correct answer are checked and approved.
-- Added editable learner profile fields for name, institution, faculty, academic year and specialization.
-
-Validation still required after this branch is pushed: Prisma contract emission/migration CI, frontend production build and server typecheck. The Neon migration has not been applied. Admin account promotion remains a trusted database operation. File bytes/extracted text still use local disk; production needs configured private durable storage, backups and malware scanning. AI provider availability depends on server credentials, quotas and provider terms; source-grounded medical generation and distributed rate limiting remain future production-hardening tasks.
-
-
-## Verification update — 2026-11-28
-
-The latest GitHub Actions run for this branch completed successfully: frontend production build, server TypeScript typecheck, Prisma contract generation/planning, and source archive packaging. This supersedes the earlier note that dependency-aware build/typechecking had not yet been verified.
-
-Still not verified by CI: applying the migration to the live Neon database, end-to-end tests against configured AI provider credentials, email delivery from the production domain, durable object storage, distributed rate limiting, and browser-based user journeys. See `PRODUCTION_READINESS.md` for the deployment and academic content checklist.
-
-The persistent question-bank format currently supports single-choice, multiple-choice and true/false. Matching and essay prompts can be generated as AI practice, but are not yet persistently scored bank item types. No authentic Assiut University past-paper corpus is included; AI exam-coach output must be presented as simulated practice unless permitted, source-verified papers are supplied and reviewed.
-
-
-## Follow-up development — exam references and memberships (2026-11-28)
-
-- University Exam Coach now requires at least 300 characters of lecture-section or previous-exam reference material. The learner can paste the material or upload a PDF/image/TXT/MD through Upload & OCR, review extracted text, then return to the selected Exam Coach mode.
-- The exam prompt first profiles observable question style and difficulty, then creates new simulated questions; it is explicitly forbidden from claiming generated items are authentic university past papers or copying supplied questions verbatim.
-- Added a public Plans & Membership page linked from the landing navigation and signed-in dashboard.
-- Package labels carried forward: Free Launch (first 3 months after public launch), Plus and Pro. Monthly and annual billing are planned; a 15–20% annual discount is only a target under evaluation.
-- Planned Egypt payment routes remain Orange Cash and Fawry Yellow. Checkout is deliberately disabled; no money is collected and no subscription is represented as active.
-- Exact prices, plan quotas, provider merchant onboarding, verified webhooks, subscription persistence/entitlement enforcement and cancellation/refund flows remain future implementation requirements. See `PRODUCTION_READINESS.md`.
-
-
-
-## Exam Coach and membership refinement — 2026-11-28
-
-- Exam Coach now presents three explicit difficulty choices: University, Medium and Hard.
-- University mode requires a supplied reference file/text and uses it as a style template to create original, similar-format practice questions. Medium and Hard generate from the learner's requested topic without requiring a file.
-- The learner is prompted to provide faculty/program, subject, topic, question count and desired question types. Exam generation receives a larger response budget than ordinary chat.
-- Membership preview now proposes a 30-day all-features trial, followed by Student Plus and Pro. The trial is a planned offer, not an active entitlement; subscription checkout and backend entitlement enforcement are not yet active.
-- An ongoing essential free experience is planned after the trial. Monthly/yearly prices and exact usage allowances remain unannounced until operating costs and payment fees are validated.
-
-
-## Product implementation update — 2026-11-28
-
-- **Membership:** new accounts receive a recorded 60-day full-access trial. Existing accounts receive a 60-day trial the first time they open Membership if no subscription record exists. The membership endpoint reports remaining trial days and transitions expired trial records to the essential FREE tier. Feature-by-feature entitlement enforcement is not yet implemented; all existing product routes remain governed by their current authentication/access rules.
-- **Payment preparation:** intended Egypt payment methods are Fawry Plus and Orange Wallet. No wallet number, personal account identifier, merchant secret or payment credentials are stored in source control. Checkout remains disabled pending merchant onboarding, provider confirmation/webhooks, payment reconciliation, refunds and subscription entitlement enforcement.
-- **Exam simulator:** timed attempts already persist answers. Finishing an exam now records skipped questions in the mistake bank and returns a per-question review with the selected answer, correct answer, explanation and available source/review provenance.
-- **Exam analytics:** a student history endpoint reports completed attempts, average/best scores, and average performance grouped by subject.
-- **Smart Mistake Bank / Dr. Subject:** saved wrong or skipped answers link into a dedicated subject-lecturer AI mode. It diagnoses the likely misconception, teaches the concept step by step, contrasts the wrong and correct reasoning, and asks a new retrieval question. Recent dialogue is sent with follow-up turns so the lesson can continue.
-- **Medical Study Path:** the existing program/year/university selector now links each listed subject directly into a context-aware AI lesson. Catalog entries remain starter maps, not official university syllabi.
-- **Verified content:** the existing admin workflow requires a source title/reference and explanation, keeps new questions in DRAFT, and records the approving admin and review timestamp before publication. The exam review screen displays source/review provenance when available.
-- **Remaining production work:** apply and verify the new subscription migration on the target database; implement entitlements and paid plan checkout only after payment contracts; configure and test live AI provider credentials; add durable object storage, OCR quality checks for scanned documents, automated end-to-end exam/payment tests, and independent academic review of question banks.
-
-
-## Advanced learning additions — 2026-11-28
-
-- Added **AI Oral Exam**: a simulated examiner asks one question at a time, waits for the learner's answer, evaluates accuracy/completeness/organization/reasoning, gives concise feedback and a score, then asks one adaptive follow-up. The learner can request a final rubric and revision plan.
-- Added **Lecture-Grounded Answers**: answers are restricted to the supplied lecture and cite explicit [PAGE n] or [SECTION: ...] markers. Missing source information must be acknowledged rather than guessed.
-- Uploaded lecture text is labelled with page markers when PDF form-feed boundaries survive extraction, section markers when recognizable headings are present, or an explicit no-page-marker notice otherwise.
-- Added an external academic-resource directory linking to question banks and biomedical references. RecallDose does not scrape or republish third-party questions.
+## Important boundaries
+- The 60-day trial is recorded, but feature-by-feature backend entitlement enforcement is not active.
+- Prices, monthly/yearly limits and paid package quotas remain undecided.
+- AI features return a setup message until a provider key is configured on the server.
+- The Oral Exam is a learning simulation, not an official viva.
+- Lecture citations are only as reliable as extracted text and explicit source markers.
+- Do not upload patient-identifiable information.
+- The main branch has not been changed or merged by this branch's work.
