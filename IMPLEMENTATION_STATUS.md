@@ -42,6 +42,15 @@ Pull request: #4 — remains separate from `main`
 7. **Testing:** add automated integration/E2E coverage for registration, login/logout, password recovery, profile, exam attempts, notes/cards, uploads and multi-user authorization. Browser/device testing is still required.
 8. **Academic validation:** have qualified reviewers verify medical questions, explanations, citations and curriculum mapping. Generated practice is not an official exam or clinical reference.
 
+## Academic resource directory — 2026-12-05
+
+- Expanded the in-app Medical Question Resources directory with SimpleMed+, Elsevier ClinicalKey Student sample questions, Pathway to Medicine, MDnerd, DrSAQ, PYQPrep, EnterMedSchool.org, OpenStax Anatomy & Physiology (first edition), NCBI Bookshelf, PubMed Central and PubMed.
+- These are external links and learning/reference destinations, not a bulk-imported question dataset. Their free access does not imply redistribution rights.
+- OpenStax first-edition Anatomy & Physiology is CC BY 4.0; any adaptation must preserve attribution and identify changes. The second edition has a different CC BY-NC-SA license and is not treated as commercial-use content.
+- EnterMedSchool.org's resource collection states non-commercial terms and attribution. Since RecallDose may offer paid plans, its content is link-out only unless separate written permission is obtained.
+- Publisher and third-party question banks remain external practice only. The directory explicitly warns against scraping or reproducing protected questions.
+- Question-bank approval remains internal admin review; no university affiliation, external academic certification or clinical validation is implied.
+
 ## Latest verification — 2026-12-05
 
 - CI run [47542723339](https://github.com/engmariamnabil06-bit/RecallDose/actions/runs/47542723339) passed dependency installation, Prisma contract/migration validation, frontend production build, server TypeScript typecheck and source archive packaging.
