@@ -42,6 +42,12 @@ Pull request: #4 — remains separate from `main`
 7. **Testing:** add automated integration/E2E coverage for registration, login/logout, password recovery, profile, exam attempts, notes/cards, uploads and multi-user authorization. Browser/device testing is still required.
 8. **Academic validation:** have qualified reviewers verify medical questions, explanations, citations and curriculum mapping. Generated practice is not an official exam or clinical reference.
 
+## Latest verification — 2026-12-05
+
+- CI run [47542723339](https://github.com/engmariamnabil06-bit/RecallDose/actions/runs/47542723339) passed dependency installation, Prisma contract/migration validation, frontend production build, server TypeScript typecheck and source archive packaging.
+- The generated source archive was downloaded and passed ZIP integrity verification.
+- The follow-up fixes include selected-language image OCR, hidden AI provider identity, bounded advanced-AI rate-limit state, cleanup of incomplete registration records, and display of the saved daily study streak.
+
 ## Important boundaries
 - The 60-day trial is recorded, but feature-by-feature backend entitlement enforcement is not active.
 - Prices, monthly/yearly limits and paid package quotas remain undecided.
