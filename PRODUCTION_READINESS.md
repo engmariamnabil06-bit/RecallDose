@@ -1,0 +1,72 @@
+# RecallDose — production readiness
+
+Reviewed: 2026-12-05  
+Working branch: `feature/learning-engine-completion`
+
+## Current product scope
+
+RecallDose includes a multi-program medical/health-science starter curriculum, a learner dashboard, progress and weak-spot tracking, a transparent rule-based Recall Twin, daily study tasks, an exam simulator and builder, an unresolved-mistake bank, persisted notes and flashcards, lecture upload/OCR, specialist AI tutoring, simulated oral exams and lecture-grounded Q&A.
+
+The curriculum is a starter taxonomy, not a complete or officially endorsed syllabus for every university. The persistent question bank currently supports single-choice, multiple-choice and true/false questions. Matching, essays and written-answer rubrics may be used in generated practice but are not yet a fully persisted and reviewed exam-bank workflow.
+
+## Membership and payments
+
+- New accounts receive a recorded **60-day all-features trial**.
+- Existing accounts receive the 60-day trial the first time they open Membership if they do not already have a subscription record.
+- After trial expiry, the account is represented as **FREE**; essential free learning access is intended to remain.
+- Planned Egypt payment methods: **Fawry Plus** and **Orange Wallet**.
+- Prices, quotas and monthly/yearly billing terms remain undecided.
+- **Checkout is disabled.** No payment details are collected, no money is taken and no paid subscription is activated.
+- Backend feature entitlement enforcement is not active yet. The trial record is not proof that every feature is currently gated or unlocked by plan.
+
+Before enabling payments:
+1. Complete merchant onboarding and confirm the official provider integration contract, fees, settlement, refunds and support process.
+2. Add payment attempts, invoice records, webhook-event storage and idempotency keys.
+3. Verify signed server-to-server webhooks; never trust a browser redirect or uploaded screenshot as payment confirmation.
+4. Enforce FREE/PLUS/PRO entitlements on the server, including AI and upload quotas.
+5. Add billing history, renewal, cancellation, grace period, refund and chargeback handling.
+6. Publish prices and clear renewal/cancellation/refund terms.
+7. Test success, pending, failure, duplicate, delayed and refunded payment events in sandbox.
+
+Never request or store a wallet PIN, OTP or personal banking password in RecallDose.
+
+## AI provider setup
+
+Provider credentials must be configured only in the backend host environment. Never use frontend `VITE_*` variables for secrets.
+
+- Primary: `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`.
+- Fallback providers: `AI_FALLBACK_1_*` through `AI_FALLBACK_5_*`.
+- Each configured endpoint must expose an OpenAI-compatible `/chat/completions` endpoint.
+- The advanced tutor keeps provider names hidden from learners and attempts configured providers in order.
+- No real API credentials are committed. AI behavior cannot be fully tested until a provider is configured.
+
+## Uploaded files and OCR
+
+- PDF upload currently extracts selectable text only; scanned PDFs require a future page-rendering OCR pipeline.
+- Image OCR supports English, Arabic or bilingual mode.
+- OCR output must be checked against the original, especially drug names, doses, symbols, tables and diagrams.
+- Uploaded files and extracted text currently live on local disk. This is not durable on ephemeral hosting.
+- Before production, configure private object storage, per-user authorization, encryption/access controls, malware scanning, retention/deletion, backups and restore tests.
+- Do not upload patient-identifiable information or confidential clinical records.
+
+## Academic trust
+
+- Admin-authored questions remain drafts until reviewed and approved with source details and an explanation.
+- Display source/review provenance where available. Internal admin review is not external university certification.
+- Generated exam questions are simulations. Never label them as authentic Assiut University or other university past papers unless a permitted source has been supplied and independently verified.
+- Obtain permission for imported resources and preserve source/license information. External resource links do not imply affiliation or permission to copy their content.
+- Qualified reviewers must validate medical content before it is promoted as trusted learning material.
+
+## Required launch checks
+
+- Review the full migration graph, apply migrations to the intended database only after explicit deployment approval, and verify schema compatibility.
+- Configure production HTTPS origins, secure cookies, password-reset secret, verified email sender, AI keys and durable file storage.
+- Replace process-local rate limiting with a shared store and add security headers, monitoring and abuse controls.
+- Test account isolation and authorization across users, especially notes, cards, uploads, mistakes, exams and AI context.
+- Add integration and browser E2E tests for signup, login/logout, password reset, study flows, exam scoring, OCR, AI fallback and trial expiry.
+- Back up the database and files and perform a restore drill.
+- Test responsive layouts and accessibility on mobile and desktop.
+
+## Release status
+
+The feature branch is separate from `main`. CI run [47542723339](https://github.com/engmariamnabil06-bit/RecallDose/actions/runs/47542723339) passed Prisma validation, frontend build, server typecheck and source archive packaging. The archive was downloaded and its ZIP integrity verified. No production database migration, AI key setup, merchant onboarding, payment activation or deployment has been performed here.
