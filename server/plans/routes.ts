@@ -11,6 +11,13 @@ function sessionToken(req: Request): string | null {
   try { return decodeURIComponent(cookie.trim().slice("session=".length)); } catch { return null; }
 }
 
+function toInstant(value: unknown): Temporal.Instant {
+  if (value instanceof Date) {
+    return Temporal.Instant.fromEpochMilliseconds(value.getTime());
+  }
+  return Temporal.Instant.from(String(value));
+}
+
 router.get("/me", async (req, res) => {
   const token = sessionToken(req);
   const user = token ? await getSessionUser(token) : null;
@@ -18,30 +25,43 @@ router.get("/me", async (req, res) => {
 
   try {
     let subscription = await db.orm.public.Subscription.where({ userId: user.id }).first();
+
     // Existing accounts receive their trial when they first enter the membership area.
     if (!subscription) {
-      const started = new Date();
-      const ends = new Date(started.getTime() + 60 * 24 * 60 * 60 * 1000);
+      const started = Temporal.Now.instant();
+      const ends = started.add({ hours: 60 * 24 });
       subscription = await db.orm.public.Subscription.create({
-        userId: user.id, plan: "FREE_TRIAL", status: "TRIALING",
-        trialStartedAt: started, trialEndsAt: ends,
+        userId: user.id,
+        plan: "FREE_TRIAL",
+        status: "TRIALING",
+        trialStartedAt: started,
+        trialEndsAt: ends,
       });
     }
 
     if (!subscription) return res.status(500).json({ message: "Could not initialize your membership." });
+
     const currentSubscription = subscription;
-    const trialEndsAt = new Date(currentSubscription.trialEndsAt as any);
-    const trialActive = currentSubscription.status === "TRIALING" && trialEndsAt.getTime() > Date.now();
+    const now = Temporal.Now.instant();
+    const trialEndsAt = toInstant(currentSubscription.trialEndsAt);
+    const trialActive =
+      currentSubscription.status === "TRIALING" &&
+      trialEndsAt.epochMilliseconds > now.epochMilliseconds;
+
     let activeSubscription = currentSubscription;
+
     if (currentSubscription.status === "TRIALING" && !trialActive) {
       const expiredSubscription = await db.orm.public.Subscription.where({ id: currentSubscription.id }).update({
-        plan: "FREE", status: "EXPIRED", updatedAt: Temporal.Now.instant(),
+        plan: "FREE",
+        status: "EXPIRED",
+        updatedAt: now,
       });
       if (expiredSubscription) activeSubscription = expiredSubscription;
     }
-    const activeTrialEnd = new Date(activeSubscription.trialEndsAt as any);
+
+    const activeTrialEnd = toInstant(activeSubscription.trialEndsAt);
     const daysRemaining = trialActive
-      ? Math.max(0, Math.ceil((activeTrialEnd.getTime() - Date.now()) / 86400000))
+      ? Math.max(0, Math.ceil((activeTrialEnd.epochMilliseconds - now.epochMilliseconds) / 86400000))
       : 0;
 
     return res.json({
