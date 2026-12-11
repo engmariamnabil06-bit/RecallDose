@@ -59,12 +59,12 @@ const Footer = () => {
             <h3>Created by</h3>
 
             <a
-              href="https://mariam-nabil.netlify.app"
+              href="https://mariamnabilawad.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
               className="creator-name"
             >
-              Mariam Nabil
+              Mariam Nabil Awad
             </a>
 
             <p>
@@ -90,11 +90,11 @@ const Footer = () => {
           <span className="footer-credit">
             Designed & Developed by{" "}
             <a
-              href="https://mariam-nabil.netlify.app"
+              href="https://mariamnabilawad.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Mariam Nabil
+              Mariam Nabil Awad
             </a>
           </span>
 
