@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 
 type RegisterInput = {
@@ -27,19 +28,14 @@ export async function registerUser(input: RegisterInput) {
     throw new Error("First name and last name are required");
   }
 
-  // Check if email already exists
-  const existingUser = await db.orm.public.User
-    .where({ email })
-    .first();
+  const existingUser = await db.orm.public.User.where({ email }).first();
 
   if (existingUser) {
     throw new Error("Email already registered");
   }
 
-  // Hash password
   const passwordHash = await bcrypt.hash(input.password, 12);
 
-  // Create user
   const user = await db.orm.public.User.create({
     email,
     passwordHash,
@@ -48,10 +44,9 @@ export async function registerUser(input: RegisterInput) {
   });
 
   try {
-    const trialStartedAt = new Date();
-    const trialEndsAt = new Date(trialStartedAt.getTime() + 60 * 24 * 60 * 60 * 1000);
+    const trialStartedAt = Temporal.Now.instant();
+    const trialEndsAt = trialStartedAt.add({ hours: 60 * 24 });
 
-    // Every new student starts with a full-access 60-day trial.
     await db.orm.public.Subscription.create({
       userId: user.id,
       plan: "FREE_TRIAL",
@@ -60,7 +55,6 @@ export async function registerUser(input: RegisterInput) {
       trialEndsAt,
     });
 
-    // Create the learner profile before returning a usable account.
     await db.orm.public.Profile.create({
       userId: user.id,
       university: input.university?.trim() || null,
@@ -69,14 +63,12 @@ export async function registerUser(input: RegisterInput) {
       specialization: input.specialization?.trim() || null,
     });
   } catch (error) {
-    // Avoid leaving a half-created account if trial/profile initialization fails.
     await db.orm.public.User.where({ id: user.id }).delete().catch((cleanupError) => {
       console.error("Could not roll back incomplete registration", cleanupError);
     });
     throw error;
   }
 
-  // Never return passwordHash
   return {
     id: user.id,
     email: user.email,
