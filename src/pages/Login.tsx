@@ -314,11 +314,11 @@ const Login = () => {
           </span>
 
           <a
-            href="https://mariam-nabil.netlify.app"
+            href="https://mariamnabilawad.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Mariam Nabil
+            Mariam Nabil Awad
           </a>
         </div>
 
