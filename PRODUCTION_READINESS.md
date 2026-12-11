@@ -11,6 +11,8 @@ The curriculum is a starter taxonomy, not a complete or officially endorsed syll
 
 ## Membership and payments
 
+The public plans page presents three clear tiers: Free, Student Plus and Pro. New accounts retain the 60-day trial; the Free tier remains available afterward. Paid plan prices and quotas are intentionally not fabricated: they must be finalized against verified hosting, storage and AI-provider costs before checkout opens. The page clearly labels paid plans as unavailable until payment onboarding and server-side entitlement enforcement are complete.
+
 - New accounts receive a recorded **60-day all-features trial**.
 - Existing accounts receive the 60-day trial the first time they open Membership if they do not already have a subscription record.
 - After trial expiry, the account is represented as **FREE**; essential free learning access is intended to remain.
@@ -66,6 +68,12 @@ Provider credentials must be configured only in the backend host environment. Ne
 - Add integration and browser E2E tests for signup, login/logout, password reset, study flows, exam scoring, OCR, AI fallback and trial expiry.
 - Back up the database and files and perform a restore drill.
 - Test responsive layouts and accessibility on mobile and desktop.
+
+## Branding and product presentation
+
+- Creator credit links to Mariam Nabil Awad's portfolio: https://mariamnabilawad.vercel.app/
+- The creator credit is consistent across the landing footer, login, registration and plans pages.
+- The plans page describes current non-AI study benefits and marks AI study assistance as forthcoming rather than advertising inactive functionality.
 
 ## Release status
 
