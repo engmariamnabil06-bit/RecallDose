@@ -68,4 +68,4 @@ export function getMedicalAIProviders(): MedicalAIProvider[] {
 }
 
 export const MEDICAL_MODEL_CONFIGURATION_MESSAGE =
-  "No medical-only AI endpoint is configured. Configure MEDICAL_AI_BASE_URL, MEDICAL_AI_API_KEY and MEDICAL_AI_MODEL with a MedGemma, Med42, BioMistral or Meditron deployment. General-purpose Gemini credentials are deliberately not used for medical answers.";
+  "The AI tutor is not available yet. It is being connected to a medical model, and this page will answer as soon as that is done. Your recall sessions, notes and mistake bank keep working in the meantime.";
