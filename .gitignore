@@ -11,3 +11,4 @@ Thumbs.db
 reset-test-password.ts
 /uploads/
 /study-data/
+dist-server
