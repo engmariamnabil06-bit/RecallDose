@@ -12,17 +12,16 @@ import { getSessionUser } from "../auth/sessionUser.js";
 
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
-const uploadRoot = path.resolve(process.env.UPLOAD_DIR || path.join(here, "../../uploads"));
 const dataRoot = path.resolve(process.env.STUDY_DATA_DIR || path.join(here, "../../study-data"));
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
 const allowedExtensions = new Set([".pdf", ".png", ".jpg", ".jpeg", ".webp", ".txt", ".md"]);
-const storage = multer.diskStorage({
-  destination: async (_req, _file, callback) => {
-    try { await fs.mkdir(uploadRoot, { recursive: true }); callback(null, uploadRoot); }
-    catch (error) { callback(error as Error, uploadRoot); }
-  },
-  filename: (_req, file, callback) => callback(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
-});
+/**
+ * Uploads stay in memory. The production API runs as a serverless function
+ * whose filesystem is read-only apart from /tmp, and /tmp is ephemeral and
+ * shared between invocations, so nothing here writes a file: the extracted
+ * text is what gets saved.
+ */
+const storage = multer.memoryStorage();
 const upload = multer({
   storage,
   limits: { fileSize: MAX_FILE_BYTES, files: 1 },
@@ -61,7 +60,12 @@ function safeId(value: unknown): value is string {
   return typeof value === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
 }
 async function legacyDataPath(userId: string) {
-  await fs.mkdir(dataRoot, { recursive: true });
+  try {
+    await fs.mkdir(dataRoot, { recursive: true });
+  } catch {
+    // Read-only serverless filesystem: there is no legacy file store to read.
+    return null;
+  }
   return path.join(dataRoot, `${crypto.createHash("sha256").update(userId).digest("hex")}.json`);
 }
 
@@ -111,6 +115,7 @@ const migratedLegacyUsers = new Set<string>();
 async function migrateLegacyStudyData(userId: string) {
   if (migratedLegacyUsers.has(userId)) return;
   const file = await legacyDataPath(userId);
+  if (!file) { migratedLegacyUsers.add(userId); return; }
   let legacy: LegacyStudyData;
   try {
     legacy = JSON.parse(await fs.readFile(file, "utf8")) as LegacyStudyData;
@@ -139,17 +144,17 @@ async function migrateLegacyStudyData(userId: string) {
   migratedLegacyUsers.add(userId);
 }
 
-async function extractText(filePath: string, ext: string, language: "eng" | "ara" | "eng+ara"): Promise<{ text: string; method: string }> {
+async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" | "eng+ara"): Promise<{ text: string; method: string }> {
   if (ext === ".txt" || ext === ".md") {
-    return { text: (await fs.readFile(filePath, "utf8")).slice(0, 200_000), method: "text-file" };
+    return { text: buffer.toString("utf8").slice(0, 200_000), method: "text-file" };
   }
   if (ext === ".pdf") {
-    const parsed = await pdfParse(await fs.readFile(filePath));
+    const parsed = await pdfParse(buffer);
     return { text: (parsed.text || "").trim().slice(0, 200_000), method: "pdf-text-extraction" };
   }
   const worker = await createWorker(language);
   try {
-    const result = await worker.recognize(filePath);
+    const result = await worker.recognize(buffer);
     return { text: (result.data.text || "").trim().slice(0, 100_000), method: `image-ocr-${language}` };
   } finally {
     await worker.terminate();
@@ -352,10 +357,13 @@ router.get("/uploads/:id/text", async (req, res) => {
     const record = await db.orm.public.File.where({ id: req.params.id }).first();
     if (!record) return res.status(404).json({ message: "Uploaded file not found." });
     const storageKey = String(record.storageKey || "");
-    if (path.basename(storageKey) !== storageKey || storageKey.includes("..")) return res.status(400).json({ message: "Invalid file reference." });
-    const text = await fs.readFile(path.join(uploadRoot, `${storageKey}.extracted.txt`), "utf8").catch(() => "");
+    if (storageKey && (path.basename(storageKey) !== storageKey || storageKey.includes(".."))) return res.status(400).json({ message: "Invalid file reference." });
+    const note = storageKey
+      ? await db.orm.public.StudyNote.where({ id: storageKey, userId: user.id }).first()
+      : null;
+    const text = note ? String(note.content ?? "") : "";
     return res.json({ id: record.id, originalName: record.originalName, extractedText: text, hasText: Boolean(text) });
-  } catch (error) { console.error("read extracted upload text", error); return res.status(500).json({ message: "Could not read extracted text. The upload storage may not be persistent." }); }
+  } catch (error) { console.error("read extracted upload text", error); return res.status(500).json({ message: "Could not read the saved text for this upload. Try uploading the file again." }); }
 });
 
 router.post("/upload", async (req, res) => {
@@ -366,66 +374,69 @@ router.post("/upload", async (req, res) => {
     if (uploadError) {
       const tooLarge = uploadError instanceof multer.MulterError && uploadError.code === "LIMIT_FILE_SIZE";
       return res.status(tooLarge ? 413 : 400).json({
-        message: tooLarge ? "This file is larger than the 12 MB upload limit. Choose a smaller file." : uploadError.message,
+        message: tooLarge
+          ? "This file is larger than the 12 MB upload limit. Choose a smaller file."
+          : uploadError.message || "That file could not be accepted. Upload a PDF, PNG, JPG, WEBP, TXT or MD file.",
       });
     }
 
     const file = req.file;
-    if (!file) return res.status(400).json({ message: "Choose a file to upload." });
-    if (!Number.isFinite(file.size) || file.size <= 0) {
-      await fs.unlink(file.path).catch(() => undefined);
+    if (!file?.buffer) return res.status(400).json({ message: "Choose a file to upload." });
+    if (file.buffer.length === 0) {
       return res.status(400).json({ message: "The selected file is empty (0 bytes). Download or re-export the original file, then choose it again." });
     }
 
     const ext = path.extname(file.originalname).toLowerCase();
-    const extractedPath = `${file.path}.extracted.txt`;
+    const sha256 = crypto.createHash("sha256").update(file.buffer).digest("hex");
+    const requestedLanguage = req.body?.ocrLanguage;
+    const ocrLanguage: "eng" | "ara" | "eng+ara" =
+      requestedLanguage === "ara" || requestedLanguage === "eng+ara" ? requestedLanguage : "eng";
+
+    let extracted: { text: string; method: string };
+    try {
+      extracted = await extractText(file.buffer, ext, ocrLanguage);
+    } catch (error) {
+      console.error("study upload extraction failed", { extension: ext, errorName: error instanceof Error ? error.name : "UnknownError" });
+      return res.status(422).json({
+        message: ext === ".pdf"
+          ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
+          : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
+      });
+    }
+
     let recordId: string | null = null;
-    let stage: "read" | "extract" | "database" | "access" = "read";
+    let noteId: string | null = null;
 
     try {
-      const buffer = await fs.readFile(file.path);
-      if (!buffer.length) {
-        await fs.unlink(file.path).catch(() => undefined);
-        return res.status(400).json({ message: "The uploaded file contains no data. Please choose a valid copy." });
-      }
-      const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
-      const requestedLanguage = req.body?.ocrLanguage;
-      const ocrLanguage: "eng" | "ara" | "eng+ara" =
-        requestedLanguage === "ara" || requestedLanguage === "eng+ara" ? requestedLanguage : "eng";
-
-      stage = "extract";
-      let extracted: { text: string; method: string };
-      try {
-        extracted = await extractText(file.path, ext, ocrLanguage);
-      } catch (error) {
-        await fs.unlink(file.path).catch(() => undefined);
-        console.error("study upload extraction failed", { extension: ext, errorName: error instanceof Error ? error.name : "UnknownError" });
-        return res.status(422).json({
-          message: ext === ".pdf"
-            ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
-            : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
+      const text = extracted.text.slice(0, 100_000);
+      if (text) {
+        // The extracted text is the artifact that matters, so it lives in the
+        // database and the file record points at it.
+        const note = await db.orm.public.StudyNote.create({
+          userId: user.id,
+          title: path.basename(file.originalname).slice(0, 200) || "Uploaded material",
+          subject: "Uploaded material",
+          content: text,
         });
+        noteId = note.id;
       }
 
-      await fs.writeFile(extractedPath, extracted.text, { encoding: "utf8", mode: 0o600 });
       const now = Temporal.Now.instant();
-      stage = "database";
       const record = await db.orm.public.File.create({
         originalName: path.basename(file.originalname).slice(0, 255),
-        storageKey: path.basename(file.filename),
-        mimeType: file.mimetype,
+        storageKey: noteId ?? `upload-${crypto.randomUUID()}`,
+        mimeType: file.mimetype || "application/octet-stream",
         extension: ext,
-        sizeBytes: BigInt(file.size),
+        sizeBytes: BigInt(file.buffer.length),
         sha256,
         type: ext === ".pdf" ? "PDF" : [".txt", ".md"].includes(ext) ? "TXT" : "OTHER",
         status: "READY",
-        processingError: extracted.text ? null : "No selectable text was found. Scanned PDF OCR is not available in this deployment; upload a text-based PDF or clear image pages.",
+        processingError: text ? null : "No selectable text was found. Scanned PDF OCR is not available in this deployment; upload a text-based PDF or clear image pages.",
         uploadedAt: now,
         processedAt: now,
       });
       recordId = record.id;
 
-      stage = "access";
       await db.orm.public.FileAccess.create({ fileId: record.id, userId: user.id });
 
       return res.status(201).json({
@@ -433,32 +444,28 @@ router.post("/upload", async (req, res) => {
           id: record.id,
           originalName: record.originalName,
           status: record.status,
-          sizeBytes: file.size,
-          extractedText: extracted.text,
+          sizeBytes: file.buffer.length,
+          extractedText: text,
           extractionMethod: extracted.method,
-          hasText: Boolean(extracted.text),
-          note: extracted.text
+          hasText: Boolean(text),
+          note: text
             ? "Extracted text is for study support; verify it against the original lecture."
             : "No selectable text was found. For scanned PDFs, upload clear page images for OCR or use a text-based PDF.",
         },
       });
     } catch (error) {
       console.error("study upload failed", {
-        stage,
         extension: ext,
         errorName: error instanceof Error ? error.name : "UnknownError",
-        errorCode: error && typeof error === "object" && "code" in error ? String((error as { code?: unknown }).code) : undefined,
       });
       if (recordId) {
         await db.orm.public.FileAccess.where({ fileId: recordId, userId: user.id }).delete().catch(() => undefined);
         await db.orm.public.File.where({ id: recordId }).delete().catch(() => undefined);
       }
-      await fs.unlink(file.path).catch(() => undefined);
-      await fs.unlink(extractedPath).catch(() => undefined);
-      if (stage === "database" || stage === "access") {
-        return res.status(503).json({ message: "The file was received, but RecallDose could not save its record. Check the server's database connection and try again." });
+      if (noteId) {
+        await db.orm.public.StudyNote.where({ id: noteId, userId: user.id }).delete().catch(() => undefined);
       }
-      return res.status(500).json({ message: "The upload could not be completed. Try the file again or choose a freshly downloaded copy." });
+      return res.status(503).json({ message: "The file was read, but RecallDose could not save it. Please try again in a moment." });
     }
   });
 });
