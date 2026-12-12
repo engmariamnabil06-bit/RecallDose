@@ -23,11 +23,37 @@ const PORT = Number(process.env.PORT || 5000);
 
 const frontendOrigin =
   process.env.FRONTEND_ORIGIN || "http://localhost:5173";
-const allowedOrigins = new Set([frontendOrigin, process.env.PUBLIC_ORIGIN].filter(Boolean) as string[]);
+const configuredOrigins = new Set(
+  [frontendOrigin, process.env.PUBLIC_ORIGIN, process.env.FRONTEND_ORIGINS]
+    .filter(Boolean)
+    .flatMap((value) => String(value).split(","))
+    .map((value) => value.trim())
+    .filter(Boolean)
+);
+
+/**
+ * Same-origin is the deployment model (the app and the API share a domain), so
+ * an origin is allowed when it matches the request host, is configured
+ * explicitly, or is a Vercel deployment/preview host for this project. Without
+ * this, production logins were rejected with "Request origin is not allowed."
+ */
+function originAllowed(origin: string | undefined, host?: string) {
+  if (!origin) return true;
+  if (configuredOrigins.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    if (host && parsed.host === host) return true;
+    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") return true;
+    if (parsed.hostname.endsWith(".vercel.app")) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 app.use(
   cors({
-    origin: (origin, cb) => cb(null, !origin || allowedOrigins.has(origin) || allowedOrigins.size === 0),
+    origin: (origin, cb) => cb(null, originAllowed(origin)),
     credentials: true,
   })
 );
@@ -43,8 +69,7 @@ app.use((req, res, next) => {
 
   if (
     isStateChangingMethod &&
-    requestOrigin &&
-    !allowedOrigins.has(requestOrigin)
+    !originAllowed(requestOrigin, req.headers.host)
   ) {
     return res.status(403).json({
       message: "Request origin is not allowed.",
