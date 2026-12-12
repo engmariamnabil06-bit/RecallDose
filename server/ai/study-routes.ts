@@ -162,7 +162,10 @@ router.post("/study/mistake-explanation", async (req, res) => {
       instruction: `The student answered this question wrongly. Write a short private lesson in under 150 words: name the exact misconception behind their choice, explain why the correct option is right and why theirs is wrong, then give one memory hook for exam day. Use only the question, its options and the course explanation below.`,
       material,
     });
-    return res.json({ text: result.text, model: result.model, disclaimer: result.disclaimer });
+    // Shown as plain text in the mistake card and the answer feedback, so
+    // drop the model's markdown emphasis instead of printing asterisks.
+    const text = result.text.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").trim();
+    return res.json({ text, model: result.model, disclaimer: result.disclaimer });
   } catch (error) {
     return unavailable(res, error);
   }
