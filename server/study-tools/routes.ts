@@ -1,3 +1,4 @@
+import { Temporal } from "@js-temporal/polyfill";
 import { Router, type Request } from "express";
 import multer from "multer";
 import crypto from "node:crypto";
@@ -287,7 +288,7 @@ router.post("/cards/:id/review", async (req, res) => {
   try {
     const card = await db.orm.public.StudyCard.where({ id: req.params.id, userId: user.id }).first();
     if (!card) return res.status(404).json({ message: "Flashcard not found." });
-    const now = new Date();
+    const now = Temporal.Now.instant();
     const oldEase = Number(card.easeFactor || 2.5);
     const oldInterval = Number(card.intervalDays || 0);
     let easeFactor = oldEase;
@@ -302,7 +303,7 @@ router.post("/cards/:id/review", async (req, res) => {
       easeFactor = Math.min(3.2, oldEase + 0.15);
       intervalDays = card.reviewCount === 0 ? 3 : Math.max(2, Math.round((oldInterval || 1) * oldEase));
     }
-    const nextReviewAt = new Date(now.getTime() + intervalDays * 86_400_000);
+    const nextReviewAt = now.add({ hours: intervalDays * 24 });
     const updated = await db.orm.public.StudyCard.where({ id: card.id, userId: user.id }).update({
       reviewCount: card.reviewCount + 1,
       easeFactor,
@@ -311,7 +312,7 @@ router.post("/cards/:id/review", async (req, res) => {
       lastReviewedAt: now,
       nextReviewAt,
     });
-    return res.json({ card: updated, nextReviewAt, intervalDays, rating });
+    return res.json({ card: updated, nextReviewAt: nextReviewAt.toString(), intervalDays, rating });
   } catch (error) {
     console.error("review flashcard", error);
     return res.status(500).json({ message: "Could not save this review." });
@@ -407,7 +408,7 @@ router.post("/upload", async (req, res) => {
       }
 
       await fs.writeFile(extractedPath, extracted.text, { encoding: "utf8", mode: 0o600 });
-      const now = new Date();
+      const now = Temporal.Now.instant();
       stage = "database";
       const record = await db.orm.public.File.create({
         originalName: path.basename(file.originalname).slice(0, 255),

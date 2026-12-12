@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0B1425" />
+    <title>RecallDose — offline</title>
+    <style>
+      html, body { margin: 0; background: #0B1425; color: #E6EDF7; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; text-align: center; }
+      .card { max-width: 420px; }
+      .badge { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #76B7FF, #2864D7); display: grid; place-items: center; font-weight: 800; font-size: 26px; margin: 0 auto 18px; color: #06101f; }
+      h1 { font-size: 22px; margin: 0 0 8px; }
+      p { color: #9FB3CE; line-height: 1.6; margin: 0 0 18px; }
+      button { background: #2864D7; color: white; border: 0; border-radius: 12px; padding: 12px 18px; font-size: 15px; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="badge">R</div>
+        <h1>You are offline</h1>
+        <p>RecallDose needs a connection for new sessions and questions. Your saved pages still open, and anything you have already loaded keeps working.</p>
+        <button onclick="location.reload()">Try again</button>
+      </div>
+    </div>
+  </body>
+</html>
