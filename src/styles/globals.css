@@ -13011,3 +13011,32 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
 
 .auth-welcome h1 .auth-typed-title{display:inline-block;margin:0;font-size:inherit;filter:none;vertical-align:baseline}
 .auth-welcome h1 .auth-greeting-icon{display:inline-flex;align-items:center;margin-left:8px;font-size:1.6rem;vertical-align:baseline}
+
+/* Auth pages: starfield behind the form, matching the home page's dark theme. */
+.auth-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.auth-stars-layer{position:absolute;inset:-20%;display:block;background-repeat:repeat;opacity:.85}
+.auth-stars-near{
+  background-image:
+    radial-gradient(1.6px 1.6px at 20px 30px, rgba(255,255,255,.9), transparent),
+    radial-gradient(1.4px 1.4px at 120px 90px, rgba(191,219,254,.8), transparent),
+    radial-gradient(1.2px 1.2px at 210px 40px, rgba(255,255,255,.7), transparent),
+    radial-gradient(1.6px 1.6px at 280px 150px, rgba(165,243,252,.75), transparent);
+  background-size:320px 220px;
+  animation:auth-drift 90s linear infinite;
+}
+.auth-stars-far{
+  background-image:
+    radial-gradient(1px 1px at 60px 120px, rgba(255,255,255,.5), transparent),
+    radial-gradient(1px 1px at 180px 20px, rgba(191,219,254,.45), transparent),
+    radial-gradient(1px 1px at 300px 180px, rgba(255,255,255,.4), transparent);
+  background-size:260px 260px;
+  animation:auth-drift 160s linear infinite reverse;
+}
+@keyframes auth-drift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-160px,90px,0)}
+}
+@media (prefers-reduced-motion: reduce){
+  .auth-stars-layer{animation:none}
+}
+.auth-container{position:relative;z-index:1}

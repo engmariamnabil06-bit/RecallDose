@@ -104,6 +104,10 @@ const Login = () => {
 
   return (
     <div className="auth-page">
+      <div className="auth-stars" aria-hidden="true">
+        <span className="auth-stars-layer auth-stars-near" />
+        <span className="auth-stars-layer auth-stars-far" />
+      </div>
 
       <div className="auth-glow auth-glow-purple"></div>
       <div className="auth-glow auth-glow-blue"></div>
