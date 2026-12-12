@@ -70,11 +70,6 @@ const Footer = () => {
             <h3>Created by</h3>
             <a href="https://mariamnabilawad.vercel.app/" target="_blank" rel="noopener noreferrer" className="creator-name">Mariam Nabil Awad</a>
             <p>Designed & developed with curiosity, code, and a student-first mindset.</p>
-            <div className="footer-creator-links">
-              <a href="https://mariamnabilawad.vercel.app/" target="_blank" rel="noopener noreferrer"><Code2 size={13} /> Developer portfolio</a>
-              <a href="https://github.com/engmariamnabil06-bit/RecallDose" target="_blank" rel="noopener noreferrer">RecallDose on GitHub</a>
-              <a href="https://github.com/engmariamnabil06-bit/RecallDose/issues" target="_blank" rel="noopener noreferrer">Report a technical issue</a>
-            </div>
           </div>
         </div>
 
