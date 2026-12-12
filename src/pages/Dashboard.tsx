@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 import {
@@ -67,6 +67,19 @@ export default function Dashboard() {
   const [signingOut, setSigningOut] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  // The search field advertises Cmd/Ctrl+K, so make that shortcut real.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const greetingName = user?.firstName || "Future Doctor";
   const typedGreeting = useTypewriterOnce(`hey ${greetingName}`, 125);
@@ -140,7 +153,7 @@ export default function Dashboard() {
     {mobileNav && <button className="rd-nav-backdrop" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
 
     <main className="rd-main">
-      <header className="rd-topbar"><button className="rd-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><LayoutDashboard size={20}/></button><div className="rd-search"><Search size={18}/><input aria-label="Search topics" placeholder="Search topics, drugs, questions…" value={searchText} onChange={(e) => setSearchText(e.target.value)}/><kbd>⌘ K</kbd></div><div className="rd-top-actions"><div className="rd-notification-wrap"><button className="rd-icon-button" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Notifications"><Bell size={19}/><i>{dashboard.mistakes.length}</i></button>{notificationsOpen && <div className="rd-notification-pop"><strong>Study reminders</strong><p>{dashboard.mistakes.length ? `${dashboard.mistakes.length} mistakes are ready to review.` : "Your study space is up to date."}</p><Link to="/review-schedule" onClick={() => setNotificationsOpen(false)}>Open review schedule</Link></div>}</div><Link to="/profile" className="rd-top-user"><span className="rd-avatar">{initials}</span><span><strong>{user.firstName} {user.lastName}</strong><small>Medical Student</small></span><ChevronDown size={15}/></Link></div></header>
+      <header className="rd-topbar"><button className="rd-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><LayoutDashboard size={20}/></button><div className="rd-search"><Search size={18}/><input ref={searchInputRef} aria-label="Search your subjects" placeholder="Search your subjects…" value={searchText} onChange={(e) => setSearchText(e.target.value)}/><kbd>⌘ K</kbd></div><div className="rd-top-actions"><div className="rd-notification-wrap"><button className="rd-icon-button" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Notifications"><Bell size={19}/><i>{dashboard.mistakes.length}</i></button>{notificationsOpen && <div className="rd-notification-pop"><strong>Study reminders</strong><p>{dashboard.mistakes.length ? `${dashboard.mistakes.length} mistakes are ready to review.` : "Your study space is up to date."}</p><Link to="/review-schedule" onClick={() => setNotificationsOpen(false)}>Open review schedule</Link></div>}</div><Link to="/profile" className="rd-top-user"><span className="rd-avatar">{initials}</span><span><strong>{user.firstName} {user.lastName}</strong><small>Medical Student</small></span><ChevronDown size={15}/></Link></div></header>
 
       <div className="rd-dashboard-content">
         {error && <div className="rd-inline-error"><CircleHelp size={17}/>{error}<button onClick={() => setError(null)} aria-label="Dismiss"><X size={15}/></button></div>}
