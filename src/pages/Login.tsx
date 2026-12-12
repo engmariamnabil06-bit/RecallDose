@@ -1,12 +1,28 @@
-import { Stethoscope } from "lucide-react";
-import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { CircleAlert, Eye, EyeOff, LockKeyhole, Mail, Stethoscope } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const passwordReset = Boolean((location.state as { passwordReset?: boolean } | null)?.passwordReset);
 
   const [showPassword, setShowPassword] = useState(false);
+  const [typedGreeting, setTypedGreeting] = useState("");
+
+  useEffect(() => {
+    const phrase = "Hey, future doctor.";
+    let position = 0;
+    let timeout = 0;
+    const typeNext = () => {
+      position = Math.min(position + 1, phrase.length);
+      setTypedGreeting(phrase.slice(0, position));
+      if (position < phrase.length) timeout = window.setTimeout(typeNext, 92);
+    };
+    timeout = window.setTimeout(typeNext, 250);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -89,21 +105,6 @@ const Login = () => {
   return (
     <div className="auth-page">
 
-      <div className="auth-stars" aria-hidden="true">
-        <span className="star star-1">✦</span>
-        <span className="star star-2">·</span>
-        <span className="star star-3">✦</span>
-        <span className="star star-4">·</span>
-        <span className="star star-5">✧</span>
-        <span className="star star-6">·</span>
-        <span className="star star-7">✦</span>
-        <span className="star star-8">·</span>
-        <span className="star star-9">✧</span>
-        <span className="star star-10">·</span>
-        <span className="star star-11">✦</span>
-        <span className="star star-12">·</span>
-      </div>
-
       <div className="auth-glow auth-glow-purple"></div>
       <div className="auth-glow auth-glow-blue"></div>
 
@@ -117,15 +118,13 @@ const Login = () => {
         <div className="auth-card">
 
           <div className="auth-welcome">
-            <span className="welcome-spark">✦</span>
-
             <span className="auth-eyebrow">
               WELCOME BACK
             </span>
 
-            <h1>
-              Hey, future doctor.
-              <span><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
+            <h1 aria-label="Hey, future doctor." aria-live="off">
+              <span className="auth-typed-title">{typedGreeting}</span>
+              <span className="auth-greeting-icon"><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
             </h1>
 
             <p>
@@ -146,6 +145,8 @@ const Login = () => {
             </p>
           </div>
 
+          {passwordReset && <p className="form-success" role="status">Your password was updated. Sign in with your new password.</p>}
+
           <form
             className="auth-form"
             onSubmit={handleSubmit}
@@ -159,7 +160,7 @@ const Login = () => {
 
               <div className="input-wrapper">
                 <span className="input-icon">
-                  <i className="fa-regular fa-envelope"></i>
+                  <Mail size={17} aria-hidden="true" />
                 </span>
 
                 <input
@@ -197,7 +198,7 @@ const Login = () => {
 
               <div className="input-wrapper">
                 <span className="input-icon">
-                  <i className="fa-solid fa-lock"></i>
+                  <LockKeyhole size={17} aria-hidden="true" />
                 </span>
 
                 <input
@@ -230,13 +231,7 @@ const Login = () => {
                       : "Show password"
                   }
                 >
-                  <i
-                    className={
-                      showPassword
-                        ? "fa-regular fa-eye-slash"
-                        : "fa-regular fa-eye"
-                    }
-                  ></i>
+                  {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                 </button>
               </div>
 
@@ -262,7 +257,7 @@ const Login = () => {
 
             {errors.general && (
               <div className="form-error">
-                <i className="fa-solid fa-circle-exclamation"></i>
+                <CircleAlert size={17} aria-hidden="true" />
 
                 <span>{errors.general}</span>
               </div>
@@ -310,11 +305,11 @@ const Login = () => {
           </span>
 
           <a
-            href="https://mariam-nabil.netlify.app"
+            href="https://mariamnabilawad.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Mariam Nabil
+            Mariam Nabil Awad
           </a>
         </div>
 

@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
-import { db } from "../db";
+import { Temporal } from "@js-temporal/polyfill";
+import { db } from "../db.js";
 
 type RegisterInput = {
   email: string;
@@ -27,19 +28,14 @@ export async function registerUser(input: RegisterInput) {
     throw new Error("First name and last name are required");
   }
 
-  // Check if email already exists
-  const existingUser = await db.orm.public.User
-    .where({ email })
-    .first();
+  const existingUser = await db.orm.public.User.where({ email }).first();
 
   if (existingUser) {
     throw new Error("Email already registered");
   }
 
-  // Hash password
   const passwordHash = await bcrypt.hash(input.password, 12);
 
-  // Create user
   const user = await db.orm.public.User.create({
     email,
     passwordHash,
@@ -47,16 +43,32 @@ export async function registerUser(input: RegisterInput) {
     lastName: input.lastName.trim(),
   });
 
-  // Create profile
-  await db.orm.public.Profile.create({
-    userId: user.id,
-    university: input.university?.trim() || null,
-    faculty: input.faculty?.trim() || null,
-    year: input.year?.trim() || null,
-    specialization: input.specialization?.trim() || null,
-  });
+  try {
+    const trialStartedAt = Temporal.Now.instant();
+    const trialEndsAt = trialStartedAt.add({ hours: 60 * 24 });
 
-  // Never return passwordHash
+    await db.orm.public.Subscription.create({
+      userId: user.id,
+      plan: "FREE_TRIAL",
+      status: "TRIALING",
+      trialStartedAt,
+      trialEndsAt,
+    });
+
+    await db.orm.public.Profile.create({
+      userId: user.id,
+      university: input.university?.trim() || null,
+      faculty: input.faculty?.trim() || null,
+      year: input.year?.trim() || null,
+      specialization: input.specialization?.trim() || null,
+    });
+  } catch (error) {
+    await db.orm.public.User.where({ id: user.id }).delete().catch((cleanupError) => {
+      console.error("Could not roll back incomplete registration", cleanupError);
+    });
+    throw error;
+  }
+
   return {
     id: user.id,
     email: user.email,

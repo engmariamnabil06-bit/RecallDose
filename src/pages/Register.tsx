@@ -1,41 +1,11 @@
-import { Stethoscope } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { Building2, Eye, EyeOff, GraduationCap, Landmark, LockKeyhole, Mail, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { egyptianMedicalFaculties, egyptianUniversities } from "../data/egyptianInstitutions";
 
-const universities = [
-  "Assiut University",
-  "Sohag University",
-  "Cairo University",
-  "Ain Shams University",
-  "Alexandria University",
-  "Mansoura University",
-  "Tanta University",
-  "Zagazig University",
-  "Minya University",
-  "Beni-Suef University",
-  "Al-Azhar University",
-  "Helwan University",
-  "October 6 University",
-  "MUST",
-  "GUC",
-  "BUE",
-  "FUE",
-  "NGU",
-  "Nile University",
-  "Other",
-];
-
-const faculties = [
-  "Medicine",
-  "Pharmacy",
-  "Dentistry",
-  "Nursing",
-  "Physiotherapy",
-  "Veterinary Medicine",
-  "Medical Laboratory",
-  "Other",
-];
+const universities = egyptianUniversities;
+const faculties = egyptianMedicalFaculties;
 
 const years = [
   "1st Year",
@@ -60,17 +30,24 @@ const specializations: Record<string, string[]> = {
     "Dermatology",
     "Ophthalmology",
     "ENT",
-    "Other",
+    "Orthopedics",
+    "Emergency Medicine",
+    "Anesthesiology",
+    "Radiology",
+    "Forensic Medicine",
+    "Community Medicine",
   ],
 
   Pharmacy: [
     "General Pharmacy",
-    "Clinical Pharmacy",
     "Pharmaceutics",
     "Pharmacology",
     "Pharmaceutical Chemistry",
     "Pharmacognosy",
-    "Other",
+    "Pharmaceutical Microbiology",
+    "Pharmacotherapy",
+    "Clinical Pharmacy",
+    "Toxicology",
   ],
 
   Dentistry: [
@@ -80,7 +57,9 @@ const specializations: Record<string, string[]> = {
     "Prosthodontics",
     "Periodontics",
     "Pediatric Dentistry",
-    "Other",
+    "Oral Medicine",
+    "Dental Materials",
+    "Oral Radiology",
   ],
 
   Nursing: [
@@ -89,7 +68,9 @@ const specializations: Record<string, string[]> = {
     "Pediatric Nursing",
     "Medical-Surgical Nursing",
     "Community Health Nursing",
-    "Other",
+    "Maternal and Newborn Nursing",
+    "Psychiatric Nursing",
+    "Emergency Nursing",
   ],
 
   Physiotherapy: [
@@ -98,7 +79,9 @@ const specializations: Record<string, string[]> = {
     "Neurological Physiotherapy",
     "Pediatric Physiotherapy",
     "Sports Physiotherapy",
-    "Other",
+    "Cardiopulmonary Physiotherapy",
+    "Geriatric Rehabilitation",
+    "Women’s Health Physiotherapy",
   ],
 
   "Veterinary Medicine": [
@@ -107,21 +90,20 @@ const specializations: Record<string, string[]> = {
     "Internal Medicine",
     "Pathology",
     "Pharmacology",
-    "Other",
+    "Veterinary Microbiology",
+    "Veterinary Parasitology",
+    "Animal Nutrition",
+    "Poultry Diseases",
   ],
 
-  "Medical Laboratory": [
-    "General Laboratory",
-    "Clinical Chemistry",
-    "Hematology",
-    "Microbiology",
-    "Immunology",
-    "Pathology",
-    "Other",
-  ],
-
-  Other: [
-    "Other",
+  "Applied Health Sciences Technology": [
+    "Medical Laboratory Technology",
+    "Radiology and Medical Imaging Technology",
+    "Anesthesia and Intensive Care Technology",
+    "Critical Care and Emergency Technology",
+    "Respiratory Care Technology",
+    "Dental Prosthetics Technology",
+    "Medical Equipment Technology",
   ],
 };
 
@@ -129,6 +111,20 @@ const Register = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [typedGreeting, setTypedGreeting] = useState("");
+
+  useEffect(() => {
+    const phrase = "Hey, future doctor.";
+    let position = 0;
+    let timeout = 0;
+    const typeNext = () => {
+      position = Math.min(position + 1, phrase.length);
+      setTypedGreeting(phrase.slice(0, position));
+      if (position < phrase.length) timeout = window.setTimeout(typeNext, 92);
+    };
+    timeout = window.setTimeout(typeNext, 250);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -138,9 +134,6 @@ const Register = () => {
   const [year, setYear] = useState("");
   const [specialization, setSpecialization] = useState("");
 
-  const [otherFaculty, setOtherFaculty] = useState("");
-  const [otherUniversity, setOtherUniversity] = useState("");
-  const [otherSpecialization, setOtherSpecialization] = useState("");
 
   const [termsAccepted, setTermsAccepted] = useState(false);
 
@@ -196,8 +189,7 @@ const Register = () => {
 
   const passwordStrength = getPasswordStrength();
 
-  const currentSpecializations =
-    specializations[faculty] || ["Other"];
+  const currentSpecializations = specializations[faculty] || [];
 
   const handleFacultyChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -208,7 +200,6 @@ const Register = () => {
 
     // Reset specialization whenever faculty changes
     setSpecialization("");
-    setOtherSpecialization("");
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -276,25 +267,9 @@ const Register = () => {
         "Please select your faculty.";
     }
 
-    if (
-      faculty === "Other" &&
-      !otherFaculty.trim()
-    ) {
-      newErrors.otherFaculty =
-        "Please enter your faculty name.";
-    }
-
     if (!university) {
       newErrors.university =
         "Please select your university.";
-    }
-
-    if (
-      university === "Other" &&
-      !otherUniversity.trim()
-    ) {
-      newErrors.otherUniversity =
-        "Please enter your university name.";
     }
 
     if (!year) {
@@ -305,14 +280,6 @@ const Register = () => {
     if (!specialization) {
       newErrors.specialization =
         "Please select your specialization.";
-    }
-
-    if (
-      specialization === "Other" &&
-      !otherSpecialization.trim()
-    ) {
-      newErrors.otherSpecialization =
-        "Please enter your specialization.";
     }
 
     if (!termsAccepted) {
@@ -327,9 +294,9 @@ const Register = () => {
 
     setIsLoading(true);
 
-    const finalFaculty = faculty === "Other" ? otherFaculty.trim() : faculty;
-    const finalUniversity = university === "Other" ? otherUniversity.trim() : university;
-    const finalSpecialization = specialization === "Other" ? otherSpecialization.trim() : specialization;
+    const finalFaculty = faculty;
+    const finalUniversity = university;
+    const finalSpecialization = specialization;
 
     try {
       const response = await fetch(apiUrl("/api/auth/register"), {
@@ -369,23 +336,6 @@ const Register = () => {
     <div className="auth-page">
 
       {/* Stars */}
-      <div
-        className="auth-stars"
-        aria-hidden="true"
-      >
-        <span className="star star-1">✦</span>
-        <span className="star star-2">·</span>
-        <span className="star star-3">✦</span>
-        <span className="star star-4">·</span>
-        <span className="star star-5">✧</span>
-        <span className="star star-6">·</span>
-        <span className="star star-7">✦</span>
-        <span className="star star-8">·</span>
-        <span className="star star-9">✧</span>
-        <span className="star star-10">·</span>
-        <span className="star star-11">✦</span>
-        <span className="star star-12">·</span>
-      </div>
 
       {/* Glow */}
       <div className="auth-glow auth-glow-purple"></div>
@@ -409,17 +359,13 @@ const Register = () => {
 
           {/* Welcome */}
           <div className="auth-welcome">
-            <span className="welcome-spark">
-              ✦
-            </span>
-
             <span className="auth-eyebrow">
               WELCOME TO RECALLDOSE
             </span>
 
-            <h1>
-              Hey, future doctor.
-              <span><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
+            <h1 aria-label="Hey, future doctor." aria-live="off">
+              <span className="auth-typed-title">{typedGreeting}</span>
+              <span className="auth-greeting-icon"><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
             </h1>
 
             <p>
@@ -458,7 +404,7 @@ const Register = () => {
 
                 <div className="input-wrapper">
                   <span className="input-icon">
-                    <i className="fa-regular fa-user"></i>
+                    <UserRound size={17} aria-hidden="true" />
                   </span>
 
                   <input
@@ -483,7 +429,7 @@ const Register = () => {
 
                 <div className="input-wrapper">
                   <span className="input-icon">
-                    <i className="fa-regular fa-user"></i>
+                    <UserRound size={17} aria-hidden="true" />
                   </span>
 
                   <input
@@ -511,7 +457,7 @@ const Register = () => {
 
               <div className="input-wrapper">
                 <span className="input-icon">
-                  <i className="fa-regular fa-envelope"></i>
+                  <Mail size={17} aria-hidden="true" />
                 </span>
 
                 <input
@@ -537,7 +483,7 @@ const Register = () => {
 
               <div className="input-wrapper">
                 <span className="input-icon">
-                  <i className="fa-solid fa-lock"></i>
+                  <LockKeyhole size={17} aria-hidden="true" />
                 </span>
 
                 <input
@@ -571,13 +517,7 @@ const Register = () => {
                       : "Show password"
                   }
                 >
-                  <i
-                    className={
-                      showPassword
-                        ? "fa-regular fa-eye-slash"
-                        : "fa-regular fa-eye"
-                    }
-                  ></i>
+                  {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                 </button>
               </div>
 
@@ -636,7 +576,7 @@ const Register = () => {
 
               <div className="input-wrapper">
                 <span className="input-icon">
-                  <i className="fa-solid fa-shield-halved"></i>
+                  <ShieldCheck size={17} aria-hidden="true" />
                 </span>
 
                 <input
@@ -670,13 +610,7 @@ const Register = () => {
                       : "Show password"
                   }
                 >
-                  <i
-                    className={
-                      showConfirmPassword
-                        ? "fa-regular fa-eye-slash"
-                        : "fa-regular fa-eye"
-                    }
-                  ></i>
+                  {showConfirmPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                 </button>
               </div>
 
@@ -690,12 +624,12 @@ const Register = () => {
             {/* Faculty */}
             <div className="form-group">
               <label htmlFor="faculty">
-                Faculty
+                Medical faculty in Egypt
               </label>
 
               <div className="input-wrapper select-wrapper">
                 <span className="input-icon">
-                  <i className="fa-solid fa-building-columns"></i>
+                  <Building2 size={17} aria-hidden="true" />
                 </span>
 
                 <select
@@ -708,33 +642,11 @@ const Register = () => {
                     Select your faculty
                   </option>
 
-                  {faculties.map(
-                    (item) => (
-                      <option
-                        key={item}
-                        value={item}
-                      >
-                        {item}
-                      </option>
-                    )
-                  )}
+                  {faculties.map((item) => (
+                    <option key={item.value} value={item.value}>{item.label}</option>
+                  ))}
                 </select>
               </div>
-
-              {faculty === "Other" && (
-                <div className="other-field">
-                  <input
-                    type="text"
-                    placeholder="Enter your faculty name"
-                    value={otherFaculty}
-                    onChange={(event) =>
-                      setOtherFaculty(
-                        event.target.value
-                      )
-                    }
-                  />
-                </div>
-              )}
 
               {errors.faculty && (
                 <small className="form-error">
@@ -742,22 +654,18 @@ const Register = () => {
                 </small>
               )}
 
-              {errors.otherFaculty && (
-                <small className="form-error">
-                  {errors.otherFaculty}
-                </small>
-              )}
+
             </div>
 
             {/* University */}
             <div className="form-group">
               <label htmlFor="university">
-                University
+                Egyptian university
               </label>
 
               <div className="input-wrapper select-wrapper">
                 <span className="input-icon">
-                  <i className="fa-solid fa-university"></i>
+                  <Landmark size={17} aria-hidden="true" />
                 </span>
 
                 <select
@@ -771,7 +679,7 @@ const Register = () => {
                   }
                 >
                   <option value="" disabled>
-                    Select your university
+                    Select your university in Egypt
                   </option>
 
                   {universities.map(
@@ -787,30 +695,9 @@ const Register = () => {
                 </select>
               </div>
 
-              {university === "Other" && (
-                <div className="other-field">
-                  <input
-                    type="text"
-                    placeholder="Enter your university name"
-                    value={otherUniversity}
-                    onChange={(event) =>
-                      setOtherUniversity(
-                        event.target.value
-                      )
-                    }
-                  />
-                </div>
-              )}
-
               {errors.university && (
                 <small className="form-error">
                   {errors.university}
-                </small>
-              )}
-
-              {errors.otherUniversity && (
-                <small className="form-error">
-                  {errors.otherUniversity}
                 </small>
               )}
             </div>
@@ -823,7 +710,7 @@ const Register = () => {
 
               <div className="input-wrapper select-wrapper">
                 <span className="input-icon">
-                  <i className="fa-solid fa-graduation-cap"></i>
+                  <GraduationCap size={17} aria-hidden="true" />
                 </span>
 
                 <select
@@ -863,12 +750,12 @@ const Register = () => {
             {/* Specialization */}
             <div className="form-group">
               <label htmlFor="specialization">
-                Specialization
+                Specialty / department
               </label>
 
               <div className="input-wrapper select-wrapper">
                 <span className="input-icon">
-                  <i className="fa-solid fa-stethoscope"></i>
+                  <Stethoscope size={17} aria-hidden="true" />
                 </span>
 
                 <select
@@ -901,32 +788,13 @@ const Register = () => {
                 </select>
               </div>
 
-              {specialization === "Other" && (
-                <div className="other-field">
-                  <input
-                    type="text"
-                    placeholder="Enter your specialization"
-                    value={otherSpecialization}
-                    onChange={(event) =>
-                      setOtherSpecialization(
-                        event.target.value
-                      )
-                    }
-                  />
-                </div>
-              )}
-
               {errors.specialization && (
                 <small className="form-error">
                   {errors.specialization}
                 </small>
               )}
 
-              {errors.otherSpecialization && (
-                <small className="form-error">
-                  {errors.otherSpecialization}
-                </small>
-              )}
+
             </div>
 
             {/* Terms */}
@@ -1003,11 +871,11 @@ const Register = () => {
           </span>
 
           <a
-            href="https://mariam-nabil.netlify.app"
+            href="https://mariamnabilawad.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Mariam Nabil
+            Mariam Nabil Awad
           </a>
         </div>
 

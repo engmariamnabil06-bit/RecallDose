@@ -1,0 +1,75 @@
+:root{--rd-bg:#0b0d16;--rd-panel:#141722;--rd-panel-soft:#111420;--rd-border:rgba(255,255,255,.09);--rd-lavender:#c0c9ee;--rd-blue:#a2aadb;--rd-violet:#898ac4;--rd-text:#f5f5fb;--rd-muted:#a6a9bb}
+.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.ae-page,.aq-page,.pharma-page{background:radial-gradient(ellipse at 14% 0%,rgba(162,170,219,.15),transparent 38%),radial-gradient(ellipse at 88% 10%,rgba(137,138,196,.10),transparent 32%),var(--rd-bg);color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,sans-serif}
+.ai-topbar,.at-top,.uo-top,.plans-top{border-bottom:1px solid var(--rd-border);min-height:68px}
+.ai-brand span,.at-top b,.uo-brand span,.plans-brand>span{background:linear-gradient(135deg,var(--rd-lavender),var(--rd-violet));color:#141522}
+.ai-back,.at-top>a,.uo-top>a,.plans-top>a{color:var(--rd-lavender);text-decoration:none}
+.ai-chat,.at-chat,.uo-panel,.plans-card,.plans-payments{background:linear-gradient(150deg,rgba(24,27,42,.96),rgba(15,18,29,.98));border-color:var(--rd-border)}
+.ai-compose,.at-compose,.uo-panel{border-color:var(--rd-border)}
+.ai-compose button,.at-compose-foot button,.uo-primary,.plans-action-secondary{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#11131c}
+.ai-mode-grid button.active,.at-tabs button.active{border-color:var(--rd-blue);background:rgba(162,170,219,.16)}
+.ai-mode-icon,.uo-file-icons span,.uo-list article>svg{color:var(--rd-lavender)}
+.at-turn-content{min-width:0;flex:1;overflow-wrap:anywhere}
+.at-turn-content>p{white-space:pre-wrap;color:#e7e8f0;font-size:13px;line-height:1.75;margin:2px 0}
+.ai-message-text{white-space:normal}
+.uo-drop{border-color:rgba(162,170,219,.42);background:rgba(162,170,219,.05)}
+.uo-drop:hover{border-color:var(--rd-lavender);background:rgba(162,170,219,.09)}
+.plans-card{border-radius:20px}
+.plans-card.plans-featured{border-color:var(--rd-blue)}
+.plans-popular{background:var(--rd-lavender);color:#171725}
+.auth-page{background:radial-gradient(ellipse at 15% 0%,rgba(162,170,219,.16),transparent 38%),var(--rd-bg)}
+.auth-typed-title{display:inline-block;min-height:1.18em;vertical-align:baseline;margin-left:0!important}
+.auth-greeting-icon{display:inline-flex;vertical-align:middle;margin-left:9px;color:var(--rd-lavender);filter:drop-shadow(0 0 10px rgba(162,170,219,.24))}
+.auth-typing-cursor{display:inline-block;width:2px;height:1em;vertical-align:-.12em;margin-left:3px;background:var(--rd-lavender);animation:authTypingBlink .8s steps(2,start) infinite}
+@keyframes authTypingBlink{to{visibility:hidden}}
+.auth-welcome h1{min-height:1.2em}
+.auth-input-icon,.input-icon{color:var(--rd-lavender)}
+.input-icon svg,.password-toggle svg{display:block}
+.password-toggle{color:#aeb4d4}
+.password-toggle:hover{color:#e2e7ff}
+.footer-education-note{display:block;max-width:270px;margin-top:12px;color:#9298ad;font-size:10px;line-height:1.6}
+@media(max-width:720px){.ai-topbar,.at-top,.uo-top,.plans-top{min-height:62px}.ai-shell,.at-shell,.uo-shell{margin-top:32px}}
+
+.ae-page,.aq-page,.st-page,.qr-page,.curriculum-page,.pharma-page{color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,sans-serif}
+.ae-top,.aq-top,.st-top,.qr-top,.curriculum-top,.pharma-topbar{border-bottom-color:var(--rd-border)}
+.ae-top a,.aq-top a,.st-top a,.qr-top a,.curriculum-top a,.pharma-topbar a{color:var(--rd-lavender)}
+.ae-heading p,.aq-heading p,.st-heading p,.qr-heading p,.curriculum-hero p,.pharma-intro p{color:var(--rd-muted)}
+.ae-panel,.aq-panel,.st-panel,.qr-panel,.curriculum-results,.pharma-workspace{background:linear-gradient(150deg,rgba(24,27,42,.96),rgba(15,18,29,.98));border:1px solid var(--rd-border);box-shadow:none;color:var(--rd-text)}
+.ae-panel h2,.aq-panel h2,.st-panel h2,.qr-panel h2,.curriculum-results h2,.pharma-workspace h2{color:var(--rd-text)}
+.ae-form label,.aq-form label,.st-form label{color:#d7daeb}
+.ae-form input,.ae-form textarea,.ae-question-search,.aq-form input,.aq-form textarea,.st-form input,.st-form textarea,.st-form select{background:#0b0e18;border-color:var(--rd-border);color:var(--rd-text)}
+.ae-question-picker,.ae-question-option,.ae-item,.aq-question-option,.st-note-item,.st-flashcard{background:#111521;border-color:var(--rd-border);color:var(--rd-text)}
+.ae-picker-head strong,.ae-question-option strong,.ae-item h3,.st-note-item h3{color:#eef0ff}
+.ae-picker-head span,.ae-question-option small,.ae-item p,.ae-meta,.st-note-item p{color:#a5aac0}
+.ae-primary,.ae-actions button,.st-primary,.qr-primary{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#151622}
+.ae-actions button,.ae-cancel,.ae-picker-head button{border-color:var(--rd-border);background:#1d2234;color:#dce0f4}
+.ae-live{background:#17382f;color:#9be7c4}.ae-draft{background:#40351e;color:#f0d59a}
+.ae-notice{background:#17382f;color:#9be7c4}.ae-error{background:#401f2b;color:#ffb5c0}
+.ae-question-option{cursor:default}.ae-question-preview{display:block}
+.ae-question-preview>span{display:grid;gap:5px}
+.ae-question-picker{background:#101522;border-color:var(--rd-border)}
+.ae-editing-note,.ae-empty{background:#1a2031;color:#adb4d0}
+.ae-warning{background:#40351e!important;color:#f2d59c!important}
+.footer-education-note{max-width:280px}
+
+
+/* Consistent page shells for curriculum and spaced-review pages. */
+.curriculum-page,.pharma-page{background:radial-gradient(ellipse at 14% 0%,rgba(162,170,219,.15),transparent 38%),radial-gradient(ellipse at 88% 10%,rgba(137,138,196,.10),transparent 32%),var(--rd-bg);color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,sans-serif}
+.curriculum-top,.pharma-topbar{border-bottom-color:var(--rd-border)}
+.curriculum-top>a,.pharma-back{color:var(--rd-lavender)}
+.curriculum-config,.curriculum-results,.pharma-stats,.pharma-workspace,.pharma-rating-block{background:linear-gradient(150deg,rgba(24,27,42,.96),rgba(15,18,29,.98));border-color:var(--rd-border);color:var(--rd-text);box-shadow:none}
+.curriculum-config select,.curriculum-config input,.curriculum-search,.pharma-category,.pharma-flashcard,.pharma-key-point,.pharma-mnemonic{background:#0b0e18;border-color:var(--rd-border);color:var(--rd-text)}
+.curriculum-config label>span,.curriculum-results-head h2,.pharma-intro h1,.pharma-card-heading h2{color:var(--rd-text)}
+.curriculum-subjects article,.pharma-stat,.pharma-preview-pill{background:#111521;border-color:var(--rd-border);color:var(--rd-text)}
+.curriculum-subjects strong,.pharma-stat strong,.pharma-question-face h3,.pharma-answer-face h3{color:#eef0ff}
+.curriculum-save-row button,.pharma-primary-btn,.pharma-rating-actions button{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#151622;border-color:transparent}
+.curriculum-note,.pharma-sidebar-note{background:rgba(162,170,219,.08);border-color:var(--rd-border);color:var(--rd-lavender)}
+.pharma-brand-mark{background:linear-gradient(135deg,var(--rd-lavender),var(--rd-violet));color:#141522;border-color:transparent}
+.pharma-section-label,.pharma-card-topline,.pharma-preview-pill{color:var(--rd-lavender)}
+.pharma-outline-btn,.pharma-card-footer button{background:#1c2234;border-color:var(--rd-border);color:#dce2fa}
+.pharma-disclaimer{border-color:var(--rd-border);background:#111521;color:var(--rd-muted)}
+.at-compose-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.at-compose-heading label{margin:0}
+.at-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--rd-border);border-radius:9px;background:#1b2031;color:#cbd2f3;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer}
+.at-reset:hover{border-color:var(--rd-blue);color:#fff}
+.at-reset:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){.pharma-page{padding-inline:14px}.at-compose-heading{align-items:flex-start;flex-wrap:wrap}}

@@ -4,27 +4,22 @@ import { ArrowRight, BrainCircuit, BookOpenCheck, Stethoscope, Sparkles } from "
 const headline = "Hey, future doctor.";
 const encouragement = "You don't have to remember everything today. Just keep showing up, one recall at a time.";
 
-function useTypewriter(text: string, speed = 72, pause = 1250) {
+function useTypewriter(text: string, speed = 72) {
   const [value, setValue] = useState("");
-  const [deleting, setDeleting] = useState(false);
   useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-    if (!deleting && value === text) {
-      timeout = setTimeout(() => setDeleting(true), pause);
-    } else if (deleting && value.length === 0) {
-      timeout = setTimeout(() => setDeleting(false), 350);
-    } else {
-      timeout = setTimeout(() => {
-        setValue(current => deleting ? current.slice(0, -1) : text.slice(0, current.length + 1));
-      }, deleting ? 38 : speed);
-    }
-    return () => clearTimeout(timeout);
-  }, [value, deleting, text, speed, pause]);
+    let position = 0;
+    const timer = window.setInterval(() => {
+      position += 1;
+      setValue(text.slice(0, position));
+      if (position >= text.length) window.clearInterval(timer);
+    }, speed);
+    return () => window.clearInterval(timer);
+  }, [text, speed]);
   return value;
 }
 
 function TypewriterLine({ text, className = "" }: { text: string; className?: string }) {
-  const typed = useTypewriter(text, 30, 2200);
+  const typed = useTypewriter(text, 30);
   return <span className={`typewriter-line ${className}`} aria-label={text}>{typed}<span className="typewriter-caret" aria-hidden="true" /></span>;
 }
 

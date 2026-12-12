@@ -1,0 +1,64 @@
+/**
+ * Only allow explicitly named medical/biomedical language-model families.
+ * A general-purpose Gemini/OpenAI/free routing key is intentionally rejected,
+ * even when it exists in the legacy .env file.
+ */
+export type MedicalAIProvider = {
+  id: string;
+  name: string;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+};
+
+const medicalModelPattern = /(?:^|[\/:_-])(medgemma|med42|biomistral|meditron)(?:[\/:._-]|$)/i;
+
+export function isMedicalModelName(model: string): boolean {
+  return medicalModelPattern.test(model.trim());
+}
+
+function providerNameFromModel(model: string, fallback: string): string {
+  const normalized = model.toLowerCase();
+  if (normalized.includes("medgemma")) return "MedGemma";
+  if (normalized.includes("med42")) return "Med42";
+  if (normalized.includes("biomistral")) return "BioMistral";
+  if (normalized.includes("meditron")) return "Meditron";
+  return fallback;
+}
+
+function readProvider(
+  prefix: string,
+  id: string,
+  defaultName: string,
+): MedicalAIProvider | null {
+  const apiKey = process.env[`${prefix}_API_KEY`]?.trim() || "";
+  const model = process.env[`${prefix}_MODEL`]?.trim() || "";
+  const baseUrl = (process.env[`${prefix}_BASE_URL`] || "").trim().replace(/\/+$/, "");
+  const name = process.env[`${prefix}_LABEL`]?.trim() || providerNameFromModel(model, defaultName);
+  if (!apiKey || !model || !baseUrl || !isMedicalModelName(model)) return null;
+  try {
+    const parsed = new URL(baseUrl);
+    if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") return null;
+  } catch {
+    return null;
+  }
+  return { id, name, baseUrl, apiKey, model };
+}
+
+export function getMedicalAIProviders(): MedicalAIProvider[] {
+  const providers: MedicalAIProvider[] = [];
+  const primary = readProvider("MEDICAL_AI", "medical-primary", "MedGemma medical model");
+  if (primary) providers.push(primary);
+  for (const slot of ["1", "2", "3", "4", "5"] as const) {
+    const fallback = readProvider(
+      `MEDICAL_AI_FALLBACK_${slot}`,
+      `medical-fallback-${slot}`,
+      `Medical fallback ${slot}`,
+    );
+    if (fallback) providers.push(fallback);
+  }
+  return providers;
+}
+
+export const MEDICAL_MODEL_CONFIGURATION_MESSAGE =
+  "No medical-only AI endpoint is configured. Configure MEDICAL_AI_BASE_URL, MEDICAL_AI_API_KEY and MEDICAL_AI_MODEL with a MedGemma, Med42, BioMistral or Meditron deployment. General-purpose Gemini credentials are deliberately not used for medical answers.";
