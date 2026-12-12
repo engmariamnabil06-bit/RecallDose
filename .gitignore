@@ -13,3 +13,8 @@ reset-test-password.ts
 /study-data/
 dist-server
 api/_server
+
+# Local development guidance
+/.agents/skills/
+/.claude/skills/
+/.cursor/skills/
