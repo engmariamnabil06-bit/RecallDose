@@ -12538,6 +12538,44 @@ a {
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.8);
 }
+
+.answer-ai-explanation {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(150, 180, 255, 0.24);
+  border-radius: 14px;
+  background: rgba(60, 90, 160, 0.16);
+}
+
+.answer-ai-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9fc4ff;
+}
+
+.answer-ai-explanation p {
+  margin: 0 0 8px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: pre-wrap;
+}
+
+.answer-ai-explanation small {
+  display: block;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.answer-ai-pending {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
 /* =========================================================
    RECALLDOSE — DASHBOARD LOWER CARDS
    ========================================================= */

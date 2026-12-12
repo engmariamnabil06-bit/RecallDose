@@ -69,6 +69,17 @@ const RecallSession = () => {
   const [answerResult, setAnswerResult] =
     useState<AnswerResult | null>(null);
 
+  // Dr. Subject writes a fresh explanation from the question when an
+  // answer is wrong. The course explanation shows first, and the generated
+  // one replaces it when it arrives.
+  const [aiExplanation, setAiExplanation] = useState<string | null>(
+    null
+  );
+
+  const [aiExplanationState, setAiExplanationState] = useState<
+    "idle" | "loading" | "ready" | "error"
+  >("idle");
+
   const [isLoading, setIsLoading] = useState(true);
 
   const [sessionSummary, setSessionSummary] = useState<{
@@ -187,6 +198,35 @@ const RecallSession = () => {
 
       setAnswerResult(data);
       setSubmitted(true);
+
+      if (data.answer && data.answer.isCorrect === false) {
+        setAiExplanation(null);
+        setAiExplanationState("loading");
+
+        fetch(apiUrl("/api/ai/study/mistake-explanation"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ questionId: currentQuestion.id }),
+        })
+          .then(async (aiResponse) => {
+            const payload = await aiResponse.json().catch(() => ({}));
+            if (!aiResponse.ok || typeof payload.text !== "string") {
+              throw new Error(payload.message || "AI explanation unavailable");
+            }
+            return payload.text as string;
+          })
+          .then((text) => {
+            setAiExplanation(text);
+            setAiExplanationState("ready");
+          })
+          .catch(() => {
+            setAiExplanationState("error");
+          });
+      } else {
+        setAiExplanation(null);
+        setAiExplanationState("idle");
+      }
     } catch (error) {
       console.error(
         "SUBMIT RECALL ANSWER ERROR:",
@@ -232,6 +272,8 @@ const RecallSession = () => {
     setSelectedOptionId(null);
     setSubmitted(false);
     setAnswerResult(null);
+    setAiExplanation(null);
+    setAiExplanationState("idle");
     setError(null);
   };
 
@@ -491,13 +533,41 @@ const RecallSession = () => {
                   </p>
                 )}
 
-                <p>
-                  {answerResult?.question
-                    .explanation ||
-                    (isCorrect
-                      ? "Good recall. Keep building on this concept."
-                      : "This question has been added to your mistake history for review.")}
-                </p>
+                {!isCorrect && aiExplanation ? (
+                  <div className="answer-ai-explanation">
+                    <span className="answer-ai-label">
+                      Dr. Subject explains
+                    </span>
+                    <p>{aiExplanation}</p>
+                    <small>
+                      Study aid only, generated from this question. It is
+                      not medical advice.
+                    </small>
+                  </div>
+                ) : (
+                  <p>
+                    {answerResult?.question
+                      .explanation ||
+                      (isCorrect
+                        ? "Good recall. Keep building on this concept."
+                        : "This question has been added to your mistake history for review.")}
+                  </p>
+                )}
+
+                {!isCorrect &&
+                  aiExplanationState === "loading" && (
+                    <p className="answer-ai-pending">
+                      Dr. Subject is writing a deeper explanation from this
+                      question…
+                    </p>
+                  )}
+
+                {!isCorrect && aiExplanationState === "error" && (
+                  <p className="answer-ai-pending">
+                    The AI tutor could not answer just now. The course
+                    explanation above still applies.
+                  </p>
+                )}
               </div>
 
               <button

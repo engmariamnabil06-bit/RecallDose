@@ -273,6 +273,35 @@ export function WeakSpotsPage() {
 export function MistakesPage() {
   const { data, loading, error } = useApiData<DashboardPayload>("/api/dashboard");
 
+  // Dr. Subject lessons are generated on demand from the saved question, so a
+  // card only asks the model when the student opens that mistake.
+  const [aiLessons, setAiLessons] = useState<Record<string, { state: "loading" | "ready" | "error"; text?: string; message?: string }>>({});
+
+  const explainMistake = (questionId: string) => {
+    setAiLessons((current) => ({ ...current, [questionId]: { state: "loading" } }));
+    fetch(apiUrl("/api/ai/study/mistake-explanation"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ questionId }),
+    })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || typeof payload.text !== "string") {
+          throw new Error(payload.message || "The AI tutor could not answer just now.");
+        }
+        return payload.text as string;
+      })
+      .then((text) => setAiLessons((current) => ({ ...current, [questionId]: { state: "ready", text } })))
+      .catch((cause: unknown) => setAiLessons((current) => ({
+        ...current,
+        [questionId]: {
+          state: "error",
+          message: cause instanceof Error ? cause.message : "The AI tutor could not answer just now.",
+        },
+      })));
+  };
+
   return (
     <PageShell
       eyebrow="MISTAKE BANK"
@@ -294,18 +323,29 @@ export function MistakesPage() {
               {mistake.selectedAnswer && <p><strong>Your answer:</strong> {mistake.selectedAnswer}</p>}
               {mistake.correctAnswer && <p><strong>Correct answer:</strong> {mistake.correctAnswer}</p>}
               {mistake.explanation && <p className="insight-explanation">{mistake.explanation}</p>}
-              <Link to="/ai-tutor" className="feature-primary-button" state={{
-                mode: "subject-doctor",
-                message: "Teach me this mistake like my personal subject lecturer. Help me understand the concept, not just memorize the answer. Then give me a new similar question without showing its answer first.",
-                context: [
-                  "MY SAVED MISTAKE",
-                  `Question: ${mistake.questionText}`,
-                  `My answer: ${mistake.selectedAnswer || "Not recorded"}`,
-                  `Correct answer: ${mistake.correctAnswer || "Not recorded"}`,
-                  `Existing explanation: ${mistake.explanation || "No explanation saved"}`,
-                  "Please identify the misconception and teach the underlying topic step by step."
-                ].join("\\n")
-              }}>Study this with Dr. Subject <ArrowRight size={16}/></Link>
+              <div className="insight-ai-lesson">
+                {aiLessons[mistake.questionId]?.text ? (
+                  <>
+                    <span className="answer-ai-label">Dr. Subject explains</span>
+                    <p>{aiLessons[mistake.questionId].text}</p>
+                    <small>Study aid only, generated from this question. It is not medical advice.</small>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="feature-secondary-button"
+                    disabled={aiLessons[mistake.questionId]?.state === "loading"}
+                    onClick={() => explainMistake(mistake.questionId)}
+                  >
+                    {aiLessons[mistake.questionId]?.state === "loading"
+                      ? "Dr. Subject is writing your lesson…"
+                      : "Explain this with Dr. Subject"}
+                  </button>
+                )}
+                {aiLessons[mistake.questionId]?.state === "error" && (
+                  <small className="insight-ai-error">{aiLessons[mistake.questionId]?.message}</small>
+                )}
+              </div>
             </article>
           ))}
         </section>
