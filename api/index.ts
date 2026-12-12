@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import app from "../server/app.js";
+import app from "../server/app";
 
 /**
  * The Express API, mounted as one Vercel function. Requests keep their full
