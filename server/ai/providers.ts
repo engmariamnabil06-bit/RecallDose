@@ -1,7 +1,14 @@
 /**
- * Only allow explicitly named medical/biomedical language-model families.
- * A general-purpose Gemini/OpenAI/free routing key is intentionally rejected,
- * even when it exists in the legacy .env file.
+ * Clinical answering uses medical-only endpoints: only explicitly named
+ * medical/biomedical families are accepted here.
+ *
+ * Product decision, 12 Dec 2026: the four *study* surfaces (question and
+ * flashcard generation, wrong-answer explanations, the review planner and
+ * case-based exam items) run on general Gemini models instead, with
+ * medical-tuned prompts, grounded in the student's own material, each answer
+ * carrying the study-aid line, and a hard refusal for anything that reads as
+ * advice about a real patient. That lives in study-ai.ts. This file keeps the
+ * stricter rule for clinical answering, which has not changed.
  */
 export type MedicalAIProvider = {
   id: string;
