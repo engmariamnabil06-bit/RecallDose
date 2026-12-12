@@ -82,7 +82,7 @@ const Footer = () => {
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} RecallDose. All rights reserved.</span>
-          <span className="footer-credit">Built for learning in Egypt · <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link></span>
+          <span className="footer-credit">Learn Smarter. Understand Deeper. Remember Longer.</span>
           <a href="#top" className="footer-back-top">Back to top <ArrowUp size={15} strokeWidth={1.8} aria-hidden="true" /></a>
         </div>
       </div>

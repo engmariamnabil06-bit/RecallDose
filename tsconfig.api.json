@@ -2,7 +2,7 @@
   "extends": "./tsconfig.server.json",
   "compilerOptions": {
     "noEmit": false,
-    "outDir": "dist-server",
+    "outDir": "api/_server",
     "rootDir": "."
   }
 }

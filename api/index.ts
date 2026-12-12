@@ -1,11 +1,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import app from "../dist-server/server/app.js";
+import app from "./_server/server/app.js";
 
 /**
- * The Express API, mounted as one Vercel function. `npm run build:api`
- * compiles server/ to dist-server/ (JavaScript + the Prisma contract), and the
- * function calls that compiled app, so nothing TypeScript has to be resolved at
- * runtime.
+ * The Express API as one Vercel function. `npm run build:api` compiles server/
+ * into api/_server/, inside the function directory, so the compiled code is
+ * bundled with the function instead of being looked for at runtime.
  */
 export default function handler(req: VercelRequest, res: VercelResponse) {
   return app(req as never, res as never);
