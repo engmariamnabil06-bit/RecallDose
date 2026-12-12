@@ -13040,3 +13040,39 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
   .auth-stars-layer{animation:none}
 }
 .auth-container{position:relative;z-index:1}
+
+/* Phone fix: the greeting must never clip at the card edge. */
+.auth-welcome h1{
+  font-size:clamp(1.4rem, 6.2vw, 2.25rem);
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.auth-welcome h1 .auth-typed-title{
+  display:inline;
+  white-space:normal;
+}
+@media (max-width:430px){
+  .auth-welcome h1{font-size:clamp(1.3rem, 6.8vw, 1.75rem);line-height:1.2}
+}
+
+/* Stars: clearly a starfield on a phone, still behind the card. */
+.auth-stars-near{opacity:1;filter:drop-shadow(0 0 1px rgba(255,255,255,.65))}
+.auth-stars-far{opacity:.9}
+@media (max-width:430px){
+  .auth-stars-near{
+    background-size:180px 140px;
+    background-image:
+      radial-gradient(2.2px 2.2px at 20px 24px, #fff, transparent),
+      radial-gradient(1.9px 1.9px at 92px 68px, rgba(224,242,254,.95), transparent),
+      radial-gradient(1.7px 1.7px at 140px 30px, #fff, transparent),
+      radial-gradient(2px 2px at 60px 110px, rgba(191,219,254,.9), transparent),
+      radial-gradient(1.6px 1.6px at 165px 120px, rgba(255,255,255,.85), transparent);
+  }
+  .auth-stars-far{
+    background-size:130px 130px;
+    background-image:
+      radial-gradient(1.4px 1.4px at 30px 40px, rgba(255,255,255,.8), transparent),
+      radial-gradient(1.2px 1.2px at 100px 20px, rgba(191,219,254,.75), transparent),
+      radial-gradient(1.3px 1.3px at 70px 100px, rgba(255,255,255,.7), transparent);
+  }
+}
