@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, BrainCircuit, BookOpenCheck, Stethoscope, Sparkles } from "lucide-react";
 
+import InstallApp from "./InstallApp";
+
 const headline = "Hey, future doctor.";
 const encouragement = "You don't have to remember everything today. Just keep showing up, one recall at a time.";
 
@@ -38,6 +40,7 @@ const Hero = () => (
         <a href="/register" className="primary-button">Start your journey <ArrowRight size={18} /></a>
         <p>Already have an account? <a href="/login">Log in</a></p>
       </div>
+      <InstallApp />
       <div className="hero-trustline"><span className="trust-dot" /> Built for curious minds in medicine</div>
     </div>
 
