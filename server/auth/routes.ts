@@ -67,14 +67,11 @@ const resetRequestMessage =
 router.post("/register", async (req, res) => {
   try {
     const body = req.body ?? {};
-    // Signup now asks for one name; older clients may still send two.
-    const fullName = typeof body.name === "string" ? body.name.trim() : "";
-    const [firstFromName, ...restFromName] = fullName.split(/\s+/).filter(Boolean);
     const user = await registerUser({
       email: typeof body.email === "string" ? body.email : "",
       password: typeof body.password === "string" ? body.password : "",
-      firstName: typeof body.firstName === "string" && body.firstName ? body.firstName : (firstFromName ?? ""),
-      lastName: typeof body.lastName === "string" && body.lastName ? body.lastName : restFromName.join(" "),
+      firstName: typeof body.firstName === "string" ? body.firstName : "",
+      lastName: typeof body.lastName === "string" ? body.lastName : "",
       university: typeof body.university === "string" ? body.university : undefined,
       faculty: typeof body.faculty === "string" ? body.faculty : undefined,
       year: typeof body.year === "string" ? body.year : undefined,

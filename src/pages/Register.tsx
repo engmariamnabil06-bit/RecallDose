@@ -209,9 +209,13 @@ const Register = () => {
 
     const formData = new FormData(event.currentTarget);
 
-    const name = String(formData.get("name") || "").trim();
-    const [firstName, ...restOfName] = name.split(/\s+/);
-    const lastName = restOfName.join(" ");
+    const firstName = String(
+      formData.get("firstName") || ""
+    ).trim();
+
+    const lastName = String(
+      formData.get("lastName") || ""
+    ).trim();
 
     const email = String(
       formData.get("email") || ""
@@ -219,8 +223,14 @@ const Register = () => {
 
     const newErrors: Record<string, string> = {};
 
-    if (name.length < 2) {
-      newErrors.name = "Please enter your name.";
+    if (!firstName) {
+      newErrors.firstName =
+        "First name is required.";
+    }
+
+    if (!lastName) {
+      newErrors.lastName =
+        "Last name is required.";
     }
 
     if (!email) {
@@ -385,26 +395,58 @@ const Register = () => {
           >
 
             {/* Name */}
-            <div className="form-group">
-              <label htmlFor="name">Name</label>
+            <div className="form-row">
 
-              <div className="input-wrapper">
-                <span className="input-icon">
-                  <UserRound size={17} aria-hidden="true" />
-                </span>
+              <div className="form-group">
+                <label htmlFor="firstName">
+                  First name
+                </label>
 
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Mariam Nabil"
-                />
+                <div className="input-wrapper">
+                  <span className="input-icon">
+                    <UserRound size={17} aria-hidden="true" />
+                  </span>
+
+                  <input
+                    id="firstName"
+                    name="firstName"
+                    type="text"
+                    placeholder="Mariam"
+                  />
+                </div>
+
+                {errors.firstName && (
+                  <small className="form-error">
+                    {errors.firstName}
+                  </small>
+                )}
               </div>
 
-              {errors.name && (
-                <small className="form-error">{errors.name}</small>
-              )}
+              <div className="form-group">
+                <label htmlFor="lastName">
+                  Last name
+                </label>
+
+                <div className="input-wrapper">
+                  <span className="input-icon">
+                    <UserRound size={17} aria-hidden="true" />
+                  </span>
+
+                  <input
+                    id="lastName"
+                    name="lastName"
+                    type="text"
+                    placeholder="Nabil"
+                  />
+                </div>
+
+                {errors.lastName && (
+                  <small className="form-error">
+                    {errors.lastName}
+                  </small>
+                )}
+              </div>
+
             </div>
 
             {/* Email */}
