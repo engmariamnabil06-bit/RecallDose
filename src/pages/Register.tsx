@@ -411,7 +411,7 @@ const Register = () => {
                     id="firstName"
                     name="firstName"
                     type="text"
-                    placeholder="Mariam"
+                    placeholder="Your first name"
                   />
                 </div>
 
@@ -436,7 +436,7 @@ const Register = () => {
                     id="lastName"
                     name="lastName"
                     type="text"
-                    placeholder="Nabil"
+                    placeholder="Your last name"
                   />
                 </div>
 
