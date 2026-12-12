@@ -5,3 +5,7 @@
 .ai-source-required{margin:0 0 12px;padding:14px;border:1px solid #898ac455;border-radius:12px;background:#898ac411}.ai-source-required strong{display:block;color:#e4e5f5;font-size:12px}.ai-source-required p{margin:7px 0 11px;color:#aeb1c6;font-size:11px;line-height:1.7}.ai-source-required button{display:inline-flex;align-items:center;gap:8px;border:1px solid #a7aad566;border-radius:9px;padding:9px 12px;background:#25263d;color:#e7e8f6;font:600 11px 'DM Sans',sans-serif;cursor:pointer}.ai-source-required small{display:block;margin-top:8px;color:#888da3;font-size:10px;line-height:1.6}
 
 .ai-exam-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.ai-exam-settings label{display:grid;gap:6px;font-size:10px;color:#cbd0e7}.ai-exam-settings select{width:100%;min-width:0;min-height:38px;padding:8px;border-radius:8px;border:1px solid #ffffff1a;background:#0b0d16;color:#f5f5fa;font:inherit}@media(max-width:520px){.ai-exam-settings{grid-template-columns:1fr}}
+.ai-page .ai-exam-level-options button{background:#182239;color:#f3f6ff;border:1px solid #506285;font:inherit;font-size:.83rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.ai-page .ai-exam-level-options button.active{background:#263d70;border-color:#9ac6ff;color:#fff}
+.ai-page .ai-exam-level-options small{color:#d0d9eb;font-size:.72rem}
+.ai-page .ai-exam-level-options button:focus-visible{outline:2px solid #a8dcff;outline-offset:2px}

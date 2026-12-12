@@ -1,5 +1,5 @@
 import { CircleAlert, Eye, EyeOff, LockKeyhole, Mail, Stethoscope } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
@@ -9,21 +9,6 @@ const Login = () => {
   const passwordReset = Boolean((location.state as { passwordReset?: boolean } | null)?.passwordReset);
 
   const [showPassword, setShowPassword] = useState(false);
-  const [typedGreeting, setTypedGreeting] = useState("");
-
-  useEffect(() => {
-    const phrase = "Hey, future doctor.";
-    let position = 0;
-    let timeout = 0;
-    const typeNext = () => {
-      position = Math.min(position + 1, phrase.length);
-      setTypedGreeting(phrase.slice(0, position));
-      if (position < phrase.length) timeout = window.setTimeout(typeNext, 92);
-    };
-    timeout = window.setTimeout(typeNext, 250);
-    return () => window.clearTimeout(timeout);
-  }, []);
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -127,7 +112,7 @@ const Login = () => {
             </span>
 
             <h1 aria-label="Hey, future doctor." aria-live="off">
-              <span className="auth-typed-title">{typedGreeting}</span>
+              <span className="auth-typed-title">Hey, future doctor.</span>
               <span className="auth-greeting-icon"><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
             </h1>
 

@@ -1,3 +1,4 @@
+import { callGemini, looksLikePatientAdvice, studyAiEnabled, STUDY_DISCLAIMER } from "./study-ai.js";
 import { Router, type Request } from "express";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
@@ -140,7 +141,7 @@ async function generate(
 
 router.get("/status", (_req, res) => {
   const providers = getMedicalAIProviders();
-  res.json({ configured: providers.length > 0, strategy: "medical-model-only-automatic-failover", providerCount: providers.length, providers: providers.map(({ name, model }) => ({ name, model })), acceptedModelFamilies: ["MedGemma", "Med42", "BioMistral", "Meditron"], modes: supportedModes });
+  res.json({ configured: providers.length > 0, studyConfigured: studyAiEnabled(), strategy: "medical-model-only-automatic-failover", providerCount: providers.length, providers: providers.map(({ name, model }) => ({ name, model })), acceptedModelFamilies: ["MedGemma", "Med42", "BioMistral", "Meditron"], modes: supportedModes });
 });
 
 router.post("/chat", async (req, res) => {
@@ -162,12 +163,24 @@ router.post("/chat", async (req, res) => {
     : [];
   const rawDifficulty = req.body?.examDifficulty;
   const examDifficulty = rawDifficulty === "medium" || rawDifficulty === "hard" ? rawDifficulty : "university";
-  if (mode === "exam-coach" && examDifficulty === "university" && context.length < 80) return res.status(400).json({ message: "Upload a previous exam or lecture reference for university-style practice, or choose Medium / Hard for AI-generated questions without a file." });
+  if (mode === "exam-coach" || mode === "quiz") {
+    if (looksLikePatientAdvice(prompt) || looksLikePatientAdvice(context)) return res.status(422).json({ message: "This study tool cannot advise on a real patient. Ask your supervising clinician.", disclaimer: STUDY_DISCLAIMER });
+    if (context.length < 80) return res.status(400).json({ message: "Paste a section of your study notes so the questions can be grounded in your material (at least 80 characters)." });
+    if (!studyAiEnabled()) return res.status(503).json({ message: "Study AI is not available right now." });
+    try {
+      const result = await callGemini({ surface: mode === "exam-coach" ? "case-exam" : "question-generation", material: context,
+        instruction: `Write original ${mode === "exam-coach" ? `${examDifficulty}-level practice exam` : "quiz"} questions grounded only in the source, with an answer key and a short supporting source quote for each answer. Label vignettes fictional and use Markdown. If the source is too short to support the requested count, write fewer questions. Study request: ${prompt}`,
+        maxOutputTokens: 6000 });
+      return res.json({ answer: `${result.text}\n\n${result.disclaimer}`, mode, disclaimer: result.disclaimer });
+    } catch {
+      return res.status(502).json({ message: "The study model could not answer just now. Try again shortly." });
+    }
+  }
 
   try {
     const result = await generate(mode, prompt, context, examDifficulty, history);
     return res.json({
-      answer: result.answer, mode, examDifficulty: mode === "exam-coach" ? examDifficulty : undefined,
+      answer: result.answer, mode,
       disclaimer: "For learning only. Verify medical facts with trusted course references; not for patient care.",
     });
   } catch (error) {

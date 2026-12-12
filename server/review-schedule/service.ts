@@ -22,7 +22,7 @@ export async function buildReviewSchedule(userId: string) {
       Math.min(Math.max(mistake.reviewCount ?? 0, 0), REVIEW_INTERVAL_DAYS.length - 1)
     ];
     const createdAt = Temporal.Instant.from(
-      new Date(mistake.updatedAt as unknown as string).toISOString()
+      new Date(String(mistake.updatedAt)).toISOString()
     );
     const dueAt = createdAt.add({ hours: intervalDays * 24 });
     const dueInHours = Math.ceil(

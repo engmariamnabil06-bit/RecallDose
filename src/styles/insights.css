@@ -1,10 +1,10 @@
 .insight-page {
   min-height: 100vh;
   padding: 38px 24px 72px;
-  color: #18213d;
+  color: #edf2ff;
   background:
     radial-gradient(circle at 85% 0%, rgba(162, 170, 219, 0.2), transparent 34rem),
-    #f7f8fc;
+    #0b1425;
 }
 
 .insight-page-inner {
@@ -17,7 +17,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 34px;
-  color: #59617b;
+  color: #bfd3f6;
   text-decoration: none;
   font-size: 0.94rem;
 }
@@ -29,7 +29,7 @@
 
 .insight-page-heading h1 {
   margin: 10px 0 12px;
-  color: #18213d;
+  color: #edf2ff;
   font-size: clamp(2rem, 4vw, 3.25rem);
   line-height: 1.08;
   letter-spacing: -0.045em;
@@ -37,7 +37,7 @@
 
 .insight-page-heading p {
   max-width: 660px;
-  color: #68718c;
+  color: #b3c1db;
   line-height: 1.7;
 }
 
@@ -53,7 +53,7 @@
 .insight-weakspot {
   border: 1px solid rgba(137, 148, 190, 0.2);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.88);
+  background: #141f34;
   box-shadow: 0 14px 38px rgba(37, 48, 91, 0.045);
 }
 
@@ -66,18 +66,18 @@
 }
 
 .insight-stat span {
-  color: #6d7692;
+  color: #b4c1db;
   font-size: 0.83rem;
 }
 
 .insight-stat strong {
-  color: #303d78;
+  color: #a9caff;
   font-size: 2rem;
   line-height: 1;
 }
 
 .insight-stat small {
-  color: #8990a7;
+  color: #a8b7d0;
   font-size: 0.78rem;
 }
 
@@ -91,20 +91,20 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 20px;
-  color: #6873b5;
+  color: #a9c5fa;
 }
 
 .insight-panel-title h2,
 .insight-panel-title span {
   margin: 0;
-  color: #273252;
+  color: #edf2ff;
   font-size: 1.05rem;
   font-weight: 700;
 }
 
 .insight-panel-title small {
   margin-left: auto;
-  color: #8a91a7;
+  color: #b4c0d6;
   font-size: 0.78rem;
 }
 
@@ -124,13 +124,13 @@
 
 .insight-subject-top strong,
 .insight-weakspot-top strong {
-  color: #293553;
+  color: #edf2ff;
 }
 
 .insight-subject-top span,
 .insight-weakspot-top span,
 .insight-weakspot small {
-  color: #7a839d;
+  color: #aabbd7;
   font-size: 0.82rem;
 }
 
@@ -138,26 +138,26 @@
   height: 8px;
   overflow: hidden;
   border-radius: 99px;
-  background: #edf0f9;
+  background: #1b2944;
 }
 
 .insight-meter span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #a2aadb, #6877c0);
+  background: linear-gradient(90deg, #a2aadb, #9dbdff);
 }
 
 .insight-empty {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #7a839d;
+  color: #aabbd7;
   line-height: 1.6;
 }
 
 .insight-note {
-  color: #7c849b;
+  color: #b2c1db;
   font-size: 0.84rem;
   line-height: 1.6;
 }
@@ -180,8 +180,8 @@
   flex-shrink: 0;
   padding: 6px 9px;
   border-radius: 99px;
-  background: #fff2e0;
-  color: #8a5a28 !important;
+  background: #32291c;
+  color: #ffcf8a !important;
   font-size: 0.75rem !important;
 }
 
@@ -197,23 +197,23 @@
 
 .insight-mistake h2 {
   margin: 0 0 14px;
-  color: #273252;
+  color: #edf2ff;
   font-size: 1.12rem;
   line-height: 1.5;
 }
 
 .insight-mistake p {
-  color: #68718c;
+  color: #b3c1db;
   line-height: 1.65;
 }
 
 .insight-mistake p strong {
-  color: #303a5a;
+  color: #d2def6;
 }
 
 .insight-explanation {
   padding-top: 12px;
-  border-top: 1px solid #edf0f7;
+  border-top: 1px solid #1b2944;
 }
 
 .insight-two-column {
@@ -228,7 +228,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 0;
-  border-top: 1px solid #edf0f7;
+  border-top: 1px solid #1b2944;
 }
 
 .insight-compact-row > div {
@@ -238,26 +238,26 @@
 }
 
 .insight-compact-row strong {
-  color: #293553;
+  color: #edf2ff;
 }
 
 .insight-compact-row span {
-  color: #7a839d;
+  color: #aabbd7;
   font-size: 0.8rem;
 }
 
 .insight-compact-row b {
-  color: #4f5ea5;
+  color: #aac9ff;
 }
 
 .insight-dose h2 {
   margin: 10px 0;
-  color: #273252;
+  color: #edf2ff;
   font-size: 1.7rem;
 }
 
 .insight-dose > p {
-  color: #68718c;
+  color: #b3c1db;
   line-height: 1.7;
 }
 
@@ -274,8 +274,8 @@
   gap: 7px;
   padding: 8px 11px;
   border-radius: 99px;
-  background: #f2f4fb;
-  color: #5d6685;
+  background: #142039;
+  color: #bdc9df;
   font-size: 0.82rem;
 }
 
@@ -289,7 +289,7 @@
   padding: 0 18px;
   border: 0;
   border-radius: 12px;
-  background: #6877c0;
+  background: #9dbdff;
   color: white;
   font: inherit;
   font-weight: 650;
@@ -300,7 +300,7 @@
 
 .insight-page .feature-primary-button:hover {
   transform: translateY(-1px);
-  background: #5364b2;
+  background: #aac9ff;
 }
 
 .insight-page .feature-primary-button:disabled {
@@ -311,22 +311,22 @@
 
 .insight-state {
   padding: 20px;
-  border: 1px solid #e3e7f3;
+  border: 1px solid #2a3a55;
   border-radius: 16px;
   background: white;
-  color: #68718c;
+  color: #b3c1db;
 }
 
 .insight-state-error,
 .insight-error {
-  color: #9d4242 !important;
+  color: #ffaaaa !important;
 }
 
 .insight-success {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #31795a !important;
+  color: #8ee0b9 !important;
 }
 
 .insight-profile {
@@ -342,20 +342,20 @@
   height: 62px;
   place-items: center;
   border-radius: 18px;
-  background: #e8ebfa;
-  color: #5364b2;
+  background: #253754;
+  color: #aac9ff;
   font-weight: 800;
   font-size: 1.25rem;
 }
 
 .insight-profile h2 {
   margin: 0 0 6px;
-  color: #273252;
+  color: #edf2ff;
 }
 
 .insight-profile p {
   margin: 0;
-  color: #7a839d;
+  color: #aabbd7;
 }
 
 .insight-profile dl {
@@ -369,18 +369,18 @@
 .insight-profile dl > div {
   padding: 14px;
   border-radius: 12px;
-  background: #f6f7fc;
+  background: #101b30;
 }
 
 .insight-profile dt {
   margin-bottom: 6px;
-  color: #7a839d;
+  color: #aabbd7;
   font-size: 0.8rem;
 }
 
 .insight-profile dd {
   margin: 0;
-  color: #293553;
+  color: #edf2ff;
   font-weight: 650;
 }
 
@@ -477,6 +477,11 @@
   .insight-review-item:hover { transform: none; }
 }
 
-.exam-option-list{display:grid;gap:8px;margin:14px 0}.exam-option{width:100%;text-align:left;padding:12px 14px;border:1px solid var(--border-color,rgba(137,138,196,.28));border-radius:12px;background:rgba(255,255,255,.55);color:inherit;cursor:pointer;transition:border-color .18s ease,transform .18s ease,background .18s ease}.exam-option:hover:not(:disabled){border-color:#898AC4;transform:translateY(-1px)}.exam-option.selected{border-color:#898AC4;background:rgba(192,201,238,.38)}.exam-option:disabled{cursor:default;opacity:.85}.insight-weakspot .feature-primary-button{margin-top:10px}.feature-secondary-button{display:inline-flex;align-items:center;gap:8px;margin:12px;color:inherit;text-decoration:underline}
+.exam-option-list{display:grid;gap:8px;margin:14px 0}.exam-option{width:100%;text-align:left;padding:12px 14px;border:1px solid var(--border-color,rgba(137,138,196,.28));border-radius:12px;background:#15223a;color:inherit;cursor:pointer;transition:border-color .18s ease,transform .18s ease,background .18s ease}.exam-option:hover:not(:disabled){border-color:#898AC4;transform:translateY(-1px)}.exam-option.selected{border-color:#898AC4;background:#283e65}.exam-option:disabled{cursor:default;opacity:.85}.insight-weakspot .feature-primary-button{margin-top:10px}.feature-secondary-button{display:inline-flex;align-items:center;gap:8px;margin:12px;color:inherit;text-decoration:underline}
 
-.insight-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}.insight-profile-form label{display:grid;gap:7px;color:#52617b;font-size:13px;font-weight:700}.insight-profile-form input{width:100%;border:1px solid #dce3ef;border-radius:10px;padding:11px 12px;background:#fbfcff;color:#1c2946;font:inherit}.insight-profile-form input:focus{outline:2px solid #9ba8dc;outline-offset:1px}.insight-profile-actions{display:flex;gap:10px;flex-wrap:wrap}@media(max-width:600px){.insight-profile-form{grid-template-columns:1fr}}
+.insight-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}.insight-profile-form label{display:grid;gap:7px;color:#becce4;font-size:13px;font-weight:700}.insight-profile-form input{width:100%;border:1px solid #405371;border-radius:10px;padding:11px 12px;background:#0e1729;color:#edf2ff;font:inherit}.insight-profile-form input:focus{outline:2px solid #9ba8dc;outline-offset:1px}.insight-profile-actions{display:flex;gap:10px;flex-wrap:wrap}@media(max-width:600px){.insight-profile-form{grid-template-columns:1fr}}
+
+.insight-profile-actions .feature-secondary-button{margin:0;min-height:44px;padding:10px 15px;border-radius:11px;border:1px solid #536583;background:#192740;color:#edf2ff;text-decoration:none;font-weight:650;cursor:pointer}
+.insight-profile-actions .feature-secondary-button:hover:not(:disabled){background:#273953}
+.insight-profile-actions .feature-secondary-button:focus-visible{outline:2px solid #a8dcff;outline-offset:2px}
+.insight-profile p{overflow-wrap:anywhere}

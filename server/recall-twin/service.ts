@@ -10,7 +10,7 @@ function classifyKnowledge(accuracy: number, mistakeCount: number) {
 }
 
 function riskFor(progress: any, now: number) {
-  const lastActivity = progress.lastActivityAt ? new Date(progress.lastActivityAt as unknown as string).getTime() : 0;
+  const lastActivity = progress.lastActivityAt ? new Date(String(progress.lastActivityAt)).getTime() : 0;
   const daysSinceActivity = lastActivity > 0 ? Math.max(0, Math.floor((now - lastActivity) / 86_400_000)) : 365;
   const accuracyRisk = (100 - Number(progress.accuracy || 0)) * 0.55;
   const repetitionRisk = Math.min(Number(progress.wrongAnswers || 0) * 7, 25);

@@ -61,7 +61,7 @@ export async function detectWeakSpots(
 
     const mistakeCount = progress.wrongAnswers;
     const lastActivity = progress.lastActivityAt
-      ? new Date(progress.lastActivityAt as unknown as string).getTime()
+      ? new Date(String(progress.lastActivityAt)).getTime()
       : now.epochMilliseconds;
     const daysSinceActivity = Math.max(
       0,
