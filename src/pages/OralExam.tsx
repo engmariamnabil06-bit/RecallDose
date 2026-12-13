@@ -130,6 +130,18 @@ const COPY = {
   },
 } as const;
 
+/**
+ * Bidi isolation for anything that can be English or mixed inside the Arabic
+ * layout. Without this, an English question in an RTL page puts its question
+ * mark at the wrong end of the line, because the punctuation takes the
+ * paragraph's direction instead of the sentence's.
+ */
+function Isolated({ children, block = false }: { children: React.ReactNode; block?: boolean }) {
+  return block
+    ? <bdi dir="auto" className="oe-isolated-block">{children}</bdi>
+    : <bdi dir="auto">{children}</bdi>;
+}
+
 function recognitionCtor() {
   const w = window as unknown as {
     SpeechRecognition?: new () => SpeechRecognitionLike;
@@ -371,13 +383,15 @@ export default function OralExam() {
         {phase !== "setup" && phase !== "summary" && current && (
           <div className="oe-panel oe-exam">
             <div className="oe-progress">
-              <span>{copy.question} {index + 1} {copy.of} {questions.length}</span>
+              <span className="oe-counter">
+                <span>{copy.question}</span> <bdi>{index + 1}</bdi> <span>{copy.of}</span> <bdi>{questions.length}</bdi>
+              </span>
               <div className="oe-track"><span style={{ width: `${((index + (mark ? 1 : 0)) / questions.length) * 100}%` }} /></div>
             </div>
 
             <article className="oe-question">
-              <small>{[current.subject, current.topic].filter(Boolean).join(" · ")}</small>
-              <h2>{current.text}</h2>
+              <small><Isolated>{[current.subject, current.topic].filter(Boolean).join(" · ")}</Isolated></small>
+              <h2><Isolated block>{current.text}</Isolated></h2>
               <div className="oe-question-actions">
                 <button type="button" className={speaking ? "oe-ghost is-active" : "oe-ghost"} onClick={() => speak(current.text)}>
                   <Volume2 size={16} /> {copy.speak}
@@ -394,13 +408,14 @@ export default function OralExam() {
                   <span>{copy.answer}</span>
                   <textarea
                     rows={4}
+                    dir="auto"
                     value={transcript}
                     onChange={(event) => setTranscript(event.target.value)}
                     placeholder={copy.answerPlaceholder}
                     maxLength={4000}
                   />
                 </label>
-                {interim && <p className="oe-interim"><Ear size={14} /> {interim}</p>}
+                {interim && <p className="oe-interim" dir="auto"><Ear size={14} /> <Isolated>{interim}</Isolated></p>}
                 <button className="oe-primary" onClick={() => void submitAnswer()} disabled={busy}>
                   {busy ? copy.marking : <>{copy.submit} <ArrowRight size={16} /></>}
                 </button>
@@ -409,18 +424,18 @@ export default function OralExam() {
 
             {phase === "marked" && mark && (
               <article className={`oe-mark ${scoreClass(mark.score)}`}>
-                <div className="oe-score"><strong>{mark.score}</strong><small>/10</small></div>
+                <div className="oe-score"><bdi dir="ltr"><strong>{mark.score}</strong><small>/10</small></bdi></div>
                 <div className="oe-mark-body">
-                  <h3>{mark.headline}</h3>
-                  <p>{mark.feedback}</p>
+                  <h3><Isolated block>{mark.headline}</Isolated></h3>
+                  <p><Isolated block>{mark.feedback}</Isolated></p>
                   {mark.strengths.length > 0 && (
-                    <div className="oe-list"><h4>{copy.strengths}</h4><ul>{mark.strengths.map((item) => <li key={item}><Check size={14} /> {item}</li>)}</ul></div>
+                    <div className="oe-list"><h4>{copy.strengths}</h4><ul>{mark.strengths.map((item) => <li key={item}><Check size={14} /> <Isolated>{item}</Isolated></li>)}</ul></div>
                   )}
                   {mark.gaps.length > 0 && (
-                    <div className="oe-list"><h4>{copy.gaps}</h4><ul>{mark.gaps.map((item) => <li key={item}>{item}</li>)}</ul></div>
+                    <div className="oe-list"><h4>{copy.gaps}</h4><ul>{mark.gaps.map((item) => <li key={item}><Isolated>{item}</Isolated></li>)}</ul></div>
                   )}
                   {mark.followUp && (
-                    <div className="oe-followup"><h4>{copy.followUp}</h4><p>{mark.followUp}</p>
+                    <div className="oe-followup"><h4>{copy.followUp}</h4><p><Isolated block>{mark.followUp}</Isolated></p>
                       <button type="button" className="oe-ghost" onClick={() => speak(mark.followUp)}><Volume2 size={15} /> {copy.speak}</button>
                     </div>
                   )}
@@ -437,16 +452,16 @@ export default function OralExam() {
           <div className="oe-panel oe-summary">
             <span className="oe-eyebrow">{copy.summaryTitle}</span>
             <div className="oe-final">
-              <strong>{summary.total}</strong><small>/ {summary.outOf}</small>
+              <bdi dir="ltr"><strong>{summary.total}</strong><small>/ {summary.outOf}</small></bdi>
               <span className={`oe-band ${summary.percent >= 70 ? "is-good" : summary.percent >= 50 ? "is-partial" : "is-weak"}`}>{summary.percent}%</span>
             </div>
-            <p className="oe-bandline">{summary.bandLine}</p>
+            <p className="oe-bandline"><Isolated block>{summary.bandLine}</Isolated></p>
             <div className="oe-columns">
-              <div className="oe-list"><h4>{copy.strengths}</h4><ul>{summary.strengths.map((item) => <li key={item}><Check size={14} /> {item}</li>)}</ul></div>
-              <div className="oe-list"><h4>{copy.gaps}</h4><ul>{summary.gaps.map((item) => <li key={item}>{item}</li>)}</ul></div>
+              <div className="oe-list"><h4>{copy.strengths}</h4><ul>{summary.strengths.map((item) => <li key={item}><Check size={14} /> <Isolated>{item}</Isolated></li>)}</ul></div>
+              <div className="oe-list"><h4>{copy.gaps}</h4><ul>{summary.gaps.map((item) => <li key={item}><Isolated>{item}</Isolated></li>)}</ul></div>
             </div>
             <div className="oe-list"><h4>{language === "ar" ? "خطة المراجعة" : "What to do next"}</h4>
-              <ul>{summary.plan.map((item) => <li key={item}>{item}</li>)}</ul>
+              <ul>{summary.plan.map((item) => <li key={item}><Isolated>{item}</Isolated></li>)}</ul>
             </div>
             <button className="oe-primary" onClick={reset}><RotateCcw size={16} /> {copy.again}</button>
           </div>

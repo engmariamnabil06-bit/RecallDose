@@ -273,11 +273,13 @@ export function rubricGrade(input: {
   };
 }
 
-function verdictLine(verdict: Rubric["verdict"], score: number, language: Language): string {
+function verdictLine(verdict: Rubric["verdict"], _score: number, language: Language): string {
+  // The number is shown in its own block beside this line, so it is not
+  // repeated here: a digit/slash run inside an Arabic sentence reorders.
   const ar = language === "ar";
-  if (verdict === "correct") return ar ? `إجابة قوية، ${score}/10.` : `Strong answer, ${score}/10.`;
-  if (verdict === "partial") return ar ? `إجابة ناقصة، ${score}/10.` : `Partly there, ${score}/10.`;
-  return ar ? `الإجابة مش مظبوطة، ${score}/10.` : `That answer misses the point, ${score}/10.`;
+  if (verdict === "correct") return ar ? "إجابة قوية." : "Strong answer.";
+  if (verdict === "partial") return ar ? "إجابة ناقصة." : "Partly there.";
+  return ar ? "الإجابة مش مظبوطة." : "That answer misses the point.";
 }
 
 type ModelVerdict = {

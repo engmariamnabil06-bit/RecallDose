@@ -116,3 +116,17 @@
   .oe-mark { grid-template-columns: 48px 1fr; }
   .oe-score strong { font-size: 24px; }
 }
+
+/* Bidi: keep an English or mixed run inside the Arabic layout as one LTR unit,
+   so its punctuation stays attached to it instead of jumping to the far end. */
+.oe-isolated-block {
+  unicode-bidi: isolate;
+  display: inline-block;
+  max-width: 100%;
+  text-align: start;
+}
+.oe-counter { display: inline-flex; gap: 4px; align-items: baseline; }
+.oe-counter bdi { font-weight: 700; color: #cfc6ff; }
+.oe-interim { unicode-bidi: isolate; }
+.oe-score bdi { display: inline-flex; align-items: baseline; gap: 2px; direction: ltr; unicode-bidi: isolate; }
+.oe-final bdi { display: inline-flex; align-items: baseline; gap: 6px; direction: ltr; unicode-bidi: isolate; }
