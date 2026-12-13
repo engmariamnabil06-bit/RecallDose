@@ -3,7 +3,7 @@ import { Router, type Request } from "express";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type MedicalAIProvider } from "./providers.js";
-import { aiGate, refuse } from "../plans/entitlements.js";
+import { consumeAiUse, refuse } from "../plans/entitlements.js";
 
 const router = Router();
 const WINDOW_MS = 60_000;
@@ -161,7 +161,7 @@ router.post("/chat", async (req, res) => {
   const token = sessionToken(req);
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ message: "Please sign in to use Recalldose AI." });
-  if (refuse(res, await aiGate(user.id))) return;
+  if (refuse(res, await consumeAiUse(user.id))) return;
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
 
   const prompt = cleanText(req.body?.message, 4000);

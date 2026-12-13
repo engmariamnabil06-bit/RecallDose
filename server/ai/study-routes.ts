@@ -1,4 +1,4 @@
-import { aiGate, refuse } from "../plans/entitlements.js";
+import { consumeAiUse, refuse } from "../plans/entitlements.js";
 import { Router, type Request } from "express";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -90,7 +90,7 @@ router.get("/study/status", (_req, res) => {
 router.post("/study/questions", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
-  if (refuse(res, await aiGate(user.id))) return;
+  if (refuse(res, await consumeAiUse(user.id))) return;
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
   const material = String(req.body?.material ?? "").trim();
   const count = Math.min(10, Math.max(1, Number(req.body?.count ?? 5)));
@@ -107,7 +107,7 @@ router.post("/study/questions", async (req, res) => {
 router.post("/study/explain", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
-  if (refuse(res, await aiGate(user.id))) return;
+  if (refuse(res, await consumeAiUse(user.id))) return;
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
   const material = String(req.body?.material ?? "").trim();
   const stem = String(req.body?.stem ?? "").trim();
@@ -138,7 +138,7 @@ router.post("/study/explain", async (req, res) => {
 router.post("/study/mistake-explanation", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
-  if (refuse(res, await aiGate(user.id))) return;
+  if (refuse(res, await consumeAiUse(user.id))) return;
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
   const questionId = String(req.body?.questionId ?? "").trim();
   if (!questionId) return res.status(400).json({ message: "questionId is required." });
@@ -191,7 +191,7 @@ router.post("/study/mistake-explanation", async (req, res) => {
 router.post("/study/review-plan", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
-  if (refuse(res, await aiGate(user.id))) return;
+  if (refuse(res, await consumeAiUse(user.id))) return;
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
   const material = String(req.body?.material ?? "").trim();
   const candidates = Array.isArray(req.body?.candidates) ? req.body.candidates : [];
@@ -207,7 +207,7 @@ router.post("/study/review-plan", async (req, res) => {
 router.post("/study/case-question", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
-  if (refuse(res, await aiGate(user.id))) return;
+  if (refuse(res, await consumeAiUse(user.id))) return;
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
   const material = String(req.body?.material ?? "").trim();
   const topic = String(req.body?.topic ?? "").trim();

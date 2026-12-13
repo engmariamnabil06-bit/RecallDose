@@ -19,11 +19,12 @@
  * touching code, so the day she decides the real numbers this file is the only
  * place to edit.
  *
- * Known limit: there is no row anywhere that records an AI request, so a per-day
- * AI quota cannot be counted honestly yet. AI is therefore gated by plan, with
- * the existing per-minute limiter for bursts. A daily counter needs a small
- * table (an additive migration) and is the next step, not something to fake
- * with an in-memory counter that resets with every serverless instance.
+ * The Free plan gets a monthly AI allowance instead of a daily one: a student
+ * with exams burns a daily cap in half an hour, a monthly allowance lets them
+ * burst in exam week. It is counted in the database (AiUsage, one row per user
+ * per month) so the number survives a serverless instance being thrown away,
+ * and so two instances answering at once still share one count. The trial and
+ * the paid plans are not counted.
  */
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
@@ -33,6 +34,8 @@ export type PlanKey = "FREE_TRIAL" | "FREE" | "PLUS" | "PRO";
 export type Limits = {
   /** Whether the AI surfaces (tutor, study tools, oral exam) are open at all. */
   ai: boolean;
+  /** AI requests allowed per calendar month; null means no count at all. */
+  aiPerMonth: number | null;
   /** Uploads allowed per calendar day. */
   uploadsPerDay: number;
   /** Largest single upload, in bytes. */
@@ -50,24 +53,28 @@ const number = (name: string, fallback: number) => {
 export const PLAN_LIMITS: Record<PlanKey, Limits> = {
   FREE_TRIAL: {
     ai: true,
+    aiPerMonth: null,
     uploadsPerDay: number("PLAN_TRIAL_UPLOADS_PER_DAY", 20),
     maxFileBytes: number("PLAN_TRIAL_MAX_FILE_BYTES", 12 * MB),
     savedNotes: number("PLAN_TRIAL_SAVED_NOTES", 500),
   },
   FREE: {
-    ai: false,
+    ai: true,
+    aiPerMonth: number("PLAN_FREE_AI_PER_MONTH", 200),
     uploadsPerDay: number("PLAN_FREE_UPLOADS_PER_DAY", 5),
     maxFileBytes: number("PLAN_FREE_MAX_FILE_BYTES", 8 * MB),
     savedNotes: number("PLAN_FREE_SAVED_NOTES", 100),
   },
   PLUS: {
     ai: true,
+    aiPerMonth: null,
     uploadsPerDay: number("PLAN_PLUS_UPLOADS_PER_DAY", 40),
     maxFileBytes: number("PLAN_PLUS_MAX_FILE_BYTES", 12 * MB),
     savedNotes: number("PLAN_PLUS_SAVED_NOTES", 1000),
   },
   PRO: {
     ai: true,
+    aiPerMonth: null,
     uploadsPerDay: number("PLAN_PRO_UPLOADS_PER_DAY", 80),
     maxFileBytes: number("PLAN_PRO_MAX_FILE_BYTES", 12 * MB),
     savedNotes: number("PLAN_PRO_SAVED_NOTES", 3000),
@@ -135,6 +142,59 @@ export async function aiGate(userId: string): Promise<Gate> {
   const entitlements = await entitlementsFor(userId);
   if (entitlements.limits.ai) return { allowed: true };
   return { allowed: false, status: 402, message: AI_PLAN_MESSAGE, planRequired: true };
+}
+
+/** The message a Free student sees when the month's AI allowance is spent. */
+export const aiAllowanceMessage = (limit: number) =>
+  `You have used all ${limit} AI uses that come with Free this month. The allowance resets at the start of next month, and your notes, flashcards, question practice, mistakes and progress keep working.`;
+
+/** The calendar month the counter is kept in, as YYYY-MM. */
+const currentPeriod = () => Temporal.Now.plainDateISO().toString().slice(0, 7);
+
+/**
+ * Counts one AI request against the plan's monthly allowance.
+ *
+ * The count lives in the database so it is the same number on every instance:
+ * a serverless function that answers one request and disappears still leaves
+ * the increment behind. A Free student at the cap is refused and the stored
+ * count is left at the cap rather than climbing with every attempt.
+ */
+export async function consumeAiUse(userId: string): Promise<Gate> {
+  const { limits } = await entitlementsFor(userId);
+  if (!limits.ai) return { allowed: false, status: 402, message: AI_PLAN_MESSAGE, planRequired: true };
+
+  const cap = limits.aiPerMonth;
+  if (cap === null) return { allowed: true };
+
+  const period = currentPeriod();
+  const now = Temporal.Now.instant();
+  const row = await db.orm.public.AiUsage.where({ userId, period }).first();
+
+  if (!row) {
+    // First AI request this month. A second instance may win this insert; its
+    // unique key turns that into an error here, and the retry reads its count.
+    const created = await db.orm.public.AiUsage.create({ userId, period, requests: 1, updatedAt: now })
+      .catch(() => null);
+    if (created) return { allowed: true };
+    return bumpExistingUse(userId, period, cap, now);
+  }
+
+  const used = row.requests + 1;
+  if (used > cap) {
+    return { allowed: false, status: 429, message: aiAllowanceMessage(cap), planRequired: true };
+  }
+  await db.orm.public.AiUsage.where({ id: row.id }).update({ requests: used, updatedAt: now });
+  return { allowed: true };
+}
+
+/** The path taken when another instance created the row first. */
+async function bumpExistingUse(userId: string, period: string, cap: number, now: Temporal.Instant): Promise<Gate> {
+  const row = await db.orm.public.AiUsage.where({ userId, period }).first();
+  if (!row) return { allowed: true };
+  const used = row.requests + 1;
+  if (used > cap) return { allowed: false, status: 429, message: aiAllowanceMessage(cap), planRequired: true };
+  await db.orm.public.AiUsage.where({ id: row.id }).update({ requests: used, updatedAt: now });
+  return { allowed: true };
 }
 
 /** Uploads per day and the largest single file, both from the plan. */

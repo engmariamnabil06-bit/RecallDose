@@ -71,7 +71,7 @@ router.get("/me", async (req, res) => {
     return res.json({
       plan: entitlements.plan,
       status: trialActive ? "TRIALING" : activeSubscription.status,
-      limits: { ai: entitlements.limits.ai, uploadsPerDay: entitlements.limits.uploadsPerDay, maxFileBytes: entitlements.limits.maxFileBytes, savedNotes: entitlements.limits.savedNotes },
+      limits: { ai: entitlements.limits.ai, aiPerMonth: entitlements.limits.aiPerMonth, uploadsPerDay: entitlements.limits.uploadsPerDay, maxFileBytes: entitlements.limits.maxFileBytes, savedNotes: entitlements.limits.savedNotes },
       trialStartedAt: activeSubscription.trialStartedAt,
       trialEndsAt: activeSubscription.trialEndsAt,
       trialDaysRemaining: daysRemaining,

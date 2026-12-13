@@ -16,6 +16,7 @@ type Membership = {
   trialEndsAt: string;
   message: string;
   paymentEnabled: boolean;
+  limits?: { aiPerMonth: number | null };
 };
 
 type Plan = {
@@ -32,7 +33,7 @@ type Plan = {
   note: string;
 };
 
-const plans: Plan[] = [
+const planCards = (freeAiPerMonth: number | null): Plan[] => [
   {
     id: "free",
     name: "Free",
@@ -46,13 +47,13 @@ const plans: Plan[] = [
       "Notes, saved flashcards and question practice",
       "Mistake review and essential progress tracking",
       "Access to available learning resources and study tools",
+      `${freeAiPerMonth ?? 200} AI uses per month with the medical-only AI tutor`,
     ],
     future: [
-      "A starter allowance for the medical-only AI tutor",
       "Basic voice dictation and read-aloud through supported browsers",
       "Basic saved-material and study-history capacity",
     ],
-    note: "The Free workspace remains available after the 60-day trial. Final fair-use limits will be published before paid plans open.",
+    note: `The Free workspace stays available after the 60-day trial. Your ${freeAiPerMonth ?? 200} AI uses are per calendar month and reset at the start of the next one; when they run out, notes, flashcards, question practice, mistakes and progress keep working.`,
   },
   {
     id: "plus",
@@ -72,7 +73,7 @@ const plans: Plan[] = [
     future: [
       "Medical AI Tutor, Dr. Subject and Mistake Explainer",
       "Lecture simplification, mnemonics and AI flashcard creation",
-      "Higher medical-AI request and document-processing allowances",
+      "Unlimited medical AI requests while the plan is active",
       "Voice question input and response read-aloud where supported",
     ],
     note: "Designed for regular revision. Exact AI, file and storage allowances will be confirmed after real usage-cost testing.",
@@ -96,13 +97,16 @@ const plans: Plan[] = [
       "University-style exam coaching from your own reference papers",
       "Advanced Anatomy, Pharmacology and subject-specific medical modes",
       "MedGemma 2 multimodal workflows when validated and enabled",
-      "The highest planned medical-AI request allowance",
+      "Unlimited medical AI requests, including the AI Oral Exam",
     ],
-    note: "Built for heavier study use. No unlimited-use promise is made; capacity will be stated clearly before checkout launches.",
+    note: "Built for heavier study use. AI requests are unlimited while the plan is active; document storage and saved-study capacity have fair-use limits that will be stated clearly before checkout launches.",
   },
 ];
 
 export default function Plans() {
+  // The number comes from the same server value the gate enforces, so the page
+  // cannot promise an allowance the API refuses.
+
   const [membership, setMembership] = useState<Membership | null>(null);
   const [membershipLoading, setMembershipLoading] = useState(true);
 
@@ -124,6 +128,8 @@ export default function Plans() {
   }, []);
 
   const isTrial = membership?.status === "TRIALING" && membership.trialDaysRemaining > 0;
+  // The same server value the AI gate enforces, so the card and the API agree.
+  const plans = planCards(membership?.limits?.aiPerMonth ?? 200);
 
   return (
     <>
