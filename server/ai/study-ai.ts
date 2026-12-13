@@ -12,9 +12,12 @@ export type StudySurface =
   | "question-generation"
   | "wrong-answer-explanation"
   | "review-planner"
-  | "case-exam";
+  | "case-exam"
+  | "oral-exam";
 
-const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+// Overridable so a deployment can point at a proxy, and so the model path can
+// be exercised against a stub in tests.
+const API_BASE = process.env.GEMINI_API_BASE?.trim().replace(/\/+$/, "") || "https://generativelanguage.googleapis.com/v1beta/models";
 
 export const STUDY_DISCLAIMER =
   "Study aid only, generated from your own material. It is not medical advice and must not be used for decisions about a real patient.";
@@ -25,6 +28,7 @@ export const STUDY_MODELS: Record<StudySurface, string> = {
   "wrong-answer-explanation": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
   "review-planner": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
   "case-exam": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
+  "oral-exam": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
 };
 
 const SHARED_RULES = `You are a medical study assistant inside RecallDose, used by medical students revising their own lecture notes.

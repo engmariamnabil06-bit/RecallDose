@@ -36,6 +36,7 @@ import CurriculumExplorer from "./pages/CurriculumExplorer";
 import StudyTools from "./pages/StudyTools";
 import UploadAndOCR from "./pages/UploadAndOCR";
 import AdvancedTutor from "./pages/AdvancedTutor";
+import OralExam from "./pages/OralExam";
 import QuestionResources from "./pages/QuestionResources";
 import AdminQuestionBank from "./pages/AdminQuestionBank";
 import AdminExamBuilder from "./pages/AdminExamBuilder";
@@ -111,6 +112,7 @@ function App() {
         <Route path="/study-tools" element={<ProtectedRoute><StudyTools /></ProtectedRoute>} />
         <Route path="/upload-ocr" element={<ProtectedRoute><UploadAndOCR /></ProtectedRoute>} />
         <Route path="/advanced-tutor" element={<ProtectedRoute><AdvancedTutor /></ProtectedRoute>} />
+        <Route path="/oral-exam" element={<ProtectedRoute><OralExam /></ProtectedRoute>} />
         <Route path="/question-resources" element={<ProtectedRoute><QuestionResources /></ProtectedRoute>} />
         <Route path="/admin/questions" element={<ProtectedRoute><AdminQuestionBank /></ProtectedRoute>} />
         <Route path="/admin/exams" element={<ProtectedRoute><AdminExamBuilder /></ProtectedRoute>} />

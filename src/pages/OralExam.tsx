@@ -1,0 +1,465 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Check, Ear, GraduationCap, Mic, MicOff, RotateCcw, Volume2 } from "lucide-react";
+import { apiUrl } from "../lib/api";
+import "./oral-exam.css";
+
+type Language = "ar" | "en";
+type Phase = "setup" | "asking" | "marked" | "summary";
+
+type Question = {
+  id: string;
+  text: string;
+  subject?: string | null;
+  topic?: string | null;
+  difficulty?: string | null;
+  options: { id: string; text: string }[];
+};
+
+type Mark = {
+  score: number;
+  verdict: "correct" | "partial" | "incorrect";
+  headline: string;
+  feedback: string;
+  strengths: string[];
+  gaps: string[];
+  followUp: string;
+  correctAnswer: string;
+  explanation: string;
+  engine: "model" | "rubric";
+};
+
+type Summary = {
+  total: number;
+  outOf: number;
+  percent: number;
+  band: string;
+  headline: string;
+  bandLine: string;
+  strengths: string[];
+  gaps: string[];
+  plan: string[];
+  answered: number;
+};
+
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  maxAlternatives: number;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript?: string }>> }) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+const COPY = {
+  en: {
+    eyebrow: "ORAL EXAM",
+    title: "Sit a viva, out loud.",
+    intro: "The examiner asks one question, you answer with your voice, and it marks your answer before the next question.",
+    subject: "Subject",
+    allSubjects: "All subjects",
+    language: "Exam language",
+    questions: "Questions",
+    start: "Start the viva",
+    starting: "Preparing…",
+    question: "Question",
+    of: "of",
+    speak: "Ask it out loud",
+    listening: "Listening… tap to stop",
+    answerByVoice: "Answer by voice",
+    answer: "Your answer",
+    answerPlaceholder: "Speak, or type your answer here if the microphone is not available.",
+    submit: "Submit answer",
+    marking: "Marking…",
+    next: "Next question",
+    finish: "See my mark",
+    followUp: "Follow-up",
+    strengths: "What was strong",
+    gaps: "What to fix",
+    correct: "Answer key",
+    summaryTitle: "Your viva result",
+    again: "Sit another viva",
+    engineModel: "Marked by the study model",
+    engineRubric: "Marked by the built-in answer-key grader",
+    noQuestions: "No active questions for that subject yet.",
+    micUnsupported: "This browser has no speech recognition, so type your answer instead.",
+    micBlocked: "Microphone permission was blocked. Type your answer instead.",
+    noArabicVoice: "This device has no Arabic voice. Questions will be read with the English voice.",
+    emptyAnswer: "Say or type an answer first.",
+    error: "Something went wrong. Try again.",
+  },
+  ar: {
+    eyebrow: "امتحان شفوي",
+    title: "امتحن نفسك بصوتك.",
+    intro: "الدكتور بيسأل سؤال واحد، إنتي بتجاوبي بصوتك، وهو بيصحح قبل السؤال اللي بعده.",
+    subject: "المادة",
+    allSubjects: "كل المواد",
+    language: "لغة الامتحان",
+    questions: "عدد الأسئلة",
+    start: "ابدئي الامتحان",
+    starting: "بنجهّز…",
+    question: "سؤال",
+    of: "من",
+    speak: "اسمعي السؤال",
+    listening: "بسمعك… دوسي توقفي",
+    answerByVoice: "جاوبي بصوتك",
+    answer: "إجابتك",
+    answerPlaceholder: "اتكلمي، أو اكتبي إجابتك هنا لو المايك مش متاح.",
+    submit: "سلّمي الإجابة",
+    marking: "بصحح…",
+    next: "السؤال اللي بعده",
+    finish: "شوفي درجتك",
+    followUp: "سؤال متابعة",
+    strengths: "اللي كان كويس",
+    gaps: "اللي محتاج تصليح",
+    correct: "الإجابة الصح",
+    summaryTitle: "نتيجة الامتحان الشفوي",
+    again: "امتحان تاني",
+    engineModel: "التصحيح بموديل المذاكرة",
+    engineRubric: "التصحيح بمصحح بنك الأسئلة",
+    noQuestions: "مفيش أسئلة في المادة دي.",
+    micUnsupported: "المتصفح ده مش بيدعم تحويل الكلام، اكتبي إجابتك.",
+    micBlocked: "المايك مرفوض. اكتبي إجابتك.",
+    noArabicVoice: "مفيش صوت عربي على الجهاز ده، فالسؤال هيتقرا بالإنجليزي.",
+    emptyAnswer: "اتكلمي أو اكتبي إجابة الأول.",
+    error: "حصلت مشكلة. جرّبي تاني.",
+  },
+} as const;
+
+function recognitionCtor() {
+  const w = window as unknown as {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
+export default function OralExam() {
+  const [language, setLanguage] = useState<Language>("en");
+  const copy = COPY[language];
+  const [phase, setPhase] = useState<Phase>("setup");
+  const [subjects, setSubjects] = useState<{ subject: string; count: number }[]>([]);
+  const [subject, setSubject] = useState("");
+  const [count, setCount] = useState(3);
+  const [engine, setEngine] = useState<"model" | "rubric">("rubric");
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [index, setIndex] = useState(0);
+  const [transcript, setTranscript] = useState("");
+  const [interim, setInterim] = useState("");
+  const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [mark, setMark] = useState<Mark | null>(null);
+  const [marks, setMarks] = useState<{ questionId: string; topic: string; score: number; verdict: string }[]>([]);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+
+  const current = questions[index];
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const response = await fetch(apiUrl("/api/ai/oral-exam/subjects"), { credentials: "include" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        setSubjects(Array.isArray(payload.subjects) ? payload.subjects : []);
+        if (payload.engine === "model" || payload.engine === "rubric") setEngine(payload.engine);
+      } catch {
+        /* the setup screen still works with the all-subjects option */
+      }
+    })();
+  }, []);
+
+  useEffect(() => () => {
+    recognitionRef.current?.abort();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
+
+  const speak = useCallback((text: string) => {
+    if (!("speechSynthesis" in window) || !text.trim()) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = language === "ar" ? "ar-EG" : "en-US";
+    utterance.rate = 0.95;
+    if (language === "ar") {
+      const hasArabic = window.speechSynthesis.getVoices().some((voice) => voice.lang.toLowerCase().startsWith("ar"));
+      if (!hasArabic) {
+        utterance.lang = "en-US";
+        setNotice(COPY.ar.noArabicVoice);
+      }
+    }
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }, [language]);
+
+  function toggleListening() {
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    const Recognition = recognitionCtor();
+    if (!Recognition) {
+      setNotice(copy.micUnsupported);
+      return;
+    }
+    try {
+      const recognition = new Recognition();
+      recognition.lang = language === "ar" ? "ar-EG" : "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (event) => {
+        let finalText = "";
+        let pending = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          const result = event.results[i];
+          const said = result?.[0]?.transcript ?? "";
+          if (i === event.results.length - 1 && pending === "" && said) pending = said;
+          finalText += said;
+        }
+        setInterim(pending);
+        if (finalText.trim()) setTranscript((currentText) => (currentText ? `${currentText} ${finalText}` : finalText).trim());
+      };
+      recognition.onerror = (event) => {
+        setListening(false);
+        setNotice(event.error === "not-allowed" ? copy.micBlocked : copy.micUnsupported);
+      };
+      recognition.onend = () => { setListening(false); setInterim(""); };
+      recognitionRef.current = recognition;
+      setNotice("");
+      setListening(true);
+      recognition.start();
+    } catch {
+      setListening(false);
+      setNotice(copy.micBlocked);
+    }
+  }
+
+  async function start() {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(apiUrl("/api/ai/oral-exam/start"), {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subject: subject || undefined, count, language }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || copy.noQuestions);
+      if (!Array.isArray(payload.questions) || payload.questions.length === 0) throw new Error(copy.noQuestions);
+      setQuestions(payload.questions);
+      if (payload.engine) setEngine(payload.engine);
+      setIndex(0); setMarks([]); setMark(null); setSummary(null);
+      setTranscript(""); setPhase("asking");
+      window.setTimeout(() => speak(payload.questions[0].text), 350);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : copy.error);
+    } finally { setBusy(false); }
+  }
+
+  async function submitAnswer() {
+    if (!current) return;
+    if (!transcript.trim()) { setError(copy.emptyAnswer); return; }
+    recognitionRef.current?.stop();
+    setBusy(true); setError("");
+    try {
+      const response = await fetch(apiUrl("/api/ai/oral-exam/answer"), {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: current.id, transcript, language }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || copy.error);
+      const nextMark = payload as Mark;
+      setMark(nextMark);
+      setMarks((old) => [...old, { questionId: current.id, topic: current.topic || "", score: nextMark.score, verdict: nextMark.verdict }]);
+      setPhase("marked");
+      if (nextMark.followUp) window.setTimeout(() => speak(nextMark.followUp), 300);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : copy.error);
+    } finally { setBusy(false); }
+  }
+
+  async function advance() {
+    const nextIndex = index + 1;
+    setMark(null); setTranscript(""); setInterim(""); setNotice(""); setError("");
+    if (nextIndex < questions.length) {
+      setIndex(nextIndex);
+      setPhase("asking");
+      window.setTimeout(() => speak(questions[nextIndex].text), 300);
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch(apiUrl("/api/ai/oral-exam/finish"), {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ results: marks, language }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || copy.error);
+      setSummary(payload as Summary);
+      setPhase("summary");
+      window.speechSynthesis?.cancel();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : copy.error);
+    } finally { setBusy(false); }
+  }
+
+  function reset() {
+    window.speechSynthesis?.cancel();
+    setPhase("setup"); setQuestions([]); setMarks([]); setMark(null); setSummary(null);
+    setTranscript(""); setInterim(""); setNotice(""); setError(""); setIndex(0);
+  }
+
+  const scoreClass = (score: number) => (score >= 7 ? "is-good" : score >= 4 ? "is-partial" : "is-weak");
+
+  return (
+    <main className="oe-page" dir={language === "ar" ? "rtl" : "ltr"} lang={language}>
+      <header className="oe-top">
+        <Link to="/dashboard"><ArrowLeft size={16} /> {language === "ar" ? "الرئيسية" : "Dashboard"}</Link>
+        <span className="oe-brand"><b>R</b> RECALLDOSE</span>
+      </header>
+
+      <section className="oe-shell">
+        <div className="oe-heading">
+          <span className="oe-eyebrow"><GraduationCap size={15} /> {copy.eyebrow}</span>
+          <h1>{copy.title}</h1>
+          <p>{copy.intro}</p>
+          <span className={`oe-engine ${engine === "model" ? "is-model" : ""}`}>
+            {engine === "model" ? copy.engineModel : copy.engineRubric}
+          </span>
+        </div>
+
+        {phase === "setup" && (
+          <div className="oe-panel">
+            <label className="oe-field">
+              <span>{copy.subject}</span>
+              <select value={subject} onChange={(event) => setSubject(event.target.value)}>
+                <option value="">{copy.allSubjects}</option>
+                {subjects.map((item) => (
+                  <option key={item.subject} value={item.subject}>{item.subject} ({item.count})</option>
+                ))}
+              </select>
+            </label>
+            <div className="oe-row">
+              <label className="oe-field">
+                <span>{copy.language}</span>
+                <select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
+                  <option value="en">English</option>
+                  <option value="ar">العربية المصرية</option>
+                </select>
+              </label>
+              <label className="oe-field">
+                <span>{copy.questions}</span>
+                <select value={count} onChange={(event) => setCount(Number(event.target.value))}>
+                  {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </label>
+            </div>
+            <button className="oe-primary" onClick={() => void start()} disabled={busy}>
+              {busy ? copy.starting : <>{copy.start} <ArrowRight size={16} /></>}
+            </button>
+          </div>
+        )}
+
+        {phase !== "setup" && phase !== "summary" && current && (
+          <div className="oe-panel oe-exam">
+            <div className="oe-progress">
+              <span>{copy.question} {index + 1} {copy.of} {questions.length}</span>
+              <div className="oe-track"><span style={{ width: `${((index + (mark ? 1 : 0)) / questions.length) * 100}%` }} /></div>
+            </div>
+
+            <article className="oe-question">
+              <small>{[current.subject, current.topic].filter(Boolean).join(" · ")}</small>
+              <h2>{current.text}</h2>
+              <div className="oe-question-actions">
+                <button type="button" className={speaking ? "oe-ghost is-active" : "oe-ghost"} onClick={() => speak(current.text)}>
+                  <Volume2 size={16} /> {copy.speak}
+                </button>
+                <button type="button" className={listening ? "oe-ghost is-recording" : "oe-ghost"} onClick={toggleListening} disabled={phase === "marked"}>
+                  {listening ? <MicOff size={16} /> : <Mic size={16} />} {listening ? copy.listening : copy.answerByVoice}
+                </button>
+              </div>
+            </article>
+
+            {phase === "asking" && (
+              <div className="oe-answer">
+                <label className="oe-field">
+                  <span>{copy.answer}</span>
+                  <textarea
+                    rows={4}
+                    value={transcript}
+                    onChange={(event) => setTranscript(event.target.value)}
+                    placeholder={copy.answerPlaceholder}
+                    maxLength={4000}
+                  />
+                </label>
+                {interim && <p className="oe-interim"><Ear size={14} /> {interim}</p>}
+                <button className="oe-primary" onClick={() => void submitAnswer()} disabled={busy}>
+                  {busy ? copy.marking : <>{copy.submit} <ArrowRight size={16} /></>}
+                </button>
+              </div>
+            )}
+
+            {phase === "marked" && mark && (
+              <article className={`oe-mark ${scoreClass(mark.score)}`}>
+                <div className="oe-score"><strong>{mark.score}</strong><small>/10</small></div>
+                <div className="oe-mark-body">
+                  <h3>{mark.headline}</h3>
+                  <p>{mark.feedback}</p>
+                  {mark.strengths.length > 0 && (
+                    <div className="oe-list"><h4>{copy.strengths}</h4><ul>{mark.strengths.map((item) => <li key={item}><Check size={14} /> {item}</li>)}</ul></div>
+                  )}
+                  {mark.gaps.length > 0 && (
+                    <div className="oe-list"><h4>{copy.gaps}</h4><ul>{mark.gaps.map((item) => <li key={item}>{item}</li>)}</ul></div>
+                  )}
+                  {mark.followUp && (
+                    <div className="oe-followup"><h4>{copy.followUp}</h4><p>{mark.followUp}</p>
+                      <button type="button" className="oe-ghost" onClick={() => speak(mark.followUp)}><Volume2 size={15} /> {copy.speak}</button>
+                    </div>
+                  )}
+                  <button className="oe-primary" onClick={() => void advance()} disabled={busy}>
+                    {index + 1 < questions.length ? <>{copy.next} <ArrowRight size={16} /></> : <>{copy.finish} <ArrowRight size={16} /></>}
+                  </button>
+                </div>
+              </article>
+            )}
+          </div>
+        )}
+
+        {phase === "summary" && summary && (
+          <div className="oe-panel oe-summary">
+            <span className="oe-eyebrow">{copy.summaryTitle}</span>
+            <div className="oe-final">
+              <strong>{summary.total}</strong><small>/ {summary.outOf}</small>
+              <span className={`oe-band ${summary.percent >= 70 ? "is-good" : summary.percent >= 50 ? "is-partial" : "is-weak"}`}>{summary.percent}%</span>
+            </div>
+            <p className="oe-bandline">{summary.bandLine}</p>
+            <div className="oe-columns">
+              <div className="oe-list"><h4>{copy.strengths}</h4><ul>{summary.strengths.map((item) => <li key={item}><Check size={14} /> {item}</li>)}</ul></div>
+              <div className="oe-list"><h4>{copy.gaps}</h4><ul>{summary.gaps.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            </div>
+            <div className="oe-list"><h4>{language === "ar" ? "خطة المراجعة" : "What to do next"}</h4>
+              <ul>{summary.plan.map((item) => <li key={item}>{item}</li>)}</ul>
+            </div>
+            <button className="oe-primary" onClick={reset}><RotateCcw size={16} /> {copy.again}</button>
+          </div>
+        )}
+
+        {notice && <p className="oe-notice" role="status">{notice}</p>}
+        {error && <p className="oe-error" role="alert">{error}</p>}
+        <p className="oe-disclaimer">
+          {language === "ar"
+            ? "امتحان تدريبي بس، مش امتحان رسمي ولا نصيحة طبية. راجعي الحقائق من مصادر المادة."
+            : "Practice only, not an official examination and not medical advice. Verify facts against your course material."}
+        </p>
+      </section>
+    </main>
+  );
+}
