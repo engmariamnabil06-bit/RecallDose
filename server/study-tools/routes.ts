@@ -7,8 +7,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pdfParse from "pdf-parse";
 import { createWorker } from "tesseract.js";
+import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
+import { blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
 
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -344,10 +346,47 @@ router.get("/uploads", async (req, res) => {
     const accesses = await db.orm.public.FileAccess.where({ userId: user.id }).all();
     const records = await Promise.all(accesses.map(async (access: any) => {
       const file = await db.orm.public.File.where({ id: access.fileId }).first();
-      return file ? { id: file.id, originalName: file.originalName, mimeType: file.mimeType, sizeBytes: String(file.sizeBytes), status: file.status, uploadedAt: file.uploadedAt, processingError: file.processingError } : null;
+      if (!file) return null;
+      // Whether the original bytes are still there, so the page offers a
+      // download only for files that can actually be downloaded.
+      const hasOriginal = await originalExists(originalPathname(user.id, file.id, file.extension || ""));
+      return { id: file.id, originalName: file.originalName, mimeType: file.mimeType, sizeBytes: String(file.sizeBytes), status: file.status, uploadedAt: file.uploadedAt, processingError: file.processingError, hasOriginal };
     }));
     return res.json({ uploads: records.filter(Boolean) });
   } catch (error) { console.error("list uploads", error); return res.status(500).json({ message: "Could not list uploads. Check database configuration." }); }
+});
+
+/**
+ * The original lecture file back, to the student who uploaded it.
+ *
+ * Access is a FileAccess row, not a guessable id: an id alone gets nothing.
+ * The bytes come from the private store, never from a public URL.
+ */
+router.get("/uploads/:id/file", async (req, res) => {
+  const user = await userFor(req); if (!user) return res.status(401).json({ message: "Please sign in." });
+  const id = String(req.params.id || "");
+  if (!safeId(id)) return res.status(400).json({ message: "Invalid file reference." });
+  try {
+    const access = await db.orm.public.FileAccess.where({ fileId: id, userId: user.id }).first();
+    if (!access) return res.status(404).json({ message: "Uploaded file not found." });
+    const record = await db.orm.public.File.where({ id }).first();
+    if (!record) return res.status(404).json({ message: "Uploaded file not found." });
+    if (!blobConfigured()) {
+      return res.status(503).json({ message: "The original file was not kept for this upload. The extracted text is still available." });
+    }
+    const stored = await readOriginal(originalPathname(user.id, record.id, record.extension || ""));
+    if (!stored) {
+      return res.status(404).json({ message: "The original file is no longer in storage. The extracted text is still available." });
+    }
+    res.setHeader("Content-Type", record.mimeType || "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(record.originalName || "lecture")}`);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    Readable.fromWeb(stored.stream as never).pipe(res);
+  } catch (error) {
+    console.error("download original lecture file", error instanceof Error ? error.message : "unknown error");
+    if (!res.headersSent) return res.status(500).json({ message: "Could not read the original file right now." });
+    res.end();
+  }
 });
 router.get("/uploads/:id/text", async (req, res) => {
   const user = await userFor(req); if (!user) return res.status(401).json({ message: "Please sign in." });
@@ -422,7 +461,11 @@ router.post("/upload", async (req, res) => {
       }
 
       const now = Temporal.Now.instant();
+      // The id is made here rather than by the database, because the object
+      // store pathname is built from it and the row is written first.
+      const fileId = crypto.randomUUID();
       const record = await db.orm.public.File.create({
+        id: fileId,
         originalName: path.basename(file.originalname).slice(0, 255),
         storageKey: noteId ?? `upload-${crypto.randomUUID()}`,
         mimeType: file.mimetype || "application/octet-stream",
@@ -439,6 +482,17 @@ router.post("/upload", async (req, res) => {
 
       await db.orm.public.FileAccess.create({ fileId: record.id, userId: user.id });
 
+      // The original bytes, so the student can get their own file back rather
+      // than only the text that was pulled out of it.
+      const originalKept = await keepOriginal(
+        originalPathname(user.id, record.id, ext),
+        file.buffer,
+        file.mimetype || "application/octet-stream",
+      );
+      const originalNote = originalKept
+        ? "The original file is saved and can be downloaded again from this page."
+        : "The original file could not be saved in this deployment, so only the extracted text was kept. Keep your own copy if you need the file itself.";
+
       return res.status(201).json({
         upload: {
           id: record.id,
@@ -448,6 +502,8 @@ router.post("/upload", async (req, res) => {
           extractedText: text,
           extractionMethod: extracted.method,
           hasText: Boolean(text),
+          originalKept,
+          originalNote,
           note: text
             ? "Extracted text is for study support; verify it against the original lecture."
             : "No selectable text was found. For scanned PDFs, upload clear page images for OCR or use a text-based PDF.",
