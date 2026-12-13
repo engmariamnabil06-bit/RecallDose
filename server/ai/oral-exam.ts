@@ -133,6 +133,17 @@ function sameStem(a: string, b: string): boolean {
   return sa === sb || (sa.length >= 5 && sb.length >= 5 && (sa.startsWith(sb.slice(0, 5)) || sb.startsWith(sa.slice(0, 5))));
 }
 
+/**
+ * A term written with its translation in brackets is one concept, not two, so
+ * only the tokens of the answer's own script are required. This also keeps the
+ * English answer key usable when the student answers in Arabic.
+ */
+function sameScriptOnly(list: string[]): string[] {
+  const hasArabic = list.some((token) => /[\u0600-\u06FF]/.test(token));
+  const filtered = list.filter((token) => (hasArabic ? !/^[a-z]+$/i.test(token) : !/[\u0600-\u06FF]/.test(token)));
+  return filtered.length ? filtered : list;
+}
+
 function coverage(keys: string[], spoken: string[]): { hit: number; matched: string[] } {
   const matched: string[] = [];
   let hit = 0;
@@ -205,14 +216,29 @@ export function rubricGrade(input: {
   const explanationTokens = Array.from(new Set(tokens(input.explanation)));
 
   const diagnostic = correctTokens.filter((token) => !distractorTokens.has(token));
-  const answerKeyTokens = diagnostic.length ? diagnostic : correctTokens;
-  const reasonTokens = explanationTokens
-    .filter((token) => !distractorTokens.has(token) && !answerKeyTokens.includes(token))
-    .slice(0, 20);
+  const answerKeyTokens = sameScriptOnly(diagnostic.length ? diagnostic : correctTokens);
+  const reasonTokens = sameScriptOnly(
+    explanationTokens.filter((token) => !distractorTokens.has(token) && !answerKeyTokens.includes(token)),
+  ).slice(0, 20);
 
   const answerKeyMatch = coverage(answerKeyTokens, spoken);
   const answerKey = answerKeyTokens.length ? answerKeyMatch.hit / answerKeyTokens.length : 0;
-  const reason = reasonTokens.length ? coverage(reasonTokens, spoken).hit / reasonTokens.length : 0;
+  const explanationOverlap = reasonTokens.length ? coverage(reasonTokens, spoken).hit / reasonTokens.length : 0;
+
+  /**
+   * The question bank and its explanations are English. A student answering in
+   * Arabic cannot overlap English explanation words, but they can still give a
+   * mechanism. So the reason signal is the better of two measures: how much of
+   * the written explanation the answer overlaps, and whether the answer states
+   * a mechanism (a blocking/reducing/raising verb) plus at least two content
+   * words beyond the answer key itself. Naming the answer alone does not count.
+   */
+  const mechanismCue = /(بيمنع|بتمنع|بيثبط|بتثبط|بيقلل|بتقلل|بيزود|بتزود|بيفتح|بيقفل|بيعطل|بيحفز|بينشط|بيمتص|بيفرز|بينقل|بيوقف|بسبب|بيؤدي|blocks|inhibits|reduces|increases|decreases|prevents|activates|stimulates|binds|because|leads to|results in)/i;
+  const beyondKey = spoken.filter((word) => !answerKeyTokens.some((key) => sameStem(word, key)));
+  // A mechanism only counts toward the right answer: describing how a wrong
+  // drug works is not a reason for the right one.
+  const mechanism = answerKey > 0 && mechanismCue.test(input.transcript) && beyondKey.length >= 2 ? 0.6 : 0;
+  const reason = Math.max(explanationOverlap, mechanism);
 
   const distractorHits = input.distractors.map((option) => {
     const distinctive = Array.from(new Set(tokens(option))).filter((token) => !correctTokens.includes(token));
@@ -221,7 +247,7 @@ export function rubricGrade(input: {
   });
   const distractor = Math.max(0, ...distractorHits);
 
-  const connectives = /(because|since|therefore|so that|due to|which means|as a result|لأن|لان|علشان|بسبب|وبالتالي)/i;
+  const connectives = /(because|since|therefore|so that|due to|which means|as a result|لأن|لان|علشان|بسبب|وبالتالي|عن طريق|(?:^|\s)ف[\u0600-\u06FF]{2,})/i;
   const structure =
     (spoken.length >= 6 ? 0.6 : spoken.length >= 3 ? 0.3 : 0) +
     (connectives.test(input.transcript) ? 0.4 : 0);
@@ -246,7 +272,7 @@ export function rubricGrade(input: {
     gaps.push(ar ? `الإجابة الصح: ${input.correct}` : `The right answer is: ${input.correct}`);
   }
   if (reason < 0.25 && input.explanation) {
-    gaps.push(ar ? `السبب: ${input.explanation}` : `Why: ${input.explanation}`);
+    gaps.push(ar ? `الشرح من المادة: ${input.explanation}` : `Why: ${input.explanation}`);
   }
   if (distractor > answerKey + 0.2 && distractor >= 0.5) {
     gaps.push(ar
@@ -255,10 +281,6 @@ export function rubricGrade(input: {
   }
   if (spoken.length < 6) {
     gaps.push(ar ? "جاوبي بجملة كاملة فيها السبب، مش الكلمة بس." : "Answer in a full sentence with the reason, not one word.");
-  }
-  const bankIsEnglish = /[a-z]{4,}/i.test(input.correct) && !/[\u0600-\u06FF]/.test(input.correct);
-  if (ar && bankIsEnglish) {
-    gaps.push("شرح الإجابة في بنك الأسئلة بالإنجليزي، فجزء السبب مش بيتحسب في الوضع العربي.");
   }
 
   return {

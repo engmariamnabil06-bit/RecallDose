@@ -86,8 +86,11 @@ const COPY = {
     engineModel: "Marked by the study model",
     engineRubric: "Marked by the built-in answer-key grader",
     noQuestions: "No active questions for that subject yet.",
-    micUnsupported: "This browser has no speech recognition, so type your answer instead.",
-    micBlocked: "Microphone permission was blocked. Type your answer instead.",
+    micUnsupported: "This browser cannot hear you speak. Type your answer instead - it is marked the same way.",
+    micBlocked: "Microphone is blocked. Tap the lock icon next to the address, set Microphone to Allow, then tap Answer by voice again. You can type your answer instead.",
+    micMissing: "No microphone was found on this device. Type your answer instead.",
+    micAsking: "Asking for the microphone…",
+    voiceUnavailable: "Voice answers are not available in this browser. Type your answer - it is marked the same way.",
     noArabicVoice: "This device has no Arabic voice. Questions will be read with the English voice.",
     emptyAnswer: "Say or type an answer first.",
     error: "Something went wrong. Try again.",
@@ -122,8 +125,11 @@ const COPY = {
     engineModel: "التصحيح بموديل المذاكرة",
     engineRubric: "التصحيح بمصحح بنك الأسئلة",
     noQuestions: "مفيش أسئلة في المادة دي.",
-    micUnsupported: "المتصفح ده مش بيدعم تحويل الكلام، اكتبي إجابتك.",
-    micBlocked: "المايك مرفوض. اكتبي إجابتك.",
+    micUnsupported: "المتصفح ده مش بيسمعك. اكتبي إجابتك، وهتتصحح بنفس الطريقة.",
+    micBlocked: "المايك مقفول. من علامة القفل اللي جنب اللينك اختاري Allow للمايك، وبعدين دوسي جاوبي بصوتك تاني. أو اكتبي إجابتك وهتتصحح زي الصوت.",
+    micMissing: "مفيش مايك على الجهاز ده. اكتبي إجابتك.",
+    micAsking: "بستأذن في المايك…",
+    voiceUnavailable: "الإجابة بالصوت مش متاحة في المتصفح ده. اكتبي إجابتك، وهتتصحح بنفس الطريقة.",
     noArabicVoice: "مفيش صوت عربي على الجهاز ده، فالسؤال هيتقرا بالإنجليزي.",
     emptyAnswer: "اتكلمي أو اكتبي إجابة الأول.",
     error: "حصلت مشكلة. جرّبي تاني.",
@@ -163,6 +169,11 @@ export default function OralExam() {
   const [transcript, setTranscript] = useState("");
   const [interim, setInterim] = useState("");
   const [listening, setListening] = useState(false);
+  const [asking, setAsking] = useState(false);
+  // Some browsers ship no speech recognition at all (and in-app browsers strip
+  // it). Say so up front and keep typing as the way through, rather than
+  // showing a button that does nothing when tapped.
+  const [hasRecognition, setHasRecognition] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [mark, setMark] = useState<Mark | null>(null);
   const [marks, setMarks] = useState<{ questionId: string; topic: string; score: number; verdict: string }[]>([]);
@@ -173,6 +184,8 @@ export default function OralExam() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   const current = questions[index];
+
+  useEffect(() => { setHasRecognition(Boolean(recognitionCtor())); }, []);
 
   useEffect(() => {
     void (async () => {
@@ -212,6 +225,13 @@ export default function OralExam() {
     window.speechSynthesis.speak(utterance);
   }, [language]);
 
+  function stopListening() {
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setListening(false);
+    setInterim("");
+  }
+
   function toggleListening() {
     if (listening) {
       recognitionRef.current?.stop();
@@ -220,9 +240,36 @@ export default function OralExam() {
     }
     const Recognition = recognitionCtor();
     if (!Recognition) {
+      setHasRecognition(false);
       setNotice(copy.micUnsupported);
       return;
     }
+    void beginListening(Recognition);
+  }
+
+  /**
+   * Ask for the microphone at the moment the student taps, not on page load:
+   * a permission prompt that appears before they asked for anything is the
+   * fastest way to get a permanent deny. If the microphone is refused, say
+   * exactly how to undo it and leave typing in place.
+   */
+  async function beginListening(Recognition: new () => SpeechRecognitionLike) {
+    setNotice("");
+    setAsking(true);
+    try {
+      if (navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    } catch (cause) {
+      setAsking(false);
+      const name = cause instanceof DOMException ? cause.name : "";
+      setNotice(name === "NotAllowedError" || name === "SecurityError" ? copy.micBlocked
+        : name === "NotFoundError" || name === "OverconstrainedError" ? copy.micMissing
+        : copy.micUnsupported);
+      return;
+    }
+    setAsking(false);
     try {
       const recognition = new Recognition();
       recognition.lang = language === "ar" ? "ar-EG" : "en-US";
@@ -252,7 +299,7 @@ export default function OralExam() {
       recognition.start();
     } catch {
       setListening(false);
-      setNotice(copy.micBlocked);
+      setNotice(copy.micUnsupported);
     }
   }
 
@@ -279,7 +326,7 @@ export default function OralExam() {
   async function submitAnswer() {
     if (!current) return;
     if (!transcript.trim()) { setError(copy.emptyAnswer); return; }
-    recognitionRef.current?.stop();
+    stopListening();
     setBusy(true); setError("");
     try {
       const response = await fetch(apiUrl("/api/ai/oral-exam/answer"), {
@@ -299,6 +346,7 @@ export default function OralExam() {
   }
 
   async function advance() {
+    stopListening();
     const nextIndex = index + 1;
     setMark(null); setTranscript(""); setInterim(""); setNotice(""); setError("");
     if (nextIndex < questions.length) {
@@ -396,9 +444,11 @@ export default function OralExam() {
                 <button type="button" className={speaking ? "oe-ghost is-active" : "oe-ghost"} onClick={() => speak(current.text)}>
                   <Volume2 size={16} /> {copy.speak}
                 </button>
-                <button type="button" className={listening ? "oe-ghost is-recording" : "oe-ghost"} onClick={toggleListening} disabled={phase === "marked"}>
-                  {listening ? <MicOff size={16} /> : <Mic size={16} />} {listening ? copy.listening : copy.answerByVoice}
-                </button>
+                {hasRecognition && (
+                  <button type="button" className={listening ? "oe-ghost is-recording" : "oe-ghost"} onClick={toggleListening} disabled={phase === "marked" || asking}>
+                    {listening ? <MicOff size={16} /> : <Mic size={16} />} {asking ? copy.micAsking : listening ? copy.listening : copy.answerByVoice}
+                  </button>
+                )}
               </div>
             </article>
 
@@ -415,6 +465,7 @@ export default function OralExam() {
                     maxLength={4000}
                   />
                 </label>
+                {!hasRecognition && <p className="oe-voice-note"><MicOff size={14} /> {copy.voiceUnavailable}</p>}
                 {interim && <p className="oe-interim" dir="auto"><Ear size={14} /> <Isolated>{interim}</Isolated></p>}
                 <button className="oe-primary" onClick={() => void submitAnswer()} disabled={busy}>
                   {busy ? copy.marking : <>{copy.submit} <ArrowRight size={16} /></>}

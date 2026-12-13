@@ -130,3 +130,7 @@
 .oe-interim { unicode-bidi: isolate; }
 .oe-score bdi { display: inline-flex; align-items: baseline; gap: 2px; direction: ltr; unicode-bidi: isolate; }
 .oe-final bdi { display: inline-flex; align-items: baseline; gap: 6px; direction: ltr; unicode-bidi: isolate; }
+.oe-voice-note {
+  display: flex; gap: 7px; align-items: flex-start;
+  margin: 0; font-size: 12px; line-height: 1.6; color: #ffd9a3;
+}
