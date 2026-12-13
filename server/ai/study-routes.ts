@@ -72,10 +72,14 @@ function unavailable(res: import("express").Response, error: unknown) {
     return res.status(503).json({ message: "The AI tutor is not available right now." });
   }
   if (message === "AI_EMPTY_RESPONSE") {
-    return res.status(502).json({ message: "The AI tutor returned an empty answer. Try again in a moment." });
+    return res.status(502).json({ message: "The AI tutor returned an empty answer. Try again in a moment.", retryable: true });
   }
   console.error("Study AI error:", message.slice(0, 200));
-  return res.status(502).json({ message: "The AI tutor could not answer just now. Try again in a moment." });
+  // Every model in the chain failed. Say so calmly, and say what still works.
+  return res.status(503).json({
+    message: "The AI tutor is briefly unavailable. Your notes and saved work are untouched, and it comes back on its own. Try again in a minute.",
+    retryable: true,
+  });
 }
 
 router.get("/study/status", (_req, res) => {

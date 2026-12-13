@@ -125,13 +125,25 @@ async function generate(
   let lastError: unknown;
   let rateLimitedCount = 0;
   for (const provider of providers) {
-    try {
-      return { answer: await callProvider(provider, mode, prompt, context, examDifficulty, history) };
-    } catch (error) {
-      lastError = error;
-      const status = error && typeof error === "object" && "status" in error ? Number((error as { status?: number }).status) : undefined;
-      if (status === 429 || (error instanceof Error && error.message === "AI_RATE_LIMITED")) rateLimitedCount += 1;
-      console.warn(`AI provider failed (${provider.name}); trying the next configured provider.`, status ? `HTTP ${status}` : error instanceof Error ? error.message : "Unknown provider error");
+    // A timeout or a server-side failure gets one retry on the same provider
+    // before moving on: one slow answer should not look like a dead model.
+    // A rate limit is not retried, because retrying is what it asks us not to do.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return { answer: await callProvider(provider, mode, prompt, context, examDifficulty, history) };
+      } catch (error) {
+        lastError = error;
+        const status = error && typeof error === "object" && "status" in error ? Number((error as { status?: number }).status) : undefined;
+        const limited = status === 429 || (error instanceof Error && error.message === "AI_RATE_LIMITED");
+        if (limited) rateLimitedCount += 1;
+        const retryable = !limited && (!status || status >= 500);
+        console.warn(
+          `AI provider failed (${provider.name})${retryable && attempt === 0 ? "; retrying the same provider once" : "; trying the next configured provider"}.`,
+          status ? `HTTP ${status}` : error instanceof Error ? error.message : "Unknown provider error",
+        );
+        if (retryable && attempt === 0) continue;
+        break;
+      }
     }
   }
   if (rateLimitedCount === providers.length) throw new Error("AI_RATE_LIMITED");
@@ -172,8 +184,15 @@ router.post("/chat", async (req, res) => {
         instruction: `Write original ${mode === "exam-coach" ? `${examDifficulty}-level practice exam` : "quiz"} questions grounded only in the source, with an answer key and a short supporting source quote for each answer. Label vignettes fictional and use Markdown. If the source is too short to support the requested count, write fewer questions. Study request: ${prompt}`,
         maxOutputTokens: 6000 });
       return res.json({ answer: `${result.text}\n\n${result.disclaimer}`, mode, disclaimer: result.disclaimer });
-    } catch {
-      return res.status(502).json({ message: "The study model could not answer just now. Try again shortly." });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "unknown";
+      console.warn("exam-coach/quiz study model failed", reason);
+      return res.status(503).json({
+        message: reason === "AI_NOT_CONFIGURED"
+          ? "Study AI is not available right now."
+          : "The study model did not answer just now. Your notes are safe and nothing you wrote was lost. Try again in a minute.",
+        retryable: true,
+      });
     }
   }
 
@@ -188,7 +207,12 @@ router.post("/chat", async (req, res) => {
     if (message === "AI_NOT_CONFIGURED") return res.status(503).json({ message: MEDICAL_MODEL_CONFIGURATION_MESSAGE });
     if (message === "AI_RATE_LIMITED") return res.status(429).json({ message: "All configured AI providers are temporarily rate-limiting requests. Try again shortly." });
     console.error("AI generation error:", message);
-    return res.status(502).json({ message: "The AI service did not respond successfully. Please try again shortly." });
+    // Every model failed. The student gets a calm sentence and is told what
+    // still works, instead of a page that looks broken.
+    return res.status(503).json({
+      message: "The AI tutor is briefly unavailable. Your notes, recall sessions and mistake bank keep working, and the tutor comes back on its own. Try again in a minute.",
+      retryable: true,
+    });
   }
 });
 
