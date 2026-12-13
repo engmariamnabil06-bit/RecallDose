@@ -18,6 +18,13 @@ type Weakness = {
   summary: string[];
   gaps: string[];
 };
+type StudyPlan = {
+  examDate: string | null;
+  daysLeft: number | null;
+  days: Array<{ date: string; label: string; reviewItems: number; blocks: Array<{ subject: string; topic: string; why: string }>; minutes: number }>;
+  notes: string[];
+  gaps: string[];
+};
 type DashboardData = {
   stats: { recallStrength: number; questionsRecalled: number; correctAnswers: number; wrongAnswers: number; weakSpots: number; dayStreak: number; flashcards: number; notes: number; subjectsTracked: number; availableQuestions: number };
   mistakes: Array<{ id: string; questionId: string; type: string; selectedAnswer: string | null; correctAnswer: string | null; reviewCount: number; resolved: boolean; createdAt: string }>;
@@ -77,6 +84,9 @@ export default function Dashboard() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [weakness, setWeakness] = useState<Weakness | null>(null);
   const [weaknessLocked, setWeaknessLocked] = useState<string | null>(null);
+  const [plan, setPlan] = useState<StudyPlan | null>(null);
+  const [planLocked, setPlanLocked] = useState<string | null>(null);
+  const [examDate, setExamDate] = useState<string>(() => window.localStorage.getItem("recallExamDate") ?? "");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -125,6 +135,24 @@ export default function Dashboard() {
     void load();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function loadPlan() {
+      const path = examDate ? `/api/planner?examDate=${encodeURIComponent(examDate)}` : "/api/planner";
+      try {
+        const res = await fetch(apiUrl(path), { credentials: "include" });
+        const data = await res.json().catch(() => ({}));
+        if (!active) return;
+        if (res.ok) { setPlan(data as StudyPlan); setPlanLocked(null); }
+        else setPlanLocked(typeof data.message === "string" ? data.message : "The study planner is not part of this plan.");
+      } catch {
+        if (active) setPlanLocked("Could not load your study plan right now.");
+      }
+    }
+    void loadPlan();
+    return () => { active = false; };
+  }, [examDate]);
 
   const signOut = async () => {
     if (signingOut) return;
@@ -200,6 +228,41 @@ export default function Dashboard() {
                 {weakness.nextUp.length === 0 && <li>Nothing is flagged yet. Answer a few questions and this will name the three topics that need work.</li>}
               </ol>
               {weakness.gaps.length > 0 && <p className="rd-weakness-gaps">{weakness.gaps.join(" ")}</p>}
+            </>
+          ) : null}
+        </section>
+        <section className="rd-section-block" aria-label="Study plan">
+          <div className="rd-section-title"><div><span className="rd-section-eyebrow">STUDY PLANNER</span><h2>Your plan</h2></div>
+            <label className="rd-plan-date">Exam date
+              <input type="date" value={examDate} onChange={(event) => {
+                const value = event.target.value;
+                setExamDate(value);
+                if (value) window.localStorage.setItem("recallExamDate", value);
+                else window.localStorage.removeItem("recallExamDate");
+              }} />
+            </label>
+          </div>
+          {planLocked ? (
+            <p className="rd-no-results">{planLocked}</p>
+          ) : plan ? (
+            <>
+              <div className="rd-plan-days">
+                {plan.days.map((day) => (
+                  <div className="rd-plan-day" key={day.date}>
+                    <strong>{day.label}</strong>
+                    <small>{day.date} · about {day.minutes} min{day.reviewItems > 0 ? ` · ${day.reviewItems} review${day.reviewItems === 1 ? "" : "s"} due` : ""}</small>
+                    {day.blocks.length > 0 ? (
+                      <ul>
+                        {day.blocks.map((block) => (
+                          <li key={block.subject + block.topic}><b>{block.topic}</b> <span>{block.subject}, {block.why}</span></li>
+                        ))}
+                      </ul>
+                    ) : <p className="rd-plan-empty">Nothing scheduled. Use the day for practice questions.</p>}
+                  </div>
+                ))}
+              </div>
+              {plan.notes.map((note) => <p className="rd-weakness-summary" key={note}>{note}</p>)}
+              {plan.gaps.length > 0 && <p className="rd-weakness-gaps">{plan.gaps.join(" ")}</p>}
             </>
           ) : null}
         </section>
