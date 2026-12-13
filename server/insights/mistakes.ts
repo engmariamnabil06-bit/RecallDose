@@ -44,12 +44,27 @@ router.get("/mistakes", async (req, res) => {
   if (!user) return res.status(401).json({ message: "Please sign in to see your mistakes." });
 
   const mistakes = (await db.orm.public.Mistake.where({ userId: user.id }).all()) as MistakeRow[];
-  const answers = (await db.orm.public.Answer.where({}).all()) as { questionId: string; isCorrect?: boolean | null; recallSessionId?: string | null; attemptId?: string | null }[];
 
-  // Answers are read through the sessions and attempts that belong to this user.
-  const sessions = (await db.orm.public.RecallSession.where({ userId: user.id }).all()) as { id: string }[];
-  const sessionIds = new Set(sessions.map((session) => session.id));
-  const ownAnswers = answers.filter((answer) => answer.recallSessionId && sessionIds.has(answer.recallSessionId));
+  // Answers are read only through this user's own sessions, and the filter is
+  // in the query: reading every Answer row in the table and filtering in memory
+  // gets slower every week as other students join.
+  const sessions = (await db.orm.public.RecallSession
+    .select("id")
+    .where({ userId: user.id })
+    .all()) as { id: string }[];
+  const sessionIds = sessions.map((session) => session.id);
+
+  type AnswerRow = { questionId: string; isCorrect?: boolean | null; recallSessionId?: string | null };
+  const ownAnswers: AnswerRow[] = [];
+  // Postgres takes a bounded number of bind parameters, so ask in batches.
+  for (let index = 0; index < sessionIds.length; index += 2000) {
+    const batch = sessionIds.slice(index, index + 2000);
+    const rows = (await db.orm.public.Answer
+      .select("questionId", "isCorrect", "recallSessionId")
+      .where((answer) => answer.recallSessionId.in(batch))
+      .all()) as AnswerRow[];
+    ownAnswers.push(...rows);
+  }
 
   const questionIds = Array.from(new Set([
     ...mistakes.map((mistake) => mistake.questionId),
@@ -144,9 +159,11 @@ router.get("/mistakes", async (req, res) => {
     topic: topic.topic,
     wrong: topic.wrong,
     questions: topic.questions,
+    // The count is already the big number above this line, so the sentence
+    // does not repeat it.
     why: topic.daysSince === null
-      ? `${topic.wrong} wrong answer${topic.wrong === 1 ? "" : "s"} on ${topic.questions} question${topic.questions === 1 ? "" : "s"}.`
-      : `${topic.wrong} wrong answer${topic.wrong === 1 ? "" : "s"} on ${topic.questions} question${topic.questions === 1 ? "" : "s"}, last one ${topic.daysSince === 0 ? "today" : `${topic.daysSince} day${topic.daysSince === 1 ? "" : "s"} ago`}.`,
+      ? `Wrong answers on ${topic.questions} question${topic.questions === 1 ? "" : "s"}.`
+      : `Wrong answers on ${topic.questions} question${topic.questions === 1 ? "" : "s"}, last one ${topic.daysSince === 0 ? "today" : `${topic.daysSince} day${topic.daysSince === 1 ? "" : "s"} ago`}.`,
   }));
 
   const answeredCount = ownAnswers.length;

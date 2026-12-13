@@ -69,12 +69,15 @@ const RecallSession = () => {
   const [answerResult, setAnswerResult] =
     useState<AnswerResult | null>(null);
 
-  // Dr. Subject writes a fresh explanation from the question when an
-  // answer is wrong. The course explanation shows first, and the generated
-  // one replaces it when it arrives.
-  const [aiExplanation, setAiExplanation] = useState<string | null>(
-    null
-  );
+  // Dr. Subject writes a fresh explanation from the student's own material
+  // when an answer is wrong. The course explanation shows first, and the
+  // generated one replaces it when it arrives, with the passages it quoted.
+  const [aiExplanation, setAiExplanation] = useState<{
+    text: string;
+    citations: { passageId: string; noteTitle: string; quote: string }[];
+    coverageNote: string;
+    usedFallback: boolean;
+  } | null>(null);
 
   const [aiExplanationState, setAiExplanationState] = useState<
     "idle" | "loading" | "ready" | "error"
@@ -221,10 +224,15 @@ const RecallSession = () => {
             if (!aiResponse.ok || typeof payload.text !== "string") {
               throw new Error(payload.message || "AI explanation unavailable");
             }
-            return payload.text as string;
+            return {
+              text: payload.text as string,
+              citations: Array.isArray(payload.citations) ? payload.citations : [],
+              coverageNote: typeof payload.coverageNote === "string" ? payload.coverageNote : "",
+              usedFallback: Boolean(payload.usedFallback),
+            };
           })
-          .then((text) => {
-            setAiExplanation(text);
+          .then((lesson) => {
+            setAiExplanation(lesson);
             setAiExplanationState("ready");
           })
           .catch(() => {
@@ -545,10 +553,28 @@ const RecallSession = () => {
                     <span className="answer-ai-label">
                       Dr. Subject explains
                     </span>
-                    <p>{aiExplanation}</p>
+                    <p>{aiExplanation.text}</p>
+                    {aiExplanation.citations.length > 0 && (
+                      <ul className="lesson-citations">
+                        {aiExplanation.citations.map((citation) => (
+                          <li key={citation.passageId}>
+                            <span dir="auto">{citation.noteTitle}</span>
+                            <q dir="auto">{citation.quote}</q>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {aiExplanation.coverageNote && (
+                      <small className="lesson-coverage">
+                        {aiExplanation.coverageNote}
+                      </small>
+                    )}
                     <small>
-                      Study aid only, generated from this question. It is
-                      not medical advice.
+                      {aiExplanation.usedFallback
+                        ? "Your own material does not cover this point. This comes from the question's own course explanation. Not medical advice."
+                        : aiExplanation.citations.length > 0
+                          ? "Study aid only, quoted from your own material. It is not medical advice."
+                          : "Study aid only. It is not medical advice."}
                     </small>
                   </div>
                 ) : (

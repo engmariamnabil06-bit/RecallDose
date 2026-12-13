@@ -1,6 +1,7 @@
 import { Router, type Request } from "express";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
+import { explainFromMaterial } from "./material-citations.js";
 import {
   callGemini,
   explainWrongAnswer,
@@ -118,7 +119,14 @@ router.post("/study/explain", async (req, res) => {
 /**
  * Dr. Subject on a saved mistake. The question, its options, the student's own
  * wrong answer and the course explanation are read from the database, so the
- * lesson is grounded in her material and the client cannot post arbitrary text.
+ * client cannot post arbitrary text.
+ *
+ * The lesson is built from the student's own uploaded material, and every
+ * citation is a quote that was checked against that material word for word
+ * (see material-citations.ts). When her notes do not cover the point, the
+ * answer says so plainly rather than borrowing from somewhere else; the
+ * question's own course explanation is only used when a deployment sets
+ * STUDY_MATERIAL_FALLBACK=1, and it is labelled as such on screen.
  */
 router.post("/study/mistake-explanation", async (req, res) => {
   const user = await userFor(req);
@@ -126,7 +134,6 @@ router.post("/study/mistake-explanation", async (req, res) => {
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
   const questionId = String(req.body?.questionId ?? "").trim();
   if (!questionId) return res.status(400).json({ message: "questionId is required." });
-  if (!studyAiEnabled()) return res.status(503).json({ message: "The AI tutor is not available right now." });
 
   const mistake = await db.orm.public.Mistake
     .where({ userId: user.id, questionId })
@@ -142,30 +149,32 @@ router.post("/study/mistake-explanation", async (req, res) => {
     .where({ questionId })
     .all();
 
-  const material = [
-    `Subject: ${question.subject ?? "not specified"}`,
-    `Topic: ${question.topic ?? "not specified"}`,
-    `Question: ${question.text}`,
-    "Options:",
-    ...options.map((option) => `- ${option.text}`),
-    `Correct answer: ${mistake.correctAnswer ?? "not recorded"}`,
-    `The student chose: ${mistake.selectedAnswer ?? "not recorded"}`,
-    `Course explanation: ${question.explanation ?? "none supplied"}`,
-  ].join("\n");
-
+  const correct = String(mistake.correctAnswer ?? options.find((option) => option.isCorrect)?.text ?? "").trim();
+  const chosen = String(mistake.selectedAnswer ?? "").trim();
+  const material = `${question.text} ${chosen}`;
   if (guard(res, material)) return;
 
   try {
-    const result = await callGemini({
-      surface: "wrong-answer-explanation",
-      maxOutputTokens: 900,
-      instruction: `The student answered this question wrongly. Write a short private lesson in under 150 words: name the exact misconception behind their choice, explain why the correct option is right and why theirs is wrong, then give one memory hook for exam day. Use only the question, its options and the course explanation below.`,
-      material,
+    const lesson = await explainFromMaterial({
+      userId: user.id,
+      stem: String(question.text ?? ""),
+      chosen,
+      correct,
+      subject: question.subject ?? undefined,
+      topic: question.topic ?? undefined,
+      courseExplanation: question.explanation ?? undefined,
+      language: req.body?.language === "ar" ? "ar" : "en",
     });
-    // Shown as plain text in the mistake card and the answer feedback, so
-    // drop the model's markdown emphasis instead of printing asterisks.
-    const text = result.text.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").trim();
-    return res.json({ text, model: result.model, disclaimer: result.disclaimer });
+    return res.json({
+      text: lesson.text,
+      engine: lesson.engine,
+      coverage: lesson.coverage,
+      citations: lesson.citations,
+      coverageNote: lesson.coverageNote,
+      usedFallback: lesson.usedFallback,
+      model: lesson.model,
+      disclaimer: lesson.disclaimer,
+    });
   } catch (error) {
     return unavailable(res, error);
   }

@@ -9,13 +9,19 @@
  * hand-written.
  *
  * The question text stays English (her decision: there is no Arabic medical
- * material to ground Arabic questions on). The refusal reason and all feedback
- * come back in the student's language.
+ * material to ground Arabic questions on). That rule is enforced here, not
+ * trusted to the prompt: an item whose stem, options or answer key contains
+ * Arabic characters is thrown away and the model is asked again. The refusal
+ * reason and all feedback still come back in the student's language.
  *
- * Generated items live in memory with a short TTL rather than in the question
- * bank: they are for this viva, and they must not turn into unreviewed rows in
- * the bank a student is examined from later.
+ * Nothing is stored on the server. The whole question, its answer key and its
+ * source quote are signed into a token with an HMAC, and the client sends that
+ * token back with the answer. A deployment that runs several instances of the
+ * same function therefore has no shared memory to lose: whichever instance
+ * marks the answer can verify the token and mark it correctly. The token
+ * carries its own expiry, which replaces the old in-memory TTL.
  */
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { callGemini, studyAiEnabled } from "./study-ai.js";
 
 export type Language = "ar" | "en";
@@ -35,16 +41,109 @@ export type GeneratedQuestion = {
 };
 
 const TTL_MS = 90 * 60 * 1000;
-const store = new Map<string, GeneratedQuestion>();
+const TOKEN_VERSION = "oq1";
 
-function purge() {
-  const now = Date.now();
-  for (const [id, item] of store) if (now - item.createdAt > TTL_MS) store.delete(id);
+/**
+ * The signing key. Set ORAL_EXAM_TOKEN_SECRET in a real deployment so every
+ * instance signs with the same key and the token survives a restart. The
+ * fallbacks keep local development working without configuration.
+ */
+function signingSecret(): string {
+  const configured = process.env.ORAL_EXAM_TOKEN_SECRET?.trim()
+    || process.env.SESSION_SECRET?.trim()
+    || process.env.GEMINI_API_KEY?.trim();
+  if (configured) return configured;
+  if (!warnedNoSecret) {
+    warnedNoSecret = true;
+    console.warn("ORAL_EXAM_TOKEN_SECRET is not set; oral exam question tokens use the built-in development key.");
+  }
+  return "recalldose-oral-exam-development-key";
+}
+let warnedNoSecret = false;
+
+function sign(body: string): string {
+  return createHmac("sha256", signingSecret()).update(body).digest("base64url");
 }
 
-export function getGeneratedQuestion(id: string): GeneratedQuestion | undefined {
-  purge();
-  return store.get(id);
+type TokenPayload = {
+  v: number;
+  exp: number;
+  t: string;  // question text
+  s: string;  // subject
+  k: string;  // topic
+  d: string;  // difficulty
+  o: string[];// options
+  c: number;  // correct index
+  e: string;  // explanation
+  w: string;  // what a wrong answer looks like
+  q: string;  // source quote
+};
+
+/** Sign a generated question into the id the client sends back. */
+export function signQuestion(question: Omit<GeneratedQuestion, "id">): string {
+  const payload: TokenPayload = {
+    v: 1,
+    exp: Date.now() + TTL_MS,
+    t: question.text,
+    s: question.subject,
+    k: question.topic,
+    d: question.difficulty,
+    o: question.options.map((option) => option.text),
+    c: question.options.findIndex((option) => option.isCorrect),
+    e: question.explanation,
+    w: question.wrongLooksLike,
+    q: question.sourceQuote,
+  };
+  const body = `${TOKEN_VERSION}.${Buffer.from(JSON.stringify(payload), "utf8").toString("base64url")}`;
+  return `${body}.${sign(body)}`;
+}
+
+/**
+ * Read a question back out of a token. Returns undefined for anything that is
+ * not a token this server signed, has been tampered with, or has expired.
+ */
+export function readGeneratedQuestion(token: string): GeneratedQuestion | undefined {
+  const parts = String(token ?? "").split(".");
+  if (parts.length !== 3 || parts[0] !== TOKEN_VERSION) return undefined;
+  const body = `${parts[0]}.${parts[1]}`;
+  const expected = sign(body);
+  const given = parts[2];
+  if (given.length !== expected.length) return undefined;
+  try {
+    if (!timingSafeEqual(Buffer.from(given), Buffer.from(expected))) return undefined;
+  } catch {
+    return undefined;
+  }
+  let payload: TokenPayload;
+  try {
+    payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as TokenPayload;
+  } catch {
+    return undefined;
+  }
+  if (!payload || payload.v !== 1 || typeof payload.exp !== "number" || payload.exp < Date.now()) return undefined;
+  if (typeof payload.t !== "string" || !Array.isArray(payload.o) || payload.o.length !== 4) return undefined;
+  const correctIndex = Number(payload.c);
+  if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) return undefined;
+
+  const options = payload.o.map((text, index) => ({
+    id: `opt-${index}`,
+    text: String(text),
+    isCorrect: index === correctIndex,
+    optionOrder: index,
+  }));
+  return {
+    id: token,
+    text: payload.t,
+    subject: String(payload.s ?? ""),
+    topic: String(payload.k ?? ""),
+    difficulty: (payload.d === "EASY" || payload.d === "HARD" ? payload.d : "MEDIUM"),
+    options,
+    correct: options[correctIndex].text,
+    explanation: String(payload.e ?? ""),
+    wrongLooksLike: String(payload.w ?? ""),
+    sourceQuote: String(payload.q ?? ""),
+    createdAt: payload.exp - TTL_MS,
+  };
 }
 
 export type GenerateResult =
@@ -62,12 +161,45 @@ type RawQuestion = {
   difficulty?: unknown;
 };
 
+const ARABIC_CHARS = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+/** The exam is written in English, so no Arabic may reach a stem, option or key. */
+export function englishOnly(raw: RawQuestion): boolean {
+  const fields: unknown[] = [raw.stem, raw.why, raw.wrongLooksLike, raw.sourceQuote];
+  if (Array.isArray(raw.options)) fields.push(...raw.options);
+  return fields.every((field) => typeof field !== "string" || !ARABIC_CHARS.test(field));
+}
+
 function validQuestion(raw: RawQuestion): boolean {
   if (typeof raw.stem !== "string" || raw.stem.trim().length < 12) return false;
   if (!Array.isArray(raw.options) || raw.options.length !== 4) return false;
   if (!raw.options.every((option) => typeof option === "string" && option.trim().length > 0)) return false;
   const index = Number(raw.correctIndex);
-  return Number.isInteger(index) && index >= 0 && index <= 3;
+  if (!Number.isInteger(index) || index < 0 || index > 3) return false;
+  return englishOnly(raw);
+}
+
+function toQuestion(raw: RawQuestion, input: { subject: string; topic: string }): GeneratedQuestion {
+  const options = (raw.options as string[]).map((text, index) => ({
+    id: `opt-${index}`,
+    text: text.trim().slice(0, 400),
+    isCorrect: index === Number(raw.correctIndex),
+    optionOrder: index,
+  }));
+  const difficulty = raw.difficulty === "EASY" || raw.difficulty === "HARD" ? raw.difficulty : "MEDIUM";
+  return {
+    id: "",
+    text: (raw.stem as string).trim().slice(0, 600),
+    subject: input.subject || "",
+    topic: input.topic || "",
+    difficulty,
+    options,
+    correct: options.find((option) => option.isCorrect)!.text,
+    explanation: typeof raw.why === "string" ? raw.why.trim().slice(0, 900) : "",
+    wrongLooksLike: typeof raw.wrongLooksLike === "string" ? raw.wrongLooksLike.trim().slice(0, 400) : "",
+    sourceQuote: typeof raw.sourceQuote === "string" ? raw.sourceQuote.trim().slice(0, 500) : "",
+    createdAt: Date.now(),
+  };
 }
 
 export async function generateQuestions(input: {
@@ -85,7 +217,7 @@ export async function generateQuestions(input: {
 
 Rules, all mandatory:
 - Write ${input.count} questions at university exam standard: the kind a professor asks to test whether the student understands the topic, not trivia or one-line recall of a definition. Favour mechanism, why-this-not-that, and short applied reasoning.
-- The question text, the four options, the correct answer and the explanation are written in English.
+- The question text, the four options, the correct answer and the explanation are written in English. English only: not one Arabic word, not one Arabic letter, in a stem, an option or the answer key.
 - Every question must be answerable from the MATERIAL below and from nothing else. Do not add facts from general knowledge.
 - Each question carries "sourceQuote": the exact sentence or phrase copied from the MATERIAL that the question and its answer rest on. Copy it word for word; never paraphrase it, and never invent one.
 - Exactly four options with exactly one correct answer. The wrong options must be plausible to a student who half-knows the topic.
@@ -104,20 +236,27 @@ Return JSON only, with no other text:
 or
 {"refuse":true,"reason":""}`;
 
-  try {
-    const result = await callGemini({
-      surface: "oral-exam-questions",
-      json: true,
-      maxOutputTokens: 2400,
-      instruction,
-      material,
-    });
+  const accepted: GeneratedQuestion[] = [];
+  let lastReason = "unusable-response";
 
-    const parsed = JSON.parse(result.text.replace(/^```json\s*|```$/g, "").trim()) as {
-      questions?: RawQuestion[];
-      refuse?: boolean;
-      reason?: string;
-    };
+  // Two attempts at most. A question in the wrong script is dropped rather
+  // than shown, and one retry asks for the rest.
+  for (let attempt = 0; attempt < 2 && accepted.length < input.count; attempt += 1) {
+    let parsed: { questions?: RawQuestion[]; refuse?: boolean; reason?: string };
+    try {
+      const result = await callGemini({
+        surface: "oral-exam-questions",
+        json: true,
+        maxOutputTokens: 2400,
+        instruction,
+        material,
+      });
+      parsed = JSON.parse(result.text.replace(/^```json\s*|```$/g, "").trim()) as typeof parsed;
+    } catch (error) {
+      console.warn("Oral exam question generation failed; falling back to the question bank.", error instanceof Error ? error.message : "unknown error");
+      lastReason = "generation-failed";
+      continue;
+    }
 
     if (parsed.refuse) {
       return {
@@ -131,39 +270,32 @@ or
       };
     }
 
-    const raw = Array.isArray(parsed.questions) ? parsed.questions.filter(validQuestion).slice(0, input.count) : [];
-    if (raw.length === 0) return { ok: false, refused: false, reason: "unusable-response" };
-
-    const questions: GeneratedQuestion[] = raw.map((item) => {
-      const options = (item.options as string[]).map((text, index) => ({
-        id: "",
-        text: text.trim().slice(0, 400),
-        isCorrect: index === Number(item.correctIndex),
-        optionOrder: index,
-      }));
-      const id = `gen-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
-      const difficulty = item.difficulty === "EASY" || item.difficulty === "HARD" ? item.difficulty : "MEDIUM";
-      const question: GeneratedQuestion = {
-        id,
-        text: (item.stem as string).trim().slice(0, 600),
-        subject: input.subject || "",
-        topic: input.topic || "",
-        difficulty,
-        options: options.map((option, index) => ({ ...option, id: `${id}-${index}` })),
-        correct: options.find((option) => option.isCorrect)!.text,
-        explanation: typeof item.why === "string" ? item.why.trim().slice(0, 900) : "",
-        wrongLooksLike: typeof item.wrongLooksLike === "string" ? item.wrongLooksLike.trim().slice(0, 400) : "",
-        sourceQuote: typeof item.sourceQuote === "string" ? item.sourceQuote.trim().slice(0, 500) : "",
-        createdAt: Date.now(),
-      };
-      store.set(id, question);
-      return question;
-    });
-
-    purge();
-    return { ok: true, questions };
-  } catch (error) {
-    console.warn("Oral exam question generation failed; falling back to the question bank.", error instanceof Error ? error.message : "unknown error");
-    return { ok: false, refused: false, reason: "generation-failed" };
+    const raw = Array.isArray(parsed.questions) ? parsed.questions : [];
+    const usable = raw.filter(validQuestion);
+    if (usable.length < raw.length) {
+      console.warn(`Oral exam: dropped ${raw.length - usable.length} question(s) that were malformed or not in English.`);
+    }
+    for (const item of usable.slice(0, input.count - accepted.length)) {
+      accepted.push(toQuestion(item, input));
+    }
+    if (usable.length === 0) lastReason = raw.length > 0 ? "wrong-language" : "unusable-response";
   }
+
+  if (accepted.length === 0) {
+    if (lastReason === "wrong-language") {
+      return {
+        ok: false,
+        refused: true,
+        reason: input.language === "ar"
+          ? "الممتحن كتب الأسئلة بلغة غلط، فمش هعرضها. جرّبي تاني."
+          : "The examiner wrote the questions in the wrong language, so none are shown. Try again.",
+      };
+    }
+    return { ok: false, refused: false, reason: lastReason };
+  }
+
+  return {
+    ok: true,
+    questions: accepted.map((question) => ({ ...question, id: signQuestion(question) })),
+  };
 }

@@ -22,7 +22,7 @@ import { Router, type Request } from "express";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { callGemini, studyAiEnabled, STUDY_DISCLAIMER } from "./study-ai.js";
-import { generateQuestions, getGeneratedQuestion } from "./oral-questions.js";
+import { generateQuestions, readGeneratedQuestion } from "./oral-questions.js";
 
 const router = Router();
 const WINDOW_MS = 60_000;
@@ -161,7 +161,10 @@ type QuestionRecord = {
 type OptionRecord = { id: string; text: string; isCorrect: boolean; optionOrder: number };
 
 async function loadQuestion(questionId: string) {
-  const generated = getGeneratedQuestion(questionId);
+  // A generated question arrives back as a signed token, so any instance can
+  // mark it without shared memory. An expired or tampered token reads as
+  // undefined and falls through to the bank lookup below.
+  const generated = readGeneratedQuestion(questionId);
   if (generated) {
     return {
       question: {
@@ -539,12 +542,20 @@ router.post("/oral-exam/answer", async (req, res) => {
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "Too many oral exam requests. Wait a minute and try again." });
 
   const language = languageOf(req.body?.language);
-  const questionId = clean(req.body?.questionId, 80);
+  const questionId = clean(req.body?.questionId, 16000);
   const transcript = clean(req.body?.transcript, 4000);
   if (!questionId) return res.status(400).json({ message: "A question id is required." });
   if (transcript.length < 1) return res.status(400).json({ message: language === "ar" ? "مفيش إجابة اتسمعت." : "No answer was captured." });
   const loaded = await loadQuestion(questionId);
-  if (!loaded) return res.status(404).json({ message: "That question is not in the bank any more." });
+  if (!loaded) {
+    return res.status(404).json({
+      message: questionId.startsWith("oq1.")
+        ? (language === "ar"
+          ? "السؤال ده مش صالح تاني. ابدأي جلسة جديدة."
+          : "That question is no longer valid. Start a new session.")
+        : "That question is not in the bank any more.",
+    });
+  }
 
   const { question, options, correct } = loaded;
   const explanation = question.explanation ?? "";

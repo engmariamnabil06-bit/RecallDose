@@ -354,12 +354,25 @@ function MistakesPicturePanel() {
   );
 }
 
+type LessonCitation = { passageId: string; noteTitle: string; quote: string };
+
+type AiLesson = {
+  state: "loading" | "ready" | "error";
+  text?: string;
+  coverage?: "covered" | "partial" | "not-covered";
+  coverageNote?: string;
+  citations?: LessonCitation[];
+  usedFallback?: boolean;
+  message?: string;
+};
+
 export function MistakesPage() {
   const { data, loading, error } = useApiData<DashboardPayload>("/api/dashboard");
 
   // Dr. Subject lessons are generated on demand from the saved question, so a
-  // card only asks the model when the student opens that mistake.
-  const [aiLessons, setAiLessons] = useState<Record<string, { state: "loading" | "ready" | "error"; text?: string; message?: string }>>({});
+  // card only asks the model when the student opens that mistake. The lesson
+  // carries the passages it was built from, quoted from her own material.
+  const [aiLessons, setAiLessons] = useState<Record<string, AiLesson>>({});
 
   const explainMistake = (questionId: string) => {
     setAiLessons((current) => ({ ...current, [questionId]: { state: "loading" } }));
@@ -374,9 +387,15 @@ export function MistakesPage() {
         if (!response.ok || typeof payload.text !== "string") {
           throw new Error(payload.message || "The AI tutor could not answer just now.");
         }
-        return payload.text as string;
+        return {
+          text: payload.text as string,
+          coverage: payload.coverage as AiLesson["coverage"],
+          coverageNote: typeof payload.coverageNote === "string" ? payload.coverageNote : "",
+          citations: Array.isArray(payload.citations) ? (payload.citations as LessonCitation[]) : [],
+          usedFallback: Boolean(payload.usedFallback),
+        };
       })
-      .then((text) => setAiLessons((current) => ({ ...current, [questionId]: { state: "ready", text } })))
+      .then((lesson) => setAiLessons((current) => ({ ...current, [questionId]: { state: "ready", ...lesson } })))
       .catch((cause: unknown) => setAiLessons((current) => ({
         ...current,
         [questionId]: {
@@ -413,7 +432,26 @@ export function MistakesPage() {
                   <>
                     <span className="answer-ai-label">Dr. Subject explains</span>
                     <p>{aiLessons[mistake.questionId].text}</p>
-                    <small>Study aid only, generated from this question. It is not medical advice.</small>
+                    {(aiLessons[mistake.questionId].citations?.length ?? 0) > 0 && (
+                      <ul className="lesson-citations">
+                        {aiLessons[mistake.questionId].citations!.map((citation) => (
+                          <li key={citation.passageId}>
+                            <span dir="auto">{citation.noteTitle}</span>
+                            <q dir="auto">{citation.quote}</q>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {aiLessons[mistake.questionId].coverageNote && (
+                      <small className="lesson-coverage">{aiLessons[mistake.questionId].coverageNote}</small>
+                    )}
+                    <small>
+                      {aiLessons[mistake.questionId].usedFallback
+                        ? "Your own material does not cover this point. This comes from the question's own course explanation. Not medical advice."
+                        : (aiLessons[mistake.questionId].citations?.length ?? 0) > 0
+                          ? "Study aid only, quoted from your own material. It is not medical advice."
+                          : "Study aid only. It is not medical advice."}
+                    </small>
                   </>
                 ) : (
                   <button
