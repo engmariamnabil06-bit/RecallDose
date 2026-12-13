@@ -19,6 +19,7 @@
  * answer key.
  */
 import { Router, type Request } from "express";
+import { aiGate, refuse } from "../plans/entitlements.js";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { callGemini, studyAiEnabled, STUDY_DISCLAIMER } from "./study-ai.js";
@@ -376,6 +377,7 @@ router.get("/oral-exam/subjects", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (refuse(res, await aiGate(user.id))) return;
   const all = (await db.orm.public.Question.where({ isActive: true }).all()) as QuestionRecord[];
   const counts = new Map<string, number>();
   for (const question of all) {
@@ -395,6 +397,7 @@ router.get("/oral-exam/materials", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (refuse(res, await aiGate(user.id))) return;
 
   const notes = (await db.orm.public.StudyNote.where({ userId: user.id }).all()) as {
     id: string; title: string; subject: string; content: string; updatedAt?: unknown;
@@ -420,6 +423,7 @@ router.post("/oral-exam/start", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (refuse(res, await aiGate(user.id))) return;
   if (!rateAllowed(user.id, 40)) return res.status(429).json({ message: "Too many oral exam requests. Wait a minute and try again." });
 
   const language = languageOf(req.body?.language);
@@ -548,6 +552,7 @@ router.post("/oral-exam/answer", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (refuse(res, await aiGate(user.id))) return;
   if (!rateAllowed(user.id)) return res.status(429).json({ message: "Too many oral exam requests. Wait a minute and try again." });
 
   const language = languageOf(req.body?.language);
@@ -631,6 +636,7 @@ router.post("/oral-exam/finish", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (refuse(res, await aiGate(user.id))) return;
 
   const language = languageOf(req.body?.language);
   const raw = Array.isArray(req.body?.results) ? req.body.results.slice(0, 10) : [];

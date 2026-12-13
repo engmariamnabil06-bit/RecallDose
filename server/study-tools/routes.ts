@@ -11,6 +11,7 @@ import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
+import { noteGate, refuse, uploadGate } from "../plans/entitlements.js";
 
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -228,6 +229,8 @@ router.post("/notes", async (req, res) => {
   }
   try {
     await migrateLegacyStudyData(user.id);
+    // Editing an existing note is always allowed; only a new one counts against the plan.
+    if (!id && refuse(res, await noteGate(user.id))) return;
     await upsertNote(user.id, { id, title, subject, content });
     const notes = await db.orm.public.StudyNote.where({ userId: user.id }).all();
     return res.status(201).json({ notes: notes.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))) });
@@ -424,6 +427,10 @@ router.post("/upload", async (req, res) => {
     if (file.buffer.length === 0) {
       return res.status(400).json({ message: "The selected file is empty (0 bytes). Download or re-export the original file, then choose it again." });
     }
+
+    // The plan decides the largest file and how many uploads a day, and it is
+    // checked here, before the text extraction does any work.
+    if (refuse(res, await uploadGate(user.id, file.buffer.length))) return;
 
     const ext = path.extname(file.originalname).toLowerCase();
     const sha256 = crypto.createHash("sha256").update(file.buffer).digest("hex");

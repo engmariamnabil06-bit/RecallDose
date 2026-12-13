@@ -2,6 +2,7 @@ import { Router, type Request } from "express";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
+import { entitlementsFor } from "./entitlements.js";
 
 const router = Router();
 
@@ -64,9 +65,13 @@ router.get("/me", async (req, res) => {
       ? Math.max(0, Math.ceil((activeTrialEnd.epochMilliseconds - now.epochMilliseconds) / 86400000))
       : 0;
 
+    // The same resolution the gates use, so the page and the server agree.
+    const entitlements = await entitlementsFor(user.id);
+
     return res.json({
-      plan: trialActive ? "FREE_TRIAL" : activeSubscription.plan,
+      plan: entitlements.plan,
       status: trialActive ? "TRIALING" : activeSubscription.status,
+      limits: { ai: entitlements.limits.ai, uploadsPerDay: entitlements.limits.uploadsPerDay, maxFileBytes: entitlements.limits.maxFileBytes, savedNotes: entitlements.limits.savedNotes },
       trialStartedAt: activeSubscription.trialStartedAt,
       trialEndsAt: activeSubscription.trialEndsAt,
       trialDaysRemaining: daysRemaining,
