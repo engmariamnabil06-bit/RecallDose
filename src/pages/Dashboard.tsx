@@ -12,6 +12,12 @@ import {
 import "./dashboard-refresh.css";
 
 type User = { id: string; email: string; firstName: string; lastName: string; role: string; emailVerified: boolean };
+type Weakness = {
+  totals: { answered: number; wrong: number; accuracy: number | null; openMistakes: number; topicsSeen: number };
+  nextUp: Array<{ subject: string; topic: string; why: string; score: number }>;
+  summary: string[];
+  gaps: string[];
+};
 type DashboardData = {
   stats: { recallStrength: number; questionsRecalled: number; correctAnswers: number; wrongAnswers: number; weakSpots: number; dayStreak: number; flashcards: number; notes: number; subjectsTracked: number; availableQuestions: number };
   mistakes: Array<{ id: string; questionId: string; type: string; selectedAnswer: string | null; correctAnswer: string | null; reviewCount: number; resolved: boolean; createdAt: string }>;
@@ -69,6 +75,8 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [weakness, setWeakness] = useState<Weakness | null>(null);
+  const [weaknessLocked, setWeaknessLocked] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -100,6 +108,12 @@ export default function Dashboard() {
         const userRes = await fetch(apiUrl("/api/auth/me"), { credentials: "include" });
         if (!userRes.ok) throw new Error("Your session could not be loaded. Please sign in again.");
         const userData = await userRes.json();
+        const weakRes = await fetch(apiUrl("/api/weakness"), { credentials: "include" });
+        const weakData = await weakRes.json().catch(() => ({}));
+        if (active) {
+          if (weakRes.ok) setWeakness(weakData as Weakness);
+          else setWeaknessLocked(typeof weakData.message === "string" ? weakData.message : "The weakness analysis is not part of this plan.");
+        }
         const dashRes = await fetch(apiUrl("/api/dashboard"), { credentials: "include" });
         const dashData = await dashRes.json();
         if (!dashRes.ok) throw new Error(dashData.message || "Unable to load dashboard data.");
@@ -169,6 +183,26 @@ export default function Dashboard() {
           <aside className="rd-today-card"><div className="rd-card-heading"><div><span className="rd-heading-icon"><CalendarDays size={18}/></span><div><h2>Today’s plan</h2><p>A little progress adds up.</p></div></div><Link to="/daily-dose">Edit</Link></div><div className="rd-task-list">{tasks.map((task) => <div className="rd-task" key={task.label}><div className="rd-task-top"><span className={`rd-task-check ${task.done ? "is-done" : ""}`}>{task.done && <CheckCircle2 size={14}/>}</span><span className="rd-task-name">{task.label}</span><small>{task.count}</small></div><div className="rd-progress-track"><span style={{ width: `${task.progress}%` }}/></div></div>)}</div><Link className="rd-plan-btn" to="/daily-dose"><ArrowRight size={17}/> Continue today’s plan</Link><div className="rd-plan-footer"><span><Clock3 size={14}/> 15–20 min</span><span><CheckCircle2 size={14}/> {completedToday} sessions completed</span></div></aside>
         </section>
 
+        <section className="rd-section-block" aria-label="Weakness analysis">
+          <div className="rd-section-title"><div><span className="rd-section-eyebrow">WEAKNESS ANALYSIS</span><h2>What to study next</h2></div><Link to="/mistakes">Mistake bank <ArrowRight size={14}/></Link></div>
+          {weaknessLocked ? (
+            <p className="rd-no-results">{weaknessLocked}</p>
+          ) : weakness ? (
+            <>
+              <div className="rd-weakness-summary">{weakness.summary.map((line) => <p key={line}>{line}</p>)}</div>
+              <ol className="rd-nextup">
+                {weakness.nextUp.map((item, index) => (
+                  <li key={item.subject + item.topic}>
+                    <strong>{index + 1}. {item.topic}</strong>
+                    <span> {item.subject}, {item.why}</span>
+                  </li>
+                ))}
+                {weakness.nextUp.length === 0 && <li>Nothing is flagged yet. Answer a few questions and this will name the three topics that need work.</li>}
+              </ol>
+              {weakness.gaps.length > 0 && <p className="rd-weakness-gaps">{weakness.gaps.join(" ")}</p>}
+            </>
+          ) : null}
+        </section>
         <section className="rd-stats-grid" aria-label="Learning statistics">
           <Link to="/pharma-memory" className="rd-stat-card"><span className="rd-stat-icon icon-purple"><Pill/></span><div className="rd-stat-content"><span className="rd-stat-value">{stats.flashcards}</span><span className="rd-stat-label">Saved flashcards</span><p>Cards saved to your personal study workspace.</p></div><ArrowRight className="rd-stat-arrow" size={17}/></Link>
           <Link to="/progress" className="rd-stat-card"><span className="rd-stat-icon icon-blue"><BookOpen/></span><div className="rd-stat-content"><span className="rd-stat-value">{stats.subjectsTracked}</span><span className="rd-stat-label">Subjects tracked</span><p>Subjects with recorded answers and progress.</p></div><ArrowRight className="rd-stat-arrow" size={17}/></Link>

@@ -10,3 +10,11 @@
 /* Persistent typewriter cursor for the greeting */
 .rd-heading-cursor{display:inline-block;width:3px;height:.78em;margin-left:7px;vertical-align:-.02em;background:linear-gradient(180deg,#c16cff,#43c9f2);border-radius:3px;animation:rd-blink .9s steps(2,start) infinite}
 @media(prefers-reduced-motion:reduce){.rd-heading-cursor{animation:none;opacity:.65}}
+
+/* Weakness analysis: the plain-language read and the three topics to study next */
+.rd-weakness-summary p { margin: 0 0 6px; color: var(--rd-text-soft, #b9c2d0); font-size: 14px; line-height: 1.55; }
+.rd-nextup { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.rd-nextup li { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; }
+.rd-nextup li strong { color: #fff; display: block; margin-bottom: 2px; }
+.rd-nextup li span { color: var(--rd-text-soft, #b9c2d0); }
+.rd-weakness-gaps { margin: 12px 0 0; color: var(--rd-text-muted, #8b95a7); font-size: 12px; line-height: 1.5; }

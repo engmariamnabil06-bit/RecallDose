@@ -36,6 +36,8 @@ export type Limits = {
   ai: boolean;
   /** AI requests allowed per calendar month; null means no count at all. */
   aiPerMonth: number | null;
+  /** Weakness analysis and the study planner: the paid study tools. */
+  studyCoach: boolean;
   /** Uploads allowed per calendar day. */
   uploadsPerDay: number;
   /** Largest single upload, in bytes. */
@@ -54,6 +56,7 @@ export const PLAN_LIMITS: Record<PlanKey, Limits> = {
   FREE_TRIAL: {
     ai: true,
     aiPerMonth: null,
+    studyCoach: true,
     uploadsPerDay: number("PLAN_TRIAL_UPLOADS_PER_DAY", 20),
     maxFileBytes: number("PLAN_TRIAL_MAX_FILE_BYTES", 12 * MB),
     savedNotes: number("PLAN_TRIAL_SAVED_NOTES", 500),
@@ -61,6 +64,7 @@ export const PLAN_LIMITS: Record<PlanKey, Limits> = {
   FREE: {
     ai: true,
     aiPerMonth: number("PLAN_FREE_AI_PER_MONTH", 200),
+    studyCoach: false,
     uploadsPerDay: number("PLAN_FREE_UPLOADS_PER_DAY", 5),
     maxFileBytes: number("PLAN_FREE_MAX_FILE_BYTES", 8 * MB),
     savedNotes: number("PLAN_FREE_SAVED_NOTES", 100),
@@ -68,6 +72,7 @@ export const PLAN_LIMITS: Record<PlanKey, Limits> = {
   PLUS: {
     ai: true,
     aiPerMonth: null,
+    studyCoach: true,
     uploadsPerDay: number("PLAN_PLUS_UPLOADS_PER_DAY", 40),
     maxFileBytes: number("PLAN_PLUS_MAX_FILE_BYTES", 12 * MB),
     savedNotes: number("PLAN_PLUS_SAVED_NOTES", 1000),
@@ -75,6 +80,7 @@ export const PLAN_LIMITS: Record<PlanKey, Limits> = {
   PRO: {
     ai: true,
     aiPerMonth: null,
+    studyCoach: true,
     uploadsPerDay: number("PLAN_PRO_UPLOADS_PER_DAY", 80),
     maxFileBytes: number("PLAN_PRO_MAX_FILE_BYTES", 12 * MB),
     savedNotes: number("PLAN_PRO_SAVED_NOTES", 3000),
@@ -195,6 +201,17 @@ async function bumpExistingUse(userId: string, period: string, cap: number, now:
   if (used > cap) return { allowed: false, status: 429, message: aiAllowanceMessage(cap), planRequired: true };
   await db.orm.public.AiUsage.where({ id: row.id }).update({ requests: used, updatedAt: now });
   return { allowed: true };
+}
+
+/** The message a Free student sees on the paid study tools. */
+export const STUDY_COACH_MESSAGE =
+  "The weakness analysis and the study planner come with Student Plus and Pro. Your notes, flashcards, question practice, mistakes and progress keep working on Free.";
+
+/** Whether the paid study tools (weakness analysis, planner) are open. */
+export async function studyCoachGate(userId: string): Promise<Gate> {
+  const entitlements = await entitlementsFor(userId);
+  if (entitlements.limits.studyCoach) return { allowed: true };
+  return { allowed: false, status: 402, message: STUDY_COACH_MESSAGE, planRequired: true };
 }
 
 /** Uploads per day and the largest single file, both from the plan. */
