@@ -47,6 +47,13 @@ const motivationalLines = [
 function useTypewriterOnce(text: string, speed = 115) {
   const [typed, setTyped] = useState("");
   useEffect(() => {
+    // Arabic letters change shape depending on their neighbours, so revealing
+    // the string one character at a time shows broken, unjoined letters while
+    // it types. Show Arabic at once instead of animating it.
+    if (/[\u0600-\u06FF]/.test(text)) {
+      setTyped(text);
+      return;
+    }
     let index = 0;
     const timer = window.setInterval(() => {
       index += 1;

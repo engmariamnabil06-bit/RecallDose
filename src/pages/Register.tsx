@@ -381,7 +381,7 @@ const Register = () => {
           {/* Header */}
           <div className="auth-header">
             <h2>
-              Create your
+              Create your{" "}
               <span>recall account.</span>
             </h2>
 
@@ -860,7 +860,7 @@ const Register = () => {
 
           {/* Login */}
           <div className="auth-switch">
-            Already have an account?
+            Already have an account?{" "}
             <a href="/login">
               Log in
             </a>

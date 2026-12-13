@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
@@ -94,7 +94,14 @@ const RecallSession = () => {
 
   const [error, setError] = useState<string | null>(null);
 
+  // One session per visit: React re-runs this effect on remount and a fast
+  // double tap can fire it twice, which used to create two IN_PROGRESS
+  // sessions for a single Start tap.
+  const startedRef = useRef(false);
+
   useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
     const startSession = async () => {
       try {
         setIsLoading(true);
