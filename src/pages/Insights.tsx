@@ -9,6 +9,8 @@ import {
   Clock3,
   CalendarClock,
   LogOut,
+  Repeat,
+  RotateCcw,
   Target,
   TrendingUp,
 } from "lucide-react";
@@ -270,6 +272,88 @@ export function WeakSpotsPage() {
   );
 }
 
+
+type MistakePicture = {
+  totals: { answered: number; correct: number; wrong: number; distinctQuestionsWrong: number; topicsWrong: number; repeatedQuestions: number; unresolved: number };
+  byTopic: { subject: string; topic: string; wrong: number; questions: number; share: number; daysSince: number | null }[];
+  repeated: { questionId: string; text: string; topic: string; times: number; selectedAnswer: string; correctAnswer: string }[];
+  next: { subject: string; topic: string; wrong: number; questions: number; why: string }[];
+};
+
+function MistakesPicturePanel() {
+  const { data, loading, error } = useApiData<MistakePicture>("/api/insights/mistakes");
+  if (loading) return <div className="insight-panel insight-empty"><p>Reading your attempts…</p></div>;
+  if (error) return <div className="insight-panel insight-empty"><p>{error}</p></div>;
+  if (!data || data.totals.answered === 0) {
+    return (
+      <div className="insight-panel insight-empty">
+        <p>Nothing to draw yet. Answer a recall session and this page will show which topics you actually get wrong, not just a score.</p>
+      </div>
+    );
+  }
+  return (
+    <>
+      <section className="insight-panel">
+        <div className="insight-panel-title"><Target size={19} /><h2>What you actually get wrong</h2></div>
+        <div className="insight-stat-grid">
+          <article className="insight-stat"><span>Answers recorded</span><strong>{data.totals.answered}</strong></article>
+          <article className="insight-stat"><span>Wrong</span><strong>{data.totals.wrong}</strong></article>
+          <article className="insight-stat"><span>Topics with misses</span><strong>{data.totals.topicsWrong}</strong></article>
+          <article className="insight-stat"><span>Missed more than once</span><strong>{data.totals.repeatedQuestions}</strong></article>
+        </div>
+      </section>
+
+      <section className="insight-panel">
+        <div className="insight-panel-title"><RotateCcw size={19} /><h2>Revise these next</h2></div>
+        <div className="insight-review-list">
+          {data.next.map((item) => (
+            <article className="insight-weakspot" key={`${item.subject}-${item.topic}`}>
+              <div className="insight-weakspot-top">
+                <div><strong>{item.topic || item.subject}</strong><span>{item.subject}</span></div>
+                <b>{item.wrong}</b>
+              </div>
+              <small>{item.why}</small>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="insight-panel">
+        <div className="insight-panel-title"><AlertTriangle size={19} /><h2>Where your misses sit</h2></div>
+        <div className="insight-review-list">
+          {data.byTopic.map((item) => (
+            <div className="insight-subject" key={`${item.subject}-${item.topic}`}>
+              <div className="insight-subject-top">
+                <strong>{item.topic || item.subject}</strong>
+                <span>{item.wrong} wrong · {item.questions} question{item.questions === 1 ? "" : "s"} · {item.share}% of your misses</span>
+              </div>
+              <div className="insight-meter"><span style={{ width: `${Math.max(4, item.share)}%` }} /></div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {data.repeated.length > 0 && (
+        <section className="insight-panel">
+          <div className="insight-panel-title"><Repeat size={19} /><h2>Questions you keep missing</h2></div>
+          <div className="insight-review-list">
+            {data.repeated.map((item) => (
+              <article className="insight-weakspot" key={item.questionId}>
+                <div className="insight-weakspot-top">
+                  <div><strong>{item.text}</strong><span>{[item.topic].filter(Boolean).join(" · ")}</span></div>
+                  <b>{item.times}×</b>
+                </div>
+                {item.selectedAnswer && <small>You answered: {item.selectedAnswer}</small>}
+                {item.correctAnswer && <small>Correct: {item.correctAnswer}</small>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
 export function MistakesPage() {
   const { data, loading, error } = useApiData<DashboardPayload>("/api/dashboard");
 
@@ -308,6 +392,7 @@ export function MistakesPage() {
       title="Wrong answers worth revisiting."
       description="Your unresolved mistakes stay visible so you can revisit the underlying concept."
     >
+      <MistakesPicturePanel />
       <LoadState loading={loading} error={error} />
       {data && (
         <section className="insight-mistake-list">

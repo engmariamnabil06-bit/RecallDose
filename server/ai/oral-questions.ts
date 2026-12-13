@@ -146,8 +146,8 @@ or
       const question: GeneratedQuestion = {
         id,
         text: (item.stem as string).trim().slice(0, 600),
-        subject: input.subject || "Oral exam",
-        topic: input.topic || "Oral exam",
+        subject: input.subject || "",
+        topic: input.topic || "",
         difficulty,
         options: options.map((option, index) => ({ ...option, id: `${id}-${index}` })),
         correct: options.find((option) => option.isCorrect)!.text,

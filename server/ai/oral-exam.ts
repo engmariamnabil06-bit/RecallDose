@@ -427,11 +427,17 @@ router.post("/oral-exam/start", async (req, res) => {
   const pasted = clean(req.body?.materialText, 12000);
   let material = pasted;
   let materialTitle = pasted ? (language === "ar" ? "النص اللي لصقتيه" : "The section you pasted") : "";
+  let materialSubject = subject;
 
   if (!material && materialId.startsWith("note:")) {
     const note = await db.orm.public.StudyNote.where({ id: materialId.slice(5), userId: user.id }).first() as
       { title?: string; content?: string } | null;
-    if (note?.content) { material = note.content; materialTitle = note.title || "Your note"; }
+    if (note?.content) {
+      material = note.content;
+      materialTitle = note.title || "Your note";
+      const noteSubject = (note as { subject?: string }).subject;
+      if (!materialSubject && noteSubject) materialSubject = noteSubject;
+    }
   }
 
   const MIN_MATERIAL = 400;
@@ -460,7 +466,7 @@ router.post("/oral-exam/start", async (req, res) => {
   // is the fallback, and the response always says which one produced them so a
   // student is never misled about where the questions came from.
   if (studyAiEnabled() && material.trim().length >= MIN_MATERIAL) {
-    const generated = await generateQuestions({ subject, topic, count, language, material });
+    const generated = await generateQuestions({ subject: materialSubject, topic, count, language, material });
     if (generated.ok) {
       return res.json({
         language,

@@ -205,6 +205,11 @@ export default function OralExam() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   const current = questions[index];
+  // One label, no repetition: a generated question takes the material's subject,
+  // and an item with nothing real to say shows no line at all.
+  const cardLabel = Array.from(new Set(
+    [current?.subject, current?.topic].map((value) => (value || "").trim()).filter(Boolean),
+  )).join(" · ");
 
   useEffect(() => { setHasRecognition(Boolean(recognitionCtor())); }, []);
 
@@ -499,7 +504,7 @@ export default function OralExam() {
             </div>
 
             <article className="oe-question">
-              <small><Isolated>{[current.subject, current.topic].filter(Boolean).join(" · ")}</Isolated></small>
+              {cardLabel && <small><Isolated>{cardLabel}</Isolated></small>}
               <h2><Isolated block>{current.text}</Isolated></h2>
               <div className="oe-question-actions">
                 <button type="button" className={speaking ? "oe-ghost is-active" : "oe-ghost"} onClick={() => speak(current.text)}>
