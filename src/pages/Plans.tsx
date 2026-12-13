@@ -76,7 +76,7 @@ const planCards = (freeAiPerMonth: number | null): Plan[] => [
       "Unlimited medical AI requests while the plan is active",
       "Voice question input and response read-aloud where supported",
     ],
-    note: "Designed for regular revision. Exact AI, file and storage allowances will be confirmed after real usage-cost testing.",
+    note: "Designed for regular revision. AI requests are unlimited while the plan is active; document and saved-study capacity will be confirmed before paid plans open.",
   },
   {
     id: "pro",
