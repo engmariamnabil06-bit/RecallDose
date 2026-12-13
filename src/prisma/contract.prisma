@@ -78,6 +78,7 @@ model User {
   studyCards    StudyCard[]
   studyActivities StudyActivity[]
   aiUsage         AiUsage[]
+  examDates       ExamDate[]
   subscription   Subscription?
 
   @@index([email])
@@ -409,6 +410,21 @@ model AiUsage {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, period])
+  @@index([userId])
+}
+
+model ExamDate {
+  id        String   @id @default(uuid())
+  userId    String
+  examDate  String
+  title     String?
+  subject   String?
+  createdAt DateTime @default(now())
+  updatedAt temporal.updatedAt()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, examDate])
   @@index([userId])
 }
 

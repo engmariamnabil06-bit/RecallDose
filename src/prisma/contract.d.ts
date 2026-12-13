@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'33beac41a194fb75a2450925b8db882dd730d4c1896e416ed42aa49c39acac58'>;
+  StorageHashBase<'753159d8344344248588f68dad45f6286230b33a943ce64dacf4644a15ea7279'>;
 export type ExecutionHash =
-  ExecutionHashBase<'b1649d57a23c774419ba7f28d382bb28f8aa14607c5857c5ef0dbf0193d44ab4'>;
+  ExecutionHashBase<'9269b8d1ed3da643d126f11f4d7b3abde8531f05b3f0467905091af43ee8c393'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -308,6 +308,15 @@ export type FieldOutputTypes = {
       readonly totalQuestions: CodecTypes['pg/int4@1']['output'] | null;
       readonly userId: CodecTypes['pg/text@1']['output'];
       readonly wrongAnswers: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly ExamDate: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly examDate: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly subject: CodecTypes['pg/text@1']['output'] | null;
+      readonly title: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
     };
     readonly ExamQuestion: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -601,6 +610,15 @@ export type FieldInputTypes = {
       readonly userId: CodecTypes['pg/text@1']['input'];
       readonly wrongAnswers: CodecTypes['pg/int4@1']['input'];
     };
+    readonly ExamDate: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly examDate: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly subject: CodecTypes['pg/text@1']['input'] | null;
+      readonly title: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
     readonly ExamQuestion: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly examId: CodecTypes['pg/text@1']['input'];
@@ -893,6 +911,15 @@ export type StorageColumnTypes = {
       readonly userId: CodecTypes['pg/text@1']['output'];
       readonly wrongAnswers: CodecTypes['pg/int4@1']['output'];
     };
+    readonly ExamDate: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly examDate: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly subject: CodecTypes['pg/text@1']['output'] | null;
+      readonly title: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
     readonly ExamQuestion: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly examId: CodecTypes['pg/text@1']['output'];
@@ -1184,6 +1211,15 @@ export type StorageColumnInputTypes = {
       readonly totalQuestions: CodecTypes['pg/int4@1']['input'] | null;
       readonly userId: CodecTypes['pg/text@1']['input'];
       readonly wrongAnswers: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly ExamDate: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly examDate: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly subject: CodecTypes['pg/text@1']['input'] | null;
+      readonly title: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
     };
     readonly ExamQuestion: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1493,6 +1529,17 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'answers' | 'exam' | 'mistakes' | 'user';
   };
+  export type public_ExamDate = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    examDate: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    subject: CodecTypes['pg/text@1']['output'] | null;
+    title: CodecTypes['pg/text@1']['output'] | null;
+    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_ExamQuestion = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     examId: CodecTypes['pg/text@1']['output'];
@@ -1766,6 +1813,7 @@ export namespace Models {
     aiUsage: public_AiUsage[];
     dailyDoses: public_DailyDose[];
     examAttempts: public_ExamAttempt[];
+    examDates: public_ExamDate[];
     fileAccesses: public_FileAccess[];
     mistakes: public_Mistake[];
     profile: public_Profile | null;
@@ -1781,6 +1829,7 @@ export namespace Models {
       | 'aiUsage'
       | 'dailyDoses'
       | 'examAttempts'
+      | 'examDates'
       | 'fileAccesses'
       | 'mistakes'
       | 'profile'
@@ -1818,6 +1867,7 @@ export declare const models: {
     DailyDose: Models.public_DailyDose;
     Exam: Models.public_Exam;
     ExamAttempt: Models.public_ExamAttempt;
+    ExamDate: Models.public_ExamDate;
     ExamQuestion: Models.public_ExamQuestion;
     Faculty: Models.public_Faculty;
     File: Models.public_File;
@@ -2318,6 +2368,70 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ExamAttempt';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ExamDate: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly examDate: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly subject: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly title: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'examDate'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ExamDate_userId_idx_a489d58a';
+                  readonly prefix: 'ExamDate_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ExamDate';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -4349,6 +4463,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ExamAttempt';
     };
+    readonly ExamDate: { readonly namespace: 'public' & NamespaceId; readonly model: 'ExamDate' };
     readonly ExamQuestion: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ExamQuestion';
@@ -4852,6 +4967,68 @@ type ContractBase = Omit<
                 readonly totalQuestions: { readonly column: 'totalQuestions' };
                 readonly userId: { readonly column: 'userId' };
                 readonly wrongAnswers: { readonly column: 'wrongAnswers' };
+              };
+            };
+          };
+          readonly ExamDate: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly examDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly subject: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ExamDate';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly examDate: { readonly column: 'examDate' };
+                readonly id: { readonly column: 'id' };
+                readonly subject: { readonly column: 'subject' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -6525,6 +6702,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly examDates: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ExamDate';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly fileAccesses: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -6981,6 +7169,23 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'ExamAttempt';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ExamDate';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ExamDate';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

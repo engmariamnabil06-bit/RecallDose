@@ -24,6 +24,10 @@
       "model": "ExamAttempt",
       "namespace": "public"
     },
+    "ExamDate": {
+      "model": "ExamDate",
+      "namespace": "public"
+    },
     "ExamQuestion": {
       "model": "ExamQuestion",
       "namespace": "public"
@@ -1143,6 +1147,104 @@
               },
               "namespaceId": "public",
               "table": "ExamAttempt"
+            }
+          },
+          "ExamDate": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "examDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subject": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "examDate": {
+                  "column": "examDate"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "subject": {
+                  "column": "subject"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ExamDate"
             }
           },
           "ExamQuestion": {
@@ -3795,6 +3897,21 @@
                   "namespace": "public"
                 }
               },
+              "examDates": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "ExamDate",
+                  "namespace": "public"
+                }
+              },
               "fileAccesses": {
                 "cardinality": "1:N",
                 "on": {
@@ -4789,6 +4906,91 @@
                 ]
               },
               "uniques": []
+            },
+            "ExamDate": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "examDate": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "subject": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ExamDate"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "ExamDate_userId_idx_a489d58a",
+                  "prefix": "ExamDate_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userId",
+                    "examDate"
+                  ]
+                }
+              ]
             },
             "ExamQuestion": {
               "columns": {
@@ -7478,10 +7680,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "33beac41a194fb75a2450925b8db882dd730d4c1896e416ed42aa49c39acac58"
+    "storageHash": "753159d8344344248588f68dad45f6286230b33a943ce64dacf4644a15ea7279"
   },
   "execution": {
-    "executionHash": "b1649d57a23c774419ba7f28d382bb28f8aa14607c5857c5ef0dbf0193d44ab4",
+    "executionHash": "9269b8d1ed3da643d126f11f4d7b3abde8531f05b3f0467905091af43ee8c393",
     "mutations": {
       "defaults": [
         {
@@ -7581,6 +7783,32 @@
           "ref": {
             "entry": "ExamAttempt",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ExamDate",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ExamDate",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },

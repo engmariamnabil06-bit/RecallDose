@@ -11,6 +11,8 @@
  * and land at the top of today, and the remaining work is spread over the days
  * that are actually left.
  */
+import { Temporal } from "@js-temporal/polyfill";
+import { db } from "../db.js";
 import { buildReviewSchedule } from "../review-schedule/service.js";
 import { weaknessReport } from "../weakness/service.js";
 
@@ -46,7 +48,38 @@ const label = (date: Date, today: Date): string => {
   return date.toLocaleDateString("en-GB", { weekday: "long" });
 };
 
+export async function listExamDates(userId: string): Promise<Array<{ examDate: string; title: string | null; subject: string | null }>> {
+  const rows = await db.orm.public.ExamDate.where({ userId }).all();
+  return rows
+    .map((row) => ({ examDate: row.examDate, title: row.title ?? null, subject: row.subject ?? null }))
+    .sort((a, b) => a.examDate.localeCompare(b.examDate));
+}
+
+/** Saves the student's exam date, so the plan survives a reload. */
+export async function saveExamDate(userId: string, examDate: string, title?: string | null, subject?: string | null) {
+  const now = Temporal.Now.instant();
+  const existing = await db.orm.public.ExamDate.where({ userId, examDate }).first();
+  if (existing) {
+    await db.orm.public.ExamDate.where({ id: existing.id }).update({ title: title ?? existing.title, subject: subject ?? existing.subject, updatedAt: now });
+    return;
+  }
+  await db.orm.public.ExamDate.create({ userId, examDate, title: title ?? null, subject: subject ?? null, updatedAt: now });
+}
+
+export async function deleteExamDate(userId: string, examDate: string) {
+  const existing = await db.orm.public.ExamDate.where({ userId, examDate }).first();
+  if (existing) await db.orm.public.ExamDate.where({ id: existing.id }).delete();
+}
+
+/** The next exam the student has saved, if any. */
+async function nextSavedExam(userId: string, now: Date): Promise<string | null> {
+  const today = dateOnly(now);
+  const dates = await listExamDates(userId);
+  return dates.find((row) => row.examDate >= today)?.examDate ?? null;
+}
+
 export async function studyPlan(userId: string, examDate?: string | null, now = new Date()): Promise<StudyPlan> {
+  const requested = examDate ?? await nextSavedExam(userId, now);
   const [schedule, weakness] = await Promise.all([
     buildReviewSchedule(userId),
     weaknessReport(userId, now),
@@ -85,7 +118,7 @@ export async function studyPlan(userId: string, examDate?: string | null, now = 
     queued.add(id);
   }
 
-  const parsedExam = examDate && /^\d{4}-\d{2}-\d{2}$/.test(examDate) ? new Date(examDate + "T00:00:00Z") : null;
+  const parsedExam = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? new Date(requested + "T00:00:00Z") : null;
   const validExam = parsedExam && !Number.isNaN(parsedExam.getTime()) && parsedExam.getTime() >= new Date(dateOnly(now)).getTime() ? parsedExam : null;
   const daysLeft = validExam ? Math.round((validExam.getTime() - new Date(dateOnly(now)).getTime()) / DAY_MS) : null;
   const horizon = Math.min(MAX_HORIZON, Math.max(1, daysLeft === null ? 7 : daysLeft + 1));
@@ -131,7 +164,7 @@ export async function studyPlan(userId: string, examDate?: string | null, now = 
   if (due.length === 0 && weakness.nextUp.length === 0) {
     gaps.push("There is nothing to plan yet: no mistake is due for review and no topic has enough answers to be called weak. Answer a practice set first.");
   }
-  gaps.push("The app has no exam calendar, so the date you type on this page is the only one it uses.");
+  if (!validExam) gaps.push("No exam date is saved yet, so this covers the next seven days. Save a date and the plan spreads over the days you actually have.");
 
   return {
     generatedAt: now.toISOString(),

@@ -86,7 +86,7 @@ export default function Dashboard() {
   const [weaknessLocked, setWeaknessLocked] = useState<string | null>(null);
   const [plan, setPlan] = useState<StudyPlan | null>(null);
   const [planLocked, setPlanLocked] = useState<string | null>(null);
-  const [examDate, setExamDate] = useState<string>(() => window.localStorage.getItem("recallExamDate") ?? "");
+  const [examDate, setExamDate] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -144,7 +144,12 @@ export default function Dashboard() {
         const res = await fetch(apiUrl(path), { credentials: "include" });
         const data = await res.json().catch(() => ({}));
         if (!active) return;
-        if (res.ok) { setPlan(data as StudyPlan); setPlanLocked(null); }
+        if (res.ok) {
+          const loaded = data as StudyPlan;
+          setPlan(loaded);
+          setPlanLocked(null);
+          if (loaded.examDate) setExamDate((current) => current || (loaded.examDate as string));
+        }
         else setPlanLocked(typeof data.message === "string" ? data.message : "The study planner is not part of this plan.");
       } catch {
         if (active) setPlanLocked("Could not load your study plan right now.");
@@ -234,11 +239,23 @@ export default function Dashboard() {
         <section className="rd-section-block" aria-label="Study plan">
           <div className="rd-section-title"><div><span className="rd-section-eyebrow">STUDY PLANNER</span><h2>Your plan</h2></div>
             <label className="rd-plan-date">Exam date
-              <input type="date" value={examDate} onChange={(event) => {
+              <input type="date" value={examDate} onChange={async (event) => {
                 const value = event.target.value;
                 setExamDate(value);
-                if (value) window.localStorage.setItem("recallExamDate", value);
-                else window.localStorage.removeItem("recallExamDate");
+                // Saved on the server, so the plan is still there after a reload.
+                if (value) {
+                  await fetch(apiUrl("/api/planner/dates"), {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ examDate: value }),
+                  });
+                } else if (plan?.examDate) {
+                  await fetch(apiUrl(`/api/planner/dates?examDate=${encodeURIComponent(plan.examDate)}`), {
+                    method: "DELETE",
+                    credentials: "include",
+                  });
+                }
               }} />
             </label>
           </div>

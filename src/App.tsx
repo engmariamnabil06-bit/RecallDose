@@ -31,6 +31,7 @@ import RecallSession from "./pages/RecallSession";
 import PharmaMemoryLab from "./pages/PharmaMemoryLab";
 import AITutor from "./pages/AITutor";
 import Plans from "./pages/Plans";
+import AdminOverview from "./pages/AdminOverview";
 import LegalPage from "./pages/LegalPage";
 import CurriculumExplorer from "./pages/CurriculumExplorer";
 import StudyTools from "./pages/StudyTools";
@@ -90,6 +91,7 @@ function App() {
         />
 
         <Route path="/plans" element={<Plans />} />
+        <Route path="/admin/overview" element={<ProtectedRoute><AdminOverview /></ProtectedRoute>} />
         <Route path="/terms" element={<LegalPage />} />
         <Route path="/privacy" element={<LegalPage />} />
         <Route
