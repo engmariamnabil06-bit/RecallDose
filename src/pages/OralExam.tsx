@@ -61,6 +61,14 @@ const COPY = {
     title: "Sit a viva, out loud.",
     intro: "The examiner asks one question, you answer with your voice, and it marks your answer before the next question.",
     subject: "Subject",
+    material: "Your material",
+    materialPaste: "Paste a section instead",
+    materialHint: "The examiner writes the questions from this. Nothing is borrowed from anyone else's notes.",
+    pasteLabel: "Lecture section",
+    pastePlaceholder: "Paste the part of your lecture that covers the topic. A few paragraphs with the facts, not just headings.",
+    sourceModel: "Questions written by the examiner from your material",
+    sourceBank: "Questions from your question bank",
+    needMaterial: "Pick one of your notes, or paste a lecture section, to start.",
     allSubjects: "All subjects",
     language: "Exam language",
     questions: "Questions",
@@ -100,6 +108,14 @@ const COPY = {
     title: "امتحن نفسك بصوتك.",
     intro: "الدكتور بيسأل سؤال واحد، إنتي بتجاوبي بصوتك، وهو بيصحح قبل السؤال اللي بعده.",
     subject: "المادة",
+    material: "مادتك",
+    materialPaste: "الصقي سكشن بدل كده",
+    materialHint: "الممتحن بيكتب الأسئلة من المادة دي. مفيش حاجة بتتاخد من ملازم حد تاني.",
+    pasteLabel: "سكشن من المحاضرة",
+    pastePlaceholder: "الصقي الجزء اللي بيشرح الموضوع. كام فقرة فيها المعلومات، مش عناوين بس.",
+    sourceModel: "الأسئلة كتبها الممتحن من مادتك",
+    sourceBank: "الأسئلة من بنك الأسئلة",
+    needMaterial: "اختاري ملزمة من ملازمك، أو الصقي سكشن من المحاضرة، عشان تبدأي.",
     allSubjects: "كل المواد",
     language: "لغة الامتحان",
     questions: "عدد الأسئلة",
@@ -161,6 +177,11 @@ export default function OralExam() {
   const copy = COPY[language];
   const [phase, setPhase] = useState<Phase>("setup");
   const [subjects, setSubjects] = useState<{ subject: string; count: number }[]>([]);
+  const [materials, setMaterials] = useState<{ id: string; title: string; subject: string; characters: number }[]>([]);
+  const [materialId, setMaterialId] = useState("paste");
+  const [pasted, setPasted] = useState("");
+  const [source, setSource] = useState<"model" | "bank" | "">("");
+  const [sourceNote, setSourceNote] = useState("");
   const [subject, setSubject] = useState("");
   const [count, setCount] = useState(3);
   const [engine, setEngine] = useState<"model" | "rubric">("rubric");
@@ -197,6 +218,16 @@ export default function OralExam() {
         if (payload.engine === "model" || payload.engine === "rubric") setEngine(payload.engine);
       } catch {
         /* the setup screen still works with the all-subjects option */
+      }
+      try {
+        const response = await fetch(apiUrl("/api/ai/oral-exam/materials"), { credentials: "include" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        const list = Array.isArray(payload.materials) ? payload.materials : [];
+        setMaterials(list);
+        if (list.length > 0) setMaterialId(list[0].id);
+      } catch {
+        /* the paste box still works without a saved list */
       }
     })();
   }, []);
@@ -308,13 +339,21 @@ export default function OralExam() {
     try {
       const response = await fetch(apiUrl("/api/ai/oral-exam/start"), {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject: subject || undefined, count, language }),
+        body: JSON.stringify({
+          subject: subject || undefined,
+          count,
+          language,
+          materialId: materialId === "paste" ? undefined : materialId,
+          materialText: materialId === "paste" ? pasted : undefined,
+        }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || copy.noQuestions);
       if (!Array.isArray(payload.questions) || payload.questions.length === 0) throw new Error(copy.noQuestions);
       setQuestions(payload.questions);
       if (payload.engine) setEngine(payload.engine);
+      setSource(payload.source === "model" || payload.source === "bank" ? payload.source : "");
+      setSourceNote(typeof payload.sourceNote === "string" ? payload.sourceNote : "");
       setIndex(0); setMarks([]); setMark(null); setSummary(null);
       setTranscript(""); setPhase("asking");
       window.setTimeout(() => speak(payload.questions[0].text), 350);
@@ -394,6 +433,12 @@ export default function OralExam() {
           <span className={`oe-engine ${engine === "model" ? "is-model" : ""}`}>
             {engine === "model" ? copy.engineModel : copy.engineRubric}
           </span>
+          {source && (
+            <p className={`oe-source ${source === "model" ? "is-model" : ""}`}>
+              <strong>{source === "model" ? copy.sourceModel : copy.sourceBank}</strong>
+              {sourceNote && <span>{sourceNote}</span>}
+            </p>
+          )}
         </div>
 
         {phase === "setup" && (
@@ -407,6 +452,22 @@ export default function OralExam() {
                 ))}
               </select>
             </label>
+            <label className="oe-field">
+              <span>{copy.material}</span>
+              <select value={materialId} onChange={(event) => setMaterialId(event.target.value)}>
+                {materials.map((item) => (
+                  <option key={item.id} value={item.id}>{item.title} · {item.characters.toLocaleString()}</option>
+                ))}
+                <option value="paste">{copy.materialPaste}</option>
+              </select>
+              <small className="oe-hint">{copy.materialHint}</small>
+            </label>
+            {materialId === "paste" && (
+              <label className="oe-field">
+                <span>{copy.pasteLabel}</span>
+                <textarea rows={6} value={pasted} onChange={(event) => setPasted(event.target.value)} placeholder={copy.pastePlaceholder} maxLength={12000} />
+              </label>
+            )}
             <div className="oe-row">
               <label className="oe-field">
                 <span>{copy.language}</span>

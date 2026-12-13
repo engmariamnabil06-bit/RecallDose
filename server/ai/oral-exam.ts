@@ -22,6 +22,7 @@ import { Router, type Request } from "express";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { callGemini, studyAiEnabled, STUDY_DISCLAIMER } from "./study-ai.js";
+import { generateQuestions, getGeneratedQuestion } from "./oral-questions.js";
 
 const router = Router();
 const WINDOW_MS = 60_000;
@@ -160,6 +161,17 @@ type QuestionRecord = {
 type OptionRecord = { id: string; text: string; isCorrect: boolean; optionOrder: number };
 
 async function loadQuestion(questionId: string) {
+  const generated = getGeneratedQuestion(questionId);
+  if (generated) {
+    return {
+      question: {
+        id: generated.id, text: generated.text, subject: generated.subject,
+        topic: generated.topic, difficulty: generated.difficulty, explanation: generated.explanation,
+      } as QuestionRecord,
+      options: generated.options as OptionRecord[],
+      correct: generated.options.find((option) => option.isCorrect) as OptionRecord,
+    };
+  }
   const question = await db.orm.public.Question.where({ id: questionId }).first() as QuestionRecord | null;
   if (!question) return null;
   const options = (await db.orm.public.QuestionOption.where({ questionId }).all()) as OptionRecord[];
@@ -334,8 +346,12 @@ Return JSON only: {"score":0-10,"verdict":"correct|partial|incorrect","feedback"
       material: `SUBJECT: ${input.subject ?? ""}\nTOPIC: ${input.topic ?? ""}\nQUESTION: ${input.question}\nOPTIONS: ${input.options.join(" | ")}\nANSWER KEY: ${input.correct}\nEXPLANATION: ${input.explanation}\n\nWHAT THE STUDENT SAID (speech transcript): ${input.transcript}`,
     });
     const parsed = JSON.parse(result.text.replace(/^```json\s*|```$/g, "").trim()) as Partial<ModelVerdict>;
-    const score = Math.max(0, Math.min(10, Math.round(Number(parsed.score ?? 0))));
-    if (!Number.isFinite(score)) return null;
+    // A malformed or empty model answer must fall back to the rubric grader
+    // rather than be read as a zero: an unreachable model should never mark a
+    // correct answer wrong.
+    const rawScore = typeof parsed.score === "number" ? parsed.score : Number(parsed.score);
+    if (!Number.isFinite(rawScore)) return null;
+    const score = Math.max(0, Math.min(10, Math.round(rawScore)));
     return {
       score,
       verdict: parsed.verdict === "correct" || parsed.verdict === "partial" || parsed.verdict === "incorrect"
@@ -371,7 +387,29 @@ router.get("/oral-exam/subjects", async (req, res) => {
   });
 });
 
-/** Start: pick questions from the bank for a subject/topic and return them. */
+/** The student's own material, so the examiner writes questions from it. */
+router.get("/oral-exam/materials", async (req, res) => {
+  const token = tokenFrom(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+
+  const notes = (await db.orm.public.StudyNote.where({ userId: user.id }).all()) as {
+    id: string; title: string; subject: string; content: string; updatedAt?: unknown;
+  }[];
+  const materials = notes
+    .map((note) => ({
+      id: `note:${note.id}`,
+      title: note.title || "Untitled note",
+      subject: note.subject || "",
+      characters: (note.content || "").length,
+    }))
+    .sort((a, b) => b.characters - a.characters)
+    .slice(0, 30);
+
+  return res.json({ materials, bankFallback: process.env.ORAL_EXAM_BANK_FALLBACK === "1" });
+});
+
+/** Start: write questions from the student's own material, or draw from the bank. */
 router.post("/oral-exam/start", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
@@ -383,7 +421,70 @@ router.post("/oral-exam/start", async (req, res) => {
   const topic = clean(req.body?.topic, 120);
   const count = Math.max(1, Math.min(5, Number(req.body?.count) || 3));
 
+  // Material comes from the student's own account, or from text they pasted.
+  // Nothing is borrowed from another teacher's material.
+  const materialId = clean(req.body?.materialId, 120);
+  const pasted = clean(req.body?.materialText, 12000);
+  let material = pasted;
+  let materialTitle = pasted ? (language === "ar" ? "النص اللي لصقتيه" : "The section you pasted") : "";
+
+  if (!material && materialId.startsWith("note:")) {
+    const note = await db.orm.public.StudyNote.where({ id: materialId.slice(5), userId: user.id }).first() as
+      { title?: string; content?: string } | null;
+    if (note?.content) { material = note.content; materialTitle = note.title || "Your note"; }
+  }
+
+  const MIN_MATERIAL = 400;
+  const thinMaterial = language === "ar"
+    ? `المادة اللي عندك مش كفاية أكتب منها أسئلة بمستوى الامتحان (${material.trim().length} حرف). ارفعي سكشن أكبر من المحاضرة أو الصقي جزء فيه شرح، مش عناوين بس.`
+    : `That material is too thin to write exam-standard questions from (${material.trim().length} characters). Upload a larger section of the lecture, or paste a part that explains the topic rather than just headings.`;
+
+  if (material.trim().length < MIN_MATERIAL) {
+    const bankFallback = process.env.ORAL_EXAM_BANK_FALLBACK === "1";
+    if (!bankFallback) {
+      return res.status(422).json({
+        message: material.trim().length === 0
+          ? (language === "ar"
+            ? "الامتحان الشفوي بيتبني من مادتك انتي. اختاري ملزمة من ملازمك أو الصقي جزء من المحاضرة الأول."
+            : "The oral exam is written from your own material. Pick one of your notes or paste a section of the lecture first.")
+          : thinMaterial,
+        needsMaterial: true,
+      });
+    }
+  }
+
   const all = (await db.orm.public.Question.where({ isActive: true }).all()) as QuestionRecord[];
+  const subjects = Array.from(new Set(all.map((q) => q.subject).filter(Boolean))) as string[];
+
+  // The examiner writes its own questions when a model is configured. The bank
+  // is the fallback, and the response always says which one produced them so a
+  // student is never misled about where the questions came from.
+  if (studyAiEnabled() && material.trim().length >= MIN_MATERIAL) {
+    const generated = await generateQuestions({ subject, topic, count, language, material });
+    if (generated.ok) {
+      return res.json({
+        language,
+        total: generated.questions.length,
+        engine: "model",
+        source: "model",
+        sourceNote: language === "ar" ? `من: ${materialTitle}` : `From: ${materialTitle}`,
+        questions: generated.questions.map((question) => ({
+          id: question.id,
+          text: question.text,
+          subject: question.subject,
+          topic: question.topic,
+          difficulty: question.difficulty,
+          options: question.options.map((option) => ({ id: option.id, text: option.text })),
+        })),
+        subjects: subjects.sort(),
+      });
+    }
+    if (generated.refused) {
+      return res.status(422).json({ message: generated.reason, refused: true });
+    }
+    // Generation failed (not refused): fall through to the bank below.
+  }
+
   const pool = all.filter((question) =>
     (!subject || question.subject === subject) && (!topic || question.topic === topic));
 
@@ -413,12 +514,12 @@ router.post("/oral-exam/start", async (req, res) => {
     });
   }
 
-  const subjects = Array.from(new Set(all.map((q) => q.subject).filter(Boolean))) as string[];
-
   return res.json({
     language,
     total: questions.length,
     engine: studyAiEnabled() ? "model" : "rubric",
+    source: "bank",
+    sourceNote: language === "ar" ? "مش مكتوبة للجلسة دي" : "Not written for this session",
     questions,
     subjects: subjects.sort(),
   });
