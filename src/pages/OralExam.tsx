@@ -27,6 +27,7 @@ type Mark = {
   correctAnswer: string;
   explanation: string;
   engine: "model" | "rubric";
+  source?: "model" | "bank";
 };
 
 type Summary = {
@@ -68,6 +69,9 @@ const COPY = {
     pastePlaceholder: "Paste the part of your lecture that covers the topic. A few paragraphs with the facts, not just headings.",
     sourceModel: "Questions written by the examiner from your material",
     sourceBank: "Questions from your question bank",
+    inviteAdd: "Add material",
+    markedBank: "This question came from the question bank, not from your notes.",
+    markedModel: "Written by the examiner from your own material.",
     needMaterial: "Pick one of your notes, or paste a lecture section, to start.",
     allSubjects: "All subjects",
     language: "Exam language",
@@ -115,6 +119,9 @@ const COPY = {
     pastePlaceholder: "الصقي الجزء اللي بيشرح الموضوع. كام فقرة فيها المعلومات، مش عناوين بس.",
     sourceModel: "الأسئلة كتبها الممتحن من مادتك",
     sourceBank: "الأسئلة من بنك الأسئلة",
+    inviteAdd: "أضيفي مادة",
+    markedBank: "السؤال ده من بنك الأسئلة، مش من مذكراتك.",
+    markedModel: "الممتحن كتبه من مادتك انتي.",
     needMaterial: "اختاري ملزمة من ملازمك، أو الصقي سكشن من المحاضرة، عشان تبدأي.",
     allSubjects: "كل المواد",
     language: "لغة الامتحان",
@@ -182,6 +189,8 @@ export default function OralExam() {
   const [pasted, setPasted] = useState("");
   const [source, setSource] = useState<"model" | "bank" | "">("");
   const [sourceNote, setSourceNote] = useState("");
+  const [materialNote, setMaterialNote] = useState("");
+  const [invite, setInvite] = useState<{ text: string; href: string; action: string } | null>(null);
   const [subject, setSubject] = useState("");
   const [count, setCount] = useState(3);
   const [engine, setEngine] = useState<"model" | "rubric">("rubric");
@@ -359,6 +368,8 @@ export default function OralExam() {
       if (payload.engine) setEngine(payload.engine);
       setSource(payload.source === "model" || payload.source === "bank" ? payload.source : "");
       setSourceNote(typeof payload.sourceNote === "string" ? payload.sourceNote : "");
+      setMaterialNote(typeof payload.materialNote === "string" ? payload.materialNote : "");
+      setInvite(payload.invite && typeof payload.invite.text === "string" ? payload.invite : null);
       setIndex(0); setMarks([]); setMark(null); setSummary(null);
       setTranscript(""); setPhase("asking");
       window.setTimeout(() => speak(payload.questions[0].text), 350);
@@ -444,6 +455,17 @@ export default function OralExam() {
               {sourceNote && <span>{sourceNote}</span>}
             </p>
           )}
+          {source === "bank" && (materialNote || invite) && (
+            <div className="oe-invite">
+              {materialNote && <p>{materialNote}</p>}
+              {invite && (
+                <p>
+                  {invite.text}{" "}
+                  <Link to={invite.href}>{invite.action || copy.inviteAdd}</Link>
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {phase === "setup" && (
@@ -466,6 +488,16 @@ export default function OralExam() {
                 <option value="paste">{copy.materialPaste}</option>
               </select>
               <small className="oe-hint">{copy.materialHint}</small>
+              {materials.length === 0 && (
+                <div className="oe-invite">
+                  <p>
+                    {language === "ar"
+                      ? "مفيش مذكرات عندك، فالجلسة دي هتكون من بنك الأسئلة."
+                      : "You have no notes yet, so this exam comes from the question bank."}{" "}
+                    <Link to="/study-tools">{copy.inviteAdd}</Link>
+                  </p>
+                </div>
+              )}
             </label>
             {materialId === "paste" && (
               <label className="oe-field">
@@ -543,6 +575,9 @@ export default function OralExam() {
               <article className={`oe-mark ${scoreClass(mark.score)}`}>
                 <div className="oe-score"><bdi dir="ltr"><strong>{mark.score}</strong><small>/10</small></bdi></div>
                 <div className="oe-mark-body">
+                  <small className="oe-mark-source">
+                    {mark.source === "bank" ? copy.markedBank : copy.markedModel}
+                  </small>
                   <h3><Isolated block>{mark.headline}</Isolated></h3>
                   <p><Isolated block>{mark.feedback}</Isolated></p>
                   {mark.strengths.length > 0 && (

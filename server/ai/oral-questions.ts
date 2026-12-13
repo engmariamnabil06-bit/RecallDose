@@ -15,13 +15,20 @@
  * reason and all feedback still come back in the student's language.
  *
  * Nothing is stored on the server. The whole question, its answer key and its
- * source quote are signed into a token with an HMAC, and the client sends that
+ * source quote are sealed into an encrypted token, and the client sends that
  * token back with the answer. A deployment that runs several instances of the
  * same function therefore has no shared memory to lose: whichever instance
- * marks the answer can verify the token and mark it correctly. The token
- * carries its own expiry, which replaces the old in-memory TTL.
+ * marks the answer can open the token and mark it correctly.
+ *
+ * The token is encrypted, not merely signed. A signed token would still be
+ * readable in the browser: base64 decodes to the answer key, and a student
+ * could read the answer before answering. AES-256-GCM keeps the payload
+ * unreadable and still rejects anything tampered with. The token is also bound
+ * to the student it was written for, so one student cannot replay another
+ * student's question. It carries its own expiry, which replaces the old
+ * in-memory TTL.
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { callGemini, studyAiEnabled } from "./study-ai.js";
 
 export type Language = "ar" | "en";
@@ -41,11 +48,11 @@ export type GeneratedQuestion = {
 };
 
 const TTL_MS = 90 * 60 * 1000;
-const TOKEN_VERSION = "oq1";
+const TOKEN_VERSION = "oq2";
 
 /**
- * The signing key. Set ORAL_EXAM_TOKEN_SECRET in a real deployment so every
- * instance signs with the same key and the token survives a restart. The
+ * The sealing key. Set ORAL_EXAM_TOKEN_SECRET in a real deployment so every
+ * instance seals with the same key and a token survives a restart. The
  * fallbacks keep local development working without configuration.
  */
 function signingSecret(): string {
@@ -61,13 +68,14 @@ function signingSecret(): string {
 }
 let warnedNoSecret = false;
 
-function sign(body: string): string {
-  return createHmac("sha256", signingSecret()).update(body).digest("base64url");
+function sealingKey(): Buffer {
+  return createHash("sha256").update(`${signingSecret()}:oral-exam-question-token`).digest();
 }
 
 type TokenPayload = {
   v: number;
   exp: number;
+  u: string;  // the student the question was written for
   t: string;  // question text
   s: string;  // subject
   k: string;  // topic
@@ -79,11 +87,12 @@ type TokenPayload = {
   q: string;  // source quote
 };
 
-/** Sign a generated question into the id the client sends back. */
-export function signQuestion(question: Omit<GeneratedQuestion, "id">): string {
+/** Seal a generated question into the opaque id the client sends back. */
+export function sealQuestion(question: Omit<GeneratedQuestion, "id">, userId: string): string {
   const payload: TokenPayload = {
     v: 1,
     exp: Date.now() + TTL_MS,
+    u: String(userId),
     t: question.text,
     s: question.subject,
     k: question.topic,
@@ -94,33 +103,39 @@ export function signQuestion(question: Omit<GeneratedQuestion, "id">): string {
     w: question.wrongLooksLike,
     q: question.sourceQuote,
   };
-  const body = `${TOKEN_VERSION}.${Buffer.from(JSON.stringify(payload), "utf8").toString("base64url")}`;
-  return `${body}.${sign(body)}`;
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", sealingKey(), iv);
+  const ciphertext = Buffer.concat([
+    cipher.update(JSON.stringify(payload), "utf8"),
+    cipher.final(),
+  ]);
+  const tag = cipher.getAuthTag();
+  return `${TOKEN_VERSION}.${iv.toString("base64url")}.${Buffer.concat([ciphertext, tag]).toString("base64url")}`;
 }
 
 /**
- * Read a question back out of a token. Returns undefined for anything that is
- * not a token this server signed, has been tampered with, or has expired.
+ * Open a question token for one student. Returns undefined for anything this
+ * server did not seal, that has been tampered with, that has expired, or that
+ * was sealed for a different student.
  */
-export function readGeneratedQuestion(token: string): GeneratedQuestion | undefined {
+export function readGeneratedQuestion(token: string, userId: string): GeneratedQuestion | undefined {
   const parts = String(token ?? "").split(".");
   if (parts.length !== 3 || parts[0] !== TOKEN_VERSION) return undefined;
-  const body = `${parts[0]}.${parts[1]}`;
-  const expected = sign(body);
-  const given = parts[2];
-  if (given.length !== expected.length) return undefined;
-  try {
-    if (!timingSafeEqual(Buffer.from(given), Buffer.from(expected))) return undefined;
-  } catch {
-    return undefined;
-  }
   let payload: TokenPayload;
   try {
-    payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as TokenPayload;
+    const iv = Buffer.from(parts[1], "base64url");
+    const body = Buffer.from(parts[2], "base64url");
+    if (iv.length !== 12 || body.length < 17) return undefined;
+    const decipher = createDecipheriv("aes-256-gcm", sealingKey(), iv);
+    decipher.setAuthTag(body.subarray(body.length - 16));
+    const plaintext = Buffer.concat([decipher.update(body.subarray(0, body.length - 16)), decipher.final()]).toString("utf8");
+    payload = JSON.parse(plaintext) as TokenPayload;
   } catch {
     return undefined;
   }
   if (!payload || payload.v !== 1 || typeof payload.exp !== "number" || payload.exp < Date.now()) return undefined;
+  // Bound to the student it was written for.
+  if (typeof payload.u !== "string" || !userId || payload.u !== String(userId)) return undefined;
   if (typeof payload.t !== "string" || !Array.isArray(payload.o) || payload.o.length !== 4) return undefined;
   const correctIndex = Number(payload.c);
   if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) return undefined;
@@ -208,6 +223,7 @@ export async function generateQuestions(input: {
   count: number;
   language: Language;
   material: string;
+  userId: string;
 }): Promise<GenerateResult> {
   if (!studyAiEnabled()) return { ok: false, refused: false, reason: "no-model" };
 
@@ -296,6 +312,6 @@ or
 
   return {
     ok: true,
-    questions: accepted.map((question) => ({ ...question, id: signQuestion(question) })),
+    questions: accepted.map((question) => ({ ...question, id: sealQuestion(question, input.userId) })),
   };
 }

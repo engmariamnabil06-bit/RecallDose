@@ -160,11 +160,11 @@ type QuestionRecord = {
 };
 type OptionRecord = { id: string; text: string; isCorrect: boolean; optionOrder: number };
 
-async function loadQuestion(questionId: string) {
+async function loadQuestion(questionId: string, userId: string) {
   // A generated question arrives back as a signed token, so any instance can
   // mark it without shared memory. An expired or tampered token reads as
   // undefined and falls through to the bank lookup below.
-  const generated = readGeneratedQuestion(questionId);
+  const generated = readGeneratedQuestion(questionId, userId);
   if (generated) {
     return {
       question: {
@@ -409,7 +409,10 @@ router.get("/oral-exam/materials", async (req, res) => {
     .sort((a, b) => b.characters - a.characters)
     .slice(0, 30);
 
-  return res.json({ materials, bankFallback: process.env.ORAL_EXAM_BANK_FALLBACK === "1" });
+  // Her decision: a student with no material of their own gets questions from
+  // the bank, and the screen invites them to add a note. This is the default,
+  // not a flag.
+  return res.json({ materials, bankFallback: true });
 });
 
 /** Start: write questions from the student's own material, or draw from the bank. */
@@ -444,23 +447,27 @@ router.post("/oral-exam/start", async (req, res) => {
   }
 
   const MIN_MATERIAL = 400;
-  const thinMaterial = language === "ar"
-    ? `المادة اللي عندك مش كفاية أكتب منها أسئلة بمستوى الامتحان (${material.trim().length} حرف). ارفعي سكشن أكبر من المحاضرة أو الصقي جزء فيه شرح، مش عناوين بس.`
-    : `That material is too thin to write exam-standard questions from (${material.trim().length} characters). Upload a larger section of the lecture, or paste a part that explains the topic rather than just headings.`;
-
-  if (material.trim().length < MIN_MATERIAL) {
-    const bankFallback = process.env.ORAL_EXAM_BANK_FALLBACK === "1";
-    if (!bankFallback) {
-      return res.status(422).json({
-        message: material.trim().length === 0
-          ? (language === "ar"
-            ? "الامتحان الشفوي بيتبني من مادتك انتي. اختاري ملزمة من ملازمك أو الصقي جزء من المحاضرة الأول."
-            : "The oral exam is written from your own material. Pick one of your notes or paste a section of the lecture first.")
-          : thinMaterial,
-        needsMaterial: true,
-      });
-    }
-  }
+  // Her decision (13 Dec): a student with no material still sits an exam. The
+  // questions come from the bank, the source is labelled, and the screen
+  // invites them to add a note so the next exam is written from their own
+  // material. Never a dead end, never a silent swap.
+  const materialLength = material.trim().length;
+  // The source label already says where the questions came from, so this only
+  // adds the reason.
+  const materialNote = materialLength === 0
+    ? (language === "ar" ? "مفيش مادة مرفوعة عندك لسه." : "You have not added any material yet.")
+    : materialLength < MIN_MATERIAL
+      ? (language === "ar"
+        ? `المادة اللي اخترتها قصيرة (${materialLength} حرف) ومش كفاية لأسئلة بمستوى الامتحان.`
+        : `The section you picked was too short to write exam-standard questions from (${materialLength} characters).`)
+      : "";
+  const invite = {
+    text: language === "ar"
+      ? "ارفعي ملزمة أو الصقي سكشن من المحاضرة، والامتحان اللي بعده يتكتب من مادتك انتي."
+      : "Add a note or paste a lecture section, and the next exam is written from your own material.",
+    href: "/study-tools",
+    action: language === "ar" ? "أضيفي مادة" : "Add material",
+  };
 
   const all = (await db.orm.public.Question.where({ isActive: true }).all()) as QuestionRecord[];
   const subjects = Array.from(new Set(all.map((q) => q.subject).filter(Boolean))) as string[];
@@ -469,7 +476,7 @@ router.post("/oral-exam/start", async (req, res) => {
   // is the fallback, and the response always says which one produced them so a
   // student is never misled about where the questions came from.
   if (studyAiEnabled() && material.trim().length >= MIN_MATERIAL) {
-    const generated = await generateQuestions({ subject: materialSubject, topic, count, language, material });
+    const generated = await generateQuestions({ subject: materialSubject, topic, count, language, material, userId: user.id });
     if (generated.ok) {
       return res.json({
         language,
@@ -500,8 +507,8 @@ router.post("/oral-exam/start", async (req, res) => {
   if (pool.length === 0) {
     return res.status(404).json({
       message: language === "ar"
-        ? "مفيش أسئلة في بنك الأسئلة للمادة دي. جرّبي مادة تانية أو أضيفي أسئلة الأول."
-        : "There are no active questions for that subject yet. Pick another subject or add questions first.",
+        ? "مفيش أسئلة في بنك الأسئلة للمادة دي، ومفيش مادة عندك أكتب منها. ارفعي ملزمة أو الصقي سكشن من المحاضرة وأنا أكتب الأسئلة منها."
+        : "There are no questions in the bank for that subject, and no material of your own to write from. Add a note or paste a lecture section and the examiner will write the questions from it.",
     });
   }
 
@@ -528,7 +535,9 @@ router.post("/oral-exam/start", async (req, res) => {
     total: questions.length,
     engine: studyAiEnabled() ? "model" : "rubric",
     source: "bank",
-    sourceNote: language === "ar" ? "مش مكتوبة للجلسة دي" : "Not written for this session",
+    sourceNote: language === "ar" ? "من بنك الأسئلة، مش من مذكراتك" : "From the question bank, not from your notes",
+    materialNote,
+    invite,
     questions,
     subjects: subjects.sort(),
   });
@@ -546,7 +555,7 @@ router.post("/oral-exam/answer", async (req, res) => {
   const transcript = clean(req.body?.transcript, 4000);
   if (!questionId) return res.status(400).json({ message: "A question id is required." });
   if (transcript.length < 1) return res.status(400).json({ message: language === "ar" ? "مفيش إجابة اتسمعت." : "No answer was captured." });
-  const loaded = await loadQuestion(questionId);
+  const loaded = await loadQuestion(questionId, user.id);
   if (!loaded) {
     return res.status(404).json({
       message: questionId.startsWith("oq1.")
@@ -558,6 +567,10 @@ router.post("/oral-exam/answer", async (req, res) => {
   }
 
   const { question, options, correct } = loaded;
+  // A sealed token is a question the examiner wrote from the student's own
+  // material; anything else came from the bank. The marking screen says which,
+  // so a bank question is never marked as if it were written from their notes.
+  const questionSource = questionId.startsWith("oq2.") ? "model" : "bank";
   const explanation = question.explanation ?? "";
   const distractors = options.filter((option) => !option.isCorrect).map((option) => option.text);
 
@@ -584,6 +597,7 @@ router.post("/oral-exam/answer", async (req, res) => {
       followUp: model.followUp,
       correctAnswer: correct.text,
       explanation,
+      source: questionSource,
       disclaimer: STUDY_DISCLAIMER,
     });
   }
@@ -606,6 +620,7 @@ router.post("/oral-exam/answer", async (req, res) => {
     followUp,
     correctAnswer: correct.text,
     explanation,
+    source: questionSource,
     signals: rubric.signals,
     disclaimer: STUDY_DISCLAIMER,
   });

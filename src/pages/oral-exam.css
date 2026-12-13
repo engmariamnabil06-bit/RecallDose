@@ -144,3 +144,40 @@
 .oe-source span { font-size: 11px; color: #9a97b6; line-height: 1.5; }
 .oe-source.is-model { border-inline-start-color: #2a7f62; }
 .oe-source.is-model strong { color: #a9f3d6; }
+
+/* Where a question came from, and the way out when it came from the bank. */
+.oe-invite {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(150, 180, 255, 0.22);
+  border-radius: 12px;
+  background: rgba(60, 90, 160, 0.12);
+}
+
+.oe-invite p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.oe-invite p + p {
+  margin-top: 6px;
+}
+
+.oe-invite a {
+  color: #9fc4ff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.oe-mark-source {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
