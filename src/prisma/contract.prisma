@@ -74,6 +74,7 @@ model User {
   weakSpots     WeakSpot[]
   dailyDoses    DailyDose[]
   fileAccesses  FileAccess[]
+  figures       Figure[]
   studyNotes    StudyNote[]
   studyCards    StudyCard[]
   studyActivities StudyActivity[]
@@ -100,6 +101,35 @@ model StudyNote {
   @@index([userId, subject])
 }
 
+model Figure {
+  id                  String   @id @default(uuid())
+  fileId              String
+  userId              String
+  page                Int
+  indexOnPage         Int      @default(1)
+  storageKey          String   @unique
+  width               Int
+  height              Int
+  bytes               Int
+  source              String   @default("OWN_MATERIAL")
+  credit              String?
+  creditUrl           String?
+  licence             String?
+  licenceUrl          String?
+  modified            Boolean  @default(false)
+  attributionRequired Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           temporal.updatedAt()
+
+  file  File       @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cards StudyCard[]
+
+  @@index([fileId])
+  @@index([userId])
+  @@index([userId, page])
+}
+
 model StudyCard {
   id        String   @id @default(uuid())
   userId    String
@@ -114,8 +144,11 @@ model StudyCard {
   lastRating     String?
   lastReviewedAt DateTime?
   nextReviewAt   DateTime?
+  figureId       String?
+  mnemonic       String?
 
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  figure    Figure?  @relation(fields: [figureId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
   @@index([userId, subject])

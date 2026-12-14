@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pdfParse from "pdf-parse";
+import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
 import { createWorker } from "tesseract.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
@@ -93,11 +94,17 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
   });
 }
 
-async function upsertCard(userId: string, input: { id?: unknown; front: string; back: string; subject: string }) {
+type CardInput = { id?: unknown; front: string; back: string; subject: string; figureId?: unknown; mnemonic?: unknown };
+
+async function upsertCard(userId: string, input: CardInput) {
   let id = safeId(input.id) ? input.id : crypto.randomUUID();
+  const figureId = typeof input.figureId === "string" ? input.figureId : null;
+  const mnemonic = typeof input.mnemonic === "string" ? input.mnemonic.slice(0, 400) : null;
   const existing = await db.orm.public.StudyCard.where({ id, userId }).first();
   if (existing) {
     return db.orm.public.StudyCard.where({ id, userId }).update({
+      figureId: figureId ?? undefined,
+      mnemonic: mnemonic ?? undefined,
       front: input.front.trim(),
       back: input.back.trim(),
       subject: input.subject.trim(),
@@ -107,6 +114,8 @@ async function upsertCard(userId: string, input: { id?: unknown; front: string; 
   if (collision) id = crypto.randomUUID();
   return db.orm.public.StudyCard.create({
     id,
+    figureId,
+    mnemonic,
     userId,
     front: input.front.trim(),
     back: input.back.trim(),
@@ -153,7 +162,29 @@ async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" 
   }
   if (ext === ".pdf") {
     const parsed = await pdfParse(buffer);
-    return { text: (parsed.text || "").trim().slice(0, 200_000), method: "pdf-text-extraction" };
+    const text = (parsed.text || "").trim();
+    if (text.length >= 20) {
+      return { text: text.slice(0, 200_000), method: "pdf-text-extraction" };
+    }
+    // A scanned PDF: no selectable text, so the pages are drawn and read.
+    const pages = Math.min(await pdfPageCount(buffer), 5);
+    const worker = await createWorker(language);
+    const chunks: string[] = [];
+    try {
+      for (let page = 1; page <= pages; page += 1) {
+        const png = await renderPagePng(buffer, page, 1.5);
+        if (!png) continue;
+        const result = await worker.recognize(png);
+        const pageText = (result.data.text || "").trim();
+        if (pageText) chunks.push("--- page " + page + " ---\n" + pageText);
+      }
+    } finally {
+      await worker.terminate();
+    }
+    return {
+      text: chunks.join("\n\n").slice(0, 200_000),
+      method: chunks.length > 0 ? "pdf-page-ocr-" + language + " (" + pages + " pages)" : "pdf-page-ocr-empty",
+    };
   }
   const worker = await createWorker(language);
   try {
@@ -481,13 +512,43 @@ router.post("/upload", async (req, res) => {
         sha256,
         type: ext === ".pdf" ? "PDF" : [".txt", ".md"].includes(ext) ? "TXT" : "OTHER",
         status: "READY",
-        processingError: text ? null : "No selectable text was found. Scanned PDF OCR is not available in this deployment; upload a text-based PDF or clear image pages.",
+        processingError: text ? null : "No text could be read from this file. If it is a scan, upload clearer page images.",
         uploadedAt: now,
         processedAt: now,
       });
       recordId = record.id;
 
       await db.orm.public.FileAccess.create({ fileId: record.id, userId: user.id });
+
+      // Figures out of the student's own material. Each one keeps its page so a
+      // card can be built from the plate that belongs to that page, and the row
+      // carries its own credit, so a figure and its attribution cannot drift.
+      let figuresSaved = 0;
+      if (ext === ".pdf") {
+        try {
+          const figureList = await extractFigures(file.buffer, { maxPages: 25, maxFigures: 40 });
+          for (const figure of figureList) {
+            const storageKey = "recalldose/figures/" + user.id + "/" + record.id + "/p" + figure.page + "-" + figure.index + ".png";
+            const kept = await keepOriginal(storageKey, figure.png, "image/png");
+            if (!kept) continue;
+            await db.orm.public.Figure.create({
+              fileId: record.id,
+              userId: user.id,
+              page: figure.page,
+              indexOnPage: figure.index,
+              storageKey,
+              width: figure.width,
+              height: figure.height,
+              bytes: figure.png.length,
+              source: "OWN_MATERIAL",
+              attributionRequired: false,
+            });
+            figuresSaved += 1;
+          }
+        } catch (error) {
+          console.error("figure extraction failed", error instanceof Error ? error.message : "unknown error");
+        }
+      }
 
       // The original bytes, so the student can get their own file back rather
       // than only the text that was pulled out of it.
@@ -509,11 +570,12 @@ router.post("/upload", async (req, res) => {
           extractedText: text,
           extractionMethod: extracted.method,
           hasText: Boolean(text),
+          figures: figuresSaved,
           originalKept,
           originalNote,
           note: text
             ? "Extracted text is for study support; verify it against the original lecture."
-            : "No selectable text was found. For scanned PDFs, upload clear page images for OCR or use a text-based PDF.",
+            : "No text could be read from this file. If it is a scan, upload clearer page images.",
         },
       });
     } catch (error) {
@@ -531,6 +593,56 @@ router.post("/upload", async (req, res) => {
       return res.status(503).json({ message: "The file was read, but RecallDose could not save it. Please try again in a moment." });
     }
   });
+});
+
+/** The figures this student has, newest first, with the credit that belongs to each. */
+router.get("/figures", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to see your figures." });
+  const fileId = typeof req.query.fileId === "string" ? req.query.fileId : null;
+  try {
+    if (fileId) {
+      const access = await db.orm.public.FileAccess.where({ fileId, userId: user.id }).first();
+      if (!access) return res.status(404).json({ message: "That file is not in your material." });
+    }
+    const rows = await db.orm.public.Figure.where(fileId ? { userId: user.id, fileId } : { userId: user.id }).all();
+    return res.json({
+      figures: rows
+        .sort((a, b) => a.page - b.page || a.indexOnPage - b.indexOnPage)
+        .map((figure) => ({
+          id: figure.id,
+          fileId: figure.fileId,
+          page: figure.page,
+          width: figure.width,
+          height: figure.height,
+          url: "/api/study-tools/figures/" + figure.id + "/image",
+          source: figure.source,
+          attributionRequired: figure.attributionRequired,
+          credit: figure.credit,
+          creditUrl: figure.creditUrl,
+          licence: figure.licence,
+          licenceUrl: figure.licenceUrl,
+          modified: figure.modified,
+        })),
+    });
+  } catch (error) {
+    console.error("list figures", error);
+    return res.status(500).json({ message: "Could not load your figures." });
+  }
+});
+
+/** One figure, served only to the student whose material it came from. */
+router.get("/figures/:figureId/image", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const figure = await db.orm.public.Figure.where({ id: req.params.figureId, userId: user.id }).first();
+  if (!figure) return res.status(404).json({ message: "Figure not found." });
+  const stored = await readOriginal(figure.storageKey);
+  if (!stored) return res.status(404).json({ message: "That figure is no longer in the store." });
+  const bytes = Buffer.from(await new Response(stored.stream as ReadableStream).arrayBuffer());
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  return res.send(bytes);
 });
 
 export default router;

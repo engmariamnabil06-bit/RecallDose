@@ -18,3 +18,4 @@ api/_server
 /.agents/skills/
 /.claude/skills/
 /.cursor/skills/
+eng.traineddata
