@@ -7,12 +7,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pdfParse from "pdf-parse";
 import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
+import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
 import { createWorker } from "tesseract.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
-import { noteGate, refuse, uploadGate } from "../plans/entitlements.js";
+import { noteGate, refuse, uploadGate, consumeAiUse } from "../plans/entitlements.js";
 
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -643,6 +644,92 @@ router.get("/figures/:figureId/image", async (req, res) => {
   res.setHeader("Content-Type", "image/png");
   res.setHeader("Cache-Control", "private, max-age=86400");
   return res.send(bytes);
+});
+
+/**
+ * The lecture a student owns, or null. The FileAccess row is the gate: another
+ * student's file id answers exactly like a file that does not exist.
+ */
+async function lectureFor(userId: string, fileId: string) {
+  const access = await db.orm.public.FileAccess.where({ fileId, userId }).first();
+  if (!access) return null;
+  const file = await db.orm.public.File.where({ id: fileId }).first();
+  if (!file) return null;
+  const note = await db.orm.public.StudyNote.where({ id: file.storageKey, userId }).first();
+  const material = (note?.content ?? "").trim();
+  return { file, material };
+}
+
+router.post("/lectures/:fileId/summary", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to summarise a lecture." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  if (lecture.material.length < 200) {
+    return res.status(400).json({ message: "There is not enough readable text in this lecture to summarise. If it is a scan, upload clearer page images." });
+  }
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  try {
+    const summary = await summariseLecture(lecture.material);
+    return res.json({ ...summary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
+  } catch (error) {
+    console.error("lecture summary", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ message: "The summary is briefly unavailable. Your lecture is untouched; try again in a minute.", retryable: true });
+  }
+});
+
+router.post("/lectures/:fileId/questions", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to build practice questions." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  if (lecture.material.length < 200) {
+    return res.status(400).json({ message: "There is not enough readable text in this lecture to build questions from." });
+  }
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  const count = Math.min(15, Math.max(4, Number(req.body?.count ?? 8)));
+  try {
+    const result = await expectedQuestions(lecture.material, count);
+    return res.json({ ...result, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
+  } catch (error) {
+    console.error("lecture questions", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ message: "Practice questions are briefly unavailable. Your lecture is untouched; try again in a minute.", retryable: true });
+  }
+});
+
+/** The text to read aloud. No model call and no cost: it is the student's own words. */
+router.get("/lectures/:fileId/listen", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to listen to a lecture." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  return res.json({
+    fileId: lecture.file.id,
+    fileName: lecture.file.originalName,
+    text: listeningText(lecture.material),
+    source: "your uploaded material only",
+  });
+});
+
+/** The lectures this student can summarise, question and listen to. */
+router.get("/lectures", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to see your lectures." });
+  const accesses = await db.orm.public.FileAccess.where({ userId: user.id }).all();
+  const lectures = [];
+  for (const access of accesses) {
+    const file = await db.orm.public.File.where({ id: access.fileId }).first();
+    if (!file) continue;
+    const note = await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first();
+    lectures.push({
+      fileId: file.id,
+      name: file.originalName,
+      readable: (note?.content ?? "").trim().length >= 200,
+      characters: (note?.content ?? "").trim().length,
+      uploadedAt: file.uploadedAt,
+    });
+  }
+  return res.json({ lectures: lectures.sort((a, b) => String(b.uploadedAt).localeCompare(String(a.uploadedAt))) });
 });
 
 export default router;

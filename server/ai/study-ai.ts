@@ -14,7 +14,8 @@ export type StudySurface =
   | "review-planner"
   | "case-exam"
   | "oral-exam"
-  | "oral-exam-questions";
+  | "oral-exam-questions"
+  | "lecture-summary";
 
 // Overridable so a deployment can point at a proxy, and so the model path can
 // be exercised against a stub in tests.
@@ -31,6 +32,9 @@ export const STUDY_MODELS: Record<StudySurface, string> = {
   "case-exam": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
   "oral-exam": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
   "oral-exam-questions": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
+  // A summary is a rewrite of one lecture, not generation: the fast model is
+  // enough and it keeps the call cheap for a student on a monthly allowance.
+  "lecture-summary": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
 };
 
 const SHARED_RULES = `You are a medical study assistant inside RecallDose, used by medical students revising their own lecture notes.

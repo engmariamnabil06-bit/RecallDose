@@ -28,3 +28,24 @@
 .st-play-row { display: grid; gap: 8px; margin-top: 14px; }
 .st-play-row .st-primary { width: 100%; }
 @media (max-width: 540px) { .st-flip, .st-flip-inner { min-height: 430px; } .st-plate { aspect-ratio: 16 / 11; min-height: 200px; } .st-card-caption { font-size: 13px; } .st-flip-face { padding: 14px; } }
+
+/* A lecture, its one-page summary, its practice questions and its voice */
+.st-lecture-list { display: grid; gap: 10px; }
+.st-lecture-item { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid #282641; background: #0c0d19; border-radius: 14px; padding: 12px; }
+.st-lecture-item strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.st-lecture-item small { color: #85839e; font-size: 11.5px; }
+.st-lecture-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.st-lecture-actions button { background: #1a1930; border: 1px solid #373152; border-radius: 9px; color: #d6caff; padding: 8px 10px; font-size: 12px; cursor: pointer; }
+.st-lecture-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.st-lecture-result { margin-top: 16px; border: 1px solid #3a3160; border-radius: 16px; background: linear-gradient(145deg, #14122a, #0b0d18); padding: 16px; }
+.st-lecture-result header h3 { margin: 0 0 4px; font-size: 17px; }
+.st-lecture-result header small { color: #8f8bb0; font-size: 11.5px; line-height: 1.5; display: block; }
+.st-lecture-result section { margin-top: 14px; }
+.st-lecture-result h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #b7a0ff; }
+.st-lecture-result ul, .st-lecture-result ol { margin: 0; padding-left: 18px; display: grid; gap: 9px; }
+.st-lecture-result li { font-size: 13.5px; line-height: 1.5; color: #e6e2f7; }
+.st-quote { display: block; margin-top: 3px; font-size: 11px; line-height: 1.45; color: #8f8bb0; }
+.st-question-stem { margin: 0 0 4px; font-weight: 700; }
+.st-question-answer { margin: 0; color: #cfc7ef; }
+.st-question-why { margin: 4px 0 0; color: #9d98bb; font-size: 12.5px; }
+@media (max-width: 540px) { .st-lecture-item { flex-direction: column; align-items: flex-start; } .st-lecture-actions { width: 100%; } .st-lecture-actions button { flex: 1 1 45%; } }
