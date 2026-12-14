@@ -22,6 +22,7 @@
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "lucide-react": "^1.52.0",
+    "msedge-tts": "^2.1.1",
     "multer": "^2.0.2",
     "pdf-parse": "^1.1.1",
     "pdfjs-dist": "^6.5.438",

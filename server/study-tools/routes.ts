@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import pdfParse from "pdf-parse";
 import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
+import { readCardVoice, voiceForCard } from "./voice.js";
 import { createWorker } from "tesseract.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
@@ -730,6 +731,39 @@ router.get("/lectures", async (req, res) => {
     });
   }
   return res.json({ lectures: lectures.sort((a, b) => String(b.uploadedAt).localeCompare(String(a.uploadedAt))) });
+});
+
+/**
+ * The voice for one card's video. Not a model call, so it does not touch the
+ * plan's AI allowance. The MP3 is made and stored before the URL is handed back,
+ * and a failure comes back as a plain "silent video" answer rather than an error.
+ */
+router.post("/cards/:cardId/voice", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to make a video." });
+  const card = await db.orm.public.StudyCard.where({ id: req.params.cardId, userId: user.id }).first();
+  if (!card) return res.status(404).json({ message: "Card not found." });
+  try {
+    const result = await voiceForCard(user.id, card.id, { front: card.front, mnemonic: card.mnemonic, back: card.back });
+    return res.json(result);
+  } catch (error) {
+    console.error("card voice", error instanceof Error ? error.message : "unknown error");
+    return res.json({ available: false, reason: "The voice is unavailable right now. The card still makes a silent video." });
+  }
+});
+
+/** The cached voice, served only to the card's owner. */
+router.get("/cards/:cardId/voice", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const card = await db.orm.public.StudyCard.where({ id: req.params.cardId, userId: user.id }).first();
+  if (!card) return res.status(404).json({ message: "Card not found." });
+  const stored = await readCardVoice(user.id, card.id);
+  if (!stored) return res.status(404).json({ message: "This card has no voice yet." });
+  const bytes = Buffer.from(await new Response(stored.stream as ReadableStream).arrayBuffer());
+  res.setHeader("Content-Type", "audio/mpeg");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  return res.send(bytes);
 });
 
 export default router;

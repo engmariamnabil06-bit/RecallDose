@@ -49,3 +49,10 @@
 .st-question-answer { margin: 0; color: #cfc7ef; }
 .st-question-why { margin: 4px 0 0; color: #9d98bb; font-size: 12.5px; }
 @media (max-width: 540px) { .st-lecture-item { flex-direction: column; align-items: flex-start; } .st-lecture-actions { width: 100%; } .st-lecture-actions button { flex: 1 1 45%; } }
+
+/* The video: one file with a picture and a voice */
+.st-video-button { width: 100%; background: #1a1930; border: 1px solid #4b3e83; border-radius: 11px; color: #e6dcff; padding: 11px 14px; font-size: 13px; cursor: pointer; }
+.st-video-button:disabled { opacity: .55; cursor: not-allowed; }
+.st-video-result { display: grid; gap: 8px; }
+.st-video-result video { width: 100%; border-radius: 12px; border: 1px solid #37325c; background: #05060d; }
+.st-video-result a { display: inline-flex; justify-content: center; align-items: center; gap: 8px; background: linear-gradient(105deg, #7139e8, #218ee9); color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 10px 14px; }
