@@ -32,3 +32,8 @@
 .plans-feature-group{margin-top:16px}.plans-feature-group h3{display:flex;align-items:center;gap:7px;color:#c8cdf1;font-size:11px;margin:0 0 10px}.plans-feature-group>ul{gap:10px}.plans-feature-group li{font-size:11px}.plans-future-group{padding:12px;border:1px solid #a2aadb26;border-radius:12px;background:#a2aadb0b}.plans-future-group h3{color:#bfc8ff}.plans-future-group li svg{color:#bfc8ff}.plans-payments .plans-methods strong{display:inline-flex;align-items:center;gap:8px}.plans-payments .plans-methods strong small{width:auto;text-align:left;text-transform:none;letter-spacing:0;font-size:8px;color:#c3c9f4;border:1px solid #a2aadb35;border-radius:20px;padding:3px 6px}.plans-benefit-summary{max-width:1180px;margin:22px auto 0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.plans-benefit-summary span{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #ffffff16;border-radius:999px;background:#ffffff06;color:#c9cbe0;font-size:10px}.plans-benefit-summary svg{color:#aeb8ed}.plans-footer span:nth-child(2){display:flex;gap:8px;flex-wrap:wrap}.plans-footer a{color:#b9bee9;text-decoration:none}
 @media(max-width:850px){.plans-benefit-summary{max-width:560px}}
 @media(max-width:520px){.plans-benefit-summary{gap:7px}.plans-benefit-summary span{font-size:9px;padding:8px 10px}}
+
+/* The one line a medical student needs, in both languages */
+.plans-study-aid{max-width:1180px;margin:22px auto 0;padding:14px 18px;border:1px solid #898ac433;border-radius:15px;background:#898ac40c;color:#a3a5b6;font-size:12.5px;line-height:1.6;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.plans-study-aid span[lang="ar"]{font-size:13px}
+@media(max-width:850px){.plans-study-aid{max-width:560px}}

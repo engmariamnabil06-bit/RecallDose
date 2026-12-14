@@ -188,15 +188,18 @@ export default function Plans() {
         })}
       </section>
 
-      <section className="plans-ai-note">
-        <Brain size={19} />
-        <div>
-          <strong>Medical-only AI architecture — not a general chatbot</strong>
-          <p>MedGemma 2 is the primary candidate for the medical foundation model, with only medically tuned alternatives such as Med42, BioMistral or Meditron accepted as failover models. RecallDose Medical Brain adds structured teaching, source handling, retrieval checks and safety rules; it is a software layer, not a separately trained foundation model. A medical model name is not a safety guarantee: each exact checkpoint, its license and its advisory must be reviewed, then it must pass clinician-reviewed medical-education tests before production use. Some research model cards explicitly warn against production medical generation. General-purpose Gemini is not used for medical answers.</p>
-          <p className="plans-model-note">Voice input and read-aloud are prepared as browser/device speech features. A separate medical speech pipeline (such as MedASR or MedGemma 2 E4B audio) can be connected after testing; speech output is not itself a medical answer model.</p>
-          <a className="plans-model-link" href="https://developers.google.com/health-ai-developer-foundations/medgemma/" target="_blank" rel="noopener noreferrer">Official MedGemma documentation ↗</a>
-        </div>
-      </section>
+      {/*
+        The engineering note that used to sit here (model families, checkpoints,
+        licences, the Medical Brain layer) is deliberately not on a student's
+        screen: it reads as internal notes. The substance lives in
+        server/ai/medical-brain.ts and server/ai/providers.ts, where the model
+        families and the safety rules are actually enforced. What a medical
+        student does need in front of them is the one line below.
+      */}
+      <p className="plans-study-aid">
+        <span lang="en">A study aid, not a substitute for a doctor's judgement.</span>
+        <span lang="ar" dir="rtl">أداة مساعدة للدراسة، وليست بديلاً عن حكم الطبيب.</span>
+      </p>
 
       <section className="plans-payments">
         <div className="plans-payment-copy">
