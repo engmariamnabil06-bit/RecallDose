@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState } from "react";
+import { Mic, MicOff, Volume2, VolumeX } from "lucide-react";
+import "./voice-controls.css";
+
+type SpeechAlternativeLike = { transcript?: string };
+type SpeechResultLike = { 0?: SpeechAlternativeLike; length?: number };
+type SpeechRecognitionEventLike = { results: ArrayLike<SpeechResultLike> };
+type SpeechRecognitionErrorLike = { error?: string };
+type BrowserSpeechRecognition = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+type SpeechRecognitionConstructor = new () => BrowserSpeechRecognition;
+
+declare global {
+  interface Window {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  }
+}
+
+type VoiceControlsProps = {
+  text?: string;
+  onTranscript: (transcript: string) => void;
+  disabled?: boolean;
+  label?: string;
+};
+
+export default function VoiceControls({ text = "", onTranscript, disabled = false, label = "AI response" }: VoiceControlsProps) {
+  const [language, setLanguage] = useState("en-US");
+  const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [notice, setNotice] = useState("");
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+
+  useEffect(() => () => {
+    recognitionRef.current?.abort();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
+
+  function toggleListening() {
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      setNotice("Voice input is not supported by this browser. Try a recent version of Chrome or Edge.");
+      return;
+    }
+    try {
+      const recognition = new Recognition();
+      recognition.lang = language;
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map((result) => result[0]?.transcript || "")
+          .join(" ")
+          .trim();
+        if (transcript) onTranscript(transcript);
+      };
+      recognition.onerror = (event) => {
+        setNotice(event.error === "not-allowed"
+          ? "Microphone permission was blocked. Allow microphone access in your browser settings."
+          : "Voice input stopped. You can type your question instead.");
+      };
+      recognition.onend = () => setListening(false);
+      recognitionRef.current = recognition;
+      setNotice("Your browser handles voice recognition. Avoid speaking patient names or identifying details.");
+      setListening(true);
+      recognition.start();
+    } catch {
+      setListening(false);
+      setNotice("Could not start the microphone. Check browser permission and try again.");
+    }
+  }
+
+  function toggleSpeaking() {
+    if (!("speechSynthesis" in window)) {
+      setNotice("Read-aloud is not supported by this browser.");
+      return;
+    }
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const cleanText = text
+      .replace(/```[\s\S]*?```/g, " code block omitted ")
+      .replace(/\$\$([\s\S]*?)\$\$/g, "$1")
+      .replace(/\$([^$]+)\$/g, "$1")
+      .replace(/[#*_`>|]/g, " ")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 7000);
+    if (!cleanText) {
+      setNotice("There is no response to read aloud yet.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = language;
+    utterance.rate = 0.96;
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+    setNotice("Read-aloud uses the speech voice available on your device; it is not a separate medical AI model.");
+  }
+
+  return (
+    <div className="voice-controls" aria-label="Voice tools">
+      <label className="voice-language">
+        <span>Voice language</span>
+        <select value={language} onChange={(event) => setLanguage(event.target.value)} disabled={disabled || listening || speaking}>
+          <option value="en-US">English</option>
+          <option value="ar-EG">العربية المصرية</option>
+        </select>
+      </label>
+      <button type="button" className={listening ? "voice-button is-active" : "voice-button"} onClick={toggleListening} disabled={disabled} aria-pressed={listening}>
+        {listening ? <MicOff size={16} /> : <Mic size={16} />}
+        {listening ? "Stop voice input" : "Ask by voice"}
+      </button>
+      <button type="button" className={speaking ? "voice-button is-active" : "voice-button"} onClick={toggleSpeaking} disabled={disabled || !text.trim()} aria-pressed={speaking} aria-label={`${speaking ? "Stop" : "Read"} ${label}`}>
+        {speaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
+        {speaking ? "Stop reading" : "Read response"}
+      </button>
+      {notice && <span className="voice-notice" role="status">{notice}</span>}
+    </div>
+  );
+}

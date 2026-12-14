@@ -1,0 +1,107 @@
+/**
+ * The voice for a card's video.
+ *
+ * A card's video needs an audio file, not device speech: the Web Speech API
+ * renders to the speaker and cannot be captured, so a canvas recording made
+ * with it is silent. This module produces a real MP3 with the Edge read-aloud
+ * engine, which needs no key and no account.
+ *
+ * Two rules, both from being burned by hosted endpoints before:
+ *
+ * 1. The MP3 is cached in the Blob store under the card's own id and is only
+ *    offered to the browser after the store has accepted it. A cached voice is
+ *    the insurance against the endpoint being rate-limited from a datacenter
+ *    address; offering an uncached one would mean the second view fails.
+ * 2. When the voice cannot be made, the caller is told plainly and the card
+ *    still becomes a video, silent, with a line saying so. A missing voice must
+ *    never turn into an error page.
+ *
+ * This is not a model call, so it does not count against the plan's AI
+ * allowance.
+ */
+import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
+import { blobConfigured, keepOriginal, readOriginal } from "./file-store.js";
+
+const VOICE = process.env.CARD_VOICE?.trim() || "ar-EG-SalmaNeural";
+const VOICE_EN = process.env.CARD_VOICE_EN?.trim() || "en-GB-RyanNeural";
+
+export const voicePathname = (userId: string, cardId: string) => `recalldose/voices/${userId}/${cardId}.mp3`;
+
+/** The text a card says out loud: the prompt, the line that makes it stick, the answer. */
+export function cardSpeech(input: { front: string; mnemonic?: string | null; back: string }): string {
+  return [input.front, input.mnemonic ?? "", input.back].map((part) => part.trim()).filter(Boolean).join(". ");
+}
+
+/** Whether the card's words are mostly Arabic, so the Egyptian voice reads them. */
+export function isMostlyArabic(text: string): boolean {
+  const arabic = (text.match(/[\u0600-\u06ff]/g) ?? []).length;
+  const letters = (text.match(/[A-Za-z\u0600-\u06ff]/g) ?? []).length;
+  return letters > 0 && arabic / letters > 0.4;
+}
+
+/** Synthesises one MP3. Throws when the engine refuses; the caller degrades. */
+export async function synthesise(text: string): Promise<Buffer> {
+  const tts = new MsEdgeTTS();
+  const voice = isMostlyArabic(text) ? VOICE : VOICE_EN;
+  await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  const { audioStream } = tts.toStream(text.slice(0, 2000));
+  const chunks: Buffer[] = [];
+  await new Promise<void>((resolve, reject) => {
+    audioStream.on("data", (chunk: Buffer) => chunks.push(Buffer.from(chunk)));
+    audioStream.on("end", () => resolve());
+    audioStream.on("error", (error: Error) => reject(error));
+  });
+  tts.close();
+  const audio = Buffer.concat(chunks);
+  if (audio.length < 1000) throw new Error("TTS_EMPTY");
+  return audio;
+}
+
+export type VoiceResult =
+  | { available: true; url: string; cached: true; voice: string }
+  | { available: false; reason: string };
+
+/**
+ * The card's voice, cached. Order matters: synthesise, store, and only then
+ * answer with a URL. A store that is not configured is a reason to say the
+ * voice is unavailable, not to hand back a URL that will 404.
+ */
+export async function voiceForCard(
+  userId: string,
+  cardId: string,
+  input: { front: string; mnemonic?: string | null; back: string },
+): Promise<VoiceResult> {
+  const pathname = voicePathname(userId, cardId);
+  const url = `/api/study-tools/cards/${cardId}/voice`;
+
+  if (blobConfigured()) {
+    const existing = await readOriginal(pathname);
+    if (existing) return { available: true, url, cached: true, voice: VOICE };
+  }
+
+  const text = cardSpeech(input);
+  if (!text) return { available: false, reason: "This card has no words to read." };
+
+  let audio: Buffer;
+  try {
+    audio = await synthesise(text);
+  } catch (error) {
+    console.warn("card voice synthesis failed", error instanceof Error ? error.message : "unknown error");
+    return { available: false, reason: "The voice is unavailable right now. The card still makes a silent video." };
+  }
+
+  if (!blobConfigured()) {
+    return { available: false, reason: "The voice store is not configured on this deployment, so the video is silent." };
+  }
+  const stored = await keepOriginal(pathname, audio, "audio/mpeg");
+  if (!stored) {
+    return { available: false, reason: "The voice could not be saved, so the video is silent." };
+  }
+  return { available: true, url, cached: true, voice: isMostlyArabic(text) ? VOICE : VOICE_EN };
+}
+
+/** The cached MP3 for a card, or null when it has never been made. */
+export async function readCardVoice(userId: string, cardId: string) {
+  if (!blobConfigured()) return null;
+  return readOriginal(voicePathname(userId, cardId));
+}

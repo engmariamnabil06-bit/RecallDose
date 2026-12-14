@@ -1,0 +1,164 @@
+[
+  {
+    "id": "table.ExamDate",
+    "label": "Create table \"ExamDate\"",
+    "summary": "Creates table \"ExamDate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ExamDate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ExamDate\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ExamDate\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ExamDate\"",
+        "sql": "CREATE TABLE \"public\".\"ExamDate\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"examDate\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"subject\" text,\n  \"title\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ExamDate\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ExamDate\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ExamDate.ExamDate_userId_examDate_key",
+    "label": "Add unique constraint on \"ExamDate\" (userId, examDate)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ExamDate_userId_examDate_key",
+        "table": "ExamDate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ExamDate_userId_examDate_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ExamDate_userId_examDate_key",
+          "public",
+          "\"public\".\"ExamDate\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ExamDate_userId_examDate_key\"",
+        "sql": "ALTER TABLE \"public\".\"ExamDate\" ADD CONSTRAINT \"ExamDate_userId_examDate_key\" UNIQUE (\"userId\", \"examDate\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ExamDate_userId_examDate_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ExamDate_userId_examDate_key",
+          "public",
+          "\"public\".\"ExamDate\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ExamDate.ExamDate_userId_idx_a489d58a",
+    "label": "Create index \"ExamDate_userId_idx_a489d58a\" on \"ExamDate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ExamDate_userId_idx_a489d58a",
+        "table": "ExamDate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ExamDate_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ExamDate_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ExamDate_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"ExamDate_userId_idx_a489d58a\" ON \"public\".\"ExamDate\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ExamDate_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ExamDate_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ExamDate.ExamDate_userId_fkey",
+    "label": "Add foreign key \"ExamDate_userId_fkey\" on \"ExamDate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ExamDate_userId_fkey",
+        "table": "ExamDate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ExamDate_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ExamDate_userId_fkey",
+          "public",
+          "\"public\".\"ExamDate\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ExamDate_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ExamDate\"\nADD CONSTRAINT \"ExamDate_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ExamDate_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ExamDate_userId_fkey",
+          "public",
+          "\"public\".\"ExamDate\""
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,769 @@
+import { Temporal } from "@js-temporal/polyfill";
+import { Router, type Request } from "express";
+import multer from "multer";
+import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import pdfParse from "pdf-parse";
+import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
+import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
+import { readCardVoice, voiceForCard } from "./voice.js";
+import { createWorker } from "tesseract.js";
+import { Readable } from "node:stream";
+import { db } from "../db.js";
+import { getSessionUser } from "../auth/sessionUser.js";
+import { blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
+import { noteGate, refuse, uploadGate, consumeAiUse } from "../plans/entitlements.js";
+
+const router = Router();
+const here = path.dirname(fileURLToPath(import.meta.url));
+const dataRoot = path.resolve(process.env.STUDY_DATA_DIR || path.join(here, "../../study-data"));
+const MAX_FILE_BYTES = 12 * 1024 * 1024;
+const allowedExtensions = new Set([".pdf", ".png", ".jpg", ".jpeg", ".webp", ".txt", ".md"]);
+/**
+ * Uploads stay in memory. The production API runs as a serverless function
+ * whose filesystem is read-only apart from /tmp, and /tmp is ephemeral and
+ * shared between invocations, so nothing here writes a file: the extracted
+ * text is what gets saved.
+ */
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage,
+  limits: { fileSize: MAX_FILE_BYTES, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const allowedMimeByExtension: Record<string, string[]> = {
+      ".pdf": ["application/pdf", "application/x-pdf"],
+      ".png": ["image/png"],
+      ".jpg": ["image/jpeg"],
+      ".jpeg": ["image/jpeg"],
+      ".webp": ["image/webp"],
+      ".txt": ["text/plain"],
+      ".md": ["text/markdown", "text/plain"],
+    };
+    const allowedMimes = allowedMimeByExtension[ext] || [];
+    const mimeMatches = !file.mimetype || file.mimetype === "application/octet-stream" || allowedMimes.includes(file.mimetype);
+    if (!allowedExtensions.has(ext) || !mimeMatches) return callback(new Error("Unsupported file type. Upload PDF, PNG, JPG, WEBP, TXT or MD."));
+    callback(null, true);
+  },
+});
+
+type LegacyNote = { id: string; title: string; subject: string; content: string; updatedAt: string };
+type LegacyCard = { id: string; front: string; back: string; subject: string; createdAt: string };
+type LegacyStudyData = { notes?: LegacyNote[]; cards?: LegacyCard[] };
+
+function tokenFrom(req: Request): string | null {
+  const part = req.headers.cookie?.split(";").find((value) => value.trim().startsWith("session="));
+  if (!part) return null;
+  try { return decodeURIComponent(part.trim().slice("session=".length)); } catch { return null; }
+}
+async function userFor(req: Request) {
+  const token = tokenFrom(req);
+  return token ? getSessionUser(token) : null;
+}
+function safeId(value: unknown): value is string {
+  return typeof value === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
+}
+async function legacyDataPath(userId: string) {
+  try {
+    await fs.mkdir(dataRoot, { recursive: true });
+  } catch {
+    // Read-only serverless filesystem: there is no legacy file store to read.
+    return null;
+  }
+  return path.join(dataRoot, `${crypto.createHash("sha256").update(userId).digest("hex")}.json`);
+}
+
+async function upsertNote(userId: string, input: { id?: unknown; title: string; subject: string; content: string }) {
+  let id = safeId(input.id) ? input.id : crypto.randomUUID();
+  const existing = await db.orm.public.StudyNote.where({ id, userId }).first();
+  if (existing) {
+    return db.orm.public.StudyNote.where({ id, userId }).update({
+      title: input.title.trim(),
+      subject: input.subject.trim(),
+      content: input.content.trim(),
+    });
+  }
+  const collision = await db.orm.public.StudyNote.where({ id }).first();
+  if (collision) id = crypto.randomUUID();
+  return db.orm.public.StudyNote.create({
+    id,
+    userId,
+    title: input.title.trim(),
+    subject: input.subject.trim(),
+    content: input.content.trim(),
+  });
+}
+
+type CardInput = { id?: unknown; front: string; back: string; subject: string; figureId?: unknown; mnemonic?: unknown };
+
+async function upsertCard(userId: string, input: CardInput) {
+  let id = safeId(input.id) ? input.id : crypto.randomUUID();
+  const figureId = typeof input.figureId === "string" ? input.figureId : null;
+  const mnemonic = typeof input.mnemonic === "string" ? input.mnemonic.slice(0, 400) : null;
+  const existing = await db.orm.public.StudyCard.where({ id, userId }).first();
+  if (existing) {
+    return db.orm.public.StudyCard.where({ id, userId }).update({
+      figureId: figureId ?? undefined,
+      mnemonic: mnemonic ?? undefined,
+      front: input.front.trim(),
+      back: input.back.trim(),
+      subject: input.subject.trim(),
+    });
+  }
+  const collision = await db.orm.public.StudyCard.where({ id }).first();
+  if (collision) id = crypto.randomUUID();
+  return db.orm.public.StudyCard.create({
+    id,
+    figureId,
+    mnemonic,
+    userId,
+    front: input.front.trim(),
+    back: input.back.trim(),
+    subject: input.subject.trim(),
+  });
+}
+
+const migratedLegacyUsers = new Set<string>();
+async function migrateLegacyStudyData(userId: string) {
+  if (migratedLegacyUsers.has(userId)) return;
+  const file = await legacyDataPath(userId);
+  if (!file) { migratedLegacyUsers.add(userId); return; }
+  let legacy: LegacyStudyData;
+  try {
+    legacy = JSON.parse(await fs.readFile(file, "utf8")) as LegacyStudyData;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      migratedLegacyUsers.add(userId);
+      return;
+    }
+    throw error;
+  }
+
+  for (const note of Array.isArray(legacy.notes) ? legacy.notes : []) {
+    if (note && typeof note.title === "string" && typeof note.subject === "string" && typeof note.content === "string") {
+      await upsertNote(userId, note);
+    }
+  }
+  for (const card of Array.isArray(legacy.cards) ? legacy.cards : []) {
+    if (card && typeof card.front === "string" && typeof card.back === "string" && typeof card.subject === "string") {
+      await upsertCard(userId, card);
+    }
+  }
+
+  await fs.unlink(file).catch((error) => {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  });
+  migratedLegacyUsers.add(userId);
+}
+
+async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" | "eng+ara"): Promise<{ text: string; method: string }> {
+  if (ext === ".txt" || ext === ".md") {
+    return { text: buffer.toString("utf8").slice(0, 200_000), method: "text-file" };
+  }
+  if (ext === ".pdf") {
+    const parsed = await pdfParse(buffer);
+    const text = (parsed.text || "").trim();
+    if (text.length >= 20) {
+      return { text: text.slice(0, 200_000), method: "pdf-text-extraction" };
+    }
+    // A scanned PDF: no selectable text, so the pages are drawn and read.
+    const pages = Math.min(await pdfPageCount(buffer), 5);
+    const worker = await createWorker(language);
+    const chunks: string[] = [];
+    try {
+      for (let page = 1; page <= pages; page += 1) {
+        const png = await renderPagePng(buffer, page, 1.5);
+        if (!png) continue;
+        const result = await worker.recognize(png);
+        const pageText = (result.data.text || "").trim();
+        if (pageText) chunks.push("--- page " + page + " ---\n" + pageText);
+      }
+    } finally {
+      await worker.terminate();
+    }
+    return {
+      text: chunks.join("\n\n").slice(0, 200_000),
+      method: chunks.length > 0 ? "pdf-page-ocr-" + language + " (" + pages + " pages)" : "pdf-page-ocr-empty",
+    };
+  }
+  const worker = await createWorker(language);
+  try {
+    const result = await worker.recognize(buffer);
+    return { text: (result.data.text || "").trim().slice(0, 100_000), method: `image-ocr-${language}` };
+  } finally {
+    await worker.terminate();
+  }
+}
+router.put("/notes/sync", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const notes = req.body?.notes;
+  if (!Array.isArray(notes) || notes.length > 500 || notes.some((note: any) =>
+    !note || typeof note.title !== "string" || !note.title.trim() || note.title.length > 120 ||
+    typeof note.subject !== "string" || note.subject.length > 100 ||
+    typeof note.content !== "string" || !note.content.trim() || note.content.length > 30000
+  )) return res.status(400).json({ message: "Invalid notes payload." });
+
+  try {
+    await migrateLegacyStudyData(user.id);
+    for (const note of notes) await upsertNote(user.id, note);
+    const saved = await db.orm.public.StudyNote.where({ userId: user.id }).all();
+    return res.json({ notes: saved.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))) });
+  } catch (error) {
+    console.error("sync study notes", error);
+    return res.status(500).json({ message: "Could not sync study notes." });
+  }
+});
+
+router.put("/cards/sync", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const cards = req.body?.cards;
+  if (!Array.isArray(cards) || cards.length > 1000 || cards.some((card: any) =>
+    !card || typeof card.front !== "string" || !card.front.trim() || card.front.length > 500 ||
+    typeof card.back !== "string" || !card.back.trim() || card.back.length > 3000 ||
+    typeof card.subject !== "string" || card.subject.length > 100
+  )) return res.status(400).json({ message: "Invalid flashcards payload." });
+
+  try {
+    await migrateLegacyStudyData(user.id);
+    for (const card of cards) await upsertCard(user.id, card);
+    const saved = await db.orm.public.StudyCard.where({ userId: user.id }).all();
+    return res.json({ cards: saved.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
+  } catch (error) {
+    console.error("sync study flashcards", error);
+    return res.status(500).json({ message: "Could not sync flashcards." });
+  }
+});
+
+router.get("/notes", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    await migrateLegacyStudyData(user.id);
+    const notes = await db.orm.public.StudyNote.where({ userId: user.id }).all();
+    return res.json({ notes: notes.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))) });
+  } catch (error) {
+    console.error("list study notes", error);
+    return res.status(500).json({ message: "Could not load study notes." });
+  }
+});
+
+router.post("/notes", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const { title, subject, content, id } = req.body ?? {};
+  if (typeof title !== "string" || !title.trim() || title.length > 120 ||
+      typeof subject !== "string" || subject.length > 100 ||
+      typeof content !== "string" || !content.trim() || content.length > 30000) {
+    return res.status(400).json({ message: "A title, subject and note content (up to 30,000 characters) are required." });
+  }
+  try {
+    await migrateLegacyStudyData(user.id);
+    // Editing an existing note is always allowed; only a new one counts against the plan.
+    if (!id && refuse(res, await noteGate(user.id))) return;
+    await upsertNote(user.id, { id, title, subject, content });
+    const notes = await db.orm.public.StudyNote.where({ userId: user.id }).all();
+    return res.status(201).json({ notes: notes.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))) });
+  } catch (error) {
+    console.error("save study note", error);
+    return res.status(500).json({ message: "Could not save this note." });
+  }
+});
+
+router.delete("/notes/:id", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    await migrateLegacyStudyData(user.id);
+    await db.orm.public.StudyNote.where({ id: req.params.id, userId: user.id }).delete();
+    const notes = await db.orm.public.StudyNote.where({ userId: user.id }).all();
+    return res.json({ notes: notes.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))) });
+  } catch (error) {
+    console.error("delete study note", error);
+    return res.status(500).json({ message: "Could not delete this note." });
+  }
+});
+
+router.get("/cards", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    await migrateLegacyStudyData(user.id);
+    const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
+    return res.json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
+  } catch (error) {
+    console.error("list study flashcards", error);
+    return res.status(500).json({ message: "Could not load flashcards." });
+  }
+});
+
+router.post("/cards", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const { front, back, subject, id } = req.body ?? {};
+  if (typeof front !== "string" || !front.trim() || front.length > 500 ||
+      typeof back !== "string" || !back.trim() || back.length > 3000 ||
+      typeof subject !== "string" || subject.length > 100) {
+    return res.status(400).json({ message: "A front, back and subject are required." });
+  }
+  try {
+    await migrateLegacyStudyData(user.id);
+    await upsertCard(user.id, { id, front, back, subject });
+    const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
+    return res.status(201).json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
+  } catch (error) {
+    console.error("save study flashcard", error);
+    return res.status(500).json({ message: "Could not save this flashcard." });
+  }
+});
+
+
+router.post("/cards/:id/review", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const rating = req.body?.rating;
+  if (!["again", "hard", "easy"].includes(rating)) {
+    return res.status(400).json({ message: "Choose again, hard, or easy." });
+  }
+  try {
+    const card = await db.orm.public.StudyCard.where({ id: req.params.id, userId: user.id }).first();
+    if (!card) return res.status(404).json({ message: "Flashcard not found." });
+    const now = Temporal.Now.instant();
+    const oldEase = Number(card.easeFactor || 2.5);
+    const oldInterval = Number(card.intervalDays || 0);
+    let easeFactor = oldEase;
+    let intervalDays = 1;
+    if (rating === "again") {
+      easeFactor = Math.max(1.3, oldEase - 0.2);
+      intervalDays = 1;
+    } else if (rating === "hard") {
+      easeFactor = Math.max(1.3, oldEase - 0.15);
+      intervalDays = Math.max(1, Math.round((oldInterval || 1) * 1.2));
+    } else {
+      easeFactor = Math.min(3.2, oldEase + 0.15);
+      intervalDays = card.reviewCount === 0 ? 3 : Math.max(2, Math.round((oldInterval || 1) * oldEase));
+    }
+    const nextReviewAt = now.add({ hours: intervalDays * 24 });
+    const updated = await db.orm.public.StudyCard.where({ id: card.id, userId: user.id }).update({
+      reviewCount: card.reviewCount + 1,
+      easeFactor,
+      intervalDays,
+      lastRating: rating,
+      lastReviewedAt: now,
+      nextReviewAt,
+    });
+    return res.json({ card: updated, nextReviewAt: nextReviewAt.toString(), intervalDays, rating });
+  } catch (error) {
+    console.error("review flashcard", error);
+    return res.status(500).json({ message: "Could not save this review." });
+  }
+});
+
+router.delete("/cards/:id", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    await migrateLegacyStudyData(user.id);
+    await db.orm.public.StudyCard.where({ id: req.params.id, userId: user.id }).delete();
+    const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
+    return res.json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
+  } catch (error) {
+    console.error("delete study flashcard", error);
+    return res.status(500).json({ message: "Could not delete this flashcard." });
+  }
+});
+
+router.get("/uploads", async (req, res) => {
+  const user = await userFor(req); if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    const accesses = await db.orm.public.FileAccess.where({ userId: user.id }).all();
+    const records = await Promise.all(accesses.map(async (access: any) => {
+      const file = await db.orm.public.File.where({ id: access.fileId }).first();
+      if (!file) return null;
+      // Whether the original bytes are still there, so the page offers a
+      // download only for files that can actually be downloaded.
+      const hasOriginal = await originalExists(originalPathname(user.id, file.id, file.extension || ""));
+      return { id: file.id, originalName: file.originalName, mimeType: file.mimeType, sizeBytes: String(file.sizeBytes), status: file.status, uploadedAt: file.uploadedAt, processingError: file.processingError, hasOriginal };
+    }));
+    return res.json({ uploads: records.filter(Boolean) });
+  } catch (error) { console.error("list uploads", error); return res.status(500).json({ message: "Could not list uploads. Check database configuration." }); }
+});
+
+/**
+ * The original lecture file back, to the student who uploaded it.
+ *
+ * Access is a FileAccess row, not a guessable id: an id alone gets nothing.
+ * The bytes come from the private store, never from a public URL.
+ */
+router.get("/uploads/:id/file", async (req, res) => {
+  const user = await userFor(req); if (!user) return res.status(401).json({ message: "Please sign in." });
+  const id = String(req.params.id || "");
+  if (!safeId(id)) return res.status(400).json({ message: "Invalid file reference." });
+  try {
+    const access = await db.orm.public.FileAccess.where({ fileId: id, userId: user.id }).first();
+    if (!access) return res.status(404).json({ message: "Uploaded file not found." });
+    const record = await db.orm.public.File.where({ id }).first();
+    if (!record) return res.status(404).json({ message: "Uploaded file not found." });
+    if (!blobConfigured()) {
+      return res.status(503).json({ message: "The original file was not kept for this upload. The extracted text is still available." });
+    }
+    const stored = await readOriginal(originalPathname(user.id, record.id, record.extension || ""));
+    if (!stored) {
+      return res.status(404).json({ message: "The original file is no longer in storage. The extracted text is still available." });
+    }
+    res.setHeader("Content-Type", record.mimeType || "application/octet-stream");
+    res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(record.originalName || "lecture")}`);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    Readable.fromWeb(stored.stream as never).pipe(res);
+  } catch (error) {
+    console.error("download original lecture file", error instanceof Error ? error.message : "unknown error");
+    if (!res.headersSent) return res.status(500).json({ message: "Could not read the original file right now." });
+    res.end();
+  }
+});
+router.get("/uploads/:id/text", async (req, res) => {
+  const user = await userFor(req); if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    const access = await db.orm.public.FileAccess.where({ userId: user.id, fileId: req.params.id }).first();
+    if (!access) return res.status(404).json({ message: "Uploaded file not found." });
+    const record = await db.orm.public.File.where({ id: req.params.id }).first();
+    if (!record) return res.status(404).json({ message: "Uploaded file not found." });
+    const storageKey = String(record.storageKey || "");
+    if (storageKey && (path.basename(storageKey) !== storageKey || storageKey.includes(".."))) return res.status(400).json({ message: "Invalid file reference." });
+    const note = storageKey
+      ? await db.orm.public.StudyNote.where({ id: storageKey, userId: user.id }).first()
+      : null;
+    const text = note ? String(note.content ?? "") : "";
+    return res.json({ id: record.id, originalName: record.originalName, extractedText: text, hasText: Boolean(text) });
+  } catch (error) { console.error("read extracted upload text", error); return res.status(500).json({ message: "Could not read the saved text for this upload. Try uploading the file again." }); }
+});
+
+router.post("/upload", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+
+  upload.single("file")(req, res, async (uploadError) => {
+    if (uploadError) {
+      const tooLarge = uploadError instanceof multer.MulterError && uploadError.code === "LIMIT_FILE_SIZE";
+      return res.status(tooLarge ? 413 : 400).json({
+        message: tooLarge
+          ? "This file is larger than the 12 MB upload limit. Choose a smaller file."
+          : uploadError.message || "That file could not be accepted. Upload a PDF, PNG, JPG, WEBP, TXT or MD file.",
+      });
+    }
+
+    const file = req.file;
+    if (!file?.buffer) return res.status(400).json({ message: "Choose a file to upload." });
+    if (file.buffer.length === 0) {
+      return res.status(400).json({ message: "The selected file is empty (0 bytes). Download or re-export the original file, then choose it again." });
+    }
+
+    // The plan decides the largest file and how many uploads a day, and it is
+    // checked here, before the text extraction does any work.
+    if (refuse(res, await uploadGate(user.id, file.buffer.length))) return;
+
+    const ext = path.extname(file.originalname).toLowerCase();
+    const sha256 = crypto.createHash("sha256").update(file.buffer).digest("hex");
+    const requestedLanguage = req.body?.ocrLanguage;
+    const ocrLanguage: "eng" | "ara" | "eng+ara" =
+      requestedLanguage === "ara" || requestedLanguage === "eng+ara" ? requestedLanguage : "eng";
+
+    let extracted: { text: string; method: string };
+    try {
+      extracted = await extractText(file.buffer, ext, ocrLanguage);
+    } catch (error) {
+      console.error("study upload extraction failed", { extension: ext, errorName: error instanceof Error ? error.name : "UnknownError" });
+      return res.status(422).json({
+        message: ext === ".pdf"
+          ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
+          : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
+      });
+    }
+
+    let recordId: string | null = null;
+    let noteId: string | null = null;
+
+    try {
+      const text = extracted.text.slice(0, 100_000);
+      if (text) {
+        // The extracted text is the artifact that matters, so it lives in the
+        // database and the file record points at it.
+        const note = await db.orm.public.StudyNote.create({
+          userId: user.id,
+          title: path.basename(file.originalname).slice(0, 200) || "Uploaded material",
+          subject: "Uploaded material",
+          content: text,
+        });
+        noteId = note.id;
+      }
+
+      const now = Temporal.Now.instant();
+      // The id is made here rather than by the database, because the object
+      // store pathname is built from it and the row is written first.
+      const fileId = crypto.randomUUID();
+      const record = await db.orm.public.File.create({
+        id: fileId,
+        originalName: path.basename(file.originalname).slice(0, 255),
+        storageKey: noteId ?? `upload-${crypto.randomUUID()}`,
+        mimeType: file.mimetype || "application/octet-stream",
+        extension: ext,
+        sizeBytes: BigInt(file.buffer.length),
+        sha256,
+        type: ext === ".pdf" ? "PDF" : [".txt", ".md"].includes(ext) ? "TXT" : "OTHER",
+        status: "READY",
+        processingError: text ? null : "No text could be read from this file. If it is a scan, upload clearer page images.",
+        uploadedAt: now,
+        processedAt: now,
+      });
+      recordId = record.id;
+
+      await db.orm.public.FileAccess.create({ fileId: record.id, userId: user.id });
+
+      // Figures out of the student's own material. Each one keeps its page so a
+      // card can be built from the plate that belongs to that page, and the row
+      // carries its own credit, so a figure and its attribution cannot drift.
+      let figuresSaved = 0;
+      if (ext === ".pdf") {
+        try {
+          const figureList = await extractFigures(file.buffer, { maxPages: 25, maxFigures: 40 });
+          for (const figure of figureList) {
+            const storageKey = "recalldose/figures/" + user.id + "/" + record.id + "/p" + figure.page + "-" + figure.index + ".png";
+            const kept = await keepOriginal(storageKey, figure.png, "image/png");
+            if (!kept) continue;
+            await db.orm.public.Figure.create({
+              fileId: record.id,
+              userId: user.id,
+              page: figure.page,
+              indexOnPage: figure.index,
+              storageKey,
+              width: figure.width,
+              height: figure.height,
+              bytes: figure.png.length,
+              source: "OWN_MATERIAL",
+              attributionRequired: false,
+            });
+            figuresSaved += 1;
+          }
+        } catch (error) {
+          console.error("figure extraction failed", error instanceof Error ? error.message : "unknown error");
+        }
+      }
+
+      // The original bytes, so the student can get their own file back rather
+      // than only the text that was pulled out of it.
+      const originalKept = await keepOriginal(
+        originalPathname(user.id, record.id, ext),
+        file.buffer,
+        file.mimetype || "application/octet-stream",
+      );
+      const originalNote = originalKept
+        ? "The original file is saved and can be downloaded again from this page."
+        : "The original file could not be saved in this deployment, so only the extracted text was kept. Keep your own copy if you need the file itself.";
+
+      return res.status(201).json({
+        upload: {
+          id: record.id,
+          originalName: record.originalName,
+          status: record.status,
+          sizeBytes: file.buffer.length,
+          extractedText: text,
+          extractionMethod: extracted.method,
+          hasText: Boolean(text),
+          figures: figuresSaved,
+          originalKept,
+          originalNote,
+          note: text
+            ? "Extracted text is for study support; verify it against the original lecture."
+            : "No text could be read from this file. If it is a scan, upload clearer page images.",
+        },
+      });
+    } catch (error) {
+      console.error("study upload failed", {
+        extension: ext,
+        errorName: error instanceof Error ? error.name : "UnknownError",
+      });
+      if (recordId) {
+        await db.orm.public.FileAccess.where({ fileId: recordId, userId: user.id }).delete().catch(() => undefined);
+        await db.orm.public.File.where({ id: recordId }).delete().catch(() => undefined);
+      }
+      if (noteId) {
+        await db.orm.public.StudyNote.where({ id: noteId, userId: user.id }).delete().catch(() => undefined);
+      }
+      return res.status(503).json({ message: "The file was read, but RecallDose could not save it. Please try again in a moment." });
+    }
+  });
+});
+
+/** The figures this student has, newest first, with the credit that belongs to each. */
+router.get("/figures", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to see your figures." });
+  const fileId = typeof req.query.fileId === "string" ? req.query.fileId : null;
+  try {
+    if (fileId) {
+      const access = await db.orm.public.FileAccess.where({ fileId, userId: user.id }).first();
+      if (!access) return res.status(404).json({ message: "That file is not in your material." });
+    }
+    const rows = await db.orm.public.Figure.where(fileId ? { userId: user.id, fileId } : { userId: user.id }).all();
+    return res.json({
+      figures: rows
+        .sort((a, b) => a.page - b.page || a.indexOnPage - b.indexOnPage)
+        .map((figure) => ({
+          id: figure.id,
+          fileId: figure.fileId,
+          page: figure.page,
+          width: figure.width,
+          height: figure.height,
+          url: "/api/study-tools/figures/" + figure.id + "/image",
+          source: figure.source,
+          attributionRequired: figure.attributionRequired,
+          credit: figure.credit,
+          creditUrl: figure.creditUrl,
+          licence: figure.licence,
+          licenceUrl: figure.licenceUrl,
+          modified: figure.modified,
+        })),
+    });
+  } catch (error) {
+    console.error("list figures", error);
+    return res.status(500).json({ message: "Could not load your figures." });
+  }
+});
+
+/** One figure, served only to the student whose material it came from. */
+router.get("/figures/:figureId/image", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const figure = await db.orm.public.Figure.where({ id: req.params.figureId, userId: user.id }).first();
+  if (!figure) return res.status(404).json({ message: "Figure not found." });
+  const stored = await readOriginal(figure.storageKey);
+  if (!stored) return res.status(404).json({ message: "That figure is no longer in the store." });
+  const bytes = Buffer.from(await new Response(stored.stream as ReadableStream).arrayBuffer());
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  return res.send(bytes);
+});
+
+/**
+ * The lecture a student owns, or null. The FileAccess row is the gate: another
+ * student's file id answers exactly like a file that does not exist.
+ */
+async function lectureFor(userId: string, fileId: string) {
+  const access = await db.orm.public.FileAccess.where({ fileId, userId }).first();
+  if (!access) return null;
+  const file = await db.orm.public.File.where({ id: fileId }).first();
+  if (!file) return null;
+  const note = await db.orm.public.StudyNote.where({ id: file.storageKey, userId }).first();
+  const material = (note?.content ?? "").trim();
+  return { file, material };
+}
+
+router.post("/lectures/:fileId/summary", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to summarise a lecture." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  if (lecture.material.length < 200) {
+    return res.status(400).json({ message: "There is not enough readable text in this lecture to summarise. If it is a scan, upload clearer page images." });
+  }
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  try {
+    const summary = await summariseLecture(lecture.material);
+    return res.json({ ...summary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
+  } catch (error) {
+    console.error("lecture summary", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ message: "The summary is briefly unavailable. Your lecture is untouched; try again in a minute.", retryable: true });
+  }
+});
+
+router.post("/lectures/:fileId/questions", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to build practice questions." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  if (lecture.material.length < 200) {
+    return res.status(400).json({ message: "There is not enough readable text in this lecture to build questions from." });
+  }
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  const count = Math.min(15, Math.max(4, Number(req.body?.count ?? 8)));
+  try {
+    const result = await expectedQuestions(lecture.material, count);
+    return res.json({ ...result, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
+  } catch (error) {
+    console.error("lecture questions", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ message: "Practice questions are briefly unavailable. Your lecture is untouched; try again in a minute.", retryable: true });
+  }
+});
+
+/** The text to read aloud. No model call and no cost: it is the student's own words. */
+router.get("/lectures/:fileId/listen", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to listen to a lecture." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  return res.json({
+    fileId: lecture.file.id,
+    fileName: lecture.file.originalName,
+    text: listeningText(lecture.material),
+    source: "your uploaded material only",
+  });
+});
+
+/** The lectures this student can summarise, question and listen to. */
+router.get("/lectures", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to see your lectures." });
+  const accesses = await db.orm.public.FileAccess.where({ userId: user.id }).all();
+  const lectures = [];
+  for (const access of accesses) {
+    const file = await db.orm.public.File.where({ id: access.fileId }).first();
+    if (!file) continue;
+    const note = await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first();
+    lectures.push({
+      fileId: file.id,
+      name: file.originalName,
+      readable: (note?.content ?? "").trim().length >= 200,
+      characters: (note?.content ?? "").trim().length,
+      uploadedAt: file.uploadedAt,
+    });
+  }
+  return res.json({ lectures: lectures.sort((a, b) => String(b.uploadedAt).localeCompare(String(a.uploadedAt))) });
+});
+
+/**
+ * The voice for one card's video. Not a model call, so it does not touch the
+ * plan's AI allowance. The MP3 is made and stored before the URL is handed back,
+ * and a failure comes back as a plain "silent video" answer rather than an error.
+ */
+router.post("/cards/:cardId/voice", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to make a video." });
+  const card = await db.orm.public.StudyCard.where({ id: req.params.cardId, userId: user.id }).first();
+  if (!card) return res.status(404).json({ message: "Card not found." });
+  try {
+    const result = await voiceForCard(user.id, card.id, { front: card.front, mnemonic: card.mnemonic, back: card.back });
+    return res.json(result);
+  } catch (error) {
+    console.error("card voice", error instanceof Error ? error.message : "unknown error");
+    return res.json({ available: false, reason: "The voice is unavailable right now. The card still makes a silent video." });
+  }
+});
+
+/** The cached voice, served only to the card's owner. */
+router.get("/cards/:cardId/voice", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const card = await db.orm.public.StudyCard.where({ id: req.params.cardId, userId: user.id }).first();
+  if (!card) return res.status(404).json({ message: "Card not found." });
+  const stored = await readCardVoice(user.id, card.id);
+  if (!stored) return res.status(404).json({ message: "This card has no voice yet." });
+  const bytes = Buffer.from(await new Response(stored.stream as ReadableStream).arrayBuffer());
+  res.setHeader("Content-Type", "audio/mpeg");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  return res.send(bytes);
+});
+
+export default router;

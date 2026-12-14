@@ -1,0 +1,449 @@
+[
+  {
+    "id": "table.Figure",
+    "label": "Create table \"Figure\"",
+    "summary": "Creates table \"Figure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Figure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Figure\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Figure\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Figure\"",
+        "sql": "CREATE TABLE \"public\".\"Figure\" (\n  \"attributionRequired\" bool DEFAULT true NOT NULL,\n  \"bytes\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"credit\" text,\n  \"creditUrl\" text,\n  \"fileId\" text NOT NULL,\n  \"height\" int4 NOT NULL,\n  \"id\" text NOT NULL,\n  \"indexOnPage\" int4 DEFAULT 1 NOT NULL,\n  \"licence\" text,\n  \"licenceUrl\" text,\n  \"modified\" bool DEFAULT false NOT NULL,\n  \"page\" int4 NOT NULL,\n  \"source\" text DEFAULT 'OWN_MATERIAL' NOT NULL,\n  \"storageKey\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  \"width\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Figure\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Figure\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.StudyCard.figureId",
+    "label": "Add column \"figureId\" to \"StudyCard\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "figureId",
+        "table": "StudyCard"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"figureId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "StudyCard",
+          "figureId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"figureId\"",
+        "sql": "ALTER TABLE \"public\".\"StudyCard\" ADD COLUMN \"figureId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"figureId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "StudyCard",
+          "figureId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.StudyCard.mnemonic",
+    "label": "Add column \"mnemonic\" to \"StudyCard\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "mnemonic",
+        "table": "StudyCard"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"mnemonic\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "StudyCard",
+          "mnemonic"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"mnemonic\"",
+        "sql": "ALTER TABLE \"public\".\"StudyCard\" ADD COLUMN \"mnemonic\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"mnemonic\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "StudyCard",
+          "mnemonic"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Figure.Figure_storageKey_key",
+    "label": "Add unique constraint on \"Figure\" (storageKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Figure_storageKey_key",
+        "table": "Figure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Figure_storageKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Figure_storageKey_key",
+          "public",
+          "\"public\".\"Figure\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Figure_storageKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"Figure\" ADD CONSTRAINT \"Figure_storageKey_key\" UNIQUE (\"storageKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Figure_storageKey_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Figure_storageKey_key",
+          "public",
+          "\"public\".\"Figure\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Figure.Figure_fileId_idx_9a9e456b",
+    "label": "Create index \"Figure_fileId_idx_9a9e456b\" on \"Figure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Figure_fileId_idx_9a9e456b",
+        "table": "Figure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Figure_fileId_idx_9a9e456b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Figure_fileId_idx_9a9e456b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Figure_fileId_idx_9a9e456b\"",
+        "sql": "CREATE INDEX \"Figure_fileId_idx_9a9e456b\" ON \"public\".\"Figure\" (\"fileId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Figure_fileId_idx_9a9e456b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Figure_fileId_idx_9a9e456b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Figure.Figure_userId_idx_a489d58a",
+    "label": "Create index \"Figure_userId_idx_a489d58a\" on \"Figure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Figure_userId_idx_a489d58a",
+        "table": "Figure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Figure_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Figure_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Figure_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"Figure_userId_idx_a489d58a\" ON \"public\".\"Figure\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Figure_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Figure_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Figure.Figure_userId_page_idx_26155edb",
+    "label": "Create index \"Figure_userId_page_idx_26155edb\" on \"Figure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Figure_userId_page_idx_26155edb",
+        "table": "Figure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Figure_userId_page_idx_26155edb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Figure_userId_page_idx_26155edb\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Figure_userId_page_idx_26155edb\"",
+        "sql": "CREATE INDEX \"Figure_userId_page_idx_26155edb\" ON \"public\".\"Figure\" (\"userId\", \"page\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Figure_userId_page_idx_26155edb\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Figure_userId_page_idx_26155edb\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StudyCard.StudyCard_figureId_idx_24de9ce6",
+    "label": "Create index \"StudyCard_figureId_idx_24de9ce6\" on \"StudyCard\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StudyCard_figureId_idx_24de9ce6",
+        "table": "StudyCard"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StudyCard_figureId_idx_24de9ce6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudyCard_figureId_idx_24de9ce6\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StudyCard_figureId_idx_24de9ce6\"",
+        "sql": "CREATE INDEX \"StudyCard_figureId_idx_24de9ce6\" ON \"public\".\"StudyCard\" (\"figureId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StudyCard_figureId_idx_24de9ce6\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudyCard_figureId_idx_24de9ce6\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Figure.Figure_fileId_fkey",
+    "label": "Add foreign key \"Figure_fileId_fkey\" on \"Figure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Figure_fileId_fkey",
+        "table": "Figure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Figure_fileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Figure_fileId_fkey",
+          "public",
+          "\"public\".\"Figure\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Figure_fileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Figure\"\nADD CONSTRAINT \"Figure_fileId_fkey\"\nFOREIGN KEY (\"fileId\")\nREFERENCES \"public\".\"File\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Figure_fileId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Figure_fileId_fkey",
+          "public",
+          "\"public\".\"Figure\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Figure.Figure_userId_fkey",
+    "label": "Add foreign key \"Figure_userId_fkey\" on \"Figure\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Figure_userId_fkey",
+        "table": "Figure"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Figure_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Figure_userId_fkey",
+          "public",
+          "\"public\".\"Figure\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Figure_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Figure\"\nADD CONSTRAINT \"Figure_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Figure_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Figure_userId_fkey",
+          "public",
+          "\"public\".\"Figure\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StudyCard.StudyCard_figureId_fkey",
+    "label": "Add foreign key \"StudyCard_figureId_fkey\" on \"StudyCard\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StudyCard_figureId_fkey",
+        "table": "StudyCard"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StudyCard_figureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudyCard_figureId_fkey",
+          "public",
+          "\"public\".\"StudyCard\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StudyCard_figureId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StudyCard\"\nADD CONSTRAINT \"StudyCard_figureId_fkey\"\nFOREIGN KEY (\"figureId\")\nREFERENCES \"public\".\"Figure\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StudyCard_figureId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudyCard_figureId_fkey",
+          "public",
+          "\"public\".\"StudyCard\""
+        ]
+      }
+    ]
+  }
+]

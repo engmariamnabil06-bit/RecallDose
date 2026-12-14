@@ -1,0 +1,177 @@
+import { Router, type Request } from "express";
+import { db } from "../db.js";
+import { getSessionUser } from "../auth/sessionUser.js";
+
+const router = Router();
+const MAX_QUESTIONS_PER_ATTEMPT = 20;
+
+function tokenFrom(req: Request): string | null {
+  const part = req.headers.cookie?.split(";").find((value) => value.trim().startsWith("session="));
+  if (!part) return null;
+  try { return decodeURIComponent(part.trim().slice("session=".length)); } catch { return null; }
+}
+
+async function adminFor(req: Request) {
+  const token = tokenFrom(req);
+  const user = token ? await getSessionUser(token) : null;
+  return user?.role === "ADMIN" ? user : null;
+}
+
+function readExamInput(body: any) {
+  const title = typeof body?.title === "string" ? body.title.trim() : "";
+  const description = typeof body?.description === "string" ? body.description.trim() : "";
+  const subject = typeof body?.subject === "string" ? body.subject.trim() : "";
+  const topic = typeof body?.topic === "string" ? body.topic.trim() : "";
+  const duration = body?.durationMinutes === "" || body?.durationMinutes === null || body?.durationMinutes === undefined
+    ? null : Number(body.durationMinutes);
+  if (!title || title.length > 180 || description.length > 1200 || subject.length > 120 || topic.length > 160 ||
+      (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 240))) {
+    throw new Error("Enter a title, optional description and subject/topic filters; duration must be 1–240 minutes or blank.");
+  }
+  return { title, description: description || null, subject: subject || null, topic: topic || null, durationMinutes: duration };
+}
+
+async function matchingQuestionPool(subject: string | null, topic: string | null) {
+  const [active, options] = await Promise.all([
+    db.orm.public.Question.where({ isActive: true, reviewStatus: "APPROVED" }).all(),
+    db.orm.public.QuestionOption.all(),
+  ]);
+  const optionsByQuestion = new Map<string, any[]>();
+  for (const option of options as any[]) {
+    const rows = optionsByQuestion.get(option.questionId) || [];
+    rows.push(option);
+    optionsByQuestion.set(option.questionId, rows);
+  }
+  return (active as any[]).filter((question) => {
+    const questionOptions = optionsByQuestion.get(question.id) || [];
+    const hasValidAnswer = questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true);
+    return hasValidAnswer && (!subject || question.subject === subject) && (!topic || question.topic === topic);
+  });
+}
+
+async function examSummary(exam: any) {
+  const eligible = await matchingQuestionPool(exam.subject ?? null, exam.topic ?? null);
+  return {
+    ...exam,
+    eligibleQuestionCount: eligible.length,
+    questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible.length),
+    maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT,
+  };
+}
+
+function validationStatus(message: string) {
+  return message.startsWith("Enter a title") || message.startsWith("No active, approved") ? 400 : 500;
+}
+
+router.get("/question-bank", async (req, res) => {
+  const admin = await adminFor(req);
+  if (!admin) return res.status(403).json({ message: "Administrator access is required." });
+  try {
+    const questions = await matchingQuestionPool(null, null);
+    questions.sort((a: any, b: any) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return res.json({
+      questions: questions.map((question: any) => ({
+        id: question.id,
+        text: question.text,
+        subject: question.subject,
+        topic: question.topic,
+        difficulty: question.difficulty,
+        sourceTitle: question.sourceTitle,
+      })),
+    });
+  } catch (error) {
+    console.error("admin exam question bank", error);
+    return res.status(500).json({ message: "Could not load approved exam questions." });
+  }
+});
+
+router.get("/", async (req, res) => {
+  const admin = await adminFor(req);
+  if (!admin) return res.status(403).json({ message: "Administrator access is required." });
+  try {
+    const exams = await db.orm.public.Exam.all();
+    exams.sort((a: any, b: any) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return res.json({ exams: await Promise.all(exams.map(examSummary)) });
+  } catch (error) {
+    console.error("admin list exams", error);
+    return res.status(500).json({ message: "Could not load the exam list." });
+  }
+});
+
+router.post("/", async (req, res) => {
+  const admin = await adminFor(req);
+  if (!admin) return res.status(403).json({ message: "Administrator access is required." });
+  try {
+    const input = readExamInput(req.body);
+    const pool = await matchingQuestionPool(input.subject, input.topic);
+    if (pool.length === 0) throw new Error("No active, approved questions match these subject/topic filters. Approve or add matching questions first.");
+    const exam = await db.orm.public.Exam.create({ ...input, status: "PUBLISHED" });
+    return res.status(201).json({
+      exam: await examSummary(exam),
+      eligibleQuestionCount: pool.length,
+      questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, pool.length),
+      message: `Exam published. Each attempt draws up to ${MAX_QUESTIONS_PER_ATTEMPT} random active, approved questions matching these filters.`,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not create the exam.";
+    const status = validationStatus(message);
+    if (status === 500) console.error("admin create exam", error);
+    return res.status(status).json({ message: status === 400 ? message : "Could not create the exam." });
+  }
+});
+
+router.put("/:id", async (req, res) => {
+  const admin = await adminFor(req);
+  if (!admin) return res.status(403).json({ message: "Administrator access is required." });
+  try {
+    const current = await db.orm.public.Exam.where({ id: req.params.id }).first();
+    if (!current) return res.status(404).json({ message: "Exam not found." });
+    const input = readExamInput(req.body);
+    const pool = await matchingQuestionPool(input.subject, input.topic);
+    if (pool.length === 0) throw new Error("No active, approved questions match these subject/topic filters. Approve or add matching questions first.");
+    const updated = await db.orm.public.Exam.where({ id: current.id }).update(input);
+    return res.json({
+      exam: await examSummary(updated),
+      eligibleQuestionCount: pool.length,
+      questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, pool.length),
+      message: "Exam settings updated. Existing student attempts keep their saved questions; new attempts draw a fresh random set.",
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not update the exam.";
+    const status = validationStatus(message);
+    if (status === 500) console.error("admin update exam", error);
+    return res.status(status).json({ message: status === 400 ? message : "Could not update the exam." });
+  }
+});
+
+router.post("/:id/unpublish", async (req, res) => {
+  const admin = await adminFor(req);
+  if (!admin) return res.status(403).json({ message: "Administrator access is required." });
+  try {
+    const exam = await db.orm.public.Exam.where({ id: req.params.id }).first();
+    if (!exam) return res.status(404).json({ message: "Exam not found." });
+    const updated = await db.orm.public.Exam.where({ id: exam.id }).update({ status: "DRAFT" });
+    return res.json({ exam: updated, message: "Exam unpublished. New attempts can no longer be started." });
+  } catch (error) {
+    console.error("admin unpublish exam", error);
+    return res.status(500).json({ message: "Could not unpublish this exam." });
+  }
+});
+
+router.post("/:id/publish", async (req, res) => {
+  const admin = await adminFor(req);
+  if (!admin) return res.status(403).json({ message: "Administrator access is required." });
+  try {
+    const exam = await db.orm.public.Exam.where({ id: req.params.id }).first();
+    if (!exam) return res.status(404).json({ message: "Exam not found." });
+    const eligible = await matchingQuestionPool(exam.subject ?? null, exam.topic ?? null);
+    if (eligible.length === 0) return res.status(409).json({ message: "No active, approved questions match this exam's subject/topic filters." });
+    const updated = await db.orm.public.Exam.where({ id: exam.id }).update({ status: "PUBLISHED" });
+    return res.json({ exam: await examSummary(updated), eligibleQuestionCount: eligible.length, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible.length), message: "Exam published. Every new attempt draws a fresh random question set." });
+  } catch (error) {
+    console.error("admin publish exam", error);
+    return res.status(500).json({ message: "Could not publish this exam." });
+  }
+});
+
+export default router;

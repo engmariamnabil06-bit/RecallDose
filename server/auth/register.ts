@@ -1,0 +1,80 @@
+import bcrypt from "bcryptjs";
+import { Temporal } from "@js-temporal/polyfill";
+import { db } from "../db.js";
+
+type RegisterInput = {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  university?: string;
+  faculty?: string;
+  year?: string;
+  specialization?: string;
+};
+
+export async function registerUser(input: RegisterInput) {
+  const email = input.email.trim().toLowerCase();
+
+  if (!email || !email.includes("@")) {
+    throw new Error("Invalid email");
+  }
+
+  if (!input.password || input.password.length < 8) {
+    throw new Error("Password must be at least 8 characters");
+  }
+
+  if (!input.firstName?.trim() || !input.lastName?.trim()) {
+    throw new Error("First name and last name are required");
+  }
+
+  const existingUser = await db.orm.public.User.where({ email }).first();
+
+  if (existingUser) {
+    throw new Error("Email already registered");
+  }
+
+  const passwordHash = await bcrypt.hash(input.password, 12);
+
+  const user = await db.orm.public.User.create({
+    email,
+    passwordHash,
+    firstName: input.firstName.trim(),
+    lastName: input.lastName.trim(),
+  });
+
+  try {
+    const trialStartedAt = Temporal.Now.instant();
+    const trialEndsAt = trialStartedAt.add({ hours: 60 * 24 });
+
+    await db.orm.public.Subscription.create({
+      userId: user.id,
+      plan: "FREE_TRIAL",
+      status: "TRIALING",
+      trialStartedAt,
+      trialEndsAt,
+    });
+
+    await db.orm.public.Profile.create({
+      userId: user.id,
+      university: input.university?.trim() || null,
+      faculty: input.faculty?.trim() || null,
+      year: input.year?.trim() || null,
+      specialization: input.specialization?.trim() || null,
+    });
+  } catch (error) {
+    await db.orm.public.User.where({ id: user.id }).delete().catch((cleanupError) => {
+      console.error("Could not roll back incomplete registration", cleanupError);
+    });
+    throw error;
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    role: user.role,
+    emailVerified: user.emailVerified,
+  };
+}
