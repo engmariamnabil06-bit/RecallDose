@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "AiEngineEvent": {
+      "model": "AiEngineEvent",
+      "namespace": "public"
+    },
     "AiUsage": {
       "model": "AiUsage",
       "namespace": "public"
@@ -406,6 +410,97 @@
           }
         },
         "models": {
+          "AiEngineEvent": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "fromEngine": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "metadata": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notifiedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "toEngine": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fromEngine": {
+                  "column": "fromEngine"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "metadata": {
+                  "column": "metadata"
+                },
+                "notifiedAt": {
+                  "column": "notifiedAt"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "toEngine": {
+                  "column": "toEngine"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AiEngineEvent"
+            }
+          },
           "AiUsage": {
             "fields": {
               "createdAt": {
@@ -4654,6 +4749,79 @@
       "public": {
         "entries": {
           "table": {
+            "AiEngineEvent": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "fromEngine": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "metadata": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "notifiedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "toEngine": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "AiEngineEvent_createdAt_idx_9575dbd7",
+                  "prefix": "AiEngineEvent_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "notifiedAt"
+                  ],
+                  "name": "AiEngineEvent_notifiedAt_idx_e314c63c",
+                  "prefix": "AiEngineEvent_notifiedAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "AiUsage": {
               "columns": {
                 "createdAt": {
@@ -8339,12 +8507,23 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "577b774ebe5fe66744f2a00dcf407a03808ef8eb6f1ad920c74d394bca681ad0"
+    "storageHash": "d97fb99cd1db5efcaa9c9af3ceed03627025e7500907ab463ef425a22613c3c9"
   },
   "execution": {
-    "executionHash": "792a6ae8329ab710b0e68cbd113d1170a92c762ac57f23d63c1fc70704f6e6cd",
+    "executionHash": "5a6f978388a1bd0fbf8081ca7b75154404dba1bdbbc8ad9ac4611ff35948aac8",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "AiEngineEvent",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "uuidv4",
