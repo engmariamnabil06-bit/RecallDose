@@ -1,0 +1,119 @@
+[
+  {
+    "id": "table.AiEngineEvent",
+    "label": "Create table \"AiEngineEvent\"",
+    "summary": "Creates table \"AiEngineEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AiEngineEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AiEngineEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiEngineEvent\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AiEngineEvent\"",
+        "sql": "CREATE TABLE \"public\".\"AiEngineEvent\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"fromEngine\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"metadata\" text,\n  \"notifiedAt\" timestamptz,\n  \"reason\" text NOT NULL,\n  \"toEngine\" text NOT NULL,\n  \"userId\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AiEngineEvent\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiEngineEvent\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiEngineEvent.AiEngineEvent_createdAt_idx_9575dbd7",
+    "label": "Create index \"AiEngineEvent_createdAt_idx_9575dbd7\" on \"AiEngineEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiEngineEvent_createdAt_idx_9575dbd7",
+        "table": "AiEngineEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiEngineEvent_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiEngineEvent_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiEngineEvent_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"AiEngineEvent_createdAt_idx_9575dbd7\" ON \"public\".\"AiEngineEvent\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiEngineEvent_createdAt_idx_9575dbd7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiEngineEvent_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiEngineEvent.AiEngineEvent_notifiedAt_idx_e314c63c",
+    "label": "Create index \"AiEngineEvent_notifiedAt_idx_e314c63c\" on \"AiEngineEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiEngineEvent_notifiedAt_idx_e314c63c",
+        "table": "AiEngineEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiEngineEvent_notifiedAt_idx_e314c63c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiEngineEvent_notifiedAt_idx_e314c63c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiEngineEvent_notifiedAt_idx_e314c63c\"",
+        "sql": "CREATE INDEX \"AiEngineEvent_notifiedAt_idx_e314c63c\" ON \"public\".\"AiEngineEvent\" (\"notifiedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiEngineEvent_notifiedAt_idx_e314c63c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiEngineEvent_notifiedAt_idx_e314c63c\""
+        ]
+      }
+    ]
+  }
+]
