@@ -191,6 +191,7 @@ enum QuestionType {
   SINGLE_CHOICE
   MULTIPLE_CHOICE
   TRUE_FALSE
+  SHORT_ANSWER
 }
 
 enum Difficulty {
@@ -233,6 +234,8 @@ model Question {
   text        String
   explanation String?
   type        QuestionType         @default(SINGLE_CHOICE)
+  modelAnswer    String?
+  markingPoints  String[]?
   difficulty  Difficulty           @default(MEDIUM)
   subject           String?
   topic             String?
@@ -376,7 +379,13 @@ model Answer {
   recallSessionId  String?
   questionId       String
   selectedOptionId String?
+  textAnswer       String?
   isCorrect        Boolean?
+  score            Int?
+  maxScore         Int?
+  feedback         String?
+  gradingState     String?
+  missedPoints     String[]?
   answeredAt       DateTime      @default(now())
 
   attempt          ExamAttempt?  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
