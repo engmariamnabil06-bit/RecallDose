@@ -38,68 +38,59 @@ const planCards = (freeAiPerMonth: number | null): Plan[] => [
     id: "free",
     name: "Free",
     eyebrow: "Your permanent study space",
-    subtitle: "Keep the essentials after your complimentary trial ends.",
+    subtitle: "Everything you need to revise, with no card and no payment details.",
     icon: GraduationCap,
     price: "Free",
     priceNote: "No card or payment details required",
     included: [
-      "Personal dashboard, daily study plan and core curriculum",
-      "Notes, saved flashcards and question practice",
-      "Mistake review and essential progress tracking",
-      "Access to available learning resources and study tools",
-      `${freeAiPerMonth ?? 200} AI uses per month with the medical-only AI tutor`,
+      "Dashboard, daily study plan, notes, flashcards, question practice and mistake review",
+      "Progress tracking and the core curriculum",
+      `${freeAiPerMonth ?? 200} AI requests a month across the tutor and the study tools`,
+      "Unlimited saved notes, 5 uploads a day and 8 MB per file",
     ],
-    future: [
-      "Basic voice dictation and read-aloud through supported browsers",
-      "Basic saved-material and study-history capacity",
-    ],
-    note: `The Free workspace stays available after the 60-day trial. Your ${freeAiPerMonth ?? 200} AI uses are per calendar month and reset at the start of the next one; when they run out, notes, flashcards, question practice, mistakes and progress keep working.`,
+    future: [],
+    note: `After the 60-day trial this is what stays. The ${freeAiPerMonth ?? 200} AI requests are per calendar month and reset at the start of the next one. Your notes are not capped on any plan. The medical model is free for every student, but its daily capacity is shared across the whole platform rather than given per student. When that capacity is gone for the day, the tutor answers from a general model instead and says so at the top of the reply: «المساعد الطبي خلّص حصته النهاردة، فجاوبتك من مساعد عام. ارفع مادتك، ده أضمن.» Uploading your lecture is the better route in that window, because the general model answers from your own material.`,
   },
   {
     id: "plus",
     name: "Student Plus",
     eyebrow: "For everyday study progress",
-    subtitle: "More guided learning and revision support across the semester.",
+    subtitle: "The same workspace, without the monthly AI count.",
     icon: Zap,
     featured: true,
     price: "Price to be announced",
     priceNote: "Monthly and annual options planned",
     included: [
       "Everything in Free",
-      "Expanded exam practice and topic-level progress insights",
-      "More room for saved notes, cards and lecture materials",
-      "Structured revision planning and subject workspaces",
+      "No monthly AI count: the tutor and the study tools keep answering while the plan is active",
+      "The study planner and weakness analysis, which stop at the end of the trial on Free",
+      "Unlimited saved notes, 40 uploads a day and 12 MB per file",
     ],
     future: [
-      "Medical AI Tutor, Dr. Subject and Mistake Explainer",
-      "Lecture simplification, mnemonics and AI flashcard creation",
-      "Unlimited medical AI requests while the plan is active",
-      "Voice question input and response read-aloud where supported",
+      "Photo and OCR reading: photograph a page or a slide and have its text read for you",
+      "Longer medical-model answers, so the medical model keeps answering after the shared daily capacity is gone",
+      "Price and checkout, to be announced",
     ],
-    note: "Designed for regular revision. AI requests are unlimited while the plan is active; document and saved-study capacity will be confirmed before paid plans open.",
+    note: "Paid access is not open yet, so nothing on this page can be bought today. While a paid plan is active the AI count is unlimited under fair use. Notes are never capped on any plan; the upload and file-size numbers above are the ones the server enforces now.",
   },
   {
     id: "pro",
     name: "Pro",
     eyebrow: "For intensive study periods",
-    subtitle: "A higher-capacity workspace for advanced medical learning.",
+    subtitle: "The same features as Student Plus, with the largest daily upload count.",
     icon: Crown,
     price: "Price to be announced",
     priceNote: "Monthly and annual options planned",
     included: [
       "Everything in Student Plus",
-      "The highest planned document and saved-study capacity",
-      "Deeper performance insights and revision recommendations",
+      "Unlimited saved notes, 80 uploads a day and 12 MB per file",
     ],
     future: [
-      "AI Oral Exam with one-question-at-a-time assessment",
-      "Lecture-Grounded Answers using uploaded course material",
-      "University-style exam coaching from your own reference papers",
-      "Advanced Anatomy, Pharmacology and subject-specific medical modes",
-      "MedGemma 2 multimodal workflows when validated and enabled",
-      "Unlimited medical AI requests, including the AI Oral Exam",
+      "AI Oral Exam, one question at a time, with written answers graded",
+      "Photo and OCR reading for scanned pages and photographed slides",
+      "The longest medical-model answers of the three plans",
     ],
-    note: "Built for heavier study use. AI requests are unlimited while the plan is active; document storage and saved-study capacity have fair-use limits that will be stated clearly before checkout launches.",
+    note: "Same features as Student Plus. What Pro adds today is a larger daily upload count, with the same file size and no note limit. The upload number is enforced by the server, and the planned items above are not built yet.",
   },
 ];
 
@@ -142,12 +133,12 @@ export default function Plans() {
       <section className="plans-hero">
         <span className="plans-eyebrow"><WalletCards size={15} /> MEMBERSHIP & PLANS</span>
         <h1>A better way to build your <em>study rhythm.</em></h1>
-        <p>Explore the three membership levels planned for RecallDose. Start with 60 days of access to the platform's available study features, then keep your essential Free workspace for as long as you need it.</p>
+        <p>Three membership levels. Start with 60 days of access to everything, then keep your Free workspace for as long as you need it. Nothing is charged today: the paid plans are not open yet, and their prices will be published before checkout launches.</p>
         <div className="plans-trial-note">
           <span className="plans-trial-icon"><Clock3 size={18} /></span>
           <div>
             <strong>60 days to explore RecallDose</strong>
-            <span>No payment details required. When the trial ends, your account continues on Free unless you choose a paid plan after checkout becomes available.</span>
+            <span>No payment details required. When the trial ends, your account continues on Free. Paid plans are not open yet; what each one adds is listed below, and their prices will be published before checkout launches.</span>
           </div>
         </div>
         {!membershipLoading && membership && (
