@@ -96,6 +96,13 @@ ${context || "No course material was provided. Answer general educational questi
  * Her own words, unchanged: the student is told which assistant answered and
  * that uploading their material is the better route.
  */
+/**
+ * A study answer fits in roughly 700 tokens. The free Space is billed in GPU
+ * seconds, and asking for 1600 tokens asked for 130 seconds of GPU per answer
+ * against a quota of a few minutes a day.
+ */
+const GRADIO_MAX_TOKENS = Number(process.env.MEDICAL_AI_MAX_TOKENS || 700);
+
 const GENERAL_FALLBACK_NOTICE =
   "المساعد الطبي خلّص حصته النهاردة، فجاوبتك من مساعد عام. ارفع مادتك، ده أضمن.";
 
@@ -116,7 +123,7 @@ async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, pro
         null,               // history
         provider.modelKey,  // model key the Space expects
         false,              // thinking
-        mode === "exam-coach" ? 3200 : 1600,
+        mode === "exam-coach" ? 3200 : GRADIO_MAX_TOKENS,
         1120,               // image token budget
         "",                 // system prompt is already inside the message
         0.3,
@@ -185,7 +192,7 @@ async function* streamGradioProvider(provider: MedicalAIProvider, mode: AIMode, 
   const submit = await fetch(`${provider.baseUrl}/gradio_api/call/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
-    body: JSON.stringify({ data: [message, null, null, provider.modelKey, false, mode === "exam-coach" ? 3200 : 1600, 1120, "", 0.3, 0.95, 64, 1.0, "en"] }),
+    body: JSON.stringify({ data: [message, null, null, provider.modelKey, false, mode === "exam-coach" ? 3200 : GRADIO_MAX_TOKENS, 1120, "", 0.3, 0.95, 64, 1.0, "en"] }),
     signal: AbortSignal.timeout(30_000),
   });
   if (!submit.ok) {
@@ -308,7 +315,7 @@ async function generate(
       const fallback = await callGemini({
         surface: "lecture-summary",
         material: context,
-        instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nStudent request: ${prompt}`,
+        instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`,
         maxOutputTokens: 1600,
       });
       return { answer: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}` };
@@ -380,7 +387,7 @@ router.post("/chat/stream", async (req, res) => {
         const fallback = await callGemini({
           surface: "lecture-summary",
           material: context,
-          instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nStudent request: ${prompt}`,
+          instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`,
           maxOutputTokens: 1600,
         });
         send({ text: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}`, done: true, engine: "general-fallback" });
