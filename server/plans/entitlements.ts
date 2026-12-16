@@ -42,8 +42,6 @@ export type Limits = {
   uploadsPerDay: number;
   /** Largest single upload, in bytes. */
   maxFileBytes: number;
-  /** Saved notes allowed in total. */
-  savedNotes: number;
 };
 
 const MB = 1024 * 1024;
@@ -59,7 +57,6 @@ export const PLAN_LIMITS: Record<PlanKey, Limits> = {
     studyCoach: true,
     uploadsPerDay: number("PLAN_TRIAL_UPLOADS_PER_DAY", 20),
     maxFileBytes: number("PLAN_TRIAL_MAX_FILE_BYTES", 12 * MB),
-    savedNotes: number("PLAN_TRIAL_SAVED_NOTES", 500),
   },
   FREE: {
     ai: true,
@@ -67,7 +64,6 @@ export const PLAN_LIMITS: Record<PlanKey, Limits> = {
     studyCoach: false,
     uploadsPerDay: number("PLAN_FREE_UPLOADS_PER_DAY", 5),
     maxFileBytes: number("PLAN_FREE_MAX_FILE_BYTES", 8 * MB),
-    savedNotes: number("PLAN_FREE_SAVED_NOTES", 100),
   },
   PLUS: {
     ai: true,
@@ -75,7 +71,6 @@ export const PLAN_LIMITS: Record<PlanKey, Limits> = {
     studyCoach: true,
     uploadsPerDay: number("PLAN_PLUS_UPLOADS_PER_DAY", 40),
     maxFileBytes: number("PLAN_PLUS_MAX_FILE_BYTES", 12 * MB),
-    savedNotes: number("PLAN_PLUS_SAVED_NOTES", 1000),
   },
   PRO: {
     ai: true,
@@ -83,7 +78,6 @@ export const PLAN_LIMITS: Record<PlanKey, Limits> = {
     studyCoach: true,
     uploadsPerDay: number("PLAN_PRO_UPLOADS_PER_DAY", 80),
     maxFileBytes: number("PLAN_PRO_MAX_FILE_BYTES", 12 * MB),
-    savedNotes: number("PLAN_PRO_SAVED_NOTES", 3000),
   },
 };
 
@@ -238,21 +232,6 @@ export async function uploadGate(userId: string, bytes: number): Promise<Gate> {
       status: 429,
       message: `You have used today's ${limits.uploadsPerDay} uploads on your plan. It resets tomorrow, and your saved material stays where it is.`,
       planRequired: true,
-    };
-  }
-  return { allowed: true };
-}
-
-/** How many notes a plan may keep. */
-export async function noteGate(userId: string): Promise<Gate> {
-  const { plan, limits } = await entitlementsFor(userId);
-  const notes = await db.orm.public.StudyNote.where({ userId }).all();
-  if (notes.length >= limits.savedNotes) {
-    return {
-      allowed: false,
-      status: 402,
-      message: `Your plan keeps up to ${limits.savedNotes} saved notes. Delete one you no longer need, or move to a plan with more room when paid plans open.`,
-      planRequired: plan === "FREE",
     };
   }
   return { allowed: true };
