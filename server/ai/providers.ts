@@ -18,6 +18,8 @@ export type MedicalAIProvider = {
   model: string;
   /** "gradio" for a Hugging Face Space, "openai" for an OpenAI-compatible endpoint. */
   apiStyle: "openai" | "gradio";
+  /** The Space's own model key, when it differs from the model id we validate. */
+  modelKey: string;
 };
 
 const medicalModelPattern = /(?:^|[\/:_-])(medgemma|med42|biomistral|meditron)(?:[\/:._-]|$)/i;
@@ -45,6 +47,7 @@ function readProvider(
   const baseUrl = (process.env[`${prefix}_BASE_URL`] || "").trim().replace(/\/+$/, "");
   const name = process.env[`${prefix}_LABEL`]?.trim() || providerNameFromModel(model, defaultName);
   const apiStyle = (process.env[`${prefix}_API_STYLE`] || "openai").trim().toLowerCase() === "gradio" ? "gradio" : "openai";
+  const modelKey = process.env[`${prefix}_MODEL_KEY`]?.trim() || model;
   if (!apiKey || !model || !baseUrl || !isMedicalModelName(model)) return null;
   try {
     const parsed = new URL(baseUrl);
@@ -52,7 +55,7 @@ function readProvider(
   } catch {
     return null;
   }
-  return { id, name, baseUrl, apiKey, model, apiStyle };
+  return { id, name, baseUrl, apiKey, model, apiStyle, modelKey };
 }
 
 export function getMedicalAIProviders(): MedicalAIProvider[] {

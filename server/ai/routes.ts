@@ -107,7 +107,25 @@ async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, pro
   const submit = await fetch(`${provider.baseUrl}/gradio_api/call/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
-    body: JSON.stringify({ data: [message] }),
+    // The Space's /chat function declares thirteen inputs; Gradio fills the
+    // optional ones from these values, and omitting them makes the call fail.
+    body: JSON.stringify({
+      data: [
+        message,
+        null,               // files
+        null,               // history
+        provider.modelKey,  // model key the Space expects
+        false,              // thinking
+        mode === "exam-coach" ? 3200 : 1600,
+        1120,               // image token budget
+        "",                 // system prompt is already inside the message
+        0.3,
+        0.95,
+        64,
+        1.0,
+        "en",
+      ],
+    }),
     signal: AbortSignal.timeout(30_000),
   });
   if (!submit.ok) {
@@ -145,11 +163,12 @@ async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, pro
   if (!lastData) throw new Error("AI_EMPTY_RESPONSE");
   let parsed: unknown;
   try { parsed = JSON.parse(lastData); } catch { throw new Error("AI_EMPTY_RESPONSE"); }
+  // Chunks are cumulative: the last payload carries the whole answer.
   const value = Array.isArray(parsed) ? parsed[0] : parsed;
   const answer = typeof value === "string"
     ? value
-    : value && typeof value === "object" && "text" in value
-      ? String((value as { text?: unknown }).text ?? "")
+    : value && typeof value === "object"
+      ? String((value as { content?: unknown; text?: unknown }).content ?? (value as { text?: unknown }).text ?? "")
       : "";
   if (!answer.trim()) throw new Error("AI_EMPTY_RESPONSE");
   return answer.trim();
