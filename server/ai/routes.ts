@@ -174,6 +174,62 @@ async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, pro
   return answer.trim();
 }
 
+/**
+ * Same Gradio call, but yields the answer as it arrives. Chunks from the Space
+ * are cumulative, so each yield is the whole text so far.
+ */
+async function* streamGradioProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): AsyncGenerator<string> {
+  const system = `${systemPrompt(mode, context, examDifficulty)}\n\n${buildMedicalBrainLayer(prompt)}`;
+  const turns = history.map((turn) => `${turn.role === "user" ? "Student" : "Tutor"}: ${turn.content}`).join("\n");
+  const message = [system, turns, `Student: ${prompt}`].filter((part) => part && part.trim()).join("\n\n");
+  const submit = await fetch(`${provider.baseUrl}/gradio_api/call/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
+    body: JSON.stringify({ data: [message, null, null, provider.modelKey, false, mode === "exam-coach" ? 3200 : 1600, 1120, "", 0.3, 0.95, 64, 1.0, "en"] }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!submit.ok) {
+    const error = new Error(submit.status === 429 ? "AI_RATE_LIMITED" : "AI_PROVIDER_ERROR");
+    (error as Error & { status?: number }).status = submit.status;
+    throw error;
+  }
+  const submission = await submit.json() as { event_id?: string };
+  if (!submission.event_id) throw new Error("AI_EMPTY_RESPONSE");
+  const stream = await fetch(`${provider.baseUrl}/gradio_api/call/chat/${submission.event_id}`, {
+    method: "GET",
+    headers: { Accept: "text/event-stream", Authorization: `Bearer ${provider.apiKey}` },
+    signal: AbortSignal.timeout(180_000),
+  });
+  if (!stream.ok || !stream.body) throw new Error("AI_PROVIDER_ERROR");
+
+  const reader = stream.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let last = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop() ?? "";
+    for (const block of blocks) {
+      if (/^event:\s*error/m.test(block)) throw new Error("AI_PROVIDER_ERROR");
+      const dataLine = block.split("\n").find((line) => line.trim().startsWith("data:"));
+      if (!dataLine) continue;
+      let parsed: unknown;
+      try { parsed = JSON.parse(dataLine.trim().slice(5).trim()); } catch { continue; }
+      const value0 = Array.isArray(parsed) ? parsed[0] : parsed;
+      const text = typeof value0 === "string"
+        ? value0
+        : value0 && typeof value0 === "object"
+          ? String((value0 as { content?: unknown }).content ?? "")
+          : "";
+      if (text && text !== last) { last = text; yield text; }
+    }
+  }
+  if (!last.trim()) throw new Error("AI_EMPTY_RESPONSE");
+}
+
 async function callOpenAiStyleProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): Promise<string> {
   const response = await fetch(`${provider.baseUrl}/chat/completions`, {
     method: "POST",
@@ -264,6 +320,85 @@ async function generate(
   if (lastError instanceof Error) console.error("All configured AI providers failed.", lastError.message);
   throw new Error("AI_ALL_PROVIDERS_FAILED");
 }
+
+/**
+ * The same answer as /chat, but written to the browser as it is generated.
+ * Gradio chunks are cumulative, so every event carries the text so far and the
+ * student is reading seconds after asking instead of after the last token.
+ */
+router.post("/chat/stream", async (req, res) => {
+  const token = sessionToken(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in to use Recalldose AI." });
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+
+  const prompt = cleanText(req.body?.message, 4000);
+  const context = cleanText(req.body?.context, 10000);
+  const mode = supportedModes.includes(req.body?.mode) ? req.body.mode as AIMode : "tutor";
+  if (prompt.length < 2) return res.status(400).json({ message: "Enter a question or concept to work on." });
+  const history = Array.isArray(req.body?.history)
+    ? req.body.history.slice(-10).flatMap((item: any) => {
+        if (!item || (item.role !== "user" && item.role !== "assistant")) return [];
+        const content = cleanText(item.content, 3000);
+        return content ? [{ role: item.role as "user" | "assistant", content }] : [];
+      })
+    : [];
+  const rawDifficulty = req.body?.examDifficulty;
+  const examDifficulty = rawDifficulty === "medium" || rawDifficulty === "hard" ? rawDifficulty : "university";
+
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders?.();
+  let closed = false;
+  req.on("close", () => { closed = true; });
+  const send = (payload: unknown) => { if (!closed) res.write(`data: ${JSON.stringify(payload)}\n\n`); };
+
+  try {
+    for (const provider of getMedicalAIProviders()) {
+      if (provider.apiStyle !== "gradio") continue;
+      try {
+        let last = "";
+        for await (const text of streamGradioProvider(provider, mode, prompt, context, examDifficulty, history)) {
+          last = text;
+          send({ text });
+        }
+        if (last.trim()) {
+          send({ done: true, engine: "medical" });
+          res.end();
+          return;
+        }
+      } catch (error) {
+        console.warn("Streaming provider failed.", error instanceof Error ? error.message : "unknown");
+      }
+    }
+
+    if (studyAiEnabled()) {
+      try {
+        const fallback = await callGemini({
+          surface: "lecture-summary",
+          material: context,
+          instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nStudent request: ${prompt}`,
+          maxOutputTokens: 1600,
+        });
+        send({ text: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}`, done: true, engine: "general-fallback" });
+        res.end();
+        return;
+      } catch (error) {
+        console.error("General fallback failed too.", error instanceof Error ? error.message : "unknown error");
+      }
+    }
+
+    send({ error: "The AI tutor is briefly unavailable. Your notes, recall sessions and mistake bank keep working, and the tutor comes back on its own. Try again in a minute." });
+    res.end();
+  } catch (error) {
+    console.error("AI stream error:", error instanceof Error ? error.message : "unknown");
+    send({ error: "The AI tutor is briefly unavailable. Your notes, recall sessions and mistake bank keep working." });
+    res.end();
+  }
+});
 
 router.get("/status", (_req, res) => {
   const providers = getMedicalAIProviders();
