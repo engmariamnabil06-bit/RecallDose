@@ -670,7 +670,7 @@ export function ProfilePage() {
 export function ExamsPage() {
   type Exam = { id: string; title: string; description: string | null; subject: string | null; topic: string | null; durationMinutes: number | null; questionCount?: number; eligibleQuestionCount?: number };
   type ActiveAttempt = Exam & { attemptId: string; examId: string; startedAt: string; totalQuestions: number };
-  type ExamQuestion = { id: string; text: string; subject: string | null; topic: string | null; selectedOptionId?: string | null; options: Array<{ id: string; text: string }> };
+  type ExamQuestion = { id: string; text: string; type?: string; subject: string | null; topic: string | null; selectedOptionId?: string | null; textAnswer?: string | null; options: Array<{ id: string; text: string }> };
   type Result = { score: number; correctAnswers: number; wrongAnswers: number; skippedAnswers: number; totalQuestions: number; review?: Array<{questionId:string;text:string;subject:string|null;topic:string|null;explanation:string|null;selectedAnswer:string|null;correctAnswer:string|null;isCorrect:boolean;skipped:boolean;sourceTitle:string|null;sourceReference:string|null;reviewed:boolean}> };
   const [exams, setExams] = useState<Exam[]>([]);
   const [examHistory, setExamHistory] = useState<Array<{attemptId:string;title:string;subject:string|null;topic:string|null;score:number;correctAnswers:number;wrongAnswers:number;skippedAnswers:number;totalQuestions:number;completedAt:string}>>([]);
@@ -680,6 +680,7 @@ export function ExamsPage() {
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [written, setWritten] = useState<Record<string, string>>({});
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [result, setResult] = useState<Result | null>(null);
@@ -787,6 +788,26 @@ export function ExamsPage() {
     finally { setBusy(false); }
   }
 
+  async function saveWritten(question: ExamQuestion, text: string) {
+    if (!exam || !attemptId || busy || result) return;
+    setBusy(true); setError(null);
+    try {
+      const response = await fetch(apiUrl(`/api/exams/${exam.id}/${attemptId}/answer-text`), {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: question.id, textAnswer: text }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "Could not save your written answer.");
+      setAnswers((current) => {
+        const next = { ...current };
+        if (text.trim()) next[question.id] = "written"; else delete next[question.id];
+        return next;
+      });
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save your written answer."); }
+    finally { setBusy(false); }
+  }
+
   async function finishExam() {
     if (!exam || !attemptId || busy || result) return;
     setBusy(true); setError(null);
@@ -816,7 +837,7 @@ export function ExamsPage() {
         <Link to="/ai-tutor" className="feature-secondary-button" state={{mode:"subject-doctor",message:"Teach me this exam mistake step by step, then test me with a similar question.",context:[`Question: ${item.text}`,`My answer: ${item.selectedAnswer || "Skipped"}`,`Correct answer: ${item.correctAnswer || "Not available"}`,`Explanation: ${item.explanation || "No explanation supplied"}`,`Subject: ${item.subject || "Not specified"}`,`Topic: ${item.topic || "Not specified"}`].join("\\n")}}>Review with Dr. Subject <ArrowRight size={16}/></Link>
       </article>)}</div>}
       <button type="button" className="feature-primary-button" onClick={leaveExam}>Back to exam list <ArrowRight size={16} /></button><Link to="/mistakes" className="feature-secondary-button">Review mistake bank</Link></section>
-      : exam ? <section className="insight-panel"><div className="insight-dose-meta"><span><Clock3 size={16} /> {remainingSeconds === null ? "Untimed" : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2,"0")} remaining`}</span><span>{Object.keys(answers).length}/{questions.length} answered</span></div>{remainingSeconds === 0 && <p className="insight-error">Time is up. Submit to calculate your score.</p>}{questions.map((question,index) => <article className="insight-weakspot" key={question.id}><div className="insight-weakspot-top"><strong>{index + 1}. {question.text}</strong><span>{question.subject || exam.subject || "Exam"}</span></div><div className="exam-option-list">{question.options.map((option) => <button type="button" key={option.id} className={`exam-option ${answers[question.id] === option.id ? "selected" : ""}`} disabled={Boolean(answers[question.id]) || busy || result !== null} onClick={() => void chooseAnswer(question,option.id)}>{option.text}</button>)}</div>{answers[question.id] && <small>Answer saved</small>}</article>)}<button type="button" className="feature-primary-button" disabled={busy} onClick={() => void finishExam()}>{busy ? "Saving…" : "Submit exam and see result"} <ArrowRight size={16} /></button></section>
+      : exam ? <section className="insight-panel"><div className="insight-dose-meta"><span><Clock3 size={16} /> {remainingSeconds === null ? "Untimed" : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2,"0")} remaining`}</span><span>{Object.keys(answers).length}/{questions.length} answered</span></div>{remainingSeconds === 0 && <p className="insight-error">Time is up. Submit to calculate your score.</p>}{questions.map((question,index) => <article className="insight-weakspot" key={question.id}><div className="insight-weakspot-top"><strong>{index + 1}. {question.text}</strong><span>{question.subject || exam.subject || "Exam"}</span></div>{question.type === "SHORT_ANSWER" ? <div className="exam-written"><textarea aria-label="Your written answer" rows={6} maxLength={4000} value={written[question.id] ?? ""} disabled={busy || result !== null} placeholder="Write your answer here. Marking looks for the key points, not the wording." onChange={(event) => setWritten((current) => ({ ...current, [question.id]: event.target.value }))} /><div className="exam-written-actions"><small>{(written[question.id] ?? "").length}/4000</small><button type="button" className="exam-option" disabled={busy || result !== null} onClick={() => void saveWritten(question, written[question.id] ?? "")}>Save answer</button></div>{answers[question.id] ? <small>Answer saved</small> : <small>Not saved yet</small>}</div> : <div className="exam-option-list">{question.options.map((option) => <button type="button" key={option.id} className={`exam-option ${answers[question.id] === option.id ? "selected" : ""}`} disabled={Boolean(answers[question.id]) || busy || result !== null} onClick={() => void chooseAnswer(question,option.id)}>{option.text}</button>)}</div>}{question.type !== "SHORT_ANSWER" && answers[question.id] && <small>Answer saved</small>}</article>)}<button type="button" className="feature-primary-button" disabled={busy} onClick={() => void finishExam()}>{busy ? "Saving…" : "Submit exam and see result"} <ArrowRight size={16} /></button></section>
       : <><section className="insight-panel"><div className="insight-panel-title"><TrendingUp size={19}/><h2>Your exam analytics</h2></div>
         <div className="insight-stat-grid"><article className="insight-stat"><span>Exams completed</span><strong>{examAnalytics.totalExams}</strong></article><article className="insight-stat"><span>Average score</span><strong>{examAnalytics.averageScore}%</strong></article><article className="insight-stat"><span>Best score</span><strong>{examAnalytics.bestScore}%</strong></article></div>{examAnalytics.bySubject.length > 0 && <div className="insight-review-list"><h3>Performance by subject</h3>{examAnalytics.bySubject.map(item=><div className="insight-subject" key={item.subject}><div className="insight-subject-top"><strong>{item.subject}</strong><span>{item.averageScore}% average · {item.exams} exams</span></div><div className="insight-meter"><span style={{width:`${item.averageScore}%`}}/></div></div>)}</div>}
         {examHistory.length > 0 && <div className="insight-review-list"><h3>Recent exam history</h3>{examHistory.slice(0,8).map(item=><article className="insight-weakspot" key={item.attemptId}><div className="insight-weakspot-top"><div><strong>{item.title}</strong><span>{[item.subject,item.topic].filter(Boolean).join(" · ")}</span></div><b>{item.score}%</b></div><small>{item.correctAnswers} correct · {item.wrongAnswers} wrong · {item.skippedAnswers} skipped · {new Date(item.completedAt).toLocaleDateString()}</small></article>)}</div>}
