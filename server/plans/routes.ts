@@ -22,7 +22,21 @@ function toInstant(value: unknown): Temporal.Instant {
 router.get("/me", async (req, res) => {
   const token = sessionToken(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to view your membership." });
+  // The plans page is public. A visitor who is not signed in gets the free
+  // tier and a quiet invitation instead of a 401 in the browser console.
+  if (!user) {
+    return res.json({
+      plan: "FREE",
+      status: "GUEST",
+      trialStartedAt: null,
+      trialEndsAt: null,
+      trialDaysRemaining: 0,
+      paymentEnabled: false,
+      paymentMethods: ["FAWRY_PLUS", "ORANGE_WALLET"],
+      message: "Create a free account to start your 60-day trial.",
+      guest: true,
+    });
+  }
 
   try {
     let subscription = await db.orm.public.Subscription.where({ userId: user.id }).first();

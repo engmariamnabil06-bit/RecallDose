@@ -2,7 +2,6 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Navigate,
 } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -20,6 +19,8 @@ import Footer from "./components/Footer";
 import PlansPreview from "./components/PlansPreview";
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
+import NotFound from "./pages/NotFound";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -91,7 +92,7 @@ function App() {
         />
 
         <Route path="/plans" element={<Plans />} />
-        <Route path="/admin/overview" element={<ProtectedRoute><AdminOverview /></ProtectedRoute>} />
+        <Route path="/admin/overview" element={<AdminRoute><AdminOverview /></AdminRoute>} />
         <Route path="/terms" element={<LegalPage />} />
         <Route path="/privacy" element={<LegalPage />} />
         <Route
@@ -116,8 +117,8 @@ function App() {
         <Route path="/advanced-tutor" element={<ProtectedRoute><AdvancedTutor /></ProtectedRoute>} />
         <Route path="/oral-exam" element={<ProtectedRoute><OralExam /></ProtectedRoute>} />
         <Route path="/question-resources" element={<ProtectedRoute><QuestionResources /></ProtectedRoute>} />
-        <Route path="/admin/questions" element={<ProtectedRoute><AdminQuestionBank /></ProtectedRoute>} />
-        <Route path="/admin/exams" element={<ProtectedRoute><AdminExamBuilder /></ProtectedRoute>} />
+        <Route path="/admin/questions" element={<AdminRoute><AdminQuestionBank /></AdminRoute>} />
+        <Route path="/admin/exams" element={<AdminRoute><AdminExamBuilder /></AdminRoute>} />
 
         <Route
           path="/dashboard"
@@ -180,7 +181,7 @@ function App() {
     </ProtectedRoute>
   }
 />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
 
       </Routes>
     </BrowserRouter>
