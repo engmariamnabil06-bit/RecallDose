@@ -37,3 +37,15 @@
 .plans-study-aid{max-width:1180px;margin:22px auto 0;padding:14px 18px;border:1px solid #898ac433;border-radius:15px;background:#898ac40c;color:#a3a5b6;font-size:12.5px;line-height:1.6;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
 .plans-study-aid span[lang="ar"]{font-size:13px}
 @media(max-width:850px){.plans-study-aid{max-width:560px}}
+
+/* What the platform does today */
+.plans-features{max-width:1180px;margin:8px auto 34px;text-align:center}
+.plans-features h2{font-family:'Playfair Display',serif;font-size:clamp(24px,3.4vw,34px);margin:14px 0 8px;line-height:1.2}
+.plans-features>p{max-width:660px;margin:0 auto 22px;color:#a7a8b9;font-size:13px;line-height:1.75}
+.plans-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;text-align:left}
+.plans-feature{padding:18px 17px;border:1px solid #ffffff14;border-radius:15px;background:#151623;display:flex;flex-direction:column;gap:8px}
+.plans-feature-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#9a9cdd22;color:#c0c9ee}
+.plans-feature h3{font-size:13px;margin:0;color:#e8e8f7;line-height:1.4}
+.plans-feature p{margin:0;font-size:11px;line-height:1.65;color:#a3a5b6}
+@media(max-width:980px){.plans-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.plans-feature-grid{grid-template-columns:1fr}.plans-features{margin-bottom:26px}}
