@@ -86,7 +86,95 @@ ${context || "No course material was provided. Answer general educational questi
 </STUDENT_MATERIAL>`;
 }
 
-async function callProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): Promise<string> {
+/**
+ * A Hugging Face Space speaks Gradio, not the OpenAI chat shape: the answer is
+ * submitted to /gradio_api/call/<fn>, which returns an event id, and the text
+ * then arrives on that event's stream. The whole conversation is folded into
+ * the single text input the Space exposes.
+ */
+/**
+ * Her own words, unchanged: the student is told which assistant answered and
+ * that uploading their material is the better route.
+ */
+const GENERAL_FALLBACK_NOTICE =
+  "المساعد الطبي خلّص حصته النهاردة، فجاوبتك من مساعد عام. ارفع مادتك، ده أضمن.";
+
+async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): Promise<string> {
+  const system = `${systemPrompt(mode, context, examDifficulty)}\n\n${buildMedicalBrainLayer(prompt)}`;
+  const turns = history.map((turn) => `${turn.role === "user" ? "Student" : "Tutor"}: ${turn.content}`).join("\n");
+  const message = [system, turns, `Student: ${prompt}`].filter((part) => part && part.trim()).join("\n\n");
+
+  const submit = await fetch(`${provider.baseUrl}/gradio_api/call/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
+    // The Space's /chat function declares thirteen inputs; Gradio fills the
+    // optional ones from these values, and omitting them makes the call fail.
+    body: JSON.stringify({
+      data: [
+        message,
+        null,               // files
+        null,               // history
+        provider.modelKey,  // model key the Space expects
+        false,              // thinking
+        mode === "exam-coach" ? 3200 : 1600,
+        1120,               // image token budget
+        "",                 // system prompt is already inside the message
+        0.3,
+        0.95,
+        64,
+        1.0,
+        "en",
+      ],
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!submit.ok) {
+    const error = new Error(submit.status === 429 ? "AI_RATE_LIMITED" : "AI_PROVIDER_ERROR");
+    (error as Error & { status?: number }).status = submit.status;
+    throw error;
+  }
+  const submission = await submit.json() as { event_id?: string };
+  if (!submission.event_id) throw new Error("AI_EMPTY_RESPONSE");
+
+  const stream = await fetch(`${provider.baseUrl}/gradio_api/call/chat/${submission.event_id}`, {
+    method: "GET",
+    headers: { Accept: "text/event-stream", Authorization: `Bearer ${provider.apiKey}` },
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!stream.ok) {
+    const error = new Error(stream.status === 429 ? "AI_RATE_LIMITED" : "AI_PROVIDER_ERROR");
+    (error as Error & { status?: number }).status = stream.status;
+    throw error;
+  }
+
+  // Server-sent events: blocks of "event: <name>" and "data: <json>".
+  const body = await stream.text();
+  let eventName = "";
+  let lastData = "";
+  for (const line of body.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("event:")) eventName = trimmed.slice(6).trim();
+    else if (trimmed.startsWith("data:")) lastData = trimmed.slice(5).trim();
+    else if (!trimmed) {
+      if (eventName === "error") throw new Error("AI_PROVIDER_ERROR");
+      eventName = "";
+    }
+  }
+  if (!lastData) throw new Error("AI_EMPTY_RESPONSE");
+  let parsed: unknown;
+  try { parsed = JSON.parse(lastData); } catch { throw new Error("AI_EMPTY_RESPONSE"); }
+  // Chunks are cumulative: the last payload carries the whole answer.
+  const value = Array.isArray(parsed) ? parsed[0] : parsed;
+  const answer = typeof value === "string"
+    ? value
+    : value && typeof value === "object"
+      ? String((value as { content?: unknown; text?: unknown }).content ?? (value as { text?: unknown }).text ?? "")
+      : "";
+  if (!answer.trim()) throw new Error("AI_EMPTY_RESPONSE");
+  return answer.trim();
+}
+
+async function callOpenAiStyleProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): Promise<string> {
   const response = await fetch(`${provider.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
@@ -112,6 +200,12 @@ async function callProvider(provider: MedicalAIProvider, mode: AIMode, prompt: s
   const answer = Array.isArray(content) ? content.map((part) => part.text || "").join("\n") : content;
   if (typeof answer !== "string" || !answer.trim()) throw new Error("AI_EMPTY_RESPONSE");
   return answer.trim();
+}
+
+async function callProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): Promise<string> {
+  return provider.apiStyle === "gradio"
+    ? callGradioProvider(provider, mode, prompt, context, examDifficulty, history)
+    : callOpenAiStyleProvider(provider, mode, prompt, context, examDifficulty, history);
 }
 
 async function generate(
@@ -145,6 +239,25 @@ async function generate(
         if (retryable && attempt === 0) continue;
         break;
       }
+    }
+  }
+  // No medical provider answered, for any reason: a dead host, a timeout, a
+  // refusal or an exhausted allowance. A student should not hit a wall while a
+  // general model is available, so answer from it and say plainly which one did.
+  if (lastError instanceof Error) {
+    console.warn("All medical providers failed; answering from the general model.", lastError.message);
+  }
+  if (studyAiEnabled()) {
+    try {
+      const fallback = await callGemini({
+        surface: "lecture-summary",
+        material: context,
+        instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nStudent request: ${prompt}`,
+        maxOutputTokens: 1600,
+      });
+      return { answer: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}` };
+    } catch (fallbackError) {
+      console.error("General fallback failed too.", fallbackError instanceof Error ? fallbackError.message : "unknown error");
     }
   }
   if (rateLimitedCount === providers.length) throw new Error("AI_RATE_LIMITED");

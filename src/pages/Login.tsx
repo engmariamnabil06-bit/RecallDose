@@ -123,7 +123,7 @@ const Login = () => {
 
           <div className="auth-header">
             <h2>
-              Continue your
+              Continue your{" "}
               <span>medical journey.</span>
             </h2>
 
