@@ -49,3 +49,6 @@
 .plans-feature p{margin:0;font-size:11px;line-height:1.65;color:#a3a5b6}
 @media(max-width:980px){.plans-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.plans-feature-grid{grid-template-columns:1fr}.plans-features{margin-bottom:26px}}
+
+/* The notice is Arabic inside an English note: give it its own line and a readable size. */
+.plans-notice{display:block;margin:8px 0;font-size:13px;line-height:1.9;color:#cfd2ee}
