@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, Check, Clock3, Crown, GraduationCap,
@@ -32,6 +32,9 @@ type Plan = {
   future: string[];
   note: string;
 };
+
+/** Her own words for what a student sees when the medical model is used up. */
+const GENERAL_NOTICE = "«المساعد الطبي خلّص حصته النهاردة، فجاوبتك من مساعد عام. ارفع مادتك، ده أضمن.»";
 
 const platformFeatures = [
   {
@@ -92,7 +95,11 @@ const planCards = (freeAiPerMonth: number | null): Plan[] => [
       "Unlimited saved notes, 5 uploads a day and 8 MB per file",
     ],
     future: [],
-    note: `After the 60-day trial this is what stays. The ${freeAiPerMonth ?? 200} AI requests are per calendar month and reset at the start of the next one. Your notes are not capped on any plan. The medical model is free for every student, but its daily capacity is shared across the whole platform rather than given per student. When that capacity is gone for the day, the tutor answers from a general model instead and says so at the top of the reply: «المساعد الطبي خلّص حصته النهاردة، فجاوبتك من مساعد عام. ارفع مادتك، ده أضمن.» Uploading your lecture is the better route in that window, because the general model answers from your own material.`,
+    note: `After the 60-day trial this is what stays. The ${freeAiPerMonth ?? 200} AI requests are per calendar month and reset at the start of the next one. Your notes are not capped on any plan. The medical model is free for every student, but its daily capacity is shared across the whole platform rather than given per student. When that capacity is gone for the day, the tutor answers from a general model instead and says so at the top of the reply:
+
+${GENERAL_NOTICE}
+
+Uploading your lecture is the better route in that window, because the general model answers from your own material.`,
   },
   {
     id: "plus",
@@ -219,7 +226,7 @@ export default function Plans() {
               <span className="plans-icon"><Icon size={21} /></span>
               <h2>{plan.name}</h2>
               <p className="plans-subtitle">{plan.subtitle}</p>
-              <div className="plans-price"><strong>{plan.price}</strong><span>{plan.priceNote}</span></div>
+              {plan.price !== plan.name && <div className="plans-price"><strong>{plan.price}</strong><span>{plan.priceNote}</span></div>}
 
               <div className="plans-feature-group">
                 <h3><Check size={14} /> Core features</h3>
@@ -229,7 +236,16 @@ export default function Plans() {
                 <h3><Sparkles size={14} /> Planned plan benefits</h3>
                 <ul>{plan.future.map((feature) => <li key={feature}><Sparkles size={14} /><span>{feature}</span></li>)}</ul>
               </div>
-              <p className="plans-limit">{plan.note}</p>
+              <p className="plans-limit">
+                {plan.note.split(GENERAL_NOTICE).map((part, index, parts) => (
+                  <Fragment key={index}>
+                    {part}
+                    {index < parts.length - 1 && (
+                      <span className="plans-notice" lang="ar" dir="rtl">{GENERAL_NOTICE}</span>
+                    )}
+                  </Fragment>
+                ))}
+              </p>
               {plan.id === "free" ? (
                 <Link className="plans-action plans-action-secondary" to="/register">Create a free account <ArrowRight size={15} /></Link>
               ) : (
