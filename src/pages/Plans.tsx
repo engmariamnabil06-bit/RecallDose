@@ -33,6 +33,49 @@ type Plan = {
   note: string;
 };
 
+const platformFeatures = [
+  {
+    icon: Stethoscope,
+    title: "AI tutor on a medical model",
+    body: "Ask a medical question and get an answer from a medical-tuned model, with the reasoning laid out. When its shared daily capacity is used up, a general model answers instead and says so at the top of the reply.",
+  },
+  {
+    icon: FileText,
+    title: "Upload a lecture and have it read",
+    body: "Upload a text PDF, TXT or MD file and the text is extracted for you, ready to study from or to send into the AI as material.",
+  },
+  {
+    icon: Brain,
+    title: "Flashcards with a memory hook",
+    body: "Save cards by subject, with a memory hook on the back, or ask the AI to write them from your own material.",
+  },
+  {
+    icon: ClipboardList,
+    title: "Practice exams with the clock running",
+    body: "Sit a timed exam with the answers hidden until you submit. Every wrong answer lands in your mistake bank.",
+  },
+  {
+    icon: BookOpen,
+    title: "Notes by subject",
+    body: "Keep your own notes, organised by subject, with no cap on how many you save.",
+  },
+  {
+    icon: Sparkles,
+    title: "Study planner",
+    body: "A plan built around your exam dates, so you know what to revise each day.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Weak spots and mistake review",
+    body: "See the topics you keep missing, and go back over the questions you got wrong.",
+  },
+  {
+    icon: Zap,
+    title: "Daily dose",
+    body: "A short set each day to keep your streak going and your recall sharp.",
+  },
+];
+
 const planCards = (freeAiPerMonth: number | null): Plan[] => [
   {
     id: "free",
@@ -146,6 +189,24 @@ export default function Plans() {
             {isTrial ? `Your trial is active — ${membership.trialDaysRemaining} day${membership.trialDaysRemaining === 1 ? "" : "s"} remaining.` : membership.message}
           </p>
         )}
+      </section>
+
+      <section className="plans-features" aria-label="What you can do on RecallDose today">
+        <span className="plans-eyebrow"><Sparkles size={15} /> WHAT YOU CAN DO TODAY</span>
+        <h2>Everything below is built and working.</h2>
+        <p>These are the parts of RecallDose a student can use right now. Which plan you need for each is spelled out in the tiers underneath.</p>
+        <div className="plans-feature-grid">
+          {platformFeatures.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <article key={feature.title} className="plans-feature">
+                <span className="plans-feature-icon"><Icon size={18} /></span>
+                <h3>{feature.title}</h3>
+                <p>{feature.body}</p>
+              </article>
+            );
+          })}
+        </div>
       </section>
 
       <section className="plans-grid" aria-label="RecallDose membership plans">
