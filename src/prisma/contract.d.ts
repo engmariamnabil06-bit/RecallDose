@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'bb1de73f4cb5246e168c235b08cafc95881fba9675f1d5967f1e20a4dab37ac1'>;
+  StorageHashBase<'577b774ebe5fe66744f2a00dcf407a03808ef8eb6f1ad920c74d394bca681ad0'>;
 export type ExecutionHash =
   ExecutionHashBase<'792a6ae8329ab710b0e68cbd113d1170a92c762ac57f23d63c1fc70704f6e6cd'>;
 export type ProfileHash =
@@ -261,11 +261,17 @@ export type FieldOutputTypes = {
     readonly Answer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly attemptId: CodecTypes['pg/text@1']['output'] | null;
+      readonly feedback: CodecTypes['pg/text@1']['output'] | null;
+      readonly gradingState: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isCorrect: CodecTypes['pg/bool@1']['output'] | null;
+      readonly maxScore: CodecTypes['pg/int4@1']['output'] | null;
+      readonly missedPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
       readonly questionId: CodecTypes['pg/text@1']['output'];
       readonly recallSessionId: CodecTypes['pg/text@1']['output'] | null;
+      readonly score: CodecTypes['pg/int4@1']['output'] | null;
       readonly selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+      readonly textAnswer: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly DailyDose: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -422,6 +428,8 @@ export type FieldOutputTypes = {
       readonly explanation: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
+      readonly modelAnswer: CodecTypes['pg/text@1']['output'] | null;
       readonly reviewStatus: 'DRAFT' | 'APPROVED' | 'ARCHIVED';
       readonly reviewedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly reviewedByUserId: CodecTypes['pg/text@1']['output'] | null;
@@ -432,7 +440,7 @@ export type FieldOutputTypes = {
       readonly text: CodecTypes['pg/text@1']['output'];
       readonly topic: CodecTypes['pg/text@1']['output'] | null;
       readonly topicId: CodecTypes['pg/text@1']['output'] | null;
-      readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE';
+      readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly QuestionOption: {
@@ -584,11 +592,17 @@ export type FieldInputTypes = {
     readonly Answer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly attemptId: CodecTypes['pg/text@1']['input'] | null;
+      readonly feedback: CodecTypes['pg/text@1']['input'] | null;
+      readonly gradingState: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isCorrect: CodecTypes['pg/bool@1']['input'] | null;
+      readonly maxScore: CodecTypes['pg/int4@1']['input'] | null;
+      readonly missedPoints: ReadonlyArray<CodecTypes['pg/text@1']['input']> | null;
       readonly questionId: CodecTypes['pg/text@1']['input'];
       readonly recallSessionId: CodecTypes['pg/text@1']['input'] | null;
+      readonly score: CodecTypes['pg/int4@1']['input'] | null;
       readonly selectedOptionId: CodecTypes['pg/text@1']['input'] | null;
+      readonly textAnswer: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly DailyDose: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -745,6 +759,8 @@ export type FieldInputTypes = {
       readonly explanation: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['input']> | null;
+      readonly modelAnswer: CodecTypes['pg/text@1']['input'] | null;
       readonly reviewStatus: 'DRAFT' | 'APPROVED' | 'ARCHIVED';
       readonly reviewedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly reviewedByUserId: CodecTypes['pg/text@1']['input'] | null;
@@ -755,7 +771,7 @@ export type FieldInputTypes = {
       readonly text: CodecTypes['pg/text@1']['input'];
       readonly topic: CodecTypes['pg/text@1']['input'] | null;
       readonly topicId: CodecTypes['pg/text@1']['input'] | null;
-      readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE';
+      readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly QuestionOption: {
@@ -907,11 +923,17 @@ export type StorageColumnTypes = {
     readonly Answer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly attemptId: CodecTypes['pg/text@1']['output'] | null;
+      readonly feedback: CodecTypes['pg/text@1']['output'] | null;
+      readonly gradingState: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isCorrect: CodecTypes['pg/bool@1']['output'] | null;
+      readonly maxScore: CodecTypes['pg/int4@1']['output'] | null;
+      readonly missedPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
       readonly questionId: CodecTypes['pg/text@1']['output'];
       readonly recallSessionId: CodecTypes['pg/text@1']['output'] | null;
+      readonly score: CodecTypes['pg/int4@1']['output'] | null;
       readonly selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+      readonly textAnswer: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly DailyDose: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -1068,6 +1090,8 @@ export type StorageColumnTypes = {
       readonly explanation: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
+      readonly modelAnswer: CodecTypes['pg/text@1']['output'] | null;
       readonly reviewedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly reviewedByUserId: CodecTypes['pg/text@1']['output'] | null;
       readonly reviewStatus: 'DRAFT' | 'APPROVED' | 'ARCHIVED';
@@ -1078,7 +1102,7 @@ export type StorageColumnTypes = {
       readonly text: CodecTypes['pg/text@1']['output'];
       readonly topic: CodecTypes['pg/text@1']['output'] | null;
       readonly topicId: CodecTypes['pg/text@1']['output'] | null;
-      readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE';
+      readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly QuestionOption: {
@@ -1230,11 +1254,17 @@ export type StorageColumnInputTypes = {
     readonly Answer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly attemptId: CodecTypes['pg/text@1']['input'] | null;
+      readonly feedback: CodecTypes['pg/text@1']['input'] | null;
+      readonly gradingState: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isCorrect: CodecTypes['pg/bool@1']['input'] | null;
+      readonly maxScore: CodecTypes['pg/int4@1']['input'] | null;
+      readonly missedPoints: ReadonlyArray<CodecTypes['pg/text@1']['input']> | null;
       readonly questionId: CodecTypes['pg/text@1']['input'];
       readonly recallSessionId: CodecTypes['pg/text@1']['input'] | null;
+      readonly score: CodecTypes['pg/int4@1']['input'] | null;
       readonly selectedOptionId: CodecTypes['pg/text@1']['input'] | null;
+      readonly textAnswer: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly DailyDose: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -1391,6 +1421,8 @@ export type StorageColumnInputTypes = {
       readonly explanation: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['input']> | null;
+      readonly modelAnswer: CodecTypes['pg/text@1']['input'] | null;
       readonly reviewedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly reviewedByUserId: CodecTypes['pg/text@1']['input'] | null;
       readonly reviewStatus: 'DRAFT' | 'APPROVED' | 'ARCHIVED';
@@ -1401,7 +1433,7 @@ export type StorageColumnInputTypes = {
       readonly text: CodecTypes['pg/text@1']['input'];
       readonly topic: CodecTypes['pg/text@1']['input'] | null;
       readonly topicId: CodecTypes['pg/text@1']['input'] | null;
-      readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE';
+      readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly QuestionOption: {
@@ -1555,11 +1587,17 @@ export namespace Models {
   export type public_Answer = {
     answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     attemptId: CodecTypes['pg/text@1']['output'] | null;
+    feedback: CodecTypes['pg/text@1']['output'] | null;
+    gradingState: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     isCorrect: CodecTypes['pg/bool@1']['output'] | null;
+    maxScore: CodecTypes['pg/int4@1']['output'] | null;
+    missedPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
     questionId: CodecTypes['pg/text@1']['output'];
     recallSessionId: CodecTypes['pg/text@1']['output'] | null;
+    score: CodecTypes['pg/int4@1']['output'] | null;
     selectedOptionId: CodecTypes['pg/text@1']['output'] | null;
+    textAnswer: CodecTypes['pg/text@1']['output'] | null;
     attempt: public_ExamAttempt | null;
     question: public_Question;
     recallSession: public_RecallSession | null;
@@ -1757,6 +1795,8 @@ export namespace Models {
     explanation: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     isActive: CodecTypes['pg/bool@1']['output'];
+    markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
+    modelAnswer: CodecTypes['pg/text@1']['output'] | null;
     reviewStatus: 'DRAFT' | 'APPROVED' | 'ARCHIVED';
     reviewedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     reviewedByUserId: CodecTypes['pg/text@1']['output'] | null;
@@ -1767,7 +1807,7 @@ export namespace Models {
     text: CodecTypes['pg/text@1']['output'];
     topic: CodecTypes['pg/text@1']['output'] | null;
     topicId: CodecTypes['pg/text@1']['output'] | null;
-    type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE';
+    type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     answers: public_Answer[];
     examQuestions: public_ExamQuestion[];
@@ -2103,6 +2143,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly feedback: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly gradingState: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly id: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -2111,6 +2161,16 @@ type ContractBase = Omit<
                 readonly isCorrect: {
                   readonly nativeType: 'bool';
                   readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
+                };
+                readonly maxScore: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+                readonly missedPoints: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
                 readonly questionId: {
@@ -2123,7 +2183,17 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly score: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
                 readonly selectedOptionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly textAnswer: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -3426,6 +3496,16 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/bool@1', true>;
                   };
                 };
+                readonly markingPoints: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly modelAnswer: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly reviewStatus: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -4725,7 +4805,12 @@ type ContractBase = Omit<
             };
             readonly QuestionType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE'];
+              readonly values: readonly [
+                'SINGLE_CHOICE',
+                'MULTIPLE_CHOICE',
+                'TRUE_FALSE',
+                'SHORT_ANSWER',
+              ];
             };
             readonly RecallSessionStatus: {
               readonly kind: 'valueSet';
@@ -4886,6 +4971,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly feedback: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly gradingState: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4893,6 +4986,15 @@ type ContractBase = Omit<
               readonly isCorrect: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly maxScore: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly missedPoints: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: true;
               };
               readonly questionId: {
                 readonly nullable: false;
@@ -4902,7 +5004,15 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly score: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly selectedOptionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly textAnswer: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -4951,11 +5061,17 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly answeredAt: { readonly column: 'answeredAt' };
                 readonly attemptId: { readonly column: 'attemptId' };
+                readonly feedback: { readonly column: 'feedback' };
+                readonly gradingState: { readonly column: 'gradingState' };
                 readonly id: { readonly column: 'id' };
                 readonly isCorrect: { readonly column: 'isCorrect' };
+                readonly maxScore: { readonly column: 'maxScore' };
+                readonly missedPoints: { readonly column: 'missedPoints' };
                 readonly questionId: { readonly column: 'questionId' };
                 readonly recallSessionId: { readonly column: 'recallSessionId' };
+                readonly score: { readonly column: 'score' };
                 readonly selectedOptionId: { readonly column: 'selectedOptionId' };
+                readonly textAnswer: { readonly column: 'textAnswer' };
               };
             };
           };
@@ -6099,6 +6215,15 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly markingPoints: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: true;
+              };
+              readonly modelAnswer: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly reviewStatus: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -6232,6 +6357,8 @@ type ContractBase = Omit<
                 readonly explanation: { readonly column: 'explanation' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
+                readonly markingPoints: { readonly column: 'markingPoints' };
+                readonly modelAnswer: { readonly column: 'modelAnswer' };
                 readonly reviewStatus: { readonly column: 'reviewStatus' };
                 readonly reviewedAt: { readonly column: 'reviewedAt' };
                 readonly reviewedByUserId: { readonly column: 'reviewedByUserId' };
@@ -7516,6 +7643,7 @@ type ContractBase = Omit<
               { readonly name: 'SINGLE_CHOICE'; readonly value: 'SINGLE_CHOICE' },
               { readonly name: 'MULTIPLE_CHOICE'; readonly value: 'MULTIPLE_CHOICE' },
               { readonly name: 'TRUE_FALSE'; readonly value: 'TRUE_FALSE' },
+              { readonly name: 'SHORT_ANSWER'; readonly value: 'SHORT_ANSWER' },
             ];
           };
           readonly RecallSessionStatus: {

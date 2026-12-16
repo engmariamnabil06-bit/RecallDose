@@ -321,6 +321,10 @@
               {
                 "name": "TRUE_FALSE",
                 "value": "TRUE_FALSE"
+              },
+              {
+                "name": "SHORT_ANSWER",
+                "value": "SHORT_ANSWER"
               }
             ]
           },
@@ -506,6 +510,20 @@
                   "kind": "scalar"
                 }
               },
+              "feedback": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gradingState": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -517,6 +535,21 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxScore": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "missedPoints": {
+                "many": true,
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -534,7 +567,21 @@
                   "kind": "scalar"
                 }
               },
+              "score": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "selectedOptionId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "textAnswer": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -600,11 +647,23 @@
                 "attemptId": {
                   "column": "attemptId"
                 },
+                "feedback": {
+                  "column": "feedback"
+                },
+                "gradingState": {
+                  "column": "gradingState"
+                },
                 "id": {
                   "column": "id"
                 },
                 "isCorrect": {
                   "column": "isCorrect"
+                },
+                "maxScore": {
+                  "column": "maxScore"
+                },
+                "missedPoints": {
+                  "column": "missedPoints"
                 },
                 "questionId": {
                   "column": "questionId"
@@ -612,8 +671,14 @@
                 "recallSessionId": {
                   "column": "recallSessionId"
                 },
+                "score": {
+                  "column": "score"
+                },
                 "selectedOptionId": {
                   "column": "selectedOptionId"
+                },
+                "textAnswer": {
+                  "column": "textAnswer"
                 }
               },
               "namespaceId": "public",
@@ -2496,6 +2561,21 @@
                   "kind": "scalar"
                 }
               },
+              "markingPoints": {
+                "many": true,
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "modelAnswer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "reviewStatus": {
                 "nullable": false,
                 "type": {
@@ -2702,6 +2782,12 @@
                 },
                 "isActive": {
                   "column": "isActive"
+                },
+                "markingPoints": {
+                  "column": "markingPoints"
+                },
+                "modelAnswer": {
+                  "column": "modelAnswer"
                 },
                 "reviewStatus": {
                   "column": "reviewStatus"
@@ -4653,6 +4739,13 @@
               ]
             },
             "Answer": {
+              "checks": [
+                {
+                  "expression": "array_position(\"missedPoints\", NULL) IS NULL",
+                  "name": "Answer_missedPoints_elem_not_null_fbb8e2fc",
+                  "prefix": "Answer_missedPoints_elem_not_null"
+                }
+              ],
               "columns": {
                 "answeredAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -4668,6 +4761,16 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "feedback": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "gradingState": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -4676,6 +4779,17 @@
                 "isCorrect": {
                   "codecId": "pg/bool@1",
                   "nativeType": "bool",
+                  "nullable": true
+                },
+                "maxScore": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "missedPoints": {
+                  "codecId": "pg/text@1",
+                  "many": true,
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "questionId": {
@@ -4688,7 +4802,17 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "score": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "selectedOptionId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "textAnswer": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
@@ -6377,13 +6501,18 @@
                   "prefix": "Question_difficulty_check"
                 },
                 {
+                  "expression": "array_position(\"markingPoints\", NULL) IS NULL",
+                  "name": "Question_markingPoints_elem_not_null_f31d8473",
+                  "prefix": "Question_markingPoints_elem_not_null"
+                },
+                {
                   "expression": "\"reviewStatus\" IN ('DRAFT', 'APPROVED', 'ARCHIVED')",
                   "name": "Question_reviewStatus_check_795300dc",
                   "prefix": "Question_reviewStatus_check"
                 },
                 {
-                  "expression": "\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE')",
-                  "name": "Question_type_check_e0f687fd",
+                  "expression": "\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE', 'SHORT_ANSWER')",
+                  "name": "Question_type_check_c1d6ed92",
                   "prefix": "Question_type_check"
                 }
               ],
@@ -6430,6 +6559,17 @@
                   },
                   "nativeType": "bool",
                   "nullable": false
+                },
+                "markingPoints": {
+                  "codecId": "pg/text@1",
+                  "many": true,
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "modelAnswer": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "reviewStatus": {
                   "codecId": "pg/text@1",
@@ -8155,7 +8295,8 @@
               "values": [
                 "SINGLE_CHOICE",
                 "MULTIPLE_CHOICE",
-                "TRUE_FALSE"
+                "TRUE_FALSE",
+                "SHORT_ANSWER"
               ]
             },
             "RecallSessionStatus": {
@@ -8198,7 +8339,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "bb1de73f4cb5246e168c235b08cafc95881fba9675f1d5967f1e20a4dab37ac1"
+    "storageHash": "577b774ebe5fe66744f2a00dcf407a03808ef8eb6f1ad920c74d394bca681ad0"
   },
   "execution": {
     "executionHash": "792a6ae8329ab710b0e68cbd113d1170a92c762ac57f23d63c1fc70704f6e6cd",
