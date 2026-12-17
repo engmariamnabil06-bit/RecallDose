@@ -576,3 +576,18 @@
 .insight-profile-form {
   flex: 1 1 100%;
 }
+
+/* Written answers: the box, its save row, and the marked result under it. */
+.exam-written{display:grid;gap:10px;margin:14px 0}
+.exam-written textarea{width:100%;min-height:180px;padding:14px 16px;border-radius:14px;border:1px solid rgba(137,138,196,.32);background:#0d1729;color:inherit;font:inherit;line-height:1.65;resize:vertical}
+.exam-written textarea::placeholder{color:rgba(255,255,255,.42)}
+.exam-written textarea:focus{outline:none;border-color:#898AC4;box-shadow:0 0 0 3px rgba(137,138,196,.18)}
+.exam-written textarea:disabled{opacity:.85;cursor:default}
+.exam-written-actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.exam-written-actions small{font-size:12px;color:rgba(255,255,255,.5)}
+.exam-written .exam-option{width:auto;padding:10px 18px;font-weight:600}
+.exam-mark{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid rgba(137,138,196,.32);background:#0d1729}
+.exam-mark p{margin:0 0 8px}
+.exam-mark-points{margin-top:8px}
+.exam-mark-points ul{margin:6px 0 0;padding-left:20px;line-height:1.6}
+.exam-mark .exam-option{width:auto;margin-top:12px;padding:9px 14px;font-size:13px}

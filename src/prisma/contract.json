@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "AiEngineEvent": {
+      "model": "AiEngineEvent",
+      "namespace": "public"
+    },
     "AiUsage": {
       "model": "AiUsage",
       "namespace": "public"
@@ -321,6 +325,10 @@
               {
                 "name": "TRUE_FALSE",
                 "value": "TRUE_FALSE"
+              },
+              {
+                "name": "SHORT_ANSWER",
+                "value": "SHORT_ANSWER"
               }
             ]
           },
@@ -402,6 +410,97 @@
           }
         },
         "models": {
+          "AiEngineEvent": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "fromEngine": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "metadata": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notifiedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "toEngine": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "fromEngine": {
+                  "column": "fromEngine"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "metadata": {
+                  "column": "metadata"
+                },
+                "notifiedAt": {
+                  "column": "notifiedAt"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "toEngine": {
+                  "column": "toEngine"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AiEngineEvent"
+            }
+          },
           "AiUsage": {
             "fields": {
               "createdAt": {
@@ -506,6 +605,20 @@
                   "kind": "scalar"
                 }
               },
+              "feedback": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gradingState": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -517,6 +630,21 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxScore": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "missedPoints": {
+                "many": true,
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -534,7 +662,21 @@
                   "kind": "scalar"
                 }
               },
+              "score": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "selectedOptionId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "textAnswer": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -600,11 +742,23 @@
                 "attemptId": {
                   "column": "attemptId"
                 },
+                "feedback": {
+                  "column": "feedback"
+                },
+                "gradingState": {
+                  "column": "gradingState"
+                },
                 "id": {
                   "column": "id"
                 },
                 "isCorrect": {
                   "column": "isCorrect"
+                },
+                "maxScore": {
+                  "column": "maxScore"
+                },
+                "missedPoints": {
+                  "column": "missedPoints"
                 },
                 "questionId": {
                   "column": "questionId"
@@ -612,8 +766,14 @@
                 "recallSessionId": {
                   "column": "recallSessionId"
                 },
+                "score": {
+                  "column": "score"
+                },
                 "selectedOptionId": {
                   "column": "selectedOptionId"
+                },
+                "textAnswer": {
+                  "column": "textAnswer"
                 }
               },
               "namespaceId": "public",
@@ -2496,6 +2656,21 @@
                   "kind": "scalar"
                 }
               },
+              "markingPoints": {
+                "many": true,
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "modelAnswer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "reviewStatus": {
                 "nullable": false,
                 "type": {
@@ -2702,6 +2877,12 @@
                 },
                 "isActive": {
                   "column": "isActive"
+                },
+                "markingPoints": {
+                  "column": "markingPoints"
+                },
+                "modelAnswer": {
+                  "column": "modelAnswer"
                 },
                 "reviewStatus": {
                   "column": "reviewStatus"
@@ -4568,6 +4749,79 @@
       "public": {
         "entries": {
           "table": {
+            "AiEngineEvent": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "fromEngine": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "metadata": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "notifiedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "toEngine": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "AiEngineEvent_createdAt_idx_9575dbd7",
+                  "prefix": "AiEngineEvent_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "notifiedAt"
+                  ],
+                  "name": "AiEngineEvent_notifiedAt_idx_e314c63c",
+                  "prefix": "AiEngineEvent_notifiedAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "AiUsage": {
               "columns": {
                 "createdAt": {
@@ -4653,6 +4907,13 @@
               ]
             },
             "Answer": {
+              "checks": [
+                {
+                  "expression": "array_position(\"missedPoints\", NULL) IS NULL",
+                  "name": "Answer_missedPoints_elem_not_null_fbb8e2fc",
+                  "prefix": "Answer_missedPoints_elem_not_null"
+                }
+              ],
               "columns": {
                 "answeredAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -4668,6 +4929,16 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "feedback": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "gradingState": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -4676,6 +4947,17 @@
                 "isCorrect": {
                   "codecId": "pg/bool@1",
                   "nativeType": "bool",
+                  "nullable": true
+                },
+                "maxScore": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
+                "missedPoints": {
+                  "codecId": "pg/text@1",
+                  "many": true,
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "questionId": {
@@ -4688,7 +4970,17 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "score": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "selectedOptionId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "textAnswer": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
@@ -6377,13 +6669,18 @@
                   "prefix": "Question_difficulty_check"
                 },
                 {
+                  "expression": "array_position(\"markingPoints\", NULL) IS NULL",
+                  "name": "Question_markingPoints_elem_not_null_f31d8473",
+                  "prefix": "Question_markingPoints_elem_not_null"
+                },
+                {
                   "expression": "\"reviewStatus\" IN ('DRAFT', 'APPROVED', 'ARCHIVED')",
                   "name": "Question_reviewStatus_check_795300dc",
                   "prefix": "Question_reviewStatus_check"
                 },
                 {
-                  "expression": "\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE')",
-                  "name": "Question_type_check_e0f687fd",
+                  "expression": "\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE', 'SHORT_ANSWER')",
+                  "name": "Question_type_check_c1d6ed92",
                   "prefix": "Question_type_check"
                 }
               ],
@@ -6430,6 +6727,17 @@
                   },
                   "nativeType": "bool",
                   "nullable": false
+                },
+                "markingPoints": {
+                  "codecId": "pg/text@1",
+                  "many": true,
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "modelAnswer": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "reviewStatus": {
                   "codecId": "pg/text@1",
@@ -8155,7 +8463,8 @@
               "values": [
                 "SINGLE_CHOICE",
                 "MULTIPLE_CHOICE",
-                "TRUE_FALSE"
+                "TRUE_FALSE",
+                "SHORT_ANSWER"
               ]
             },
             "RecallSessionStatus": {
@@ -8198,12 +8507,23 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "bb1de73f4cb5246e168c235b08cafc95881fba9675f1d5967f1e20a4dab37ac1"
+    "storageHash": "d97fb99cd1db5efcaa9c9af3ceed03627025e7500907ab463ef425a22613c3c9"
   },
   "execution": {
-    "executionHash": "792a6ae8329ab710b0e68cbd113d1170a92c762ac57f23d63c1fc70704f6e6cd",
+    "executionHash": "5a6f978388a1bd0fbf8081ca7b75154404dba1bdbbc8ad9ac4611ff35948aac8",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "AiEngineEvent",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "uuidv4",

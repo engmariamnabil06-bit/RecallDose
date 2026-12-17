@@ -44,7 +44,10 @@ async function matchingQuestionPool(subject: string | null, topic: string | null
   }
   return (active as any[]).filter((question) => {
     const questionOptions = optionsByQuestion.get(question.id) || [];
-    const hasValidAnswer = questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true);
+    const points = Array.isArray(question.markingPoints) ? question.markingPoints.filter((point: unknown) => typeof point === "string" && point.trim()) : [];
+    const hasValidAnswer = question.type === "SHORT_ANSWER"
+      ? Boolean(question.modelAnswer) && points.length >= 2
+      : questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true);
     return hasValidAnswer && (!subject || question.subject === subject) && (!topic || question.topic === topic);
   });
 }

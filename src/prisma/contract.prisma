@@ -191,6 +191,7 @@ enum QuestionType {
   SINGLE_CHOICE
   MULTIPLE_CHOICE
   TRUE_FALSE
+  SHORT_ANSWER
 }
 
 enum Difficulty {
@@ -233,6 +234,8 @@ model Question {
   text        String
   explanation String?
   type        QuestionType         @default(SINGLE_CHOICE)
+  modelAnswer    String?
+  markingPoints  String[]?
   difficulty  Difficulty           @default(MEDIUM)
   subject           String?
   topic             String?
@@ -370,13 +373,37 @@ model RecallSessionQuestion {
   @@index([questionId])
 }
 
+/// One row per AI answer that changed engines (medical model to general model),
+/// written by the app and read by the notifier. Added by hand for the notifier
+/// before the contract described it; now part of the contract so a schema update
+/// cannot drop it.
+model AiEngineEvent {
+  id         String    @id @default(uuid())
+  fromEngine String
+  toEngine   String
+  reason     String
+  metadata   String?
+  userId     String?
+  notifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([notifiedAt])
+}
+
 model Answer {
   id               String        @id @default(uuid())
   attemptId        String?
   recallSessionId  String?
   questionId       String
   selectedOptionId String?
+  textAnswer       String?
   isCorrect        Boolean?
+  score            Int?
+  maxScore         Int?
+  feedback         String?
+  gradingState     String?
+  missedPoints     String[]?
   answeredAt       DateTime      @default(now())
 
   attempt          ExamAttempt?  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
