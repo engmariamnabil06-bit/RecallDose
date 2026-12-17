@@ -5,6 +5,7 @@ import { getSessionUser } from "../auth/sessionUser.js";
 import { updateProgress } from "../progress/service.js";
 import { detectWeakSpots } from "../weakspots/service.js";
 import { recordStudyActivity } from "../activity/service.js";
+import { callGemini, studyAiEnabled } from "../ai/study-ai.js";
 const router = Router();
 // Each attempt persists its freshly sampled questions as placeholder Answer rows (selectedOptionId=null).
 // This lets students resume the same attempt while future attempts receive a new random sample.
@@ -33,8 +34,14 @@ async function activeApprovedQuestionPool() {
   }
   return (questions as any[]).flatMap((question) => {
     const questionOptions = optionsByQuestion.get(question.id) || [];
-    return questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true)
-      ? [{ question, options: questionOptions }]
+    if (questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true)) {
+      return [{ question, options: questionOptions }];
+    }
+    // A written question has no options: it earns its place by having a model
+    // answer and the points a marker looks for.
+    const points = Array.isArray(question.markingPoints) ? question.markingPoints.filter((point: unknown) => typeof point === "string" && point.trim()) : [];
+    return question.type === "SHORT_ANSWER" && question.modelAnswer && points.length >= 2
+      ? [{ question, options: [] }]
       : [];
   });
 }
@@ -191,7 +198,8 @@ router.get("/:examId/:attemptId", async (req, res) => {
       const question = await db.orm.public.Question.where({ id: row.questionId }).first();
       if (!question) return null;
       const options = await db.orm.public.QuestionOption.where({ questionId: question.id }).all();
-      return { ...safeQuestion(question, options), selectedOptionId: row.selectedOptionId || null };
+      // The student's own typed answer comes back so a refresh does not look like a blank page.
+      return { ...safeQuestion(question, options), selectedOptionId: row.selectedOptionId || null, textAnswer: row.textAnswer || null };
     }));
 
     return res.json({
@@ -213,34 +221,63 @@ router.get("/history", async (req, res) => {
   if (!user) return res.status(401).json({ message: "Please sign in to view exam analytics." });
   try {
     const attempts = await db.orm.public.ExamAttempt.where({ userId: user.id, status: "COMPLETED" }).all();
+    // A written answer carries points, not a right-or-wrong mark, so the score
+    // stored at submit only ever covers the choice questions. Rebuild the score
+    // here from the marks, and say "pending" rather than 0 when they are missing.
+    const questions = await db.orm.public.Question.all();
+    const typeById = new Map<string, string>((questions as any[]).map((question) => [question.id, String(question.type || "")]));
     const history = await Promise.all(attempts.map(async (attempt: any) => {
       const exam = await db.orm.public.Exam.where({ id: attempt.examId }).first();
-      return exam ? {
+      if (!exam) return null;
+      const rows = (await db.orm.public.Answer.where({ attemptId: attempt.id }).all()) as any[];
+      const writtenRows = rows.filter((row) => typeById.get(row.questionId) === "SHORT_ANSWER" && row.textAnswer && String(row.textAnswer).trim());
+      const choiceRows = rows.filter((row) => typeById.get(row.questionId) !== "SHORT_ANSWER");
+      const markedRows = writtenRows.filter((row) => row.gradingState === "GRADED" && row.score !== null && row.score !== undefined);
+      const pending = writtenRows.length > markedRows.length;
+      let score: number | null = Number(attempt.score ?? 0);
+      if (writtenRows.length) {
+        if (pending) score = null;
+        else {
+          const choiceCorrect = choiceRows.filter((row) => row.isCorrect === true).length;
+          const writtenAwarded = markedRows.reduce((sum, row) => sum + Number(row.score || 0), 0);
+          const writtenMax = markedRows.reduce((sum, row) => sum + Number(row.maxScore || 0), 0);
+          const denominator = choiceRows.length + writtenMax;
+          score = denominator ? Math.round((choiceCorrect + writtenAwarded) / denominator * 100) : null;
+        }
+      }
+      return {
         attemptId: attempt.id, examId: exam.id, title: exam.title,
-        subject: exam.subject, topic: exam.topic, score: attempt.score ?? 0,
+        subject: exam.subject, topic: exam.topic, score,
+        pendingMarking: pending,
+        writtenPoints: markedRows.length ? markedRows.reduce((sum, row) => sum + Number(row.score || 0), 0) : null,
+        writtenMaxPoints: markedRows.length ? markedRows.reduce((sum, row) => sum + Number(row.maxScore || 0), 0) : null,
         correctAnswers: attempt.correctAnswers, wrongAnswers: attempt.wrongAnswers,
         skippedAnswers: attempt.skippedAnswers, totalQuestions: attempt.totalQuestions,
         completedAt: attempt.completedAt,
-      } : null;
+      };
     }));
     const completed = history.filter(Boolean).sort((a: any, b: any) =>
       new Date(String(b.completedAt)).getTime() - new Date(String(a.completedAt)).getTime()
     );
-    const averageScore = completed.length
-      ? Math.round(completed.reduce((sum: number, item: any) => sum + Number(item.score || 0), 0) / completed.length)
-      : 0;
+    // Only scored attempts count towards an average: an attempt still waiting for
+    // its marking is not a zero.
+    const scored = (completed as any[]).filter((item) => typeof item.score === "number");
+    const pendingExams = completed.length - scored.length;
+    const averageScore = scored.length
+      ? Math.round(scored.reduce((sum: number, item: any) => sum + Number(item.score), 0) / scored.length)
+      : null;
     const subjectBuckets = new Map<string, number[]>();
-    for (const item of completed as any[]) {
+    for (const item of scored) {
       const subject = item.subject || "Uncategorized";
-      subjectBuckets.set(subject, [...(subjectBuckets.get(subject) || []), Number(item.score || 0)]);
+      subjectBuckets.set(subject, [...(subjectBuckets.get(subject) || []), Number(item.score)]);
     }
     const bySubject = [...subjectBuckets.entries()].map(([subject, scores]) => ({
       subject, exams: scores.length,
       averageScore: Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length),
     })).sort((a, b) => a.averageScore - b.averageScore);
     return res.json({ attempts: completed.slice(0, 30), analytics: {
-      totalExams: completed.length, averageScore,
-      bestScore: completed.length ? Math.max(...completed.map((item: any) => Number(item.score || 0))) : 0,
+      totalExams: completed.length, averageScore, pendingExams,
+      bestScore: scored.length ? Math.max(...scored.map((item: any) => Number(item.score))) : null,
       bySubject,
     }});
   } catch (error) {
@@ -262,7 +299,7 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
 
     const allRows = await db.orm.public.Answer.where({ attemptId: attempt.id }).all();
     const total = Number(attempt.totalQuestions || allRows.length);
-    const answers = allRows.filter((row: any) => Boolean(row.selectedOptionId));
+    const answers = allRows.filter((row: any) => Boolean(row.selectedOptionId) || Boolean(row.textAnswer && String(row.textAnswer).trim()));
     const correct = answers.filter((row: any) => row.isCorrect === true).length;
     const wrong = answers.filter((row: any) => row.isCorrect === false).length;
     const skipped = Math.max(0, total - answers.length);
@@ -270,7 +307,8 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
     const now = Temporal.Now.instant();
 
     if (attempt.status !== "COMPLETED") {
-      for (const row of allRows.filter((item: any) => !item.selectedOptionId)) {
+      // A written answer is not a skipped question: it has no option to select.
+      for (const row of allRows.filter((item: any) => !item.selectedOptionId && !(item.textAnswer && String(item.textAnswer).trim()))) {
         const existing = await db.orm.public.Mistake.where({
           userId: user.id, questionId: row.questionId, attemptId: attempt.id,
         }).first();
@@ -300,9 +338,13 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
       const correctOption = options.find((option: any) => option.isCorrect === true);
       return {
         questionId: question.id, text: question.text, subject: question.subject,
-        topic: question.topic, explanation: question.explanation,
+        topic: question.topic,
+        // A written question's explanation is its model answer: it stays behind the
+        // marking, which returns the points earned and the points missed instead.
+        explanation: question.type === "SHORT_ANSWER" ? null : question.explanation,
         selectedAnswer: selectedOption?.text ?? null, correctAnswer: correctOption?.text ?? null,
-        isCorrect: row.isCorrect === true, skipped: !row.selectedOptionId,
+        isCorrect: row.isCorrect === true,
+        skipped: !row.selectedOptionId && !(row.textAnswer && String(row.textAnswer).trim()),
         sourceTitle: question.sourceTitle, sourceReference: question.sourceReference,
         reviewed: Boolean(question.reviewedAt || question.reviewedByUserId),
       };
@@ -317,4 +359,213 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// Written answers
+//
+// The model answer and the marking points stay on the server: the page receives
+// an id and sends typed text, and the marking happens here. One call marks a
+// whole submission, each answer gets one retry, and an answer the marker is not
+// sure about comes back as not final with the points that were being looked for,
+// never as a wrong answer.
+// ---------------------------------------------------------------------------
+
+const WRITTEN_MAX_CHARS = 4000;
+
+type GradedAnswer = {
+  id: string;
+  awarded: number;
+  hit: string[];
+  missed: string[];
+  feedback: string;
+  confident: boolean;
+};
+
+function pointsFor(question: any): string[] {
+  const points = Array.isArray(question?.markingPoints)
+    ? question.markingPoints.filter((point: unknown) => typeof point === "string" && point.trim())
+    : [];
+  return points.length ? points : ["The key idea the question is testing"];
+}
+
+async function gradeBatch(questions: any[], answers: Map<string, string>): Promise<GradedAnswer[]> {
+  const payload = questions.map((question) => ({
+    id: question.id,
+    question: question.text,
+    markingPoints: pointsFor(question),
+    modelAnswer: question.modelAnswer || "",
+    studentAnswer: answers.get(question.id) || "",
+  }));
+
+  const result = await callGemini({
+    surface: "question-generation",
+    json: true,
+    material: "",
+    maxOutputTokens: 2200,
+    instruction: `Mark these written exam answers.
+
+For each answer, decide for each marking point whether the student earns it. Judge the meaning, not the wording: a point counts if the student states it, even in different words. Do not award a point the answer does not support, and do not invent a marking point that is not in the list.
+
+Return JSON only, an array with one object per answer:
+[{"id":"<the id you were given>","hit":["<marking point earned>"],"missed":["<marking point not earned>"],"feedback":"<two sentences addressed to the student: what was right, what to add>","confident":true}]
+
+Set "confident" to false when the answer is too vague, too short or too ambiguous to judge fairly, or when you would be guessing.
+
+ANSWERS TO MARK
+${JSON.stringify(payload)}`,
+  });
+
+  const text = result.text.trim();
+  const start = text.indexOf("[");
+  const end = text.lastIndexOf("]");
+  if (start === -1 || end === -1) throw new Error("AI_EMPTY_RESPONSE");
+  const parsed = JSON.parse(text.slice(start, end + 1)) as any[];
+  return parsed.flatMap((item) => {
+    const id = String(item?.id ?? "");
+    if (!id) return [];
+    const points = pointsFor(questions.find((question) => question.id === id));
+    const hit = Array.isArray(item.hit) ? item.hit.map(String).filter((point: string) => points.includes(point)) : [];
+    const missed = points.filter((point) => !hit.includes(point));
+    return [{
+      id,
+      awarded: hit.length,
+      hit,
+      missed,
+      feedback: typeof item.feedback === "string" ? item.feedback.slice(0, 600) : "",
+      confident: item.confident !== false,
+    }];
+  });
+}
+
+/** Mark every written answer in this attempt that has not been marked yet. */
+router.post("/:examId/:attemptId/grade", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to mark your answers." });
+  if (!studyAiEnabled()) return res.status(503).json({ message: "Marking is not available right now. Your answers are saved; try again in a minute." });
+  try {
+    const attempt = await db.orm.public.ExamAttempt.where({ id: req.params.attemptId, examId: req.params.examId, userId: user.id }).first();
+    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
+
+    const rows = (await db.orm.public.Answer.where({ attemptId: attempt.id }).all()) as any[];
+    // A re-mark names the questions to mark again; those are marked even if they
+    // already carry a mark, so a student can ask for a second look.
+    const only = Array.isArray(req.body?.only) ? req.body.only.map(String) : null;
+    const written = rows.filter((row) => typeof row.textAnswer === "string" && row.textAnswer.trim()
+      && (only ? only.includes(row.questionId) : row.gradingState !== "GRADED"));
+    if (!written.length) return res.json({ graded: [] });
+
+    const questions: any[] = [];
+    for (const row of written) {
+      const question = await db.orm.public.Question.where({ id: row.questionId }).first();
+      if (question) questions.push(question);
+    }
+    const answers = new Map<string, string>(written.map((row) => [row.questionId, String(row.textAnswer)]));
+
+    let graded: GradedAnswer[] = [];
+    for (let round = 0; round < 2 && !graded.length; round += 1) {
+      try {
+        graded = await gradeBatch(questions, answers);
+      } catch (error) {
+        console.error("Written marking batch failed:", error instanceof Error ? error.message.slice(0, 160) : "unknown");
+      }
+    }
+    if (!graded.length) {
+      // One more try per answer, so a single hiccup does not cost the whole section.
+      for (const question of questions) {
+        try {
+          graded.push(...await gradeBatch([question], answers));
+        } catch (error) {
+          console.error("Written marking single answer failed:", error instanceof Error ? error.message.slice(0, 160) : "unknown");
+        }
+      }
+    }
+
+    const results = [];
+    for (const row of written) {
+      const question = questions.find((item) => item.id === row.questionId);
+      const marked = graded.find((item) => item.id === row.questionId);
+      const points = pointsFor(question);
+      if (!marked) {
+        await db.orm.public.Answer.where({ id: row.id }).update({ gradingState: "NOT_FINAL", maxScore: points.length, missedPoints: points, feedback: null });
+        results.push({ questionId: row.questionId, state: "not-final", awarded: null, maxScore: points.length, feedback: "This answer has not been marked yet. Check it against the points below yourself, or try marking again.", missed: points });
+        continue;
+      }
+      const state = marked.confident ? "GRADED" : "NOT_FINAL";
+      await db.orm.public.Answer.where({ id: row.id }).update({
+        score: marked.awarded, maxScore: points.length, feedback: marked.feedback || null,
+        gradingState: state, missedPoints: marked.missed,
+      });
+      results.push({ questionId: row.questionId, state: state === "GRADED" ? "graded" : "not-final", awarded: marked.awarded, maxScore: points.length, feedback: marked.feedback, hit: marked.hit, missed: marked.missed });
+    }
+
+    return res.json({ graded: results });
+  } catch (error) {
+    console.error("mark written answers", error);
+    return res.status(500).json({ message: "Could not mark your written answers. Your answers are saved." });
+  }
+});
+
+/** Save a typed answer. Marking happens separately, on submission. */
+router.post("/:examId/:attemptId/answer-text", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to answer." });
+  const { questionId, textAnswer } = req.body ?? {};
+  if (typeof questionId !== "string" || !questionId.trim()) return res.status(400).json({ message: "questionId is required." });
+  if (typeof textAnswer !== "string") return res.status(400).json({ message: "Write your answer first." });
+  try {
+    const attempt = await db.orm.public.ExamAttempt.where({ id: req.params.attemptId, examId: req.params.examId, userId: user.id }).first();
+    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
+    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ message: "This attempt is already closed." });
+    const row = await db.orm.public.Answer.where({ attemptId: attempt.id, questionId }).first();
+    if (!row) return res.status(400).json({ message: "Question is not part of this attempt." });
+    const text = textAnswer.slice(0, WRITTEN_MAX_CHARS);
+    await db.orm.public.Answer.where({ id: (row as any).id }).update({
+      textAnswer: text.trim() ? text : null,
+      score: null, maxScore: null, feedback: null, missedPoints: null, gradingState: null,
+      answeredAt: Temporal.Now.instant(),
+    });
+    return res.json({ saved: true, characters: text.length });
+  } catch (error) {
+    console.error("save written answer", error);
+    return res.status(500).json({ message: "Could not save this answer." });
+  }
+});
+
+/** Mark one answer again from the result screen. */
+router.post("/:examId/:attemptId/answers/:answerId/remark", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to mark your answers." });
+  if (!studyAiEnabled()) return res.status(503).json({ message: "Marking is not available right now. Try again in a minute." });
+  try {
+    const attempt = await db.orm.public.ExamAttempt.where({ id: req.params.attemptId, examId: req.params.examId, userId: user.id }).first();
+    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
+    const row = await db.orm.public.Answer.where({ id: req.params.answerId, attemptId: attempt.id }).first();
+    if (!row || !(row as any).textAnswer) return res.status(404).json({ message: "That written answer was not found." });
+    const question = await db.orm.public.Question.where({ id: (row as any).questionId }).first();
+    if (!question) return res.status(404).json({ message: "Question not found." });
+    const points = pointsFor(question);
+    const answers = new Map<string, string>([[(row as any).questionId, String((row as any).textAnswer)]]);
+
+    let marked: GradedAnswer | undefined;
+    for (let round = 0; round < 2 && !marked; round += 1) {
+      try {
+        marked = (await gradeBatch([question], answers))[0];
+      } catch (error) {
+        console.error("Re-marking failed:", error instanceof Error ? error.message.slice(0, 160) : "unknown");
+      }
+    }
+    if (!marked) return res.status(503).json({ message: "Marking is not available right now. Your answer is saved." });
+
+    const state = marked.confident ? "GRADED" : "NOT_FINAL";
+    await db.orm.public.Answer.where({ id: (row as any).id }).update({
+      score: marked.awarded, maxScore: points.length, feedback: marked.feedback || null,
+      gradingState: state, missedPoints: marked.missed,
+    });
+    return res.json({ state: state === "GRADED" ? "graded" : "not-final", awarded: marked.awarded, maxScore: points.length, feedback: marked.feedback, hit: marked.hit, missed: marked.missed });
+  } catch (error) {
+    console.error("re-mark written answer", error);
+    return res.status(500).json({ message: "Could not mark this answer again." });
+  }
+});
+
 export default router;
+

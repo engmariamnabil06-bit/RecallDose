@@ -95,11 +95,15 @@ const planCards = (freeAiPerMonth: number | null): Plan[] => [
       "Unlimited saved notes, 5 uploads a day and 8 MB per file",
     ],
     future: [],
-    note: `After the 60-day trial this is what stays. The ${freeAiPerMonth ?? 200} AI requests are per calendar month and reset at the start of the next one. Your notes are not capped on any plan. The medical model is free for every student, but its daily capacity is shared across the whole platform rather than given per student. When that capacity is gone for the day, the tutor answers from a general model instead and says so at the top of the reply:
+    note: `After the 60-day trial this is what stays. Your ${freeAiPerMonth ?? 200} AI requests are your own, per calendar month, and reset at the start of the next one. They are counted separately from the medical model's shared daily capacity. Your notes are not capped on any plan.
+
+The medical model is free for every student, but its daily capacity is shared across the whole platform rather than given per student. When that capacity is gone for the day, the tutor answers from a general model instead and says so at the top of the reply:
 
 ${GENERAL_NOTICE}
 
-Uploading your lecture is the better route in that window, because the general model answers from your own material.`,
+What the general model does then depends on what you ask. A clinical practice vignette, the kind that gives an age, a sex and findings but describes no real person, is answered from general medical knowledge even if you have uploaded nothing. A concept question with no material of yours to work from asks you for the material first, so you are never shown an answer that looks like it came from your lecture when it did not.
+
+Both are study support only: not a diagnosis, and not care for a real patient.`,
   },
   {
     id: "plus",

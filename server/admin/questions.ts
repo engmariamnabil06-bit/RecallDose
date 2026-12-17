@@ -1,4 +1,5 @@
 import { Router, type Request } from "express";
+import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 
@@ -86,6 +87,56 @@ router.post("/", async (req, res) => {
   }
 });
 
+/**
+ * A written question needs no options: it needs a model answer and the points a
+ * marker should look for. Both stay on the server; the student only ever sees
+ * the question, and after submitting, their own marked answer.
+ */
+router.post("/written", async (req, res) => {
+  const admin = await currentAdmin(req);
+  if (!admin) return res.status(403).json({ message: "Administrator access is required." });
+  const text = typeof req.body?.text === "string" ? req.body.text.trim().slice(0, 4000) : "";
+  const modelAnswer = typeof req.body?.modelAnswer === "string" ? req.body.modelAnswer.trim().slice(0, 6000) : "";
+  const explanation = typeof req.body?.explanation === "string" ? req.body.explanation.trim().slice(0, 4000) : "";
+  const subject = typeof req.body?.subject === "string" ? req.body.subject.trim().slice(0, 120) : "";
+  const topic = typeof req.body?.topic === "string" ? req.body.topic.trim().slice(0, 120) : "";
+  const difficulty = (["EASY", "MEDIUM", "HARD"].includes(String(req.body?.difficulty)) ? String(req.body.difficulty) : "MEDIUM") as "EASY" | "MEDIUM" | "HARD";
+  const sourceTitle = typeof req.body?.sourceTitle === "string" ? req.body.sourceTitle.trim().slice(0, 240) : "";
+  const sourceReference = typeof req.body?.sourceReference === "string" ? req.body.sourceReference.trim().slice(0, 1000) : "";
+  const sourcePage = typeof req.body?.sourcePage === "string" ? req.body.sourcePage.trim().slice(0, 80) : "";
+  const markingPoints = Array.isArray(req.body?.markingPoints)
+    ? req.body.markingPoints.map((point: unknown) => (typeof point === "string" ? point.trim().slice(0, 300) : "")).filter(Boolean)
+    : [];
+
+  if (!text || !subject || !topic) return res.status(400).json({ message: "Add the question, its subject and its topic." });
+  if (!modelAnswer) return res.status(400).json({ message: "Add the model answer a marker should expect." });
+  if (markingPoints.length < 2) return res.status(400).json({ message: "Add at least two marking points: what a good answer has to contain." });
+  if (markingPoints.length > 8) return res.status(400).json({ message: "Keep it to eight marking points or fewer." });
+  if (!sourceTitle || !sourceReference) return res.status(400).json({ message: "A source title and source reference are required to add a draft." });
+
+  try {
+    const question = await db.orm.public.Question.create({
+      text,
+      explanation: explanation || modelAnswer,
+      type: "SHORT_ANSWER",
+      difficulty,
+      subject,
+      topic,
+      modelAnswer,
+      markingPoints,
+      sourceTitle,
+      sourceReference,
+      sourcePage: sourcePage || null,
+      reviewStatus: "DRAFT",
+      isActive: false,
+    });
+    return res.status(201).json({ question, message: "Written question drafted. Approve it before it can appear in an exam." });
+  } catch (error) {
+    console.error("admin create written question", error);
+    return res.status(500).json({ message: "Could not create this written question." });
+  }
+});
+
 router.post("/:id/approve", async (req, res) => {
   const admin = await currentAdmin(req);
   if (!admin) return res.status(403).json({ message: "Administrator access is required." });
@@ -93,12 +144,22 @@ router.post("/:id/approve", async (req, res) => {
     const question = await db.orm.public.Question.where({ id: req.params.id }).first();
     if (!question) return res.status(404).json({ message: "Question not found." });
     const options = await db.orm.public.QuestionOption.where({ questionId: question.id }).all();
-    if (!question.sourceTitle || !question.sourceReference || !question.explanation || options.length < 2 || options.filter((item: any) => item.isCorrect).length !== 1) {
-      return res.status(409).json({ message: "A source title, source reference, explanation, and exactly one correct option are required before approval." });
+    // A written question has no options: it is ready once it has a source, a model
+    // answer and the points a marker will look for.
+    const writtenPoints = Array.isArray(question.markingPoints)
+      ? question.markingPoints.filter((point: unknown) => typeof point === "string" && point.trim())
+      : [];
+    const ready = question.type === "SHORT_ANSWER"
+      ? Boolean(question.sourceTitle && question.sourceReference && question.modelAnswer) && writtenPoints.length >= 2
+      : Boolean(question.sourceTitle && question.sourceReference && question.explanation) && options.length >= 2 && options.filter((item: any) => item.isCorrect).length === 1;
+    if (!ready) {
+      return res.status(409).json({ message: question.type === "SHORT_ANSWER"
+        ? "A source title, source reference, model answer and at least two marking points are required before approval."
+        : "A source title, source reference, explanation, and exactly one correct option are required before approval." });
     }
     const updated = await db.orm.public.Question.where({ id: question.id }).update({
       reviewStatus: "APPROVED",
-      reviewedAt: new Date(),
+      reviewedAt: Temporal.Now.instant(),
       reviewedByUserId: admin.id,
       isActive: true,
     });

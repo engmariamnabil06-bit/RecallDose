@@ -1,0 +1,506 @@
+[
+  {
+    "id": "dropCheckConstraint.Question.Question_type_check_e0f687fd",
+    "label": "Drop check constraint \"Question_type_check_e0f687fd\" on \"Question\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Question_type_check_e0f687fd",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Question_type_check_e0f687fd\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_type_check_e0f687fd",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Question_type_check_e0f687fd\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" DROP CONSTRAINT \"Question_type_check_e0f687fd\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Question_type_check_e0f687fd\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_type_check_e0f687fd",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Answer.feedback",
+    "label": "Add column \"feedback\" to \"Answer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "feedback",
+        "table": "Answer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"feedback\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "feedback"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"feedback\"",
+        "sql": "ALTER TABLE \"public\".\"Answer\" ADD COLUMN \"feedback\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"feedback\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "feedback"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Answer.gradingState",
+    "label": "Add column \"gradingState\" to \"Answer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "gradingState",
+        "table": "Answer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"gradingState\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "gradingState"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"gradingState\"",
+        "sql": "ALTER TABLE \"public\".\"Answer\" ADD COLUMN \"gradingState\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"gradingState\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "gradingState"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Answer.maxScore",
+    "label": "Add column \"maxScore\" to \"Answer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "maxScore",
+        "table": "Answer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maxScore\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "maxScore"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maxScore\"",
+        "sql": "ALTER TABLE \"public\".\"Answer\" ADD COLUMN \"maxScore\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maxScore\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "maxScore"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Answer.missedPoints",
+    "label": "Add column \"missedPoints\" to \"Answer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "missedPoints",
+        "table": "Answer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"missedPoints\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "missedPoints"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"missedPoints\"",
+        "sql": "ALTER TABLE \"public\".\"Answer\" ADD COLUMN \"missedPoints\" text[]"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"missedPoints\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "missedPoints"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Answer.score",
+    "label": "Add column \"score\" to \"Answer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "score",
+        "table": "Answer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"score\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "score"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"score\"",
+        "sql": "ALTER TABLE \"public\".\"Answer\" ADD COLUMN \"score\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"score\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "score"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Answer.textAnswer",
+    "label": "Add column \"textAnswer\" to \"Answer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "textAnswer",
+        "table": "Answer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"textAnswer\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "textAnswer"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"textAnswer\"",
+        "sql": "ALTER TABLE \"public\".\"Answer\" ADD COLUMN \"textAnswer\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"textAnswer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Answer",
+          "textAnswer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.markingPoints",
+    "label": "Add column \"markingPoints\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "markingPoints",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"markingPoints\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "markingPoints"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"markingPoints\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"markingPoints\" text[]"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"markingPoints\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "markingPoints"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Question.modelAnswer",
+    "label": "Add column \"modelAnswer\" to \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "modelAnswer",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"modelAnswer\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "modelAnswer"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"modelAnswer\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD COLUMN \"modelAnswer\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"modelAnswer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Question",
+          "modelAnswer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Answer.Answer_missedPoints_elem_not_null_fbb8e2fc",
+    "label": "Add check constraint \"Answer_missedPoints_elem_not_null_fbb8e2fc\" on \"Answer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Answer_missedPoints_elem_not_null_fbb8e2fc",
+        "table": "Answer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Answer_missedPoints_elem_not_null_fbb8e2fc\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Answer_missedPoints_elem_not_null_fbb8e2fc",
+          "public",
+          "\"public\".\"Answer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Answer_missedPoints_elem_not_null_fbb8e2fc\"",
+        "sql": "ALTER TABLE \"public\".\"Answer\" ADD CONSTRAINT \"Answer_missedPoints_elem_not_null_fbb8e2fc\" CHECK (array_position(\"missedPoints\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Answer_missedPoints_elem_not_null_fbb8e2fc\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Answer_missedPoints_elem_not_null_fbb8e2fc",
+          "public",
+          "\"public\".\"Answer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Question.Question_markingPoints_elem_not_null_f31d8473",
+    "label": "Add check constraint \"Question_markingPoints_elem_not_null_f31d8473\" on \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Question_markingPoints_elem_not_null_f31d8473",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Question_markingPoints_elem_not_null_f31d8473\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_markingPoints_elem_not_null_f31d8473",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Question_markingPoints_elem_not_null_f31d8473\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD CONSTRAINT \"Question_markingPoints_elem_not_null_f31d8473\" CHECK (array_position(\"markingPoints\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Question_markingPoints_elem_not_null_f31d8473\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_markingPoints_elem_not_null_f31d8473",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Question.Question_type_check_c1d6ed92",
+    "label": "Add check constraint \"Question_type_check_c1d6ed92\" on \"Question\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Question_type_check_c1d6ed92",
+        "table": "Question"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Question_type_check_c1d6ed92\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_type_check_c1d6ed92",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Question_type_check_c1d6ed92\"",
+        "sql": "ALTER TABLE \"public\".\"Question\" ADD CONSTRAINT \"Question_type_check_c1d6ed92\" CHECK (\"type\" IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE', 'SHORT_ANSWER'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Question_type_check_c1d6ed92\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Question_type_check_c1d6ed92",
+          "public",
+          "\"public\".\"Question\""
+        ]
+      }
+    ]
+  }
+]
