@@ -221,34 +221,63 @@ router.get("/history", async (req, res) => {
   if (!user) return res.status(401).json({ message: "Please sign in to view exam analytics." });
   try {
     const attempts = await db.orm.public.ExamAttempt.where({ userId: user.id, status: "COMPLETED" }).all();
+    // A written answer carries points, not a right-or-wrong mark, so the score
+    // stored at submit only ever covers the choice questions. Rebuild the score
+    // here from the marks, and say "pending" rather than 0 when they are missing.
+    const questions = await db.orm.public.Question.all();
+    const typeById = new Map<string, string>((questions as any[]).map((question) => [question.id, String(question.type || "")]));
     const history = await Promise.all(attempts.map(async (attempt: any) => {
       const exam = await db.orm.public.Exam.where({ id: attempt.examId }).first();
-      return exam ? {
+      if (!exam) return null;
+      const rows = (await db.orm.public.Answer.where({ attemptId: attempt.id }).all()) as any[];
+      const writtenRows = rows.filter((row) => typeById.get(row.questionId) === "SHORT_ANSWER" && row.textAnswer && String(row.textAnswer).trim());
+      const choiceRows = rows.filter((row) => typeById.get(row.questionId) !== "SHORT_ANSWER");
+      const markedRows = writtenRows.filter((row) => row.gradingState === "GRADED" && row.score !== null && row.score !== undefined);
+      const pending = writtenRows.length > markedRows.length;
+      let score: number | null = Number(attempt.score ?? 0);
+      if (writtenRows.length) {
+        if (pending) score = null;
+        else {
+          const choiceCorrect = choiceRows.filter((row) => row.isCorrect === true).length;
+          const writtenAwarded = markedRows.reduce((sum, row) => sum + Number(row.score || 0), 0);
+          const writtenMax = markedRows.reduce((sum, row) => sum + Number(row.maxScore || 0), 0);
+          const denominator = choiceRows.length + writtenMax;
+          score = denominator ? Math.round((choiceCorrect + writtenAwarded) / denominator * 100) : null;
+        }
+      }
+      return {
         attemptId: attempt.id, examId: exam.id, title: exam.title,
-        subject: exam.subject, topic: exam.topic, score: attempt.score ?? 0,
+        subject: exam.subject, topic: exam.topic, score,
+        pendingMarking: pending,
+        writtenPoints: markedRows.length ? markedRows.reduce((sum, row) => sum + Number(row.score || 0), 0) : null,
+        writtenMaxPoints: markedRows.length ? markedRows.reduce((sum, row) => sum + Number(row.maxScore || 0), 0) : null,
         correctAnswers: attempt.correctAnswers, wrongAnswers: attempt.wrongAnswers,
         skippedAnswers: attempt.skippedAnswers, totalQuestions: attempt.totalQuestions,
         completedAt: attempt.completedAt,
-      } : null;
+      };
     }));
     const completed = history.filter(Boolean).sort((a: any, b: any) =>
       new Date(String(b.completedAt)).getTime() - new Date(String(a.completedAt)).getTime()
     );
-    const averageScore = completed.length
-      ? Math.round(completed.reduce((sum: number, item: any) => sum + Number(item.score || 0), 0) / completed.length)
-      : 0;
+    // Only scored attempts count towards an average: an attempt still waiting for
+    // its marking is not a zero.
+    const scored = (completed as any[]).filter((item) => typeof item.score === "number");
+    const pendingExams = completed.length - scored.length;
+    const averageScore = scored.length
+      ? Math.round(scored.reduce((sum: number, item: any) => sum + Number(item.score), 0) / scored.length)
+      : null;
     const subjectBuckets = new Map<string, number[]>();
-    for (const item of completed as any[]) {
+    for (const item of scored) {
       const subject = item.subject || "Uncategorized";
-      subjectBuckets.set(subject, [...(subjectBuckets.get(subject) || []), Number(item.score || 0)]);
+      subjectBuckets.set(subject, [...(subjectBuckets.get(subject) || []), Number(item.score)]);
     }
     const bySubject = [...subjectBuckets.entries()].map(([subject, scores]) => ({
       subject, exams: scores.length,
       averageScore: Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length),
     })).sort((a, b) => a.averageScore - b.averageScore);
     return res.json({ attempts: completed.slice(0, 30), analytics: {
-      totalExams: completed.length, averageScore,
-      bestScore: completed.length ? Math.max(...completed.map((item: any) => Number(item.score || 0))) : 0,
+      totalExams: completed.length, averageScore, pendingExams,
+      bestScore: scored.length ? Math.max(...scored.map((item: any) => Number(item.score))) : null,
       bySubject,
     }});
   } catch (error) {
