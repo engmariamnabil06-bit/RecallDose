@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, BookOpenCheck, CheckCircle2, ClipboardList, Plus, ShieldCheck } from "lucide-react";
+import { ArrowLeft, BookOpenCheck, CheckCircle2, ClipboardList, PenLine, Plus, ShieldCheck } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import "./admin-question-bank.css";
 
@@ -10,6 +10,8 @@ type QuestionRecord = {
   subject: string | null;
   topic: string | null;
   difficulty: string;
+  type?: string;
+  markingPoints?: string[] | null;
   reviewStatus: "DRAFT" | "APPROVED" | "ARCHIVED";
   sourceTitle: string | null;
   sourceReference: string | null;
@@ -36,6 +38,16 @@ export default function AdminQuestionBank() {
   const [sourcePage, setSourcePage] = useState("");
   const [options, setOptions] = useState(emptyOptions);
   const [correctIndex, setCorrectIndex] = useState(0);
+  const [wText, setWText] = useState("");
+  const [wSubject, setWSubject] = useState("");
+  const [wTopic, setWTopic] = useState("");
+  const [wDifficulty, setWDifficulty] = useState("MEDIUM");
+  const [wModelAnswer, setWModelAnswer] = useState("");
+  const [wExplanation, setWExplanation] = useState("");
+  const [wPoints, setWPoints] = useState(["", ""]);
+  const [wSourceTitle, setWSourceTitle] = useState("");
+  const [wSourceReference, setWSourceReference] = useState("");
+  const [wSourcePage, setWSourcePage] = useState("");
 
   async function loadQuestions() {
     setLoading(true);
@@ -85,6 +97,32 @@ export default function AdminQuestionBank() {
     } finally { setBusy(false); }
   }
 
+  async function createWritten(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(apiUrl("/api/admin/questions/written"), {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: wText, subject: wSubject, topic: wTopic, difficulty: wDifficulty,
+          modelAnswer: wModelAnswer, explanation: wExplanation,
+          markingPoints: wPoints.map((point) => point.trim()).filter(Boolean),
+          sourceTitle: wSourceTitle, sourceReference: wSourceReference, sourcePage: wSourcePage,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "Could not create this written question.");
+      setNotice(payload.message || "Written question drafted. Approve it before it can appear in an exam.");
+      setWText(""); setWModelAnswer(""); setWExplanation(""); setWPoints(["", ""]);
+      setWSourceTitle(""); setWSourceReference(""); setWSourcePage("");
+      await loadQuestions();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not save this written question.");
+    } finally { setBusy(false); }
+  }
+
   async function moderate(id: string, action: "approve" | "archive") {
     if (busy) return;
     setBusy(true); setError(""); setNotice("");
@@ -109,7 +147,7 @@ export default function AdminQuestionBank() {
         {error && <p className="aq-error" role="alert">{error}</p>}
         {notice && <p className="aq-notice" role="status">{notice}</p>}
         <section className="aq-panel">
-          <div className="aq-panel-title"><Plus size={19}/><div><h2>Create a question draft</h2><p>New questions remain unpublished until a source is recorded and an administrator approves them.</p></div></div>
+          <div className="aq-panel-title"><Plus size={19}/><div><h2>Create a multiple-choice draft</h2><p>New questions remain unpublished until a source is recorded and an administrator approves them.</p></div></div>
           <form className="aq-form" onSubmit={(event) => void createDraft(event)}>
             <label>Question<textarea required minLength={10} maxLength={6000} value={text} onChange={(event) => setText(event.target.value)} rows={3} placeholder="Write one clear single-best-answer question…"/></label>
             <div className="aq-grid">
@@ -128,12 +166,32 @@ export default function AdminQuestionBank() {
           </form>
         </section>
         <section className="aq-panel">
+          <div className="aq-panel-title"><PenLine size={19}/><div><h2>Create a written question draft</h2><p>The model answer and the marking points stay on the server. The student sees only the question, and after submitting, their own marked answer.</p></div></div>
+          <form className="aq-form" onSubmit={(event) => void createWritten(event)}>
+            <label>Question<textarea required minLength={10} maxLength={4000} value={wText} onChange={(event) => setWText(event.target.value)} rows={3} placeholder="Write one question the student answers in their own words…"/></label>
+            <div className="aq-grid">
+              <label>Subject<input required maxLength={120} value={wSubject} onChange={(event) => setWSubject(event.target.value)} placeholder="e.g. Pharmacology"/></label>
+              <label>Topic<input required maxLength={120} value={wTopic} onChange={(event) => setWTopic(event.target.value)} placeholder="e.g. Beta blockers"/></label>
+              <label>Difficulty<select value={wDifficulty} onChange={(event) => setWDifficulty(event.target.value)}><option value="EASY">Easy</option><option value="MEDIUM">Medium</option><option value="HARD">Hard</option></select></label>
+            </div>
+            <label>Model answer<textarea required minLength={10} maxLength={6000} value={wModelAnswer} onChange={(event) => setWModelAnswer(event.target.value)} rows={3} placeholder="The answer a marker should expect. Never shown to the student before they submit."/></label>
+            <fieldset className="aq-options"><legend>Marking points · 2 to 8 · what a good answer has to contain</legend>{wPoints.map((point, index) => <div className="aq-option" key={index}><input aria-label={`Marking point ${index + 1}`} value={point} onChange={(event) => setWPoints((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} maxLength={300} placeholder={index === 0 ? "e.g. Blocks beta-1 receptors in the heart" : "Another point the answer must make"}/>{wPoints.length > 2 && <button type="button" className="aq-archive" onClick={() => setWPoints((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>}</div>)}{wPoints.length < 8 && <button type="button" className="aq-secondary" onClick={() => setWPoints((current) => [...current, ""])}><Plus size={15}/> Add a marking point</button>}</fieldset>
+            <label>Explanation shown after marking<textarea maxLength={4000} value={wExplanation} onChange={(event) => setWExplanation(event.target.value)} rows={2} placeholder="Optional. Shown with the result, never before submitting."/></label>
+            <div className="aq-grid aq-source-grid">
+              <label>Source title<input required maxLength={240} value={wSourceTitle} onChange={(event) => setWSourceTitle(event.target.value)} placeholder="Textbook, guideline, lecture…"/></label>
+              <label>Source page / section<input maxLength={80} value={wSourcePage} onChange={(event) => setWSourcePage(event.target.value)} placeholder="Page, chapter or section"/></label>
+            </div>
+            <label>Source reference<input required maxLength={1000} value={wSourceReference} onChange={(event) => setWSourceReference(event.target.value)} placeholder="ISBN, DOI, stable URL or institutional reference"/></label>
+            <button className="aq-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save as unpublished draft"}</button>
+          </form>
+        </section>
+        <section className="aq-panel">
           <div className="aq-panel-title"><ClipboardList size={19}/><div><h2>Review queue</h2><p>{questions.length} questions in the bank</p></div></div>
           {loading ? <p className="aq-empty">Loading questions…</p> : questions.length === 0 ? <p className="aq-empty">No questions have been added yet.</p> : <div className="aq-list">{questions.map((question) => <article className="aq-question" key={question.id}>
             <div className="aq-question-meta"><span>{question.subject || "Uncategorized"} · {question.topic || "General"}</span><b className={`aq-status aq-${question.reviewStatus.toLowerCase()}`}>{question.reviewStatus}</b></div>
             <h3>{question.text}</h3>
             <p>{question.sourceTitle || "No source title"}{question.sourcePage ? ` · ${question.sourcePage}` : ""}</p>
-            <small>{question.sourceReference || "Source reference missing"} · {question.options.length} options</small>
+            <small>{question.sourceReference || "Source reference missing"} · {question.type === "SHORT_ANSWER" ? `written · ${question.markingPoints?.length ?? 0} marking points` : `${question.options.length} options`}</small>
             <div className="aq-actions">
               {question.reviewStatus === "DRAFT" && <button type="button" disabled={busy} onClick={() => void moderate(question.id, "approve")}><CheckCircle2 size={15}/> Approve & publish</button>}
               {question.reviewStatus !== "ARCHIVED" && <button type="button" className="aq-archive" disabled={busy} onClick={() => void moderate(question.id, "archive")}>Archive</button>}
