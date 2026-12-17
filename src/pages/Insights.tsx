@@ -681,6 +681,7 @@ export function ExamsPage() {
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [written, setWritten] = useState<Record<string, string>>({});
+  const [writtenMarks, setWrittenMarks] = useState<Record<string, { state: string; awarded: number | null; maxScore: number; feedback: string; hit?: string[]; missed?: string[] }>>({});
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [result, setResult] = useState<Result | null>(null);
@@ -808,6 +809,24 @@ export function ExamsPage() {
     finally { setBusy(false); }
   }
 
+  async function remarkAnswer(questionId: string) {
+    if (!exam || !attemptId || busy) return;
+    setBusy(true); setError(null);
+    try {
+      const response = await fetch(apiUrl(`/api/exams/${exam.id}/${attemptId}/grade`), {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ only: [questionId] }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "Could not mark this answer again.");
+      const item = Array.isArray(payload.graded) ? payload.graded.find((entry: any) => entry.questionId === questionId) : null;
+      if (item) setWrittenMarks((current) => ({ ...current, [questionId]: item }));
+      else setSuccess("That answer is already marked. Nothing changed.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not mark this answer again."); }
+    finally { setBusy(false); }
+  }
+
   async function finishExam() {
     if (!exam || !attemptId || busy || result) return;
     setBusy(true); setError(null);
@@ -815,7 +834,23 @@ export function ExamsPage() {
       const response = await fetch(apiUrl(`/api/exams/${exam.id}/${attemptId}/finish`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || "Could not finish the exam.");
-      setResult(payload.result); setSuccess("Your result has been saved.");
+      setResult(payload.result);
+      const writtenQuestions = questions.filter((question) => question.type === "SHORT_ANSWER");
+      if (writtenQuestions.length) {
+        setSuccess("Your result is saved. Marking your written answers...");
+        const marking = await fetch(apiUrl(`/api/exams/${exam.id}/${attemptId}/grade`), { method: "POST", credentials: "include" });
+        const marked = await marking.json().catch(() => ({}));
+        if (marking.ok && Array.isArray(marked.graded)) {
+          const byQuestion: Record<string, any> = {};
+          for (const item of marked.graded) byQuestion[item.questionId] = item;
+          setWrittenMarks(byQuestion);
+          setSuccess("Your result is saved, including your written answers.");
+        } else {
+          setSuccess("Your result is saved. Your written answers are kept; you can mark them again from the result below.");
+        }
+      } else {
+        setSuccess("Your result has been saved.");
+      }
       setActiveAttempts((current) => current.filter((attempt) => attempt.attemptId !== attemptId));
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not finish the exam."); }
     finally { setBusy(false); }
@@ -831,8 +866,19 @@ export function ExamsPage() {
       {result.review && <div className="insight-review-list">{result.review.map((item,index)=><article className="insight-panel" key={item.questionId}>
         <div className="insight-panel-title"><span>{index+1}. {item.topic || item.subject || "Question"}</span><small>{item.reviewed ? "Reviewed source" : "Source review not recorded"}</small></div>
         <h3>{item.text}</h3>
-        <p><strong>Your answer:</strong> {item.selectedAnswer || "Skipped"}</p>
-        <p><strong>Correct answer:</strong> {item.correctAnswer || "Not configured"}</p>
+        <p><strong>Your answer:</strong> {item.selectedAnswer || (writtenMarks[item.questionId] ? "Written answer submitted" : "Skipped")}</p>
+        {writtenMarks[item.questionId] ? (
+          <div className="exam-mark">
+            <p><strong>{writtenMarks[item.questionId].state === "graded" ? `Marked: ${writtenMarks[item.questionId].awarded} of ${writtenMarks[item.questionId].maxScore} points` : "Not final yet"}</strong></p>
+            {writtenMarks[item.questionId].feedback && <p className="insight-explanation">{writtenMarks[item.questionId].feedback}</p>}
+            {writtenMarks[item.questionId].missed && writtenMarks[item.questionId].missed!.length > 0 && (
+              <div className="exam-mark-points"><strong>{writtenMarks[item.questionId].state === "graded" ? "Points missed" : "Points a good answer should contain"}</strong><ul>{writtenMarks[item.questionId].missed!.map((point) => <li key={point}>{point}</li>)}</ul></div>
+            )}
+            <button type="button" className="exam-option" disabled={busy} onClick={() => void remarkAnswer(item.questionId)}>Mark this answer again</button>
+          </div>
+        ) : (
+          <p><strong>Correct answer:</strong> {item.correctAnswer || "Not configured"}</p>
+        )}
         {item.explanation && <p className="insight-explanation">{item.explanation}</p>}<p className="insight-note">{item.reviewed && item.sourceReference ? "Source-linked and reviewed by RecallDose." : "Source review details are not available for this question."}{item.sourceTitle ? ` Source: ${item.sourceTitle}.` : ""}{item.sourceReference ? ` Reference: ${item.sourceReference}` : ""}</p>
         <Link to="/ai-tutor" className="feature-secondary-button" state={{mode:"subject-doctor",message:"Teach me this exam mistake step by step, then test me with a similar question.",context:[`Question: ${item.text}`,`My answer: ${item.selectedAnswer || "Skipped"}`,`Correct answer: ${item.correctAnswer || "Not available"}`,`Explanation: ${item.explanation || "No explanation supplied"}`,`Subject: ${item.subject || "Not specified"}`,`Topic: ${item.topic || "Not specified"}`].join("\\n")}}>Review with Dr. Subject <ArrowRight size={16}/></Link>
       </article>)}</div>}
