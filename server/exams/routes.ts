@@ -405,7 +405,11 @@ router.post("/:examId/:attemptId/grade", async (req, res) => {
     if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
 
     const rows = (await db.orm.public.Answer.where({ attemptId: attempt.id }).all()) as any[];
-    const written = rows.filter((row) => typeof row.textAnswer === "string" && row.textAnswer.trim() && row.gradingState !== "GRADED");
+    // A re-mark names the questions to mark again; those are marked even if they
+    // already carry a mark, so a student can ask for a second look.
+    const only = Array.isArray(req.body?.only) ? req.body.only.map(String) : null;
+    const written = rows.filter((row) => typeof row.textAnswer === "string" && row.textAnswer.trim()
+      && (only ? only.includes(row.questionId) : row.gradingState !== "GRADED"));
     if (!written.length) return res.json({ graded: [] });
 
     const questions: any[] = [];
