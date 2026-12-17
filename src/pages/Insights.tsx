@@ -685,6 +685,13 @@ export function ExamsPage() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [result, setResult] = useState<Result | null>(null);
+  // A written answer is marked separately from the choice questions, so the
+  // percentage alone would read as a zero on an exam made only of written answers.
+  const writtenCount = questions.filter((question) => question.type === "SHORT_ANSWER").length;
+  const choiceCount = questions.length - writtenCount;
+  const markedWritten = Object.values(writtenMarks);
+  const writtenAwarded = markedWritten.reduce((sum, mark) => sum + (mark.awarded ?? 0), 0);
+  const writtenMax = markedWritten.reduce((sum, mark) => sum + (mark.maxScore ?? 0), 0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -862,7 +869,7 @@ export function ExamsPage() {
     <PageShell eyebrow="EXAM SIMULATOR" title={result ? "Your exam result." : exam ? exam.title : "Practice under exam conditions."} description={exam ? "Answers are saved to your account as you select them. Submit when you are ready." : "Timed exams use published exam records and active questions in the database. No demo scores are shown."}>
       {error && <p className="insight-error" role="alert">{error}</p>}
       {success && <p className="insight-success" role="status">{success}</p>}
-      {result ? <section className="insight-panel"><div className="insight-stat-grid"><article className="insight-stat"><span>Score</span><strong>{result.score}%</strong></article><article className="insight-stat"><span>Correct</span><strong>{result.correctAnswers}</strong></article><article className="insight-stat"><span>Incorrect</span><strong>{result.wrongAnswers}</strong></article><article className="insight-stat"><span>Skipped</span><strong>{result.skippedAnswers}</strong></article></div><p>Review every answer below. Incorrect and skipped questions are also added to your Smart Mistake Bank.</p>
+      {result ? <section className="insight-panel"><div className="insight-stat-grid">{choiceCount > 0 && <article className="insight-stat"><span>{writtenCount > 0 ? "Choice score" : "Score"}</span><strong>{result.score}%</strong></article>}{writtenCount > 0 && <article className="insight-stat"><span>Written</span><strong>{markedWritten.length ? `${writtenAwarded} / ${writtenMax} points` : "Marking…"}</strong></article>}<article className="insight-stat"><span>Correct</span><strong>{result.correctAnswers}</strong></article><article className="insight-stat"><span>Incorrect</span><strong>{result.wrongAnswers}</strong></article><article className="insight-stat"><span>Skipped</span><strong>{result.skippedAnswers}</strong></article></div><p>{writtenCount > 0 ? "The percentage covers the choice questions only; your written answers are marked on their points below. " : ""}Review every answer below. Incorrect and skipped questions are also added to your Smart Mistake Bank.</p>
       {result.review && <div className="insight-review-list">{result.review.map((item,index)=><article className="insight-panel" key={item.questionId}>
         <div className="insight-panel-title"><span>{index+1}. {item.topic || item.subject || "Question"}</span><small>{item.reviewed ? "Reviewed source" : "Source review not recorded"}</small></div>
         <h3>{item.text}</h3>
