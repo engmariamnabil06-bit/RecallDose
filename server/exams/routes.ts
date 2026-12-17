@@ -34,8 +34,14 @@ async function activeApprovedQuestionPool() {
   }
   return (questions as any[]).flatMap((question) => {
     const questionOptions = optionsByQuestion.get(question.id) || [];
-    return questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true)
-      ? [{ question, options: questionOptions }]
+    if (questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true)) {
+      return [{ question, options: questionOptions }];
+    }
+    // A written question has no options: it earns its place by having a model
+    // answer and the points a marker looks for.
+    const points = Array.isArray(question.markingPoints) ? question.markingPoints.filter((point: unknown) => typeof point === "string" && point.trim()) : [];
+    return question.type === "SHORT_ANSWER" && question.modelAnswer && points.length >= 2
+      ? [{ question, options: [] }]
       : [];
   });
 }
@@ -192,7 +198,8 @@ router.get("/:examId/:attemptId", async (req, res) => {
       const question = await db.orm.public.Question.where({ id: row.questionId }).first();
       if (!question) return null;
       const options = await db.orm.public.QuestionOption.where({ questionId: question.id }).all();
-      return { ...safeQuestion(question, options), selectedOptionId: row.selectedOptionId || null };
+      // The student's own typed answer comes back so a refresh does not look like a blank page.
+      return { ...safeQuestion(question, options), selectedOptionId: row.selectedOptionId || null, textAnswer: row.textAnswer || null };
     }));
 
     return res.json({
@@ -271,7 +278,8 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
     const now = Temporal.Now.instant();
 
     if (attempt.status !== "COMPLETED") {
-      for (const row of allRows.filter((item: any) => !item.selectedOptionId)) {
+      // A written answer is not a skipped question: it has no option to select.
+      for (const row of allRows.filter((item: any) => !item.selectedOptionId && !(item.textAnswer && String(item.textAnswer).trim()))) {
         const existing = await db.orm.public.Mistake.where({
           userId: user.id, questionId: row.questionId, attemptId: attempt.id,
         }).first();
@@ -301,9 +309,13 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
       const correctOption = options.find((option: any) => option.isCorrect === true);
       return {
         questionId: question.id, text: question.text, subject: question.subject,
-        topic: question.topic, explanation: question.explanation,
+        topic: question.topic,
+        // A written question's explanation is its model answer: it stays behind the
+        // marking, which returns the points earned and the points missed instead.
+        explanation: question.type === "SHORT_ANSWER" ? null : question.explanation,
         selectedAnswer: selectedOption?.text ?? null, correctAnswer: correctOption?.text ?? null,
-        isCorrect: row.isCorrect === true, skipped: !row.selectedOptionId,
+        isCorrect: row.isCorrect === true,
+        skipped: !row.selectedOptionId && !(row.textAnswer && String(row.textAnswer).trim()),
         sourceTitle: question.sourceTitle, sourceReference: question.sourceReference,
         reviewed: Boolean(question.reviewedAt || question.reviewedByUserId),
       };
