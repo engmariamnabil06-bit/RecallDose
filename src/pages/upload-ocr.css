@@ -3,3 +3,66 @@
 .uo-open{margin-left:auto;border:1px solid #8d76ef55;background:#8b5cf615;color:#c5b6ff;padding:8px 11px;border-radius:9px;cursor:pointer}
 
 .uo-language{display:flex;align-items:center;gap:12px;margin:12px 0;color:var(--uo-ink,#25314d);font-size:13px;font-weight:650}.uo-language select{border:1px solid #dbe2ef;border-radius:10px;padding:9px 12px;background:#fff;color:inherit;font:inherit}.uo-language select:focus{outline:2px solid #9ca9dd;outline-offset:2px}
+
+/* Practice questions built from one uploaded file: private to the student. */
+.uo-count {
+  align-self: center;
+  font-size: 12px;
+  color: #c0c9ee;
+  border: 1px solid rgba(192, 201, 238, 0.28);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.uo-questions {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.uo-question {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: rgba(20, 22, 29, 0.6);
+}
+
+.uo-question strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.55;
+  margin-bottom: 8px;
+}
+
+.uo-answer {
+  font-size: 13px;
+  color: #e5e5ec;
+  line-height: 1.6;
+  margin: 0 0 6px;
+}
+
+.uo-answer span {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a2aadb;
+  margin-right: 8px;
+}
+
+.uo-why {
+  font-size: 13px;
+  color: #a5a8b6;
+  line-height: 1.6;
+  margin: 0 0 6px;
+}
+
+.uo-quote {
+  font-size: 12px;
+  color: #8f93a6;
+  font-style: italic;
+  line-height: 1.55;
+  margin: 0;
+  border-left: 2px solid rgba(137, 138, 196, 0.5);
+  padding-left: 10px;
+}
