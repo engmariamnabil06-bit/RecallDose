@@ -19,7 +19,7 @@ function normalizeMarkdown(value: string): string {
 }
 
 function inlineParts(value: string): InlinePart[] {
-  const token = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|`[^`]+`|\$[^$\n]+\$|https?:\/\/[^\s<]+)/g;
+  const token = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|`[^`]+`|\$\$[^$\n]+\$\$|\$[^$\n]+\$|https?:\/\/[^\s<]+)/g;
   const parts: InlinePart[] = [];
   let start = 0;
   let match: RegExpExecArray | null;
@@ -29,7 +29,14 @@ function inlineParts(value: string): InlinePart[] {
     if (raw.startsWith("**") || raw.startsWith("__")) parts.push({ key: `b-${match.index}`, content: raw.slice(2, -2), kind: "strong" });
     else if (raw.startsWith("*") || raw.startsWith("_")) parts.push({ key: `e-${match.index}`, content: raw.slice(1, -1), kind: "em" });
     else if (raw.startsWith("`")) parts.push({ key: `c-${match.index}`, content: raw.slice(1, -1), kind: "code" });
-    else if (raw.startsWith("$") ) parts.push({ key: `m-${match.index}`, content: raw.slice(1, -1), kind: "math" });
+    else if (raw.startsWith("$$")) parts.push({ key: `m-${match.index}`, content: raw.slice(2, -2), kind: "math" });
+    else if (raw.startsWith("$")) {
+      // A price is not a formula: only treat it as math when it contains LaTeX or a script.
+      const body = raw.slice(1, -1);
+      parts.push(/[\\^_]/.test(body)
+        ? { key: `m-${match.index}`, content: body, kind: "math" }
+        : { key: `p-${match.index}`, content: body, kind: "plain" });
+    }
     else parts.push({ key: `l-${match.index}`, content: raw, kind: "link" });
     start = token.lastIndex;
   }
@@ -37,32 +44,126 @@ function inlineParts(value: string): InlinePart[] {
   return parts;
 }
 
+const MATH_SYMBOLS: Record<string, string> = {
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", Delta: "Δ", epsilon: "ε", varepsilon: "ε", zeta: "ζ",
+  eta: "η", theta: "θ", Theta: "Θ", kappa: "κ", lambda: "λ", Lambda: "Λ", mu: "μ", nu: "ν", xi: "ξ",
+  pi: "π", Pi: "Π", rho: "ρ", sigma: "σ", Sigma: "Σ", tau: "τ", upsilon: "υ", phi: "φ", varphi: "φ",
+  Phi: "Φ", chi: "χ", psi: "ψ", Psi: "Ψ", omega: "ω", Omega: "Ω",
+  times: "×", div: "÷", cdot: "·", pm: "±", mp: "∓", ast: "∗", star: "⋆", circ: "°", degree: "°",
+  approx: "≈", sim: "~", simeq: "≃", cong: "≅", equiv: "≡", neq: "≠", ne: "≠", leq: "≤", le: "≤",
+  geq: "≥", ge: "≥", ll: "≪", gg: "≫", propto: "∝", infty: "∞", partial: "∂", nabla: "∇",
+  sum: "Σ", prod: "∏", int: "∫", oint: "∮", sqrt: "√",
+  rightarrow: "→", to: "→", leftarrow: "←", gets: "←", leftrightarrow: "↔", Rightarrow: "⇒",
+  Leftarrow: "⇐", Leftrightarrow: "⇔", uparrow: "↑", downarrow: "↓", mapsto: "↦",
+  in: "∈", notin: "∉", subset: "⊂", subseteq: "⊆", supset: "⊃", supseteq: "⊇", cup: "∪", cap: "∩",
+  emptyset: "∅", varnothing: "∅", forall: "∀", exists: "∃", neg: "¬", land: "∧", lor: "∨",
+  perp: "⊥", angle: "∠", triangle: "△", bullet: "•", prime: "′", ldots: "…", dots: "…", cdots: "⋯",
+  quad: " ", qquad: "  ", colon: ":", vert: "|", Vert: "‖", lvert: "|", rvert: "|", langle: "⟨", rangle: "⟩",
+  percent: "%", degree_sign: "°",
+};
+
+const SPACING_COMMANDS = new Set([",", ";", ":", "!", " ", "\\"]);
+const ESCAPED_CHARACTERS = new Set(["%", "$", "&", "#", "_", "{", "}", "^", "~"]);
+const PASSTHROUGH_WRAPPERS = new Set(["text", "textrm", "textbf", "textit", "mathrm", "mathbf", "mathit", "mathsf", "mathtt", "operatorname", "boxed", "overline", "underline", "hat", "bar", "vec", "widehat", "widetilde", "ce", "unit"]);
+const FRACTION_COMMANDS = new Set(["frac", "dfrac", "tfrac", "cfrac"]);
+
+/** Reads a balanced {group} starting at or after index, and returns its inside plus the next index. */
+function readGroup(value: string, from: number): { content: string; next: number } {
+  let index = from;
+  while (index < value.length && /\s/.test(value[index])) index += 1;
+  if (value[index] !== "{") {
+    // A command used without braces, like \frac12: take one character.
+    if (index < value.length) return { content: value[index], next: index + 1 };
+    return { content: "", next: index };
+  }
+  let depth = 0;
+  let start = index + 1;
+  for (let cursor = index; cursor < value.length; cursor += 1) {
+    if (value[cursor] === "{") depth += 1;
+    else if (value[cursor] === "}") {
+      depth -= 1;
+      if (depth === 0) return { content: value.slice(start, cursor), next: cursor + 1 };
+    }
+  }
+  return { content: value.slice(start), next: value.length };
+}
+
+/**
+ * Turns a LaTeX expression into readable text. Nothing LaTeX-shaped is allowed
+ * to reach the screen: unknown commands lose their backslash, grouping braces are
+ * dropped, and the pieces that mean something in medicine become real symbols.
+ */
+function latexToText(value: string): string {
+  let out = "";
+  let index = 0;
+  while (index < value.length) {
+    const character = value[index];
+    if (character === "\\") {
+      const letters = /^[A-Za-z]+/.exec(value.slice(index + 1));
+      if (letters) {
+        const command = letters[0];
+        index += 1 + command.length;
+        if (FRACTION_COMMANDS.has(command)) {
+          const numerator = readGroup(value, index);
+          const denominator = readGroup(value, numerator.next);
+          index = denominator.next;
+          const top = latexToText(numerator.content);
+          const bottom = latexToText(denominator.content);
+          out += bottom.length > 1 ? `(${top})/(${bottom})` : `${top}/${bottom}`;
+          continue;
+        }
+        if (command === "sqrt") {
+          let degree = "";
+          let cursor = index;
+          while (cursor < value.length && /\s/.test(value[cursor])) cursor += 1;
+          if (value[cursor] === "[") {
+            const close = value.indexOf("]", cursor);
+            if (close !== -1) { degree = value.slice(cursor + 1, close); cursor = close + 1; }
+          }
+          const group = readGroup(value, cursor);
+          index = group.next;
+          const inside = latexToText(group.content);
+          out += (degree ? `${latexToText(degree)}√` : "√") + (inside.length > 1 ? `(${inside})` : inside);
+          continue;
+        }
+        if (command === "begin" || command === "end") {
+          const group = readGroup(value, index);
+          index = group.next;
+          out += command === "begin" ? "\n" : "\n";
+          continue;
+        }
+        if (PASSTHROUGH_WRAPPERS.has(command)) {
+          const group = readGroup(value, index);
+          index = group.next;
+          out += latexToText(group.content);
+          continue;
+        }
+        if (MATH_SYMBOLS[command]) { out += MATH_SYMBOLS[command]; continue; }
+        if (SPACING_COMMANDS.has(command)) { out += " "; continue; }
+        // Unknown command: keep the word, never the backslash.
+        out += command;
+        continue;
+      }
+      const escaped = value[index + 1] ?? "";
+      if (ESCAPED_CHARACTERS.has(escaped)) { out += escaped; index += 2; continue; }
+      if (escaped === "\\") { out += "\n"; index += 2; continue; }
+      if (SPACING_COMMANDS.has(escaped)) { out += " "; index += 2; continue; }
+      if (escaped === "(" || escaped === ")" || escaped === "[" || escaped === "]") { index += 2; continue; }
+      index += 1;
+      continue;
+    }
+    if (character === "{" || character === "}") { index += 1; continue; }
+    if (character === "&") { out += " "; index += 1; continue; }
+    if (character === "~") { out += " "; index += 1; continue; }
+    out += character;
+    index += 1;
+  }
+  return out;
+}
+
 function mathText(expression: string): ReactNode[] {
-  const cleaned = expression
-    .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, "$1")
-    .replace(/\\(?:left|right)/g, "")
-    .replace(/\\cdot/g, "·")
-    .replace(/\\times/g, "×")
-    .replace(/\\rightarrow|\\to/g, "→")
-    .replace(/\\Rightarrow/g, "⇒")
-    .replace(/\\leftrightarrow/g, "↔")
-    .replace(/\\uparrow/g, "↑")
-    .replace(/\\downarrow/g, "↓")
-    .replace(/\\Delta/g, "Δ")
-    .replace(/\\alpha/g, "α")
-    .replace(/\\beta/g, "β")
-    .replace(/\\gamma/g, "γ")
-    .replace(/\\mu/g, "μ")
-    .replace(/\\pi/g, "π")
-    .replace(/\\pm/g, "±")
-    .replace(/\\approx/g, "≈")
-    .replace(/\\neq/g, "≠")
-    .replace(/\\leq/g, "≤")
-    .replace(/\\geq/g, "≥")
-    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)")
-    .replace(/\\%/g, "%")
-    .trim();
-  const scriptToken = /(\^\{[^{}]+\}|\^[^\s_^]+|_\{[^{}]+\}|_[^\s^_]+)/g;
+  const cleaned = latexToText(expression).replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+  const scriptToken = /(\^\{[^{}]*\}|\^[\p{L}\p{N}.+-]+|_\{[^{}]*\}|_[\p{L}\p{N}.+-]+)/gu;
   const nodes: ReactNode[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
@@ -77,6 +178,17 @@ function mathText(expression: string): ReactNode[] {
   return nodes.length ? nodes : [cleaned];
 }
 
+/** Last line of defence for plain text: no leftover LaTeX, no stray markdown marks. */
+function stripResidue(value: string): string {
+  const decoded = /\\[A-Za-z]/.test(value) ? latexToText(value) : value;
+  return decoded
+    .replace(/\\([A-Za-z]+)/g, "$1")
+    .replace(/\\(.)/g, "$1")
+    .replace(/\*\*|__|~~/g, "")
+    .replace(/\$(?=\s|$)/g, "")
+    .replace(/[{}]/g, "");
+}
+
 function renderInline(value: string): ReactNode[] {
   return inlineParts(value).map((part) => {
     switch (part.kind) {
@@ -85,7 +197,9 @@ function renderInline(value: string): ReactNode[] {
       case "code": return <code key={part.key}>{part.content}</code>;
       case "math": return <span className="fm-math" key={part.key}>{mathText(part.content)}</span>;
       case "link": return <a key={part.key} href={part.content} target="_blank" rel="noreferrer noopener">{part.content}</a>;
-      default: return <Fragment key={part.key}>{part.content}</Fragment>;
+      default: return /\\[A-Za-z]|\^|_\{/.test(part.content)
+        ? <Fragment key={part.key}>{mathText(part.content)}</Fragment>
+        : <Fragment key={part.key}>{stripResidue(part.content)}</Fragment>;
     }
   });
 }
@@ -98,10 +212,13 @@ export default function FormattedMessage({ content }: { content: string }) {
   const lines = normalizeMarkdown(content).split("\n");
   const blocks: ReactNode[] = [];
   let index = 0;
+  // Keys come from their own counter. Using the loop index here advanced it as a
+  // side effect, which silently swallowed the line after every paragraph.
+  let blockKey = 0;
   let paragraph: string[] = [];
   const flushParagraph = () => {
     if (!paragraph.length) return;
-    blocks.push(<p key={`p-${index++}`}>{renderInline(paragraph.join(" "))}</p>);
+    blocks.push(<p key={`p-${blockKey++}`}>{renderInline(paragraph.join(" "))}</p>);
     paragraph = [];
   };
 
@@ -129,7 +246,8 @@ export default function FormattedMessage({ content }: { content: string }) {
         while (index < lines.length && !lines[index].includes("$$")) expression.push(lines[index++]);
         if (index < lines.length) { expression.push(lines[index].split("$$")[0]); index += 1; }
       }
-      blocks.push(<div className="fm-math-block" key={`math-${index}`}>{mathText(expression.join(" "))}</div>);
+      blocks.push(<div className="fm-math-block" key={`math-${blockKey++}`}>{mathText(expression.join(" "))}</div>);
+      index += 1;
       continue;
     }
 
@@ -146,7 +264,7 @@ export default function FormattedMessage({ content }: { content: string }) {
     }
 
     if (/^([-*_])\1{2,}$/.test(trimmed)) {
-      flushParagraph(); blocks.push(<hr key={`hr-${index++}`} />); continue;
+      flushParagraph(); blocks.push(<hr key={`hr-${blockKey++}`} />); index += 1; continue;
     }
 
     if (/^>\s?/.test(trimmed)) {

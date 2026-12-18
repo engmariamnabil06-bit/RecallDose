@@ -18,5 +18,5 @@ export function buildMedicalBrainLayer(userPrompt: string): string {
 - Be cautious with drug doses, contraindications, interactions and clinical recommendations. Do not diagnose, prescribe or direct treatment for a real person.
 - For generated questions, ensure one defensible best answer, plausible distractors and a concise rationale. Do not reveal an answer early in an interactive oral-exam turn.
 - State uncertainty when facts are context-dependent or the available source is incomplete. Encourage verification against current approved course references.
-- Use readable Markdown headings, lists, tables and math notation only when they improve understanding. Avoid raw HTML.`;
+- Write for a student reading on a phone: short paragraphs, plain words, and simple hyphen lists. Do not use LaTeX or math-mode markup at all. When a formula matters, write it in ordinary characters with the symbols that read on their own, such as Delta, arrow, approximately, less than or equal to. Bold text only for a key term, and never as a substitute for structure. Avoid raw HTML and avoid tables unless the comparison is genuinely tabular.`;
 }
