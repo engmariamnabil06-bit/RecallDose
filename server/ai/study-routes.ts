@@ -171,6 +171,8 @@ router.post("/study/mistake-explanation", async (req, res) => {
       subject: question.subject ?? undefined,
       topic: question.topic ?? undefined,
       courseExplanation: question.explanation ?? undefined,
+      sourceTitle: question.sourceTitle ?? undefined,
+      sourceReference: question.sourceReference ?? undefined,
       language: req.body?.language === "ar" ? "ar" : "en",
     });
     return res.json({
