@@ -599,6 +599,10 @@ export function ProfilePage() {
   const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
+  const [closingAccount, setClosingAccount] = useState(false);
+  const [closePassword, setClosePassword] = useState("");
+  const [closeConfirm, setCloseConfirm] = useState("");
+  const [closeError, setCloseError] = useState("");
 
   useEffect(() => {
     if (!data) return;
@@ -627,6 +631,26 @@ export function ProfilePage() {
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : "Could not save your profile.");
     } finally { setSaving(false); }
+  }
+
+  async function closeAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (closingAccount) return;
+    setCloseError("");
+    setClosingAccount(true);
+    try {
+      const response = await fetch(apiUrl("/api/auth/account"), {
+        method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: closePassword, confirm: closeConfirm }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "Could not close the account.");
+      navigate("/", { replace: true });
+    } catch (cause) {
+      setCloseError(cause instanceof Error ? cause.message : "Could not close the account.");
+    } finally {
+      setClosingAccount(false);
+    }
   }
 
   async function signOut() {
@@ -662,6 +686,23 @@ export function ProfilePage() {
           <div className="insight-profile-actions"><button type="submit" className="feature-primary-button" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button><button type="button" className="feature-secondary-button" onClick={() => void signOut()} disabled={signingOut}><LogOut size={16}/>{signingOut ? "Signing out…" : "Sign out"}</button></div>
         </form>
         <p className="insight-note">Your login email is read-only here. Email verification and changing the account email need a separate verified-email workflow.</p>
+        <form className="insight-panel insight-danger" onSubmit={(event) => void closeAccount(event)}>
+          <h2>Close your account</h2>
+          {data.user.role === "ADMIN" && <p className="insight-note">An admin account cannot be closed from here. Add a second admin first, then close this one from that account.</p>}
+          {data.user.role !== "ADMIN" && <p className="insight-note">This removes your account and everything inside it: your notes, flashcards, uploaded material, exam attempts, mistakes, review schedule and progress. It cannot be undone, and the same email can be used to start again from nothing.</p>}
+          {data.user.role !== "ADMIN" && <>
+            <div className="insight-profile-form">
+              <label>Your password<input type="password" autoComplete="current-password" required value={closePassword} onChange={(event) => setClosePassword(event.target.value)}/></label>
+              <label>Type DELETE to confirm<input required value={closeConfirm} onChange={(event) => setCloseConfirm(event.target.value)} placeholder="DELETE"/></label>
+            </div>
+            {closeError && <p className="insight-error" role="alert">{closeError}</p>}
+            <div className="insight-profile-actions">
+              <button type="submit" className="feature-secondary-button insight-danger-button" disabled={closingAccount || closeConfirm.trim() !== "DELETE" || !closePassword}>
+                {closingAccount ? "Closing your account…" : "Close my account permanently"}
+              </button>
+            </div>
+          </>}
+        </form>
       </>}
     </PageShell>
   );

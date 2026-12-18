@@ -591,3 +591,35 @@
 .exam-mark-points{margin-top:8px}
 .exam-mark-points ul{margin:6px 0 0;padding-left:20px;line-height:1.6}
 .exam-mark .exam-option{width:auto;margin-top:12px;padding:9px 14px;font-size:13px}
+
+/* Closing an account is the one action here that cannot be undone, so it is set
+   apart from the profile form instead of sitting beside the Save button. */
+.insight-danger {
+  margin-top: 22px;
+  border-color: rgba(255, 120, 130, 0.32);
+  background: rgba(255, 96, 110, 0.05);
+}
+
+.insight-danger h2 {
+  color: #ffb3ba;
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+
+.insight-danger .insight-note {
+  max-width: 62ch;
+}
+
+.insight-danger-button {
+  border-color: rgba(255, 120, 130, 0.45) !important;
+  color: #ffb3ba !important;
+}
+
+.insight-danger-button:hover:not(:disabled) {
+  background: rgba(255, 96, 110, 0.14) !important;
+}
+
+.insight-danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
