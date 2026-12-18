@@ -283,7 +283,7 @@ async function callProvider(provider: MedicalAIProvider, mode: AIMode, prompt: s
  * Gemini's free tier allows twenty.
  */
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+const GROQ_MODEL = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
 
 async function callGroq(input: { instruction: string; material: string; maxOutputTokens: number }): Promise<{ text: string; model: string }> {
   const key = process.env.GROQ_API_KEY?.trim();
