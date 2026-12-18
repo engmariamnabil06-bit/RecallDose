@@ -555,7 +555,9 @@ router.post("/upload", async (req, res) => {
       const busy = error instanceof Error && error.message === "photo-reading-busy";
       return res.status(422).json({
         message: busy
-          ? "Photo reading is busy right now. Try again in a minute, or upload the PDF."
+          ? ext === ".pdf"
+            ? "Reading this scanned PDF with the model has used up today's free allowance, so it is unavailable until tomorrow. A PDF with selectable text still reads normally."
+            : "Photo reading has used up today's free allowance, so it is unavailable until tomorrow. A PDF or a text file still reads normally; try one of those instead."
           : error instanceof Error && error.message === "photo-reading-failed"
           ? "This photo could not be read. Check that the page is sharp and the whole page is in the frame, then try again, or upload the PDF."
           : error instanceof Error && error.message === "photo-reading-not-configured"

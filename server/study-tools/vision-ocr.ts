@@ -15,8 +15,19 @@ function visionModel(): string {
     || "gemini-3.1-flash-lite";
 }
 
+/**
+ * Groq's free tier has a multimodal model, so a photo can still be read when
+ * Gemini's twenty-a-day quota is gone. Text-only models are not usable here.
+ */
+export const GROQ_VISION_MODEL = process.env.GROQ_VISION_MODEL?.trim() || "qwen/qwen3.8-27b";
+const GROQ_VISION_URL = process.env.GROQ_API_BASE?.trim() || "https://api.groq.com/openai/v1/chat/completions";
+
+export function groqVisionAvailable(): boolean {
+  return Boolean(process.env.GROQ_API_KEY?.trim());
+}
+
 export function visionOcrAvailable(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return Boolean(process.env.GEMINI_API_KEY?.trim() || groqVisionAvailable());
 }
 
 export type VisionResult = { text: string; model: string };
@@ -74,13 +85,64 @@ export async function readPdfWithModel(pdf: Buffer, language: "eng" | "ara" | "e
   return { text: text.slice(0, 200_000), model };
 }
 
+/**
+ * Read one photographed page on Groq, used when Gemini is out of quota.
+ *
+ * Same transcription rules as the Gemini call: exact text, no summarising, and
+ * NO TEXT when the page holds nothing readable.
+ */
+async function readPhotoWithGroq(image: Buffer, mimeType: string, languageLine: string): Promise<VisionResult> {
+  const key = process.env.GROQ_API_KEY?.trim();
+  if (!key) throw new Error("photo-reading-not-configured");
+  const response = await fetch(GROQ_VISION_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: GROQ_VISION_MODEL,
+      temperature: 0,
+      max_tokens: 4000,
+      messages: [{
+        role: "user",
+        content: [
+          {
+            type: "text",
+            text: [
+              "Transcribe this photographed page exactly as it is written, for a medical student's own study notes.",
+              languageLine,
+              "Keep the reading order, keep headings and lists on their own lines, and keep drug names, doses, numbers and units exactly as printed.",
+              "Do not summarise, explain, translate, correct or add anything. If a word is unreadable, write [unreadable] instead of guessing.",
+              "If the image holds no readable text at all, reply with exactly: NO TEXT",
+            ].join("\n"),
+          },
+          { type: "image_url", image_url: { url: `data:${mimeType};base64,${image.toString("base64")}` } },
+        ],
+      }],
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    console.error("groq vision ocr failed", response.status, detail.slice(0, 200));
+    throw new Error(response.status === 429 ? "photo-reading-busy" : "photo-reading-failed");
+  }
+  const payload = await response.json().catch(() => ({})) as any;
+  const text = typeof payload?.choices?.[0]?.message?.content === "string"
+    ? payload.choices[0].message.content.trim()
+    : "";
+  if (!text || /^NO TEXT$/i.test(text)) return { text: "", model: GROQ_VISION_MODEL };
+  return { text: text.slice(0, 100_000), model: GROQ_VISION_MODEL };
+}
+
 export async function readPhotoWithModel(image: Buffer, mimeType: string, language: "eng" | "ara" | "eng+ara"): Promise<VisionResult> {
   const key = process.env.GEMINI_API_KEY?.trim();
-  if (!key) throw new Error("photo-reading-not-configured");
-  const model = visionModel();
   const languageLine = language === "ara"
     ? "The page may be in Arabic, English or both. Transcribe each word in the language it is written in."
     : "The page may be in English or Arabic. Transcribe each word in the language it is written in.";
+  if (!key) {
+    if (groqVisionAvailable()) return readPhotoWithGroq(image, mimeType, languageLine);
+    throw new Error("photo-reading-not-configured");
+  }
+  const model = visionModel();
   const response = await fetch(`${API_BASE}/${model}:generateContent?key=${encodeURIComponent(key)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -108,6 +170,11 @@ export async function readPhotoWithModel(image: Buffer, mimeType: string, langua
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
     console.error("vision ocr failed", response.status, detail.slice(0, 200));
+    // Gemini is out of quota or refusing: the free second engine reads the page.
+    if (groqVisionAvailable()) {
+      console.warn("Gemini could not read the photo; trying Groq vision.", response.status);
+      return readPhotoWithGroq(image, mimeType, languageLine);
+    }
     throw new Error(response.status === 429 ? "photo-reading-busy" : "photo-reading-failed");
   }
   const payload = await response.json().catch(() => ({})) as any;
