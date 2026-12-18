@@ -595,7 +595,7 @@ model File {
   mimeType        String
   extension       String?
   sizeBytes       BigInt
-  sha256          String               @unique
+  sha256          String
   type            FileType
   status          FileStatus           @default(UPLOADING)
   processingError String?
