@@ -193,6 +193,54 @@ Rules: every question needs "quote": the exact phrase from the material it comes
   return { questions: kept.slice(0, count), practiceNotPrediction: true, droppedQuestions: dropped, model: result.model };
 }
 
+export type ChoiceQuestion = { stem: string; options: string[]; correctIndex: number; why: string; quote: string };
+
+export type LectureChoiceQuestions = {
+  questions: ChoiceQuestion[];
+  practiceNotPrediction: true;
+  droppedQuestions: number;
+  model: string;
+};
+
+/**
+ * Multiple-choice questions from one lecture, for a private exam. Same grounding
+ * rule as the practice questions: a question survives only when its quote is
+ * really in the material, and the stored quote is the verified span.
+ */
+export async function expectedChoiceQuestions(material: string, count = 8): Promise<LectureChoiceQuestions> {
+  const result = await callGemini({
+    surface: "question-generation",
+    json: true,
+    maxOutputTokens: 5000,
+    instruction: `Write ${count} multiple-choice questions a professor would plausibly ask on this material.
+Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"why":"","quote":""}]}
+Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam.`,
+    material,
+  });
+
+  const parsed = parseJson(result.text) ?? {};
+  const rows = Array.isArray(parsed.questions) ? parsed.questions : salvageQuestions(result.text);
+  const kept: ChoiceQuestion[] = [];
+  let dropped = 0;
+  for (const row of rows) {
+    if (!row || typeof row !== "object") { dropped += 1; continue; }
+    const record = row as Record<string, unknown>;
+    const stem = asString(record.stem);
+    const why = asString(record.why);
+    const quote = asString(record.quote);
+    const rawOptions = Array.isArray(record.options) ? record.options.map((option) => asString(option)).filter(Boolean) : [];
+    const correctIndex = Number(record.correctIndex);
+    if (!stem || rawOptions.length !== 4) { dropped += 1; continue; }
+    if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) { dropped += 1; continue; }
+    const uniqueOptions = new Set(rawOptions.map((option) => option.trim().toLowerCase()));
+    if (uniqueOptions.size !== 4) { dropped += 1; continue; }
+    const span = groundedSpan(quote, material);
+    if (!span) { dropped += 1; continue; }
+    kept.push({ stem, options: rawOptions.map((option) => option.trim()), correctIndex, why, quote: span });
+  }
+  return { questions: kept.slice(0, count), practiceNotPrediction: true, droppedQuestions: dropped, model: result.model };
+}
+
 /**
  * The lecture as plain text for the device to read aloud. No model call, no
  * cost: the student's own words, cleaned up so the voice does not read page

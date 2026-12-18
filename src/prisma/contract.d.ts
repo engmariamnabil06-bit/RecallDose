@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'36508d5943a48cfbc250709397885b820585fa409779c687b8091177eba85df8'>;
+  StorageHashBase<'0889054c2bf2319865c26a4111d86fd5a9f1dda5c4a90cdee5a851e6cac739d2'>;
 export type ExecutionHash =
-  ExecutionHashBase<'f53ecb6f6d8e2c61145b28a17670f2431538455194b7e3ec69943861d90997d8'>;
+  ExecutionHashBase<'30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -390,6 +390,42 @@ export type FieldOutputTypes = {
       readonly fileId: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly lastAccessedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly LectureExamAnswer: {
+      readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly attemptId: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['output'] | null;
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly selectedIndex: CodecTypes['pg/int4@1']['output'] | null;
+    };
+    readonly LectureExamAttempt: {
+      readonly correct: CodecTypes['pg/int4@1']['output'];
+      readonly finishedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly setId: CodecTypes['pg/text@1']['output'];
+      readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly status: CodecTypes['pg/text@1']['output'];
+      readonly total: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly LectureExamQuestion: {
+      readonly correctIndex: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly options: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly position: CodecTypes['pg/int4@1']['output'];
+      readonly quote: CodecTypes['pg/text@1']['output'] | null;
+      readonly setId: CodecTypes['pg/text@1']['output'];
+      readonly stem: CodecTypes['pg/text@1']['output'];
+      readonly why: CodecTypes['pg/text@1']['output'] | null;
+    };
+    readonly LectureExamSet: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly fileId: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly lectureName: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
     readonly Mistake: {
@@ -760,6 +796,42 @@ export type FieldInputTypes = {
       readonly lastAccessedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
+    readonly LectureExamAnswer: {
+      readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly attemptId: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['input'] | null;
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly selectedIndex: CodecTypes['pg/int4@1']['input'] | null;
+    };
+    readonly LectureExamAttempt: {
+      readonly correct: CodecTypes['pg/int4@1']['input'];
+      readonly finishedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly setId: CodecTypes['pg/text@1']['input'];
+      readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly status: CodecTypes['pg/text@1']['input'];
+      readonly total: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly LectureExamQuestion: {
+      readonly correctIndex: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly options: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly position: CodecTypes['pg/int4@1']['input'];
+      readonly quote: CodecTypes['pg/text@1']['input'] | null;
+      readonly setId: CodecTypes['pg/text@1']['input'];
+      readonly stem: CodecTypes['pg/text@1']['input'];
+      readonly why: CodecTypes['pg/text@1']['input'] | null;
+    };
+    readonly LectureExamSet: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly fileId: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly lectureName: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
     readonly Mistake: {
       readonly attemptId: CodecTypes['pg/text@1']['input'] | null;
       readonly correctAnswer: CodecTypes['pg/text@1']['input'] | null;
@@ -1128,6 +1200,42 @@ export type StorageColumnTypes = {
       readonly lastAccessedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
+    readonly LectureExamAnswer: {
+      readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly attemptId: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['output'] | null;
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly selectedIndex: CodecTypes['pg/int4@1']['output'] | null;
+    };
+    readonly LectureExamAttempt: {
+      readonly correct: CodecTypes['pg/int4@1']['output'];
+      readonly finishedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly setId: CodecTypes['pg/text@1']['output'];
+      readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly status: CodecTypes['pg/text@1']['output'];
+      readonly total: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly LectureExamQuestion: {
+      readonly correctIndex: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly options: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly position: CodecTypes['pg/int4@1']['output'];
+      readonly quote: CodecTypes['pg/text@1']['output'] | null;
+      readonly setId: CodecTypes['pg/text@1']['output'];
+      readonly stem: CodecTypes['pg/text@1']['output'];
+      readonly why: CodecTypes['pg/text@1']['output'] | null;
+    };
+    readonly LectureExamSet: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly fileId: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly lectureName: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
     readonly Mistake: {
       readonly attemptId: CodecTypes['pg/text@1']['output'] | null;
       readonly correctAnswer: CodecTypes['pg/text@1']['output'] | null;
@@ -1494,6 +1602,42 @@ export type StorageColumnInputTypes = {
       readonly fileId: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly lastAccessedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly LectureExamAnswer: {
+      readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly attemptId: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly isCorrect: CodecTypes['pg/bool@1']['input'] | null;
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly selectedIndex: CodecTypes['pg/int4@1']['input'] | null;
+    };
+    readonly LectureExamAttempt: {
+      readonly correct: CodecTypes['pg/int4@1']['input'];
+      readonly finishedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly setId: CodecTypes['pg/text@1']['input'];
+      readonly startedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly status: CodecTypes['pg/text@1']['input'];
+      readonly total: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly LectureExamQuestion: {
+      readonly correctIndex: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly options: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly position: CodecTypes['pg/int4@1']['input'];
+      readonly quote: CodecTypes['pg/text@1']['input'] | null;
+      readonly setId: CodecTypes['pg/text@1']['input'];
+      readonly stem: CodecTypes['pg/text@1']['input'];
+      readonly why: CodecTypes['pg/text@1']['input'] | null;
+    };
+    readonly LectureExamSet: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly fileId: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly lectureName: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
     readonly Mistake: {
@@ -1898,6 +2042,56 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'file' | 'user';
   };
+  export type public_LectureExamAnswer = {
+    answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    attemptId: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    isCorrect: CodecTypes['pg/bool@1']['output'] | null;
+    questionId: CodecTypes['pg/text@1']['output'];
+    selectedIndex: CodecTypes['pg/int4@1']['output'] | null;
+    attempt: public_LectureExamAttempt;
+    question: public_LectureExamQuestion;
+    readonly [RelationKeys]?: 'attempt' | 'question';
+  };
+  export type public_LectureExamAttempt = {
+    correct: CodecTypes['pg/int4@1']['output'];
+    finishedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    setId: CodecTypes['pg/text@1']['output'];
+    startedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    status: CodecTypes['pg/text@1']['output'];
+    total: CodecTypes['pg/int4@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'];
+    answers: public_LectureExamAnswer[];
+    set: public_LectureExamSet;
+    user: public_User;
+    readonly [RelationKeys]?: 'answers' | 'set' | 'user';
+  };
+  export type public_LectureExamQuestion = {
+    correctIndex: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    options: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+    position: CodecTypes['pg/int4@1']['output'];
+    quote: CodecTypes['pg/text@1']['output'] | null;
+    setId: CodecTypes['pg/text@1']['output'];
+    stem: CodecTypes['pg/text@1']['output'];
+    why: CodecTypes['pg/text@1']['output'] | null;
+    answers: public_LectureExamAnswer[];
+    set: public_LectureExamSet;
+    readonly [RelationKeys]?: 'answers' | 'set';
+  };
+  export type public_LectureExamSet = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    fileId: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    lectureName: CodecTypes['pg/text@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'];
+    attempts: public_LectureExamAttempt[];
+    questions: public_LectureExamQuestion[];
+    user: public_User;
+    readonly [RelationKeys]?: 'attempts' | 'questions' | 'user';
+  };
   export type public_Mistake = {
     attemptId: CodecTypes['pg/text@1']['output'] | null;
     correctAnswer: CodecTypes['pg/text@1']['output'] | null;
@@ -2162,6 +2356,8 @@ export namespace Models {
     examDates: public_ExamDate[];
     figures: public_Figure[];
     fileAccesses: public_FileAccess[];
+    lectureExamAttempts: public_LectureExamAttempt[];
+    lectureExamSets: public_LectureExamSet[];
     mistakes: public_Mistake[];
     oralExamReports: public_OralExamReport[];
     profile: public_Profile | null;
@@ -2180,6 +2376,8 @@ export namespace Models {
       | 'examDates'
       | 'figures'
       | 'fileAccesses'
+      | 'lectureExamAttempts'
+      | 'lectureExamSets'
       | 'mistakes'
       | 'oralExamReports'
       | 'profile'
@@ -2224,6 +2422,10 @@ export declare const models: {
     Figure: Models.public_Figure;
     File: Models.public_File;
     FileAccess: Models.public_FileAccess;
+    LectureExamAnswer: Models.public_LectureExamAnswer;
+    LectureExamAttempt: Models.public_LectureExamAttempt;
+    LectureExamQuestion: Models.public_LectureExamQuestion;
+    LectureExamSet: Models.public_LectureExamSet;
     Mistake: Models.public_Mistake;
     OralExamReport: Models.public_OralExamReport;
     OralExamReportQuestion: Models.public_OralExamReportQuestion;
@@ -3334,6 +3536,305 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'FileAccess';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly LectureExamAnswer: {
+              columns: {
+                readonly answeredAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly attemptId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly isCorrect: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
+                };
+                readonly questionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly selectedIndex: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['attemptId', 'questionId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'LectureExamAnswer_attemptId_idx_94f50eb9';
+                  readonly prefix: 'LectureExamAnswer_attemptId_idx';
+                  readonly columns: readonly ['attemptId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'LectureExamAnswer_questionId_idx_fdb42076';
+                  readonly prefix: 'LectureExamAnswer_questionId_idx';
+                  readonly columns: readonly ['questionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamAnswer';
+                    readonly columns: readonly ['attemptId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamAttempt';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamAnswer';
+                    readonly columns: readonly ['questionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamQuestion';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly LectureExamAttempt: {
+              columns: {
+                readonly correct: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly finishedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly setId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly startedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'IN_PROGRESS'>;
+                  };
+                };
+                readonly total: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'LectureExamAttempt_setId_idx_02759a07';
+                  readonly prefix: 'LectureExamAttempt_setId_idx';
+                  readonly columns: readonly ['setId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'LectureExamAttempt_userId_idx_a489d58a';
+                  readonly prefix: 'LectureExamAttempt_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamAttempt';
+                    readonly columns: readonly ['setId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamSet';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamAttempt';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly LectureExamQuestion: {
+              columns: {
+                readonly correctIndex: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly options: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly position: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly quote: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly setId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly stem: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly why: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'LectureExamQuestion_setId_idx_02759a07';
+                  readonly prefix: 'LectureExamQuestion_setId_idx';
+                  readonly columns: readonly ['setId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamQuestion';
+                    readonly columns: readonly ['setId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamSet';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly LectureExamSet: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly fileId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly lectureName: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'fileId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'LectureExamSet_userId_idx_a489d58a';
+                  readonly prefix: 'LectureExamSet_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LectureExamSet';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -5310,6 +5811,22 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FileAccess';
     };
+    readonly LectureExamAnswer: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LectureExamAnswer';
+    };
+    readonly LectureExamAttempt: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LectureExamAttempt';
+    };
+    readonly LectureExamQuestion: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LectureExamQuestion';
+    };
+    readonly LectureExamSet: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LectureExamSet';
+    };
     readonly Mistake: { readonly namespace: 'public' & NamespaceId; readonly model: 'Mistake' };
     readonly OralExamReport: {
       readonly namespace: 'public' & NamespaceId;
@@ -6394,6 +6911,320 @@ type ContractBase = Omit<
                 readonly fileId: { readonly column: 'fileId' };
                 readonly id: { readonly column: 'id' };
                 readonly lastAccessedAt: { readonly column: 'lastAccessedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly LectureExamAnswer: {
+            readonly fields: {
+              readonly answeredAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly attemptId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isCorrect: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly questionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly selectedIndex: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly attempt: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamAttempt';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['attemptId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly question: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamQuestion';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['questionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LectureExamAnswer';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly answeredAt: { readonly column: 'answeredAt' };
+                readonly attemptId: { readonly column: 'attemptId' };
+                readonly id: { readonly column: 'id' };
+                readonly isCorrect: { readonly column: 'isCorrect' };
+                readonly questionId: { readonly column: 'questionId' };
+                readonly selectedIndex: { readonly column: 'selectedIndex' };
+              };
+            };
+          };
+          readonly LectureExamAttempt: {
+            readonly fields: {
+              readonly correct: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly finishedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly setId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly total: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly answers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['attemptId'];
+                };
+              };
+              readonly set: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamSet';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['setId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LectureExamAttempt';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly correct: { readonly column: 'correct' };
+                readonly finishedAt: { readonly column: 'finishedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly setId: { readonly column: 'setId' };
+                readonly startedAt: { readonly column: 'startedAt' };
+                readonly status: { readonly column: 'status' };
+                readonly total: { readonly column: 'total' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly LectureExamQuestion: {
+            readonly fields: {
+              readonly correctIndex: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly options: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: true;
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly quote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly setId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stem: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly why: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly answers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['questionId'];
+                };
+              };
+              readonly set: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamSet';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['setId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LectureExamQuestion';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly correctIndex: { readonly column: 'correctIndex' };
+                readonly id: { readonly column: 'id' };
+                readonly options: { readonly column: 'options' };
+                readonly position: { readonly column: 'position' };
+                readonly quote: { readonly column: 'quote' };
+                readonly setId: { readonly column: 'setId' };
+                readonly stem: { readonly column: 'stem' };
+                readonly why: { readonly column: 'why' };
+              };
+            };
+          };
+          readonly LectureExamSet: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly fileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lectureName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly attempts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['setId'];
+                };
+              };
+              readonly questions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamQuestion';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['setId'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LectureExamSet';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fileId: { readonly column: 'fileId' };
+                readonly id: { readonly column: 'id' };
+                readonly lectureName: { readonly column: 'lectureName' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -8014,6 +8845,28 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly lectureExamAttempts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamAttempt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly lectureExamSets: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LectureExamSet';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly mistakes: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -8563,6 +9416,47 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'FileAccess';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LectureExamAnswer';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LectureExamAttempt';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LectureExamQuestion';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LectureExamSet';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'LectureExamSet';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },
