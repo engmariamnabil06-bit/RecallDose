@@ -102,6 +102,20 @@
   font-weight: 700;
 }
 
+.insight-panel-title {
+  flex-wrap: wrap;
+}
+
+.insight-panel-title h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.insight-panel-title .insight-note {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
 .insight-panel-title small {
   margin-left: auto;
   color: #b4c0d6;

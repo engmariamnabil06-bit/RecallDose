@@ -182,7 +182,7 @@ export async function createRecallSession(
 
   if (!facultyId) {
     throw new Error(
-      "Please complete your faculty information before starting a recall session"
+      "Your profile needs a faculty before a recall session can start."
     );
   }
 

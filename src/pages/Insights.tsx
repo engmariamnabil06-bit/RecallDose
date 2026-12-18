@@ -700,7 +700,7 @@ export function ProfilePage() {
       <LoadState loading={loading} error={error} />
       {data?.user && <>
         <form className="insight-panel insight-profile" onSubmit={(event) => void saveProfile(event)}>
-          <div className="insight-profile-avatar">{`${form.firstName[0] ?? ""}${form.lastName[0] ?? ""}`.toUpperCase()}</div>
+          <div className="insight-profile-avatar">{(form.firstName[0] ?? form.lastName[0] ?? "R").toUpperCase()}</div>
           <div><h2>{form.firstName || data.user.firstName} {form.lastName || data.user.lastName}</h2><p>{data.user.email}</p></div>
           <div className="insight-profile-form">
             <label>First name<input required maxLength={80} value={form.firstName} onChange={(event) => setForm((current) => ({ ...current, firstName: event.target.value }))}/></label>

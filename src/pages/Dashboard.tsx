@@ -176,7 +176,8 @@ export default function Dashboard() {
   if (!user || !dashboard) return <div className="rd-loading"><div className="rd-logo">R</div><h2>We couldn’t load your recall space</h2><p>{error || "Please sign in and try again."}</p><Link className="rd-primary-btn" to="/login">Back to login <ArrowRight size={16}/></Link></div>;
 
   const stats = dashboard.stats;
-  const initials = `${user.firstName?.[0] || "R"}${user.lastName?.[0] || "D"}`.toUpperCase();
+  // One letter only: two Arabic initials read as a typo, a single letter reads as a monogram.
+  const initials = (user.firstName?.[0] || user.lastName?.[0] || "R").toUpperCase();
   const completedToday = dashboard.sessions?.completedToday || 0;
   const tasks = dashboard.subjects.slice(0, 3).map((item) => ({
     label: item.subject,
