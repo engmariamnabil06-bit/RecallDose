@@ -248,7 +248,65 @@ router.get("/:examId/:attemptId", async (req, res) => {
     return res.status(500).json({ message: "Could not resume this exam." });
   }
 });
-router.post("/:examId/answer",async(req,res)=>{const user=await userFor(req);if(!user)return res.status(401).json({message:"Please sign in to answer."});const {attemptId,questionId,selectedOptionId}=req.body??{};if(![attemptId,questionId,selectedOptionId].every(v=>typeof v==="string"&&v.trim()))return res.status(400).json({message:"attemptId, questionId and selectedOptionId are required."});try{const attempt=await db.orm.public.ExamAttempt.where({id:attemptId,examId:req.params.examId,userId:user.id}).first();if(!attempt)return res.status(404).json({message:"Exam attempt not found."});if(attempt.status!=="IN_PROGRESS")return res.status(409).json({message:"This attempt is already closed."});const exam=await db.orm.public.Exam.where({id:req.params.examId}).first();if(!exam)return res.status(404).json({message:"Exam not found."});if(exam.durationMinutes&&Date.now()>new Date(String(attempt.startedAt)).getTime()+exam.durationMinutes*60000)return res.status(409).json({message:"Time is up. Submit the exam to see your result."});const membership=await db.orm.public.Answer.where({attemptId:attempt.id,questionId}).first();if(!membership)return res.status(400).json({message:"Question is not part of this active exam session."});const q=await db.orm.public.Question.where({id:questionId,isActive:true}).first();if(!q||(exam.subject&&q.subject!==exam.subject)||(exam.topic&&q.topic!==exam.topic))return res.status(400).json({message:"Question does not match this exam."});const option=await db.orm.public.QuestionOption.where({id:selectedOptionId}).first();if(!option||option.questionId!==q.id)return res.status(400).json({message:"Selected option does not belong to this question."});const prior=await db.orm.public.Answer.where({attemptId:attempt.id,questionId:q.id}).first();if(prior?.selectedOptionId)return res.status(409).json({message:"This question has already been submitted."});const correct=await db.orm.public.QuestionOption.where({questionId:q.id,isCorrect:true}).first();if(!correct)return res.status(409).json({message:"Question has no configured correct answer."});const now=Temporal.Now.instant();if(prior) await db.orm.public.Answer.where({id:prior.id}).update({selectedOptionId:option.id,isCorrect:option.isCorrect===true,answeredAt:now}); else await db.orm.public.Answer.create({attemptId:attempt.id,questionId:q.id,selectedOptionId:option.id,isCorrect:option.isCorrect===true,answeredAt:now});if(option.isCorrect!==true)await db.orm.public.Mistake.create({userId:user.id,questionId:q.id,attemptId:attempt.id,type:"WRONG_ANSWER",selectedAnswer:option.text,correctAnswer:correct.text,reviewCount:0,resolved:false,createdAt:now,updatedAt:now});await updateProgress({userId:user.id,subject:q.subject,topic:q.topic,isCorrect:option.isCorrect===true});await detectWeakSpots({userId:user.id});return res.json({saved:true});}catch(e){console.error("save exam answer",e);return res.status(500).json({message:"Could not save this answer."});}});
+router.post("/:examId/answer", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to answer." });
+  const { attemptId, questionId, selectedOptionId } = req.body ?? {};
+  if (![attemptId, questionId, selectedOptionId].every((v) => typeof v === "string" && v.trim())) {
+    return res.status(400).json({ message: "attemptId, questionId and selectedOptionId are required." });
+  }
+  try {
+    const attempt = await db.orm.public.ExamAttempt.where({ id: attemptId, examId: req.params.examId, userId: user.id }).first();
+    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
+    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ message: "This attempt is already closed." });
+    const exam = await db.orm.public.Exam.where({ id: req.params.examId }).first();
+    if (!exam) return res.status(404).json({ message: "Exam not found." });
+    if (exam.durationMinutes && Date.now() > new Date(String(attempt.startedAt)).getTime() + exam.durationMinutes * 60000) {
+      return res.status(409).json({ message: "Time is up. Submit the exam to see your result." });
+    }
+    const sheetRow = await db.orm.public.Answer.where({ attemptId: attempt.id, questionId }).first();
+    if (!sheetRow) return res.status(400).json({ message: "Question is not part of this active exam session." });
+    const q = await db.orm.public.Question.where({ id: questionId, isActive: true }).first();
+    if (!q || (exam.subject && q.subject !== exam.subject) || (exam.topic && q.topic !== exam.topic)) {
+      return res.status(400).json({ message: "Question does not match this exam." });
+    }
+    const option = await db.orm.public.QuestionOption.where({ id: selectedOptionId }).first();
+    if (!option || option.questionId !== q.id) return res.status(400).json({ message: "Selected option does not belong to this question." });
+    const correct = await db.orm.public.QuestionOption.where({ questionId: q.id, isCorrect: true }).first();
+    if (!correct) return res.status(409).json({ message: "Question has no configured correct answer." });
+    // A student may change a choice as often as they like until the exam is
+    // submitted. The answer sheet row is rewritten in place, so the mark at
+    // submit is calculated from the last choice, not the first. Only the first
+    // pick counts toward progress and activity, so changing an answer cannot
+    // count the same question twice.
+    const changing = Boolean(sheetRow.selectedOptionId);
+    const now = Temporal.Now.instant();
+    await db.orm.public.Answer.where({ id: sheetRow.id }).update({
+      selectedOptionId: option.id, isCorrect: option.isCorrect === true, answeredAt: now,
+    });
+    // The mistake record follows the current answer, so a question the student
+    // has since corrected drops out of the mistake bank and a wrong final pick
+    // leaves exactly one entry.
+    const existingMistakes = (await db.orm.public.Mistake.where({ attemptId: attempt.id, questionId: q.id }).all()) as any[];
+    for (const mistake of existingMistakes) {
+      await db.orm.public.Mistake.where({ id: mistake.id }).delete().catch(() => undefined);
+    }
+    if (option.isCorrect !== true) {
+      await db.orm.public.Mistake.create({
+        userId: user.id, questionId: q.id, attemptId: attempt.id, type: "WRONG_ANSWER",
+        selectedAnswer: option.text, correctAnswer: correct.text, reviewCount: 0, resolved: false, createdAt: now, updatedAt: now,
+      });
+    }
+    if (!changing) {
+      await updateProgress({ userId: user.id, subject: q.subject, topic: q.topic, isCorrect: option.isCorrect === true });
+      await detectWeakSpots({ userId: user.id });
+    }
+    return res.json({ saved: true });
+  } catch (e) {
+    console.error("save exam answer", e);
+    return res.status(500).json({ message: "Could not save this answer." });
+  }
+});
 router.get("/history", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to view exam analytics." });

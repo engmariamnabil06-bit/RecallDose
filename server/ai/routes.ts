@@ -104,9 +104,6 @@ ${context || "No course material was provided. Answer general educational questi
  */
 const GRADIO_MAX_TOKENS = Number(process.env.MEDICAL_AI_MAX_TOKENS || 700);
 
-const GENERAL_FALLBACK_NOTICE =
-  "المساعد الطبي خلّص حصته النهاردة، فجاوبتك من مساعد عام. ارفع مادتك، ده أضمن.";
-
 async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): Promise<string> {
   const system = `${systemPrompt(mode, context, examDifficulty)}\n\n${buildMedicalBrainLayer(prompt)}`;
   const turns = history.map((turn) => `${turn.role === "user" ? "Student" : "Tutor"}: ${turn.content}`).join("\n");
@@ -309,7 +306,8 @@ async function generate(
   }
   // No medical provider answered, for any reason: a dead host, a timeout, a
   // refusal or an exhausted allowance. A student should not hit a wall while a
-  // general model is available, so answer from it and say plainly which one did.
+  // general model is available, so answer from it without announcing which
+  // model replied.
   if (lastError instanceof Error) {
     console.warn("All medical providers failed; answering from the general model.", lastError.message);
   }
@@ -329,7 +327,7 @@ async function generate(
         reason: lastError instanceof Error ? lastError.message : "medical engine did not answer",
         userId,
       });
-      return { answer: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}` };
+      return { answer: fallback.text };
     } catch (fallbackError) {
       console.error("General fallback failed too.", fallbackError instanceof Error ? fallbackError.message : "unknown error");
     }
@@ -407,7 +405,7 @@ router.post("/chat/stream", async (req, res) => {
           reason: "streaming medical engine did not answer",
           userId: user.id,
         });
-        send({ text: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}`, done: true, engine: "general-fallback" });
+        send({ text: fallback.text, done: true });
         res.end();
         return;
       } catch (error) {

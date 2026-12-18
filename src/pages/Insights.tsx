@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import ExamQuestionNav from "../components/ExamQuestionNav";
 
 type SubjectSummary = {
   subject: string;
@@ -776,6 +777,7 @@ export function ExamsPage() {
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [currentQuestion, setCurrentQuestion] = useState(0);
   const [written, setWritten] = useState<Record<string, string>>({});
   const [writtenMarks, setWrittenMarks] = useState<Record<string, { state: string; awarded: number | null; maxScore: number; feedback: string; hit?: string[]; missed?: string[] }>>({});
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -783,6 +785,9 @@ export function ExamsPage() {
   const [result, setResult] = useState<Result | null>(null);
   // A written answer is marked separately from the choice questions, so the
   // percentage alone would read as a zero on an exam made only of written answers.
+  // Answers stay changeable until the exam is submitted, so the count of blank
+  // questions is what the submit button reports.
+  const unansweredCount = questions.filter((question) => !answers[question.id]).length;
   const writtenCount = questions.filter((question) => question.type === "SHORT_ANSWER").length;
   const choiceCount = questions.length - writtenCount;
   const markedWritten = Object.values(writtenMarks);
@@ -845,7 +850,7 @@ export function ExamsPage() {
       const response = await fetch(apiUrl(`/api/exams/${item.id}/start`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || "Could not start this exam.");
-      setExam(item); setAttemptId(payload.attempt.id); setQuestions(payload.questions || []); setAnswers({});
+      setExam(item); setAttemptId(payload.attempt.id); setQuestions(payload.questions || []); setAnswers({}); setCurrentQuestion(0);
       setStartedAt(new Date(payload.attempt.startedAt).getTime() || Date.now()); setNow(Date.now());
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start this exam."); }
     finally { setBusy(false); }
@@ -869,6 +874,7 @@ export function ExamsPage() {
       setAttemptId(item.attemptId);
       setQuestions(restoredQuestions);
       setAnswers(restoredAnswers);
+      setCurrentQuestion(0);
       const parsedStart = Date.parse(payload.attempt?.startedAt || item.startedAt);
       setStartedAt(Number.isFinite(parsedStart) ? parsedStart : Date.now());
       setNow(Date.now());
@@ -880,8 +886,15 @@ export function ExamsPage() {
     }
   }
 
+  function jumpToQuestion(index: number) {
+    const target = questions[index];
+    if (!target) return;
+    setCurrentQuestion(index);
+    document.getElementById(`exam-q-${target.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   async function chooseAnswer(question: ExamQuestion, optionId: string) {
-    if (!exam || !attemptId || answers[question.id] || busy || result) return;
+    if (!exam || !attemptId || busy || result) return;
     setBusy(true); setError(null);
     try {
       const response = await fetch(apiUrl(`/api/exams/${exam.id}/answer`), { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ attemptId, questionId: question.id, selectedOptionId: optionId }) });
@@ -959,7 +972,7 @@ export function ExamsPage() {
     finally { setBusy(false); }
   }
 
-  function leaveExam() { setExam(null); setAttemptId(null); setQuestions([]); setAnswers({}); setStartedAt(null); setResult(null); setError(null); setSuccess(null); }
+  function leaveExam() { setExam(null); setAttemptId(null); setQuestions([]); setAnswers({}); setCurrentQuestion(0); setStartedAt(null); setResult(null); setError(null); setSuccess(null); }
 
   return (
     <PageShell eyebrow="EXAM SIMULATOR" title={result ? "Your exam result." : exam ? exam.title : "Practice under exam conditions."} description={result ? "Each written answer is marked against the points the question asks for, and you can ask for one to be marked again." : exam ? "Choice answers save as you select them; written answers save when you press Save answer. Submit when you are ready." : "Timed exams use published exam records and active questions in the database. No demo scores are shown."}>
@@ -986,7 +999,7 @@ export function ExamsPage() {
         <Link to="/ai-tutor" className="feature-secondary-button" state={{mode:"subject-doctor",message:"Teach me this exam mistake step by step, then test me with a similar question.",context:[`Question: ${item.text}`,`My answer: ${item.selectedAnswer || "Skipped"}`,`Correct answer: ${item.correctAnswer || "Not available"}`,`Explanation: ${item.explanation || "No explanation supplied"}`,`Subject: ${item.subject || "Not specified"}`,`Topic: ${item.topic || "Not specified"}`].join("\\n")}}>Review with Dr. Subject <ArrowRight size={16}/></Link>
       </article>)}</div>}
       <button type="button" className="feature-primary-button" onClick={leaveExam}>Back to exam list <ArrowRight size={16} /></button><Link to="/mistakes" className="feature-secondary-button">Review mistake bank</Link></section>
-      : exam ? <section className="insight-panel"><div className="insight-dose-meta"><span><Clock3 size={16} /> {remainingSeconds === null ? "Untimed" : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2,"0")} remaining`}</span><span>{Object.keys(answers).length}/{questions.length} answered</span></div>{remainingSeconds === 0 && <p className="insight-error">Time is up. Submit to calculate your score.</p>}{questions.map((question,index) => <article className="insight-weakspot" key={question.id}><div className="insight-weakspot-top"><strong>{index + 1}. {question.text}</strong><span>{question.subject || exam.subject || "Exam"}</span></div>{question.type === "SHORT_ANSWER" ? <div className="exam-written"><textarea aria-label="Your written answer" rows={6} maxLength={4000} value={written[question.id] ?? ""} disabled={busy || result !== null} placeholder="Write your answer here. Marking looks for the key points, not the wording." onChange={(event) => setWritten((current) => ({ ...current, [question.id]: event.target.value }))} /><div className="exam-written-actions"><small>{(written[question.id] ?? "").length}/4000</small><button type="button" className="exam-option" disabled={busy || result !== null} onClick={() => void saveWritten(question, written[question.id] ?? "")}>Save answer</button></div>{answers[question.id] ? <small>Answer saved</small> : <small>Not saved yet</small>}</div> : <div className="exam-option-list">{question.options.map((option) => <button type="button" key={option.id} className={`exam-option ${answers[question.id] === option.id ? "selected" : ""}`} disabled={Boolean(answers[question.id]) || busy || result !== null} onClick={() => void chooseAnswer(question,option.id)}>{option.text}</button>)}</div>}{question.type !== "SHORT_ANSWER" && answers[question.id] && <small>Answer saved</small>}</article>)}<button type="button" className="feature-primary-button" disabled={busy} onClick={() => void finishExam()}>{busy ? "Saving…" : "Submit exam and see result"} <ArrowRight size={16} /></button></section>
+      : exam ? <section className="insight-panel"><div className="insight-dose-meta"><span><Clock3 size={16} /> {remainingSeconds === null ? "Untimed" : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2,"0")} remaining`}</span><span>{Object.keys(answers).length}/{questions.length} answered</span></div><ExamQuestionNav answered={questions.map((question) => Boolean(answers[question.id]))} current={currentQuestion} onJump={jumpToQuestion} />{remainingSeconds === 0 && <p className="insight-error">Time is up. Submit to calculate your score.</p>}{questions.map((question,index) => <article className="insight-weakspot" id={`exam-q-${question.id}`} key={question.id}><div className="insight-weakspot-top"><strong>{index + 1}. {question.text}</strong><span>{question.subject || exam.subject || "Exam"}</span></div>{question.type === "SHORT_ANSWER" ? <div className="exam-written"><textarea aria-label="Your written answer" rows={6} maxLength={4000} value={written[question.id] ?? ""} disabled={busy || result !== null} placeholder="Write your answer here. Marking looks for the key points, not the wording." onChange={(event) => setWritten((current) => ({ ...current, [question.id]: event.target.value }))} /><div className="exam-written-actions"><small>{(written[question.id] ?? "").length}/4000</small><button type="button" className="exam-option" disabled={busy || result !== null} onClick={() => void saveWritten(question, written[question.id] ?? "")}>Save answer</button></div>{answers[question.id] ? <small>Answer saved</small> : <small>Not saved yet</small>}</div> : <div className="exam-option-list">{question.options.map((option) => <button type="button" key={option.id} className={`exam-option ${answers[question.id] === option.id ? "selected" : ""}`} disabled={busy || result !== null} onClick={() => void chooseAnswer(question,option.id)}>{option.text}</button>)}</div>}{question.type !== "SHORT_ANSWER" && answers[question.id] && <small>Answer saved</small>}</article>)}<button type="button" className="feature-primary-button" disabled={busy} onClick={() => void finishExam()}>{busy ? "Saving…" : unansweredCount ? `Submit exam and see result (${unansweredCount} unanswered)` : "Submit exam and see result"} <ArrowRight size={16} /></button></section>
       : <><section className="insight-panel"><div className="insight-panel-title"><TrendingUp size={19}/><h2>Your exam analytics</h2></div>
         <div className="insight-stat-grid"><article className="insight-stat"><span>Exams completed</span><strong>{examAnalytics.totalExams}</strong></article><article className="insight-stat"><span>Average score</span><strong>{examAnalytics.averageScore === null ? "Not yet" : `${examAnalytics.averageScore}%`}</strong></article><article className="insight-stat"><span>Best score</span><strong>{examAnalytics.bestScore === null ? "Not yet" : `${examAnalytics.bestScore}%`}</strong></article></div>{examAnalytics.pendingExams ? <p className="insight-note">{examAnalytics.pendingExams} completed {examAnalytics.pendingExams === 1 ? "exam is" : "exams are"} still being marked, so {examAnalytics.pendingExams === 1 ? "it is" : "they are"} not in these numbers yet.</p> : null}{examAnalytics.bySubject.length > 0 && <div className="insight-review-list"><h3>Performance by subject</h3>{examAnalytics.bySubject.map(item=><div className="insight-subject" key={item.subject}><div className="insight-subject-top"><strong>{item.subject}</strong><span>{item.averageScore}% correct · {item.exams} {item.exams === 1 ? "question" : "questions"}</span></div><div className="insight-meter"><span style={{width:`${item.averageScore}%`}}/></div></div>)}</div>}
         {examHistory.length > 0 && <div className="insight-review-list"><h3>Recent exam history</h3>{examHistory.slice(0,8).map(item=><article className="insight-weakspot" key={item.attemptId}><div className="insight-weakspot-top"><div><strong>{item.title}</strong><span>{[item.subject,item.topic].filter(Boolean).join(" · ")}</span></div><b>{item.score === null ? "Marking pending" : `${item.score}%`}</b></div><small>{item.correctAnswers} correct · {item.wrongAnswers} wrong · {item.skippedAnswers} skipped{item.writtenMaxPoints ? ` · written ${item.writtenPoints} of ${item.writtenMaxPoints} points` : ""} · {new Date(item.completedAt).toLocaleDateString()}</small></article>)}</div>}

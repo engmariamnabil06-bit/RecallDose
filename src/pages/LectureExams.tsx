@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, ClipboardList, LoaderCircle, Play, RefreshCw, X } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import ExamQuestionNav from "../components/ExamQuestionNav";
 import "./lecture-exams.css";
 
 type SetRow = { id: string; lectureName: string; fileId: string; questionCount: number; attempts: number; bestPercent: number | null; createdAt: string };
@@ -17,6 +18,7 @@ export default function LectureExams() {
   const [count, setCount] = useState(8);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -61,6 +63,7 @@ export default function LectureExams() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || "Could not start that exam.");
       setAttempt({ attemptId: payload.attemptId, total: payload.total, questions: payload.questions || [] });
+      setCurrentQuestion(0);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not start that exam.");
     } finally { setBusy(""); }
@@ -83,6 +86,13 @@ export default function LectureExams() {
     }
   }
 
+  function jumpToQuestion(index: number) {
+    const target = attempt?.questions[index];
+    if (!target) return;
+    setCurrentQuestion(index);
+    document.getElementById(`exam-q-${target.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   async function finish() {
     if (!attempt) return;
     setBusy("finish"); setError("");
@@ -99,6 +109,7 @@ export default function LectureExams() {
   }
 
   const answered = attempt ? attempt.questions.filter((question) => question.answered).length : 0;
+  const unanswered = attempt ? attempt.total - answered : 0;
 
   return (
     <main className="lx-page">
@@ -141,9 +152,10 @@ export default function LectureExams() {
               <div><h2>Sitting this exam</h2><p>{answered} of {attempt.total} answered</p></div>
               <span className="lx-score">{Math.round((answered / Math.max(1, attempt.total)) * 100)}%</span>
             </div>
+            <ExamQuestionNav answered={attempt.questions.map((question) => question.answered)} current={currentQuestion} onJump={jumpToQuestion} />
             <ol className="lx-questions">
               {attempt.questions.map((question, index) => (
-                <li key={question.id}>
+                <li key={question.id} id={`exam-q-${question.id}`}>
                   <strong>{index + 1}. {question.stem}</strong>
                   <div className="lx-options">
                     {question.options.map((option, optionIndex) => (
@@ -155,7 +167,7 @@ export default function LectureExams() {
                 </li>
               ))}
             </ol>
-            <button className="lx-primary" onClick={() => void finish()} disabled={busy === "finish"}>{busy === "finish" ? "Marking…" : "Finish and see my mark"}</button>
+            <button className="lx-primary" onClick={() => void finish()} disabled={busy === "finish"}>{busy === "finish" ? "Marking…" : unanswered ? `Finish and see my mark (${unanswered} unanswered)` : "Finish and see my mark"}</button>
           </section>
         ) : (
           <>
