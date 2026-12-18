@@ -58,6 +58,7 @@ import LectureExams from "./pages/LectureExams";
 import "./styles/globals.css";
 import "./styles/insights.css";
 import "./styles/workspace-consistency.css";
+import "./styles/restrained.css";
 
 const LandingPage = () => {
   return (

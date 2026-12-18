@@ -1,0 +1,195 @@
+/*
+ * Restrained theme.
+ *
+ * Her palette, unchanged: #0b0d16 background, #141722 panels, #f5f5fb text,
+ * #a6a9bb muted, #c0c9ee lavender, #898ac4 violet, rgba(255,255,255,.09) borders.
+ *
+ * What this file removes is the generated look: gradient text, page glows,
+ * coloured shadows, a different corner radius on every element, and an icon
+ * stuck beside every heading. Hierarchy comes from type size, weight and space.
+ * Colour appears on primary actions and small labels, nowhere else.
+ *
+ * Imported last in App.tsx so it wins over the page stylesheets.
+ */
+
+:root{
+  --rd-bg:#0b0d16;
+  --rd-panel:#141722;
+  --rd-panel-soft:#111420;
+  --rd-text:#f5f5fb;
+  --rd-muted:#a6a9bb;
+  --rd-lavender:#c0c9ee;
+  --rd-violet:#898ac4;
+  --rd-blue:#a2aadb;
+  --rd-border:rgba(255,255,255,.09);
+  --rd-radius:14px;
+}
+
+/* 1. Solid navy everywhere. No page-level glows. */
+.app,
+.rd-app,
+.ai-page,
+.at-page,
+.uo-page,
+.plans-page,
+.st-page,
+.qr-page,
+.curriculum-page,
+.legal-page,
+.lx-page,
+.pharma-page,
+.auth-page,
+.dose-page,
+.recall-page,
+.exams-page,
+.progress-page,
+.insights-page,
+.profile-page{
+  background-image:none !important;
+  background-color:var(--rd-bg) !important;
+}
+
+/* 2. No gradient text, anywhere. Headline words are text again. */
+h1 span,
+h2 span,
+h3 span,
+.rd-hero-main h1 span,
+.ai-heading h1 span,
+.curriculum-hero h1 span,
+.rd-section-eyebrow span,
+[class*="gradient-text"]{
+  background-image:none !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  -webkit-text-fill-color:currentColor !important;
+  color:var(--rd-text) !important;
+}
+
+/* 3. Colour on primary actions only, as a solid block. */
+.ai-compose .ai-ask,
+.curriculum-save-row button,
+.uo-primary,
+.st-primary,
+.qr-primary,
+.ae-primary,
+.pharma-primary-btn,
+.rd-next-primary,
+.rd-primary-btn,
+.auth-submit,
+button[class*="primary"],
+a[class*="primary"]{
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+  color:var(--rd-bg) !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+
+/* Secondary actions are quiet: a border and muted text, no fill. */
+.rd-next-secondary,
+.ai-compose .ai-voice-toggle,
+button[class*="secondary"],
+a[class*="secondary"]{
+  background:transparent !important;
+  background-image:none !important;
+  color:var(--rd-muted) !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+}
+
+/* 4. One corner radius. Circles keep their shape. */
+button:not([class*="avatar"]):not([class*="logo"]):not([class*="dot"]):not([class*="orb"]):not([class*="ring"]):not([class*="circle"]),
+input,
+select,
+textarea,
+[class*="card"]:not([class*="avatar"]):not([class*="orb"]),
+[class*="panel"]:not([class*="orb"]),
+[class*="block"]:not([class*="dot"]),
+[class*="modal"],
+[class*="sheet"],
+[class*="chip"],
+[class*="pill"],
+[class*="tag"]{
+  border-radius:var(--rd-radius);
+}
+
+/* 5. No coloured shadows or glows on surfaces. */
+[class*="card"],
+[class*="panel"],
+[class*="block"],
+[class*="modal"]{
+  box-shadow:none !important;
+}
+
+/* 6. No decorative icon beside a heading. Functional icons inside buttons stay. */
+.rd-section-eyebrow > svg,
+.rd-hero-kicker > svg,
+.ai-eyebrow > svg,
+.curriculum-kicker > svg,
+.rd-heading-icon,
+h1 > svg,
+h2 > svg,
+h3 > svg{
+  display:none !important;
+}
+
+/* 7. Headline scale carries the hierarchy. */
+h1{letter-spacing:-.025em}
+h2{letter-spacing:-.02em}
+
+/* 8. Focus stays visible without a glow ring. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+  outline:2px solid var(--rd-lavender) !important;
+  outline-offset:2px;
+}
+
+/* 9. Auth screens: no starfield, no glow blobs, no icon beside the greeting. */
+.auth-page{background:var(--rd-bg) !important; background-image:none !important}
+.auth-stars,
+.auth-stars-layer,
+.auth-glow,
+.auth-glow-blue,
+.auth-glow-purple{display:none !important}
+.auth-card{background:var(--rd-panel) !important;border:1px solid var(--rd-border) !important;box-shadow:none !important;border-radius:var(--rd-radius) !important}
+.auth-card::before{display:none !important}
+.auth-greeting-icon{display:none !important}
+.auth-logo-mark{background:var(--rd-lavender) !important;background-image:none !important;color:var(--rd-bg) !important;box-shadow:none !important;border-radius:var(--rd-radius) !important}
+.auth-primary-button{background:var(--rd-violet) !important;background-image:none !important;color:var(--rd-bg) !important;box-shadow:none !important}
+.auth-eyebrow{color:var(--rd-lavender) !important}
+.auth-switch a,
+.auth-creator a,
+.auth-form a{color:var(--rd-lavender) !important}
+.auth-form input{border-radius:var(--rd-radius) !important}
+.auth-container{background:transparent !important}
+
+/* 10. Public entry page: type-led hero, no illustration, no glow, one action. */
+.navbar{background:var(--rd-bg) !important;background-image:none !important;box-shadow:none !important;border-bottom:1px solid var(--rd-border)}
+.logo-mark{background:var(--rd-lavender) !important;background-image:none !important;color:var(--rd-bg) !important;box-shadow:none !important;border-radius:var(--rd-radius) !important}
+.hero-visual{display:none !important}
+.hero{grid-template-columns:1fr !important}
+.hero-grid-glow,
+.scene-halo,
+.scene-orbit,
+.scene-card-spark,
+.eyebrow-pulse{display:none !important}
+.primary-button{background:var(--rd-violet) !important;background-image:none !important;color:var(--rd-bg) !important;box-shadow:none !important;border-radius:var(--rd-radius) !important}
+.secondary-button,
+.ghost-button{background:transparent !important;background-image:none !important;color:var(--rd-muted) !important;border:1px solid var(--rd-border) !important;box-shadow:none !important;border-radius:var(--rd-radius) !important}
+.hero h1,
+.hero-title{letter-spacing:-.03em}
+
+/* 11. Entry page detail: chips are neutral, links use the label colour only. */
+.hero-flow span{background:transparent !important;border:1px solid var(--rd-border) !important;border-radius:var(--rd-radius) !important;color:var(--rd-muted) !important;transform:none !important}
+.hero-flow span svg{color:var(--rd-muted) !important}
+.hero-flow span:hover{background:transparent !important;border-color:var(--rd-border) !important;transform:none !important}
+.hero-modern,
+.hero{background-image:none !important}
+.hero-eyebrow{background:transparent !important;border:1px solid var(--rd-border) !important;color:var(--rd-lavender) !important;border-radius:var(--rd-radius) !important}
+.login-link,
+.hero-actions a:not(.primary-button){color:var(--rd-lavender) !important}
+.nav-button{background:transparent !important;background-image:none !important;border:1px solid var(--rd-border) !important;color:var(--rd-text) !important;box-shadow:none !important;border-radius:var(--rd-radius) !important}
