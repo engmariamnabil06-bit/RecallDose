@@ -346,7 +346,8 @@ router.get("/me", async (req, res) => {
     const user = await getSessionUser(token);
     if (!user) return res.status(401).json({ message: "Invalid or expired session" });
 
-    return res.json({ user });
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    return res.json({ user, faculty: profile?.faculty ?? "" });
   } catch (error) {
     console.error("GET /api/auth/me error:", error);
     return res.status(500).json({ message: "Internal server error" });

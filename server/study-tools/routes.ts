@@ -669,6 +669,7 @@ router.post("/upload", async (req, res) => {
       console.error("study upload failed", {
         extension: ext,
         errorName: error instanceof Error ? error.name : "UnknownError",
+        detail: error instanceof Error ? error.message.slice(0, 400) : String(error).slice(0, 400),
       });
       if (recordId) {
         await db.orm.public.FileAccess.where({ fileId: recordId, userId: user.id }).delete().catch(() => undefined);

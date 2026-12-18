@@ -311,6 +311,8 @@ const RecallSession = () => {
     );
   }
 
+  const facultyIssue = Boolean(error && /faculty/i.test(error));
+
   if (error && !sessionData) {
     return (
       <div className="recall-session-page">
@@ -324,12 +326,25 @@ const RecallSession = () => {
 
             <p>{error}</p>
 
+            {facultyIssue && (
+              <p>
+                Set <strong>Faculty / program</strong> in your profile, save
+                it, then start the session again.
+              </p>
+            )}
+
             <Link
-              to="/recall"
+              to={facultyIssue ? "/profile" : "/recall"}
               className="feature-primary-button"
             >
-              Back to Recall
+              {facultyIssue ? "Open my profile →" : "Back to Recall"}
             </Link>
+
+            {facultyIssue && (
+              <Link to="/recall" className="feature-back">
+                ← Back to Recall
+              </Link>
+            )}
           </div>
         </div>
       </div>
