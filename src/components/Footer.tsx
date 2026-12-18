@@ -67,9 +67,9 @@ const Footer = () => {
           </nav>
 
           <div className="footer-column creator-column">
+            <p>Egypt's First All-in-One AI-Powered Medical Learning Platform.<br />Learn Smarter. Understand Deeper. Remember Longer.</p>
             <h3>Created by</h3>
             <a href="https://mariamnabilawad.vercel.app/" target="_blank" rel="noopener noreferrer" className="creator-name">Mariam Nabil Awad</a>
-            <p>Designed & developed with curiosity, code, and a student-first mindset.</p>
           </div>
         </div>
 
