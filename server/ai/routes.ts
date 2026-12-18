@@ -332,7 +332,12 @@ async function generate(
         reason: lastError instanceof Error ? lastError.message : "medical engine did not answer",
         userId,
       });
-      return { answer: fallback.text, generalAnswer: true };
+      // The nudge asks the student to upload a lecture, so it only makes sense
+      // when they gave us nothing to ground the answer in. When their material
+      // was there and the answer still came from the general model, the reason
+      // is capacity, not a missing upload, and telling them to upload would be
+      // wrong.
+      return { answer: fallback.text, generalAnswer: context.trim().length < 80 };
     } catch (fallbackError) {
       console.error("General fallback failed too.", fallbackError instanceof Error ? fallbackError.message : "unknown error");
     }
@@ -410,7 +415,7 @@ router.post("/chat/stream", async (req, res) => {
           reason: "streaming medical engine did not answer",
           userId: user.id,
         });
-        send({ text: fallback.text, done: true, generalAnswer: true });
+        send({ text: fallback.text, done: true, generalAnswer: context.trim().length < 80 });
         res.end();
         return;
       } catch (error) {

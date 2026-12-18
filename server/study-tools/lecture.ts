@@ -112,7 +112,19 @@ Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. Every item 
   });
 
   const parsed = parseJson(result.text) ?? {};
-  const pick = <T extends { quote: string }>(raw: unknown, build: (row: Record<string, unknown>) => T | null): { kept: T[]; dropped: number } => {
+  // A definition or a number is worth keeping when the model's quote is found in
+  // the lecture OR when the term it is about is plainly in the lecture. Arabic
+  // lectures lose exact quotes to diacritics and line breaks, and dropping every
+  // item over a quote nobody can reproduce left a real lecture with one flashcard.
+  const presentInMaterial = (phrase: string) => {
+    const needle = normalise(phrase);
+    return needle.length >= 4 && normalise(material).includes(needle);
+  };
+  const pick = <T extends { quote: string }>(
+    raw: unknown,
+    build: (row: Record<string, unknown>) => T | null,
+    keyText?: (item: T) => string,
+  ): { kept: T[]; dropped: number } => {
     const rows = Array.isArray(raw) ? raw : [];
     const items: T[] = [];
     for (const row of rows) {
@@ -120,27 +132,30 @@ Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. Every item 
       const built = build(row as Record<string, unknown>);
       if (built) items.push(built);
     }
-    return filterGrounded(items, material);
+    const grounded = filterGrounded(items, material);
+    if (!keyText) return grounded;
+    const kept = items.filter((item) => grounded.kept.includes(item) || presentInMaterial(keyText(item)));
+    return { kept, dropped: items.length - kept.length };
   };
 
   const structure = pick(parsed.structure, (row) => {
     const text = asString(row.text);
     return text ? { text, quote: asString(row.quote) } : null;
-  });
+  }, (item) => item.text.slice(0, 40));
   const definitions = pick(parsed.definitions, (row) => {
     const term = asString(row.term);
     const meaning = asString(row.meaning);
     return term && meaning ? { term, meaning, quote: asString(row.quote) } : null;
-  });
+  }, (item) => item.term);
   const numbers = pick(parsed.numbers, (row) => {
     const fact = asString(row.fact);
     const value = asString(row.value);
     return fact && value ? { fact, value, quote: asString(row.quote) } : null;
-  });
+  }, (item) => item.value);
   const traps = pick(parsed.traps, (row) => {
     const text = asString(row.text);
     return text ? { text, quote: asString(row.quote) } : null;
-  });
+  }, (item) => item.text.slice(0, 40));
 
   return {
     title: asString(parsed.title) || "Lecture summary",
