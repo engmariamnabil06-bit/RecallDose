@@ -1,5 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
+import { listExamDates } from "../planner/service.js";
 
 type DailyDoseInput = {
   userId: string;
@@ -78,11 +79,43 @@ export async function buildDailyDose(
       })
       .all();
 
+  // A real exam date decides what today is for. Within three weeks of a saved
+  // exam, the dose leans on that exam's subject and says how long is left.
+  const savedExams = await listExamDates(userId);
+  const nextExam = savedExams.find((row) => row.examDate >= scheduledDate) ?? null;
+  const daysToExam = nextExam
+    ? Math.max(0, Math.round((Date.parse(nextExam.examDate + "T00:00:00Z") - Date.parse(scheduledDate + "T00:00:00Z")) / 86_400_000))
+    : null;
+  const examSoon = Boolean(nextExam) && daysToExam !== null && daysToExam <= 21;
+  const examLine = nextExam
+    ? `Your exam${nextExam.title ? ` (${nextExam.title})` : ""} is ${daysToExam === 0 ? "today" : `in ${daysToExam} day${daysToExam === 1 ? "" : "s"}`}. `
+    : "";
+  const examSubject = String(nextExam?.subject ?? "").trim();
+  const examFocused = examSoon
+    ? weakSpots.filter((spot: any) => examSubject && String(spot.subject ?? "").trim() === examSubject)
+    : [];
+
   /*
    * No active weak spots:
    * Give the student a light dose of new questions.
    */
   if (weakSpots.length === 0) {
+    // Nothing weak to fix, but an exam is close: practise for that exam instead.
+    if (examSoon && nextExam) {
+      return await db.orm.public.DailyDose.create({
+        userId,
+        type: "MOCK_EXAM",
+        status: "PENDING",
+        title: `Practise for your exam${nextExam.subject ? `: ${nextExam.subject}` : ""}`,
+        description: `${examLine}Work through mixed questions on this material while there is still time to fix what goes wrong.`,
+        subject: nextExam.subject ?? null,
+        topic: null,
+        targetCount: 10,
+        completedCount: 0,
+        scheduledDate,
+        scheduledFor: now,
+      });
+    }
     return await db.orm.public.DailyDose.create({
       userId,
       type: "NEW_QUESTIONS",
@@ -102,8 +135,9 @@ export async function buildDailyDose(
   /*
    * Highest-priority unresolved weak spot comes first.
    */
+  // Close to an exam, the same subject beats a marginally higher priority elsewhere.
   const highestPriority =
-    [...weakSpots].sort(
+    [...(examFocused.length ? examFocused : weakSpots)].sort(
       (a, b) => b.priority - a.priority
     )[0];
 
@@ -121,9 +155,9 @@ export async function buildDailyDose(
       : "Keep Your Knowledge Sharp";
 
   const description =
-    isCritical
+    (isCritical
       ? `Focus on ${highestPriority.topic} to improve your recall.`
-      : `Review ${highestPriority.topic} to strengthen your memory.`;
+      : `Review ${highestPriority.topic} to strengthen your memory.`) + (examLine ? ` ${examLine.trim()}` : "");
 
   const targetCount =
     isCritical ? 10 : 5;
