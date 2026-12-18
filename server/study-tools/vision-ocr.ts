@@ -25,6 +25,55 @@ export type VisionResult = { text: string; model: string };
  * Transcribe one page. Returns the text, or throws with a message a student can
  * act on. Never invents: if the image holds no readable text it says so.
  */
+/**
+ * Read a whole PDF with the model. Used when the local PDF reader fails or finds
+ * no text layer, which is what happens to scanned lectures and to any environment
+ * where the reader cannot load its own assets.
+ */
+export async function readPdfWithModel(pdf: Buffer, language: "eng" | "ara" | "eng+ara"): Promise<VisionResult> {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) throw new Error("photo-reading-not-configured");
+  const model = visionModel();
+  const languageLine = language === "ara"
+    ? "The document may be in Arabic, English or both. Transcribe each word in the language it is written in."
+    : "The document may be in English or Arabic. Transcribe each word in the language it is written in.";
+  const response = await fetch(`${API_BASE}/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{
+        role: "user",
+        parts: [
+          {
+            text: [
+              "Transcribe this lecture document exactly as it is written, for a medical student's own study notes.",
+              languageLine,
+              "Keep the reading order and the page order, keep headings and lists on their own lines, and keep drug names, doses, numbers and units exactly as printed.",
+              "Do not summarise, explain, translate, correct or add anything. Skip page numbers and footers. If a word is unreadable, write [unreadable] instead of guessing.",
+              "If the document holds no readable text at all, reply with exactly: NO TEXT",
+            ].join("\n"),
+          },
+          { inline_data: { mime_type: "application/pdf", data: pdf.toString("base64") } },
+        ],
+      }],
+      generationConfig: { temperature: 0, maxOutputTokens: 8000 },
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    console.error("pdf model read failed", response.status, detail.slice(0, 200));
+    throw new Error(response.status === 429 ? "photo-reading-busy" : "photo-reading-failed");
+  }
+  const payload = await response.json().catch(() => ({})) as any;
+  const parts = payload?.candidates?.[0]?.content?.parts;
+  const text = Array.isArray(parts)
+    ? parts.map((part: any) => (typeof part?.text === "string" ? part.text : "")).join("").trim()
+    : "";
+  if (!text || /^NO TEXT$/i.test(text)) return { text: "", model };
+  return { text: text.slice(0, 200_000), model };
+}
+
 export async function readPhotoWithModel(image: Buffer, mimeType: string, language: "eng" | "ara" | "eng+ara"): Promise<VisionResult> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) throw new Error("photo-reading-not-configured");

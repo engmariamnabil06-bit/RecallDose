@@ -9,7 +9,7 @@ import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
 import { readCardVoice, voiceForCard } from "./voice.js";
 import { createWorker } from "tesseract.js";
-import { readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
+import { readPdfWithModel, readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -183,9 +183,26 @@ async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" 
     // bundled serverless build looks like, and every PDF then failed to read.
     // pdfjs is already the reader behind figures and page rendering, and it
     // gives the same text page by page.
-    const text = (await pdfTextLayer(buffer)).trim();
-    if (text.length >= 20) {
-      return { text: text.slice(0, 200_000), method: "pdf-text-extraction" };
+    let localText = "";
+    try {
+      localText = (await pdfTextLayer(buffer)).trim();
+    } catch (error) {
+      // On the serverless host the reader failed outright. Fall through to the
+      // model rather than turning a readable lecture into an error.
+      console.warn("pdf text layer failed, reading with the model:", error instanceof Error ? error.message : "unknown");
+    }
+    if (localText.length >= 20) {
+      return { text: localText.slice(0, 200_000), method: "pdf-text-extraction" };
+    }
+    if (visionOcrAvailable()) {
+      try {
+        const result = await readPdfWithModel(buffer, language);
+        if (result.text) return { text: result.text, method: `pdf-model-read-${language}` };
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "unknown";
+        console.error("pdf model read unavailable", reason);
+        if (reason === "photo-reading-busy") throw new Error("photo-reading-busy");
+      }
     }
     // A scanned PDF: no selectable text, so the pages are drawn and read.
     const pages = Math.min(await pdfPageCount(buffer), 5);
