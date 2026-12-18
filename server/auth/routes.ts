@@ -6,6 +6,7 @@ import { registerUser } from "./register.js";
 import { loginUser } from "./login.js";
 import { createSession } from "./session.js";
 import { isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
+import { verifyPassword } from "./auth.js";
 
 function getSessionTokenFromCookie(cookieHeader?: string) {
   if (!cookieHeader) return null;
@@ -215,6 +216,58 @@ router.post("/logout", async (req, res) => {
   }
 });
 
+
+router.delete("/account", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const token = getSessionTokenFromCookie(req.headers.cookie);
+    const user = token ? await getSessionUser(token) : null;
+    if (!user) return res.status(401).json({ message: "Please sign in." });
+
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+    const confirmation = typeof req.body?.confirm === "string" ? req.body.confirm.trim() : "";
+    if (confirmation !== "DELETE") {
+      return res.status(400).json({ message: 'Type DELETE in the confirmation box to close your account.' });
+    }
+    if (!password) {
+      return res.status(400).json({ message: "Enter your password to confirm." });
+    }
+
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
+    if (!allowPasswordResetRequest("delete:" + ip, 10, 60 * 60 * 1000)) {
+      return res.status(429).json({ message: "Too many attempts. Try again later." });
+    }
+
+    const record = await db.orm.public.User.where({ id: user.id }).first();
+    if (!record) return res.status(401).json({ message: "Please sign in." });
+    // The only admin cannot close the door behind herself: with no admin left
+    // nobody can approve questions or run the exam builder, and nothing restores it.
+    if (record.role === "ADMIN") {
+      return res.status(403).json({
+        message: "An admin account cannot be closed from here. Add a second admin first, then close this one from that account.",
+      });
+    }
+
+    if (!(await verifyPassword(password, record.passwordHash))) {
+      return res.status(403).json({ message: "That password is not correct." });
+    }
+
+    // The account is removed for real: the row goes, and everything that hangs off
+    // it is removed with it by the database's own cascade rules. Nothing is kept
+    // behind under her name.
+    console.log("account deletion requested", { userId: user.id, role: record.role });
+    await db.orm.public.Session.where({ userId: user.id }).delete().catch(() => undefined);
+    const removed = await db.orm.public.User.where({ id: user.id }).delete();
+    if (!removed) return res.status(500).json({ message: "Could not close the account. Please try again." });
+
+    const { sameSite, secure } = getCookieAttributes();
+    res.setHeader("Set-Cookie", `session=; HttpOnly; Path=/; Max-Age=0; SameSite=${sameSite}${secure}`);
+    return res.json({ message: "Your account has been closed and your data removed." });
+  } catch (error) {
+    console.error("DELETE /api/auth/account failed:", error instanceof Error ? error.message : "Unknown error");
+    return res.status(500).json({ message: "Could not close the account. Please try again." });
+  }
+});
 
 router.get("/profile", async (req, res) => {
   try {

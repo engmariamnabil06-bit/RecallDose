@@ -299,14 +299,38 @@ router.get("/history", async (req, res) => {
     const averageScore = scored.length
       ? Math.round(scored.reduce((sum: number, item: any) => sum + Number(item.score), 0) / scored.length)
       : null;
-    const subjectBuckets = new Map<string, number[]>();
-    for (const item of scored) {
-      const subject = item.subject || "Uncategorized";
-      subjectBuckets.set(subject, [...(subjectBuckets.get(subject) || []), Number(item.score)]);
+    // Performance by subject is counted from the questions themselves. A published
+    // exam can mix subjects, so the exam's own subject was blank on a mixed exam
+    // and every attempt landed in one "Uncategorized" bucket.
+    const subjectTotals = new Map<string, { awarded: number; possible: number; questions: number }>();
+    if (scored.length) {
+      const questionBank = await db.orm.public.Question.where({ isActive: true }).all();
+      const subjectOf = new Map<string, string>();
+      for (const question of questionBank) {
+        const subject = String((question as any).subject || "").trim();
+        if (subject) subjectOf.set(question.id, subject);
+      }
+      for (const item of scored) {
+        const answers = await db.orm.public.Answer.where({ attemptId: item.attemptId }).all();
+        for (const answer of answers) {
+          const examSubject = String(item.subject || "").trim();
+          const subject = subjectOf.get(answer.questionId) || examSubject || "Uncategorized";
+          const writtenMax = Number((answer as any).maxScore ?? 0);
+          const possible = writtenMax > 0 ? writtenMax : 1;
+          const awarded = writtenMax > 0
+            ? Math.max(0, Math.min(Number((answer as any).score ?? 0), writtenMax))
+            : ((answer as any).isCorrect === true ? 1 : 0);
+          const bucket = subjectTotals.get(subject) || { awarded: 0, possible: 0, questions: 0 };
+          bucket.awarded += awarded;
+          bucket.possible += possible;
+          bucket.questions += 1;
+          subjectTotals.set(subject, bucket);
+        }
+      }
     }
-    const bySubject = [...subjectBuckets.entries()].map(([subject, scores]) => ({
-      subject, exams: scores.length,
-      averageScore: Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length),
+    const bySubject = [...subjectTotals.entries()].map(([subject, totals]) => ({
+      subject, exams: totals.questions,
+      averageScore: totals.possible ? Math.round(totals.awarded / totals.possible * 100) : 0,
     })).sort((a, b) => a.averageScore - b.averageScore);
     return res.json({ attempts: completed.slice(0, 30), analytics: {
       totalExams: completed.length, averageScore, pendingExams,

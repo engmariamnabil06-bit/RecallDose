@@ -599,6 +599,10 @@ export function ProfilePage() {
   const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
+  const [closingAccount, setClosingAccount] = useState(false);
+  const [closePassword, setClosePassword] = useState("");
+  const [closeConfirm, setCloseConfirm] = useState("");
+  const [closeError, setCloseError] = useState("");
 
   useEffect(() => {
     if (!data) return;
@@ -627,6 +631,26 @@ export function ProfilePage() {
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : "Could not save your profile.");
     } finally { setSaving(false); }
+  }
+
+  async function closeAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (closingAccount) return;
+    setCloseError("");
+    setClosingAccount(true);
+    try {
+      const response = await fetch(apiUrl("/api/auth/account"), {
+        method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: closePassword, confirm: closeConfirm }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "Could not close the account.");
+      navigate("/", { replace: true });
+    } catch (cause) {
+      setCloseError(cause instanceof Error ? cause.message : "Could not close the account.");
+    } finally {
+      setClosingAccount(false);
+    }
   }
 
   async function signOut() {
@@ -662,6 +686,23 @@ export function ProfilePage() {
           <div className="insight-profile-actions"><button type="submit" className="feature-primary-button" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button><button type="button" className="feature-secondary-button" onClick={() => void signOut()} disabled={signingOut}><LogOut size={16}/>{signingOut ? "Signing out…" : "Sign out"}</button></div>
         </form>
         <p className="insight-note">Your login email is read-only here. Email verification and changing the account email need a separate verified-email workflow.</p>
+        <form className="insight-panel insight-danger" onSubmit={(event) => void closeAccount(event)}>
+          <h2>Close your account</h2>
+          {data.user.role === "ADMIN" && <p className="insight-note">An admin account cannot be closed from here. Add a second admin first, then close this one from that account.</p>}
+          {data.user.role !== "ADMIN" && <p className="insight-note">This removes your account and everything inside it: your notes, flashcards, uploaded material, exam attempts, mistakes, review schedule and progress. It cannot be undone, and the same email can be used to start again from nothing.</p>}
+          {data.user.role !== "ADMIN" && <>
+            <div className="insight-profile-form">
+              <label>Your password<input type="password" autoComplete="current-password" required value={closePassword} onChange={(event) => setClosePassword(event.target.value)}/></label>
+              <label>Type DELETE to confirm<input required value={closeConfirm} onChange={(event) => setCloseConfirm(event.target.value)} placeholder="DELETE"/></label>
+            </div>
+            {closeError && <p className="insight-error" role="alert">{closeError}</p>}
+            <div className="insight-profile-actions">
+              <button type="submit" className="feature-secondary-button insight-danger-button" disabled={closingAccount || closeConfirm.trim() !== "DELETE" || !closePassword}>
+                {closingAccount ? "Closing your account…" : "Close my account permanently"}
+              </button>
+            </div>
+          </>}
+        </form>
       </>}
     </PageShell>
   );
@@ -892,7 +933,7 @@ export function ExamsPage() {
       <button type="button" className="feature-primary-button" onClick={leaveExam}>Back to exam list <ArrowRight size={16} /></button><Link to="/mistakes" className="feature-secondary-button">Review mistake bank</Link></section>
       : exam ? <section className="insight-panel"><div className="insight-dose-meta"><span><Clock3 size={16} /> {remainingSeconds === null ? "Untimed" : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2,"0")} remaining`}</span><span>{Object.keys(answers).length}/{questions.length} answered</span></div>{remainingSeconds === 0 && <p className="insight-error">Time is up. Submit to calculate your score.</p>}{questions.map((question,index) => <article className="insight-weakspot" key={question.id}><div className="insight-weakspot-top"><strong>{index + 1}. {question.text}</strong><span>{question.subject || exam.subject || "Exam"}</span></div>{question.type === "SHORT_ANSWER" ? <div className="exam-written"><textarea aria-label="Your written answer" rows={6} maxLength={4000} value={written[question.id] ?? ""} disabled={busy || result !== null} placeholder="Write your answer here. Marking looks for the key points, not the wording." onChange={(event) => setWritten((current) => ({ ...current, [question.id]: event.target.value }))} /><div className="exam-written-actions"><small>{(written[question.id] ?? "").length}/4000</small><button type="button" className="exam-option" disabled={busy || result !== null} onClick={() => void saveWritten(question, written[question.id] ?? "")}>Save answer</button></div>{answers[question.id] ? <small>Answer saved</small> : <small>Not saved yet</small>}</div> : <div className="exam-option-list">{question.options.map((option) => <button type="button" key={option.id} className={`exam-option ${answers[question.id] === option.id ? "selected" : ""}`} disabled={Boolean(answers[question.id]) || busy || result !== null} onClick={() => void chooseAnswer(question,option.id)}>{option.text}</button>)}</div>}{question.type !== "SHORT_ANSWER" && answers[question.id] && <small>Answer saved</small>}</article>)}<button type="button" className="feature-primary-button" disabled={busy} onClick={() => void finishExam()}>{busy ? "Saving…" : "Submit exam and see result"} <ArrowRight size={16} /></button></section>
       : <><section className="insight-panel"><div className="insight-panel-title"><TrendingUp size={19}/><h2>Your exam analytics</h2></div>
-        <div className="insight-stat-grid"><article className="insight-stat"><span>Exams completed</span><strong>{examAnalytics.totalExams}</strong></article><article className="insight-stat"><span>Average score</span><strong>{examAnalytics.averageScore === null ? "Not yet" : `${examAnalytics.averageScore}%`}</strong></article><article className="insight-stat"><span>Best score</span><strong>{examAnalytics.bestScore === null ? "Not yet" : `${examAnalytics.bestScore}%`}</strong></article></div>{examAnalytics.pendingExams ? <p className="insight-note">{examAnalytics.pendingExams} completed {examAnalytics.pendingExams === 1 ? "exam is" : "exams are"} still being marked, so {examAnalytics.pendingExams === 1 ? "it is" : "they are"} not in these numbers yet.</p> : null}{examAnalytics.bySubject.length > 0 && <div className="insight-review-list"><h3>Performance by subject</h3>{examAnalytics.bySubject.map(item=><div className="insight-subject" key={item.subject}><div className="insight-subject-top"><strong>{item.subject}</strong><span>{item.averageScore}% average · {item.exams} exams</span></div><div className="insight-meter"><span style={{width:`${item.averageScore}%`}}/></div></div>)}</div>}
+        <div className="insight-stat-grid"><article className="insight-stat"><span>Exams completed</span><strong>{examAnalytics.totalExams}</strong></article><article className="insight-stat"><span>Average score</span><strong>{examAnalytics.averageScore === null ? "Not yet" : `${examAnalytics.averageScore}%`}</strong></article><article className="insight-stat"><span>Best score</span><strong>{examAnalytics.bestScore === null ? "Not yet" : `${examAnalytics.bestScore}%`}</strong></article></div>{examAnalytics.pendingExams ? <p className="insight-note">{examAnalytics.pendingExams} completed {examAnalytics.pendingExams === 1 ? "exam is" : "exams are"} still being marked, so {examAnalytics.pendingExams === 1 ? "it is" : "they are"} not in these numbers yet.</p> : null}{examAnalytics.bySubject.length > 0 && <div className="insight-review-list"><h3>Performance by subject</h3>{examAnalytics.bySubject.map(item=><div className="insight-subject" key={item.subject}><div className="insight-subject-top"><strong>{item.subject}</strong><span>{item.averageScore}% correct · {item.exams} {item.exams === 1 ? "question" : "questions"}</span></div><div className="insight-meter"><span style={{width:`${item.averageScore}%`}}/></div></div>)}</div>}
         {examHistory.length > 0 && <div className="insight-review-list"><h3>Recent exam history</h3>{examHistory.slice(0,8).map(item=><article className="insight-weakspot" key={item.attemptId}><div className="insight-weakspot-top"><div><strong>{item.title}</strong><span>{[item.subject,item.topic].filter(Boolean).join(" · ")}</span></div><b>{item.score === null ? "Marking pending" : `${item.score}%`}</b></div><small>{item.correctAnswers} correct · {item.wrongAnswers} wrong · {item.skippedAnswers} skipped{item.writtenMaxPoints ? ` · written ${item.writtenPoints} of ${item.writtenMaxPoints} points` : ""} · {new Date(item.completedAt).toLocaleDateString()}</small></article>)}</div>}
       </section>
       <section className="insight-panel"><div className="insight-panel-title"><Clock3 size={19} /><h2>Available exams</h2></div>
