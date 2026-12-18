@@ -319,3 +319,16 @@ input[type="radio"]:checked::after{
   border:1px solid var(--rd-border) !important;
   box-shadow:none !important;
 }
+
+/* 28. Pharma lab blocks follow the same flat surface and outline chips. */
+.pharma-page :is([class*="study"],[class*="key-point"],[class*="mnemonic"],[class*="disclaimer"]) {
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+}
+.pharma-page :is([class*="pill"],[class*="meta"]){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+}
