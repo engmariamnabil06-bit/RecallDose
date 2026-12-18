@@ -94,6 +94,7 @@ function App() {
         />
 
         <Route path="/plans" element={<Plans />} />
+        <Route path="/admin" element={<AdminRoute><AdminOverview /></AdminRoute>} />
         <Route path="/admin/overview" element={<AdminRoute><AdminOverview /></AdminRoute>} />
         <Route path="/admin/retention" element={<AdminRoute><AdminRetention /></AdminRoute>} />
         <Route path="/terms" element={<LegalPage />} />
