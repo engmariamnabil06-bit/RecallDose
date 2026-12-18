@@ -3,6 +3,7 @@ import { Router, type Request } from "express";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type MedicalAIProvider } from "./providers.js";
+import { recordEngineFailover } from "./engine-events.js";
 import { consumeAiUse, refuse } from "../plans/entitlements.js";
 
 const router = Router();
@@ -276,10 +277,12 @@ async function generate(
   prompt: string,
   context: string,
   examDifficulty: "university" | "medium" | "hard",
-  history: Array<{role:"user"|"assistant";content:string}>
+  history: Array<{role:"user"|"assistant";content:string}>,
+  userId?: string,
 ): Promise<{ answer: string }> {
   const providers = getMedicalAIProviders();
   if (!providers.length) throw new Error("AI_NOT_CONFIGURED");
+  const intendedEngine = providers.map((provider) => `${provider.name} (${provider.model})`).join(", ");
   let lastError: unknown;
   let rateLimitedCount = 0;
   for (const provider of providers) {
@@ -317,6 +320,14 @@ async function generate(
         material: context,
         instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`,
         maxOutputTokens: 1600,
+      });
+      // The student got an answer, so the request succeeds either way; the row
+      // records that the medical engine did not give it.
+      await recordEngineFailover({
+        fromEngine: intendedEngine,
+        toEngine: `general model (${fallback.model})`,
+        reason: lastError instanceof Error ? lastError.message : "medical engine did not answer",
+        userId,
       });
       return { answer: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}` };
     } catch (fallbackError) {
@@ -390,6 +401,12 @@ router.post("/chat/stream", async (req, res) => {
           instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`,
           maxOutputTokens: 1600,
         });
+        await recordEngineFailover({
+          fromEngine: getMedicalAIProviders().map((provider) => `${provider.name} (${provider.model})`).join(", ") || "medical model",
+          toEngine: `general model (${fallback.model})`,
+          reason: "streaming medical engine did not answer",
+          userId: user.id,
+        });
         send({ text: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}`, done: true, engine: "general-fallback" });
         res.end();
         return;
@@ -454,7 +471,7 @@ router.post("/chat", async (req, res) => {
   }
 
   try {
-    const result = await generate(mode, prompt, context, examDifficulty, history);
+    const result = await generate(mode, prompt, context, examDifficulty, history, user.id);
     return res.json({
       answer: result.answer, mode,
       disclaimer: "For learning only. Verify medical facts with trusted course references; not for patient care.",

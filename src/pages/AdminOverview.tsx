@@ -12,6 +12,14 @@ type Overview = {
   questions: { total: number; active: number; approved: number; pending: number; bySubject: Array<{ subject: string; count: number }> };
   study: { mistakes: number; openMistakes: number; completedSessions: number; examAttempts: number; answersRecorded: number };
   ai: { requestsThisMonth: number; studentsUsingAiThisMonth: number; month: string };
+  failovers: {
+    today: number;
+    last7Days: number;
+    lastAt: string | null;
+    lastFromEngine: string | null;
+    lastToEngine: string | null;
+    lastReason: string | null;
+  };
   notes: string[];
 };
 
@@ -87,6 +95,12 @@ export default function AdminOverview() {
             <h2>AI, {data.ai.month}</h2>
             <ul>
               <li>{data.ai.requestsThisMonth} Free AI requests from {data.ai.studentsUsingAiThisMonth} students</li>
+            </ul>
+            <h2>Medical engine</h2>
+            <ul>
+              <li>{data.failovers.today === 0 ? "No failovers today" : `${data.failovers.today} ${data.failovers.today === 1 ? "failover" : "failovers"} today`}, {data.failovers.last7Days} in the last seven days</li>
+              {data.failovers.lastAt ? <li>Last one {new Date(data.failovers.lastAt).toLocaleString()}: {data.failovers.lastFromEngine} did not answer, {data.failovers.lastToEngine} did.</li> : <li>No failover has been recorded yet.</li>}
+              {data.failovers.lastReason ? <li>Reason recorded: {data.failovers.lastReason}</li> : null}
             </ul>
           </div>
           <div className="plan-card">
