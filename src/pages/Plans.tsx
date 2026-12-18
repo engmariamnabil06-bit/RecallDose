@@ -33,9 +33,6 @@ type Plan = {
   note: string;
 };
 
-/** Her own words for what a student sees when the medical model is used up. */
-const GENERAL_NOTICE = "«المساعد الطبي خلّص حصته النهاردة، فجاوبتك من مساعد عام. ارفع مادتك، ده أضمن.»";
-
 const platformFeatures = [
   {
     icon: Stethoscope,
@@ -97,11 +94,9 @@ const planCards = (freeAiPerMonth: number | null): Plan[] => [
     future: [],
     note: `After the 60-day trial this is what stays. Your ${freeAiPerMonth ?? 200} AI requests are your own, per calendar month, and reset at the start of the next one. They are counted separately from the medical model's shared daily capacity. Your notes are not capped on any plan.
 
-The medical model is free for every student, but its daily capacity is shared across the whole platform rather than given per student. When that capacity is gone for the day, the tutor answers from a general model instead and says so at the top of the reply:
+The tutor answers from your own material whenever you have uploaded it. When it cannot, it gives a general answer and marks it as general, with a prompt to upload a lecture so the next answer comes from your notes.
 
-${GENERAL_NOTICE}
-
-What the general model does then depends on what you ask. A clinical practice vignette, the kind that gives an age, a sex and findings but describes no real person, is answered from general medical knowledge even if you have uploaded nothing. A concept question with no material of yours to work from asks you for the material first, so you are never shown an answer that looks like it came from your lecture when it did not.
+What it does then depends on what you ask. A clinical practice vignette, the kind that gives an age, a sex and findings but describes no real person, is answered from general medical knowledge even if you have uploaded nothing. A concept question with no material of yours to work from asks you for the material first, so you are never shown an answer that looks like it came from your lecture when it did not.
 
 Both are study support only: not a diagnosis, and not care for a real patient.`,
   },
@@ -241,14 +236,7 @@ export default function Plans() {
                 <ul>{plan.future.map((feature) => <li key={feature}><Sparkles size={14} /><span>{feature}</span></li>)}</ul>
               </div>
               <p className="plans-limit">
-                {plan.note.split(GENERAL_NOTICE).map((part, index, parts) => (
-                  <Fragment key={index}>
-                    {part}
-                    {index < parts.length - 1 && (
-                      <span className="plans-notice" lang="ar" dir="rtl">{GENERAL_NOTICE}</span>
-                    )}
-                  </Fragment>
-                ))}
+                {plan.note}
               </p>
               {plan.id === "free" ? (
                 <Link className="plans-action plans-action-secondary" to="/register">Create a free account <ArrowRight size={15} /></Link>

@@ -102,7 +102,12 @@ ${context || "No course material was provided. Answer general educational questi
  * seconds, and asking for 1600 tokens asked for 130 seconds of GPU per answer
  * against a quota of a few minutes a day.
  */
-const GRADIO_MAX_TOKENS = Number(process.env.MEDICAL_AI_MAX_TOKENS || 700);
+// Every answer reserves GPU time in proportion to the tokens it may produce, so
+// the ceiling is also a quota cost. 400 tokens is a full tutor answer and keeps
+// one answer near 63 seconds of the day's allowance; the exam builder needs more
+// room but no longer asks for 3,200, which was most of a day in one call.
+const GRADIO_MAX_TOKENS = Number(process.env.MEDICAL_AI_MAX_TOKENS || 400);
+const GRADIO_EXAM_MAX_TOKENS = Number(process.env.MEDICAL_AI_EXAM_MAX_TOKENS || 1200);
 
 async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): Promise<string> {
   const system = `${systemPrompt(mode, context, examDifficulty)}\n\n${buildMedicalBrainLayer(prompt)}`;
@@ -121,7 +126,7 @@ async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, pro
         null,               // history
         provider.modelKey,  // model key the Space expects
         false,              // thinking
-        mode === "exam-coach" ? 3200 : GRADIO_MAX_TOKENS,
+        mode === "exam-coach" ? GRADIO_EXAM_MAX_TOKENS : GRADIO_MAX_TOKENS,
         1120,               // image token budget
         "",                 // system prompt is already inside the message
         0.3,
@@ -190,7 +195,7 @@ async function* streamGradioProvider(provider: MedicalAIProvider, mode: AIMode, 
   const submit = await fetch(`${provider.baseUrl}/gradio_api/call/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
-    body: JSON.stringify({ data: [message, null, null, provider.modelKey, false, mode === "exam-coach" ? 3200 : GRADIO_MAX_TOKENS, 1120, "", 0.3, 0.95, 64, 1.0, "en"] }),
+    body: JSON.stringify({ data: [message, null, null, provider.modelKey, false, mode === "exam-coach" ? GRADIO_EXAM_MAX_TOKENS : GRADIO_MAX_TOKENS, 1120, "", 0.3, 0.95, 64, 1.0, "en"] }),
     signal: AbortSignal.timeout(30_000),
   });
   if (!submit.ok) {
@@ -276,7 +281,7 @@ async function generate(
   examDifficulty: "university" | "medium" | "hard",
   history: Array<{role:"user"|"assistant";content:string}>,
   userId?: string,
-): Promise<{ answer: string }> {
+): Promise<{ answer: string; generalAnswer?: boolean }> {
   const providers = getMedicalAIProviders();
   if (!providers.length) throw new Error("AI_NOT_CONFIGURED");
   const intendedEngine = providers.map((provider) => `${provider.name} (${provider.model})`).join(", ");
@@ -327,7 +332,7 @@ async function generate(
         reason: lastError instanceof Error ? lastError.message : "medical engine did not answer",
         userId,
       });
-      return { answer: fallback.text };
+      return { answer: fallback.text, generalAnswer: true };
     } catch (fallbackError) {
       console.error("General fallback failed too.", fallbackError instanceof Error ? fallbackError.message : "unknown error");
     }
@@ -405,7 +410,7 @@ router.post("/chat/stream", async (req, res) => {
           reason: "streaming medical engine did not answer",
           userId: user.id,
         });
-        send({ text: fallback.text, done: true });
+        send({ text: fallback.text, done: true, generalAnswer: true });
         res.end();
         return;
       } catch (error) {
