@@ -304,3 +304,18 @@ input[type="radio"]:checked::after{
   border:1px solid var(--rd-border) !important;
   box-shadow:none !important;
 }
+
+/* 26. Every panel or card is the same flat surface. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is([class*="panel"],[class*="card"]):not([class*="next"]) {
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+
+/* 27. Pills and tags are outline chips, not tinted blocks. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is([class*="pill"],[class*="chip"],[class*="tag"]){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+}
