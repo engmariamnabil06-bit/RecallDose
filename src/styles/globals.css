@@ -13157,3 +13157,36 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
       radial-gradient(1.3px 1.3px at 70px 100px, rgba(255,255,255,.7), transparent);
   }
 }
+
+/* Phone pass on the homepage: one primary action, floating cards inside the
+   screen, and no dead space under the hero. Desktop is untouched. */
+@media (max-width: 600px) {
+  /* The two orbit rings were anchored to the corner instead of the centre, so
+     they bunched on top of each other and crossed the floating cards. Centre
+     them on the core, in two clean sizes, so the hero reads as one diagram. */
+  .scene-orbit { top: 50%; left: 50%; }
+  .scene-orbit-a { width: 68%; transform: translate(-50%, -50%) rotate(-24deg); }
+  .scene-orbit-b { width: 46%; transform: translate(-50%, -50%) rotate(42deg); }
+  .scene-orbit-a::before { top: 6%; left: 24%; }
+  .scene-orbit-b::before { bottom: 8%; right: 20%; }
+  .scene-card { z-index: 6; }
+  .navbar .nav-actions .nav-button { display: none; }
+  .navbar-container { gap: 12px; }
+  .hero-modern { padding-bottom: 34px; }
+  .hero-flow { flex-wrap: wrap; row-gap: 8px; }
+  .hero-scene { min-height: 330px; }
+  .scene-card { max-width: min(62%, 240px); padding: 9px 11px; }
+  .scene-card strong { white-space: normal; line-height: 1.25; }
+  .scene-card-top { left: 0; }
+  /* the right card used to sit across the core's text; lift it into the top row */
+  .scene-card-right { right: 0; top: 2%; }
+  .scene-card-bottom { left: 0; bottom: 2%; }
+}
+
+@media (max-width: 380px) {
+  .hero-scene { min-height: 310px; }
+  .scene-card { max-width: min(66%, 215px); }
+  .scene-card strong { font-size: 9.5px; }
+  .scene-card small { font-size: 6.5px; letter-spacing: 1.1px; }
+  .scene-card-icon { width: 26px; height: 26px; }
+}
