@@ -557,12 +557,16 @@ export function RecallTwinPage() {
       <LoadState loading={loading} error={error} />
       {data && (
         <>
+          {data.overview.totalQuestions === 0 && data.unresolvedMistakes === 0 && data.weakSpotCount === 0 && data.knowledgeStates.mastered + data.knowledgeStates.stable === 0 ? (
+            <p className="insight-empty">Nothing recorded yet. Answer a few recall questions and this page fills in: your accuracy, the mistakes worth revisiting, the topics that need work, and what you have already mastered.</p>
+          ) : (
           <section className="insight-stat-grid">
             <article className="insight-stat"><span>Overall accuracy</span><strong>{data.overview.overallAccuracy}%</strong><small>{data.overview.totalQuestions} answered</small></article>
             <article className="insight-stat"><span>Unresolved mistakes</span><strong>{data.unresolvedMistakes}</strong><small>Recorded wrong answers</small></article>
             <article className="insight-stat"><span>Active weak spots</span><strong>{data.weakSpotCount}</strong><small>Topics prioritized for review</small></article>
-            <article className="insight-stat"><span>Current study state</span><strong>{data.knowledgeStates.mastered + data.knowledgeStates.stable}</strong><small>Mastered or stable areas</small></article>
+            <article className="insight-stat"><span>Areas mastered or stable</span><strong>{data.knowledgeStates.mastered + data.knowledgeStates.stable}</strong><small>Topics you can now answer reliably</small></article>
           </section>
+          )}
           <section className="insight-two-column">
             <div className="insight-panel">
               <div className="insight-panel-title"><Brain size={19}/><h2>Strongest areas</h2></div>
