@@ -870,7 +870,10 @@ export function ExamsPage() {
           .filter((question) => Boolean(question.selectedOptionId))
           .map((question) => [question.id, question.selectedOptionId as string])
       );
-      setExam(item);
+      // The active-attempt payload carries the exam id as examId, so the exam
+      // object needs its own id filled in or answering a resumed attempt posts
+      // to an undefined exam.
+      setExam({ ...item, id: item.examId });
       setAttemptId(item.attemptId);
       setQuestions(restoredQuestions);
       setAnswers(restoredAnswers);
