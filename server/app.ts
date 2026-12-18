@@ -20,6 +20,7 @@ import oralExamRoutes from "./ai/oral-exam.js";
 import insightsRoutes from "./insights/mistakes.js";
 import weaknessRoutes from "./weakness/routes.js";
 import plannerRoutes from "./planner/routes.js";
+import lectureExamRoutes from "./lecture-exam/routes.js";
 import overviewRoutes from "./admin/overview-routes.js";
 dotenv.config();
 
@@ -83,6 +84,7 @@ app.use("/api/ai", oralExamRoutes);
 app.use("/api/insights", insightsRoutes);
 app.use("/api/weakness", weaknessRoutes);
 app.use("/api/planner", plannerRoutes);
+app.use("/api/lecture-exams", lectureExamRoutes);
 app.use("/api/admin", overviewRoutes);
 app.use("/api/exams", examRoutes);
 app.use("/api/study-tools", studyToolsRoutes);
