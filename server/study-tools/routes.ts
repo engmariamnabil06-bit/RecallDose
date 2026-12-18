@@ -9,6 +9,7 @@ import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
 import { readCardVoice, voiceForCard } from "./voice.js";
 import { createWorker } from "tesseract.js";
+import { readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -205,6 +206,20 @@ async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" 
       text: chunks.join("\n\n").slice(0, 200_000),
       method: chunks.length > 0 ? "pdf-page-ocr-" + language + " (" + pages + " pages)" : "pdf-page-ocr-empty",
     };
+  }
+  // A photographed page is read by the model that already answers the tutor:
+  // one request, no worker to start inside the function, and a clear refusal
+  // when the page cannot be read. The local engine stays as the fallback.
+  const mimeType = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
+  if (visionOcrAvailable()) {
+    try {
+      const result = await readPhotoWithModel(buffer, mimeType, language);
+      return { text: result.text, method: result.text ? `vision-ocr-${language}` : "vision-ocr-empty" };
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "unknown";
+      if (reason === "photo-reading-busy") throw new Error("photo-reading-busy");
+      console.warn("vision ocr unavailable, falling back to the local engine:", reason);
+    }
   }
   const worker = await createWorker(language);
   try {
@@ -509,8 +524,11 @@ router.post("/upload", async (req, res) => {
     } catch (error) {
       console.error("study upload extraction failed", { extension: ext, errorName: error instanceof Error ? error.name : "UnknownError" });
       const timedOut = error instanceof Error && error.message === "text-extraction-timeout";
+      const busy = error instanceof Error && error.message === "photo-reading-busy";
       return res.status(422).json({
-        message: timedOut
+        message: busy
+          ? "Photo reading is busy right now. Try again in a minute, or upload the PDF."
+          : timedOut
           ? "Reading this file took too long, so it was stopped. A photographed page is the slowest case: try a clearer, smaller photo, or upload the PDF instead."
           : ext === ".pdf"
             ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
