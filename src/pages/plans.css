@@ -60,3 +60,7 @@
 .retention-row span small{display:block;color:#8b97ad;font-size:11px}
 .retention-head{background:transparent;color:#9fb0cc;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:760px){.retention-row{grid-template-columns:1.4fr 1fr;row-gap:6px;font-size:12px}.retention-head{display:none}.retention-row span:nth-child(3)::before{content:"Last active: ";color:#8b97ad}.retention-row span:nth-child(4)::before{content:"Questions: ";color:#8b97ad}.retention-row span:nth-child(5)::before{content:"Lectures: ";color:#8b97ad}.retention-row span:nth-child(6)::before{content:"Active days: ";color:#8b97ad}}
+
+/* Keep the back link clear of the eyebrow on the retention page */
+.plans-hero .retention-back{display:block;margin-bottom:18px}
+@media(max-width:760px){.retention-row .retention-signed::before{content:"Signed up: ";color:#8b97ad}}

@@ -45,7 +45,7 @@ export default function AdminRetention() {
   return (
     <main className="plans-page">
       <section className="plans-hero">
-        <Link to="/admin/overview" className="plans-back">Back to overview</Link>
+        <div className="retention-back"><Link to="/admin/overview" className="plans-back">Back to overview</Link></div>
         <span className="plans-eyebrow">OWNER VIEW</span>
         <h1>Who is still here.</h1>
         <p>Every registered student, most recently active first. Last active is recorded on any signed-in request, not inferred from study activity.</p>
@@ -62,7 +62,7 @@ export default function AdminRetention() {
             {students.map((student) => (
               <div className="retention-row" key={student.id}>
                 <span><strong>{student.name}</strong><small>{student.email}</small></span>
-                <span>{when(student.signedUpAt)}</span>
+                <span className="retention-signed">{when(student.signedUpAt)}</span>
                 <span>{when(student.lastActiveAt)}</span>
                 <span>{student.questionsAnswered}</span>
                 <span>{student.lecturesUploaded}</span>
