@@ -193,3 +193,61 @@ textarea:focus-visible{
 .login-link,
 .hero-actions a:not(.primary-button){color:var(--rd-lavender) !important}
 .nav-button{background:transparent !important;background-image:none !important;border:1px solid var(--rd-border) !important;color:var(--rd-text) !important;box-shadow:none !important;border-radius:var(--rd-radius) !important}
+
+/* 12. Checkboxes: no browser white square. Panel fill, lavender tick. */
+input[type="checkbox"],
+input[type="radio"]{
+  appearance:none;
+  -webkit-appearance:none;
+  width:17px;
+  height:17px;
+  flex:none;
+  margin:0;
+  border:1px solid var(--rd-border);
+  border-radius:4px;
+  background:var(--rd-panel);
+  display:inline-grid;
+  place-items:center;
+  cursor:pointer;
+}
+input[type="checkbox"]:checked,
+input[type="radio"]:checked{
+  background:var(--rd-violet);
+  border-color:var(--rd-violet);
+}
+input[type="checkbox"]:checked::after{
+  content:"";
+  width:5px;
+  height:9px;
+  border-right:2px solid var(--rd-bg);
+  border-bottom:2px solid var(--rd-bg);
+  transform:rotate(45deg) translateY(-1px);
+}
+input[type="radio"]{border-radius:50%}
+input[type="radio"]:checked::after{
+  content:"";
+  width:7px;height:7px;border-radius:50%;background:var(--rd-bg);
+}
+.remember-me{gap:9px}
+
+/* 13. Next-action panel: flat, like the approved mockup. No tint, no colour border. */
+.rd-next-card{
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+  border-radius:var(--rd-radius) !important;
+}
+
+/* 14. No gradients on avatars or controls; colour stays on the action and the label. */
+.rd-home-avatar,
+.rd-avatar,
+.rd-top-user .rd-avatar{
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  color:var(--rd-lavender) !important;
+  border:1px solid var(--rd-border) !important;
+}
+.rd-menu-button{background:var(--rd-panel) !important;background-image:none !important;color:var(--rd-muted) !important;border-color:var(--rd-border) !important}
+.rd-home-keep-head a{color:var(--rd-muted) !important}
+.rd-icon-button{background:var(--rd-panel) !important;background-image:none !important;color:var(--rd-muted) !important;border-color:var(--rd-border) !important}
