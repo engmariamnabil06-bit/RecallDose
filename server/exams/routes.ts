@@ -11,7 +11,40 @@ const router = Router();
 // This lets students resume the same attempt while future attempts receive a new random sample.
 function token(req: Request) { const p=req.headers.cookie?.split(";").find(x=>x.trim().startsWith("session=")); if(!p)return null; try{return decodeURIComponent(p.trim().slice(8));}catch{return null;} }
 async function userFor(req: Request) { const t=token(req); return t?getSessionUser(t):null; }
-function safeQuestion(q:any, opts:any[]) { return {id:q.id,text:q.text,type:q.type,difficulty:q.difficulty,subject:q.subject,topic:q.topic,options:opts.sort((a,b)=>a.optionOrder-b.optionOrder).map(o=>({id:o.id,text:o.text}))}; }
+/**
+ * A deterministic shuffle, seeded from the attempt and the question.
+ *
+ * The question bank tends to keep the correct answer in the same position, so a
+ * fixed order lets a student score without reading. Shuffling per attempt fixes
+ * that; seeding it means a refresh mid-exam shows the same order the student
+ * already saw, and answering still works by option id, so scoring is untouched.
+ */
+function seededShuffle<T>(items: T[], seed: string): T[] {
+  let state = 2166136261;
+  for (let index = 0; index < seed.length; index += 1) {
+    state ^= seed.charCodeAt(index);
+    state = Math.imul(state, 16777619);
+  }
+  const random = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function safeQuestion(q:any, opts:any[], seed?:string) {
+  const ordered = [...opts].sort((a,b)=>a.optionOrder-b.optionOrder);
+  const presented = seed ? seededShuffle(ordered, `${seed}:${q.id}`) : ordered;
+  return {id:q.id,text:q.text,type:q.type,difficulty:q.difficulty,subject:q.subject,topic:q.topic,options:presented.map(o=>({id:o.id,text:o.text}))};
+}
 function shuffle<T>(items: T[]): T[] {
   const shuffled = [...items];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
@@ -107,7 +140,7 @@ router.post("/:examId/start", async (req, res) => {
         durationMinutes: exam.durationMinutes, startedAt: attempt.startedAt,
         totalQuestions: selected.length, status: attempt.status,
       },
-      questions: selected.map((item) => safeQuestion(item.question, item.options)),
+      questions: selected.map((item) => safeQuestion(item.question, item.options, attempt.id)),
     });
   } catch (error) {
     // A partial write must not leave a stuck attempt that prevents the student from retrying.
@@ -199,7 +232,7 @@ router.get("/:examId/:attemptId", async (req, res) => {
       if (!question) return null;
       const options = await db.orm.public.QuestionOption.where({ questionId: question.id }).all();
       // The student's own typed answer comes back so a refresh does not look like a blank page.
-      return { ...safeQuestion(question, options), selectedOptionId: row.selectedOptionId || null, textAnswer: row.textAnswer || null };
+      return { ...safeQuestion(question, options, attempt.id), selectedOptionId: row.selectedOptionId || null, textAnswer: row.textAnswer || null };
     }));
 
     return res.json({
