@@ -19,6 +19,7 @@
  * answer key.
  */
 import { Router, type Request } from "express";
+import { Temporal } from "@js-temporal/polyfill";
 import { consumeAiUse, refuse } from "../plans/entitlements.js";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -643,7 +644,14 @@ router.post("/oral-exam/finish", async (req, res) => {
   const results = raw.flatMap((item: any) => {
     if (!item || typeof item.questionId !== "string") return [];
     const score = Math.max(0, Math.min(10, Math.round(Number(item.score) || 0)));
-    return [{ questionId: item.questionId, score, topic: typeof item.topic === "string" ? item.topic.slice(0, 120) : "", verdict: typeof item.verdict === "string" ? item.verdict : "" }];
+    return [{
+      questionId: item.questionId,
+      score,
+      topic: typeof item.topic === "string" ? item.topic.slice(0, 120) : "",
+      verdict: typeof item.verdict === "string" ? item.verdict.slice(0, 400) : "",
+      questionText: typeof item.question === "string" ? item.question.slice(0, 2000) : "",
+      answerText: typeof item.answer === "string" ? item.answer.slice(0, 6000) : "",
+    }];
   });
   if (results.length === 0) return res.status(400).json({ message: "No marked answers to summarise." });
 
@@ -677,6 +685,45 @@ router.post("/oral-exam/finish", async (req, res) => {
       ? `اشرحي ${item.topic || "الموضوع ده"} بصوت عالي في دقيقة، من غير ما تبصي للملزمة.`
       : `Explain ${item.topic || "this topic"} out loud in one minute without looking at your notes.`);
 
+  // The report is written down before it is returned, so a student can come back
+  // to it from her profile instead of losing it when the page closes.
+  let reportId: string | null = null;
+  try {
+    const subject = typeof req.body?.subject === "string" ? req.body.subject.slice(0, 160) : null;
+    const materialTitle = typeof req.body?.materialTitle === "string" ? req.body.materialTitle.slice(0, 200) : null;
+    const report = await db.orm.public.OralExamReport.create({
+      userId: user.id,
+      subject,
+      materialTitle,
+      score: total,
+      total: outOf,
+      percent,
+      band,
+      bandLine,
+      strengths: strengths.slice(0, 20),
+      gaps: gaps.slice(0, 20),
+      plan: plan.slice(0, 20),
+      questionCount: results.length,
+      takenAt: Temporal.Now.instant(),
+    });
+    reportId = report.id;
+    for (const [index, item] of results.entries()) {
+      await db.orm.public.OralExamReportQuestion.create({
+        reportId: report.id,
+        position: index + 1,
+        questionText: item.questionText || "Question text was not recorded.",
+        topic: item.topic || null,
+        answerText: item.answerText || null,
+        score: item.score,
+        maxScore: 10,
+        verdict: item.verdict || null,
+      });
+    }
+  } catch (error) {
+    // A failed save must not lose the report the student just earned.
+    console.error("oral exam report save failed", error instanceof Error ? error.message : "unknown error");
+  }
+
   return res.json({
     total, outOf, percent, band,
     headline: ar ? `${total} من ${outOf}` : `${total} out of ${outOf}`,
@@ -685,7 +732,67 @@ router.post("/oral-exam/finish", async (req, res) => {
     gaps,
     plan: plan.length ? plan : [ar ? "كمّلي على نفس المستوى، وامتحني نفسك بكرة تاني." : "Keep the level up and test yourself again tomorrow."],
     answered: results.length,
+    reportId,
+    saved: Boolean(reportId),
   });
+});
+
+/** The saved vivas for this student, newest first. */
+router.get("/oral-exam/reports", async (req, res) => {
+  const token = tokenFrom(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in to see your oral exam reports." });
+  try {
+    const rows = await db.orm.public.OralExamReport.where({ userId: user.id }).all();
+    const reports = rows
+      .map((row: any) => ({
+        id: row.id,
+        subject: row.subject,
+        materialTitle: row.materialTitle,
+        score: row.score,
+        total: row.total,
+        percent: row.percent,
+        band: row.band,
+        bandLine: row.bandLine,
+        questionCount: row.questionCount,
+        takenAt: row.takenAt,
+      }))
+      .sort((a: any, b: any) => new Date(String(b.takenAt)).getTime() - new Date(String(a.takenAt)).getTime())
+      .slice(0, 30);
+    return res.json({ reports });
+  } catch (error) {
+    console.error("oral exam reports list failed", error instanceof Error ? error.message : "unknown error");
+    return res.status(500).json({ message: "Could not load your oral exam reports." });
+  }
+});
+
+/** One saved viva, with the per-question breakdown. */
+router.get("/oral-exam/reports/:reportId", async (req, res) => {
+  const token = tokenFrom(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in to see this report." });
+  try {
+    const report = await db.orm.public.OralExamReport.where({ id: req.params.reportId, userId: user.id }).first();
+    if (!report) return res.status(404).json({ message: "That report is not in your account." });
+    const questions = await db.orm.public.OralExamReportQuestion.where({ reportId: report.id }).all();
+    return res.json({
+      report: {
+        id: report.id, subject: report.subject, materialTitle: report.materialTitle,
+        score: report.score, total: report.total, percent: report.percent, band: report.band,
+        bandLine: report.bandLine, strengths: report.strengths, gaps: report.gaps,
+        plan: report.plan, questionCount: report.questionCount, takenAt: report.takenAt,
+      },
+      questions: questions
+        .map((row: any) => ({
+          position: row.position, questionText: row.questionText, topic: row.topic,
+          answerText: row.answerText, score: row.score, maxScore: row.maxScore, verdict: row.verdict,
+        }))
+        .sort((a: any, b: any) => a.position - b.position),
+    });
+  } catch (error) {
+    console.error("oral exam report read failed", error instanceof Error ? error.message : "unknown error");
+    return res.status(500).json({ message: "Could not load that report." });
+  }
 });
 
 export default router;
