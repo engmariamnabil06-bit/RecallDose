@@ -1003,6 +1003,10 @@ export function ReviewSchedulePage() {
     generatedAt: string;
     dueCount: number;
     upcomingCount: number;
+    examDate?: string | null;
+    examTitle?: string | null;
+    daysToExam?: number | null;
+    pulledForwardCount?: number;
     items: Array<{
       mistakeId: string;
       questionId: string;
@@ -1011,6 +1015,8 @@ export function ReviewSchedulePage() {
       topic: string;
       reviewCount: number;
       intervalDays: number;
+      plannedIntervalDays?: number;
+      pulledForward?: boolean;
       dueAt: string;
       dueInHours: number;
       status: "DUE" | "UPCOMING";
@@ -1047,6 +1053,13 @@ export function ReviewSchedulePage() {
       <LoadState loading={loading} error={error} />
       {data && (
         <>
+          {data.examDate && (
+            <p className="insight-note">
+              Your exam{data.examTitle ? ` (${data.examTitle})` : ""} is on {new Date(`${data.examDate}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+              {typeof data.daysToExam === "number" ? `, ${data.daysToExam === 0 ? "today" : `in ${data.daysToExam} day${data.daysToExam === 1 ? "" : "s"}`}` : ""}.
+              {data.pulledForwardCount ? ` ${data.pulledForwardCount} review${data.pulledForwardCount === 1 ? " is" : "s are"} pulled forward so everything is revisited before that day.` : " Every review already falls before that day."}
+            </p>
+          )}
           <section className="insight-stat-grid">
             <article className="insight-stat"><span>Due now</span><strong>{data.dueCount}</strong><small>Unresolved mistakes ready to revisit</small></article>
             <article className="insight-stat"><span>Coming up</span><strong>{data.upcomingCount}</strong><small>Scheduled for a later review</small></article>
@@ -1063,7 +1076,7 @@ export function ReviewSchedulePage() {
                     <div className="insight-review-copy">
                       <span className="feature-eyebrow">{item.subject} · {item.topic}</span>
                       <h3>{item.questionText}</h3>
-                      <p>Review interval: {item.intervalDays} day{item.intervalDays === 1 ? "" : "s"} · Previous reviews: {item.reviewCount}</p>
+                      <p>Review interval: {item.intervalDays} day{item.intervalDays === 1 ? "" : "s"}{item.pulledForward && item.plannedIntervalDays ? ` (pulled forward from ${item.plannedIntervalDays} days to fit before your exam)` : ""} · Previous reviews: {item.reviewCount}</p>
                     </div>
                     <div className="insight-review-actions">
                       <span className={item.status === "DUE" ? "insight-review-status is-due" : "insight-review-status"}>
