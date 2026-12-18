@@ -29,7 +29,7 @@ export default function LegalPage() {
             <h2>Security and account access</h2>
             <p>Use a unique password and sign out on shared devices. Do not send passwords, API keys, or other credentials through chat, notes or uploaded files. Access to account information is tied to your authenticated session.</p>
             <h2>Questions or deletion requests</h2>
-            <p>Account-data retention and deletion controls should be reviewed before production launch. Until those controls are published, avoid storing sensitive or irreplaceable information in RecallDose.</p>
+            <p>You can close your account and delete everything in it at any time from your profile. Until you do, your notes, uploads and answers stay tied to your account, and nothing is shared with another student.</p>
           </>
         ) : (
           <>
