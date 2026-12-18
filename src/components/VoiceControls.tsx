@@ -32,10 +32,28 @@ type VoiceControlsProps = {
   onTranscript: (transcript: string) => void;
   disabled?: boolean;
   label?: string;
+  /** The language of the question or the material, so voice follows it instead of defaulting to English. */
+  preferredLanguage?: "en-US" | "ar-EG";
 };
 
-export default function VoiceControls({ text = "", onTranscript, disabled = false, label = "AI response" }: VoiceControlsProps) {
-  const [language, setLanguage] = useState("en-US");
+const ARABIC = /[\u0600-\u06FF]/;
+
+/** True when the text is mostly Arabic, which decides which voice reads it. */
+function isArabicText(value: string): boolean {
+  const letters = value.replace(/[^\p{L}]/gu, "");
+  if (!letters) return false;
+  let arabic = 0;
+  for (const character of letters) if (ARABIC.test(character)) arabic += 1;
+  return arabic / letters.length > 0.3;
+}
+
+export default function VoiceControls({ text = "", onTranscript, disabled = false, label = "AI response", preferredLanguage }: VoiceControlsProps) {
+  const [language, setLanguage] = useState(preferredLanguage || "en-US");
+  const [chosenByHand, setChosenByHand] = useState(false);
+  // The question or the material decides the language until the student picks one.
+  useEffect(() => {
+    if (!chosenByHand && preferredLanguage && preferredLanguage !== language) setLanguage(preferredLanguage);
+  }, [preferredLanguage, chosenByHand, language]);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [notice, setNotice] = useState("");
@@ -111,20 +129,27 @@ export default function VoiceControls({ text = "", onTranscript, disabled = fals
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = language;
+    // An Arabic answer read by an English voice is nonsense, so the answer's own
+    // language wins over the selector.
+    const speakLanguage = isArabicText(cleanText) ? "ar-EG" : language;
+    utterance.lang = speakLanguage;
+    const voices = window.speechSynthesis.getVoices();
+    const match = voices.find((voice) => voice.lang.replace("_", "-").toLowerCase() === speakLanguage.toLowerCase())
+      || voices.find((voice) => voice.lang.toLowerCase().startsWith(speakLanguage.slice(0, 2)));
+    if (match) utterance.voice = match;
     utterance.rate = 0.96;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);
-    setNotice("Read-aloud uses the speech voice available on your device; it is not a separate medical AI model.");
+    setNotice(match ? "Read-aloud uses the speech voice available on your device; it is not a separate medical AI model." : `No ${speakLanguage.startsWith("ar") ? "Arabic" : "English"} voice is installed on this device, so read-aloud may sound wrong. Install one in your device settings.`);
   }
 
   return (
     <div className="voice-controls" aria-label="Voice tools">
       <label className="voice-language">
         <span>Voice language</span>
-        <select value={language} onChange={(event) => setLanguage(event.target.value)} disabled={disabled || listening || speaking}>
+        <select value={language} onChange={(event) => { setChosenByHand(true); setLanguage(event.target.value === "ar-EG" ? "ar-EG" : "en-US"); }} disabled={disabled || listening || speaking}>
           <option value="en-US">English</option>
           <option value="ar-EG">العربية المصرية</option>
         </select>
