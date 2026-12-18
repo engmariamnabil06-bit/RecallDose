@@ -216,9 +216,11 @@ async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" 
       const result = await readPhotoWithModel(buffer, mimeType, language);
       return { text: result.text, method: result.text ? `vision-ocr-${language}` : "vision-ocr-empty" };
     } catch (error) {
+      // Falling back to the local engine here would put the student back in the
+      // hang this replaced: on the host that worker never returns. Say so instead.
       const reason = error instanceof Error ? error.message : "unknown";
-      if (reason === "photo-reading-busy") throw new Error("photo-reading-busy");
-      console.warn("vision ocr unavailable, falling back to the local engine:", reason);
+      console.error("photo reading failed", reason);
+      throw new Error(reason === "photo-reading-busy" ? "photo-reading-busy" : "photo-reading-failed");
     }
   }
   const worker = await createWorker(language);
@@ -528,6 +530,10 @@ router.post("/upload", async (req, res) => {
       return res.status(422).json({
         message: busy
           ? "Photo reading is busy right now. Try again in a minute, or upload the PDF."
+          : error instanceof Error && error.message === "photo-reading-failed"
+          ? "This photo could not be read. Check that the page is sharp and the whole page is in the frame, then try again, or upload the PDF."
+          : error instanceof Error && error.message === "photo-reading-not-configured"
+          ? "Photo reading is not set up on this site yet. Upload the PDF instead, or ask for it to be switched on."
           : timedOut
           ? "Reading this file took too long, so it was stopped. A photographed page is the slowest case: try a clearer, smaller photo, or upload the PDF instead."
           : ext === ".pdf"
