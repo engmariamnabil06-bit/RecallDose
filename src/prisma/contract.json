@@ -6081,11 +6081,6 @@
                   "columns": [
                     "storageKey"
                   ]
-                },
-                {
-                  "columns": [
-                    "sha256"
-                  ]
                 }
               ]
             },
@@ -8507,7 +8502,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d97fb99cd1db5efcaa9c9af3ceed03627025e7500907ab463ef425a22613c3c9"
+    "storageHash": "7d5cfc23ea323b38fd1736f1a04b84f4c914a0cf089e317dfb5d5d8e99e58934"
   },
   "execution": {
     "executionHash": "5a6f978388a1bd0fbf8081ca7b75154404dba1bdbbc8ad9ac4611ff35948aac8",

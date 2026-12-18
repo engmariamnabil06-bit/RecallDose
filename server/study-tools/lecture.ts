@@ -38,6 +38,30 @@ export type LectureQuestions = {
 
 const normalise = (value: string) => value.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
 
+/**
+ * The longest run of the quote's words that appears in the lecture, word for
+ * word, or null when there is none worth keeping.
+ *
+ * A model often stitches a quote from two neighbouring sentences, or slips a
+ * word, and the whole quote then fails a literal test even though most of it is
+ * really in the lecture. Matching the longest contiguous run keeps the rule -
+ * what is shown is genuinely the student's own text - without throwing away a
+ * good question over one connecting word.
+ */
+export function groundedSpan(quote: string, material: string): string | null {
+  const words = normalise(quote).split(" ").filter(Boolean);
+  if (words.length === 0) return null;
+  const haystack = ` ${normalise(material)} `;
+  const minimum = Math.min(10, Math.max(6, Math.ceil(words.length * 0.5)));
+  for (let length = words.length; length >= minimum; length -= 1) {
+    for (let start = 0; start + length <= words.length; start += 1) {
+      const span = words.slice(start, start + length).join(" ");
+      if (haystack.includes(` ${span} `)) return span;
+    }
+  }
+  return null;
+}
+
 /** Is this phrase really in the lecture? Compared on letters and digits only. */
 export function quoteIsGrounded(quote: string, material: string): boolean {
   const needle = normalise(quote);
@@ -116,10 +140,30 @@ Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. Every item 
   };
 }
 
+
+/**
+ * Complete question objects out of a reply that was cut off before the JSON
+ * closed. A truncated answer should still give the student the questions that
+ * did arrive, rather than nothing at all.
+ */
+function salvageQuestions(text: string): unknown[] {
+  const rows: unknown[] = [];
+  const pattern = /\{[^{}]*"stem"[^{}]*\}/g;
+  for (const match of text.matchAll(pattern)) {
+    try { rows.push(JSON.parse(match[0])); } catch { /* skip a broken fragment */ }
+  }
+  return rows;
+}
+
 export async function expectedQuestions(material: string, count = 8): Promise<LectureQuestions> {
   const result = await callGemini({
     surface: "question-generation",
     json: true,
+    // Eight questions with an answer, a reason and a quote each is a long
+    // answer, and this model spends part of the budget thinking before it
+    // writes. At the old 1200 the JSON was cut off mid-object and the student
+    // got an empty list.
+    maxOutputTokens: 4000,
     instruction: `Write ${count} questions a professor would plausibly ask on this material, with an answer key.
 Return JSON: {"questions":[{"stem":"","answer":"","why":"","quote":""}]}
 Rules: every question needs "quote": the exact phrase from the material it comes from, copied word for word. No question about anything the material does not cover. These are practice questions, not a prediction of a real exam.`,
@@ -127,7 +171,7 @@ Rules: every question needs "quote": the exact phrase from the material it comes
   });
 
   const parsed = parseJson(result.text) ?? {};
-  const rows = Array.isArray(parsed.questions) ? parsed.questions : [];
+  const rows = Array.isArray(parsed.questions) ? parsed.questions : salvageQuestions(result.text);
   const items: PracticeQuestion[] = [];
   for (const row of rows) {
     if (!row || typeof row !== "object") continue;
@@ -137,7 +181,15 @@ Rules: every question needs "quote": the exact phrase from the material it comes
     if (!stem || !answer) continue;
     items.push({ stem, answer, why: asString(record.why), quote: asString(record.quote) });
   }
-  const { kept, dropped } = filterGrounded(items, material);
+  // Keep a question when a real, contiguous stretch of its quote is in the
+  // lecture, and show that stretch rather than the model's paraphrase of it.
+  const kept: PracticeQuestion[] = [];
+  let dropped = 0;
+  for (const item of items) {
+    const span = groundedSpan(item.quote, material);
+    if (!span) { dropped += 1; continue; }
+    kept.push({ ...item, quote: span });
+  }
   return { questions: kept.slice(0, count), practiceNotPrediction: true, droppedQuestions: dropped, model: result.model };
 }
 
