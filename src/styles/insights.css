@@ -623,3 +623,111 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Saved vivas on the profile: a list a student can open and revise from. */
+.insight-viva-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.insight-viva {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(20, 22, 29, 0.55);
+  overflow: hidden;
+}
+
+.insight-viva-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 15px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.insight-viva-head:hover {
+  background: rgba(137, 138, 196, 0.08);
+}
+
+.insight-viva-when {
+  font-size: 12px;
+  color: #8f93a6;
+}
+
+.insight-viva-head strong {
+  font-size: 14px;
+}
+
+.insight-viva-score {
+  font-size: 13px;
+  color: #c9cbd6;
+}
+
+.insight-viva-band {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #c0c9ee;
+}
+
+.insight-viva-band.is-excellent { color: #9fe3b5; border-color: rgba(159, 227, 181, 0.4); }
+.insight-viva-band.is-good { color: #b9c8ff; border-color: rgba(185, 200, 255, 0.4); }
+.insight-viva-band.is-borderline { color: #ffd9a0; border-color: rgba(255, 217, 160, 0.4); }
+.insight-viva-band.is-needs-work { color: #ffb3ba; border-color: rgba(255, 179, 186, 0.4); }
+
+.insight-viva-body {
+  padding: 0 15px 15px;
+}
+
+.insight-viva-questions {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.insight-viva-questions li {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 10px;
+}
+
+.insight-viva-questions li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.insight-viva-questions li span {
+  color: #a2aadb;
+  white-space: nowrap;
+}
+
+.insight-viva-answer {
+  font-size: 13px;
+  color: #b6b9c6;
+  line-height: 1.6;
+  margin: 6px 0 0;
+  border-left: 2px solid rgba(137, 138, 196, 0.45);
+  padding-left: 10px;
+}
+
+@media (max-width: 640px) {
+  .insight-viva-head {
+    grid-template-columns: 1fr auto;
+    row-gap: 4px;
+  }
+}

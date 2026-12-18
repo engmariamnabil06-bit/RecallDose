@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'7d5cfc23ea323b38fd1736f1a04b84f4c914a0cf089e317dfb5d5d8e99e58934'>;
+  StorageHashBase<'36508d5943a48cfbc250709397885b820585fa409779c687b8091177eba85df8'>;
 export type ExecutionHash =
-  ExecutionHashBase<'5a6f978388a1bd0fbf8081ca7b75154404dba1bdbbc8ad9ac4611ff35948aac8'>;
+  ExecutionHashBase<'f53ecb6f6d8e2c61145b28a17670f2431538455194b7e3ec69943861d90997d8'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -406,6 +406,33 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
+    readonly OralExamReport: {
+      readonly band: CodecTypes['pg/text@1']['output'];
+      readonly bandLine: CodecTypes['pg/text@1']['output'];
+      readonly gaps: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly materialTitle: CodecTypes['pg/text@1']['output'] | null;
+      readonly percent: CodecTypes['pg/int4@1']['output'];
+      readonly plan: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly questionCount: CodecTypes['pg/int4@1']['output'];
+      readonly score: CodecTypes['pg/int4@1']['output'];
+      readonly strengths: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly subject: CodecTypes['pg/text@1']['output'] | null;
+      readonly takenAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly total: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly OralExamReportQuestion: {
+      readonly answerText: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly maxScore: CodecTypes['pg/int4@1']['output'];
+      readonly position: CodecTypes['pg/int4@1']['output'];
+      readonly questionText: CodecTypes['pg/text@1']['output'];
+      readonly reportId: CodecTypes['pg/text@1']['output'];
+      readonly score: CodecTypes['pg/int4@1']['output'];
+      readonly topic: CodecTypes['pg/text@1']['output'] | null;
+      readonly verdict: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly Profile: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly faculty: CodecTypes['pg/text@1']['output'] | null;
@@ -746,6 +773,33 @@ export type FieldInputTypes = {
       readonly type: 'WRONG_ANSWER' | 'SKIPPED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly OralExamReport: {
+      readonly band: CodecTypes['pg/text@1']['input'];
+      readonly bandLine: CodecTypes['pg/text@1']['input'];
+      readonly gaps: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly materialTitle: CodecTypes['pg/text@1']['input'] | null;
+      readonly percent: CodecTypes['pg/int4@1']['input'];
+      readonly plan: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly questionCount: CodecTypes['pg/int4@1']['input'];
+      readonly score: CodecTypes['pg/int4@1']['input'];
+      readonly strengths: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly subject: CodecTypes['pg/text@1']['input'] | null;
+      readonly takenAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly total: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly OralExamReportQuestion: {
+      readonly answerText: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly maxScore: CodecTypes['pg/int4@1']['input'];
+      readonly position: CodecTypes['pg/int4@1']['input'];
+      readonly questionText: CodecTypes['pg/text@1']['input'];
+      readonly reportId: CodecTypes['pg/text@1']['input'];
+      readonly score: CodecTypes['pg/int4@1']['input'];
+      readonly topic: CodecTypes['pg/text@1']['input'] | null;
+      readonly verdict: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly Profile: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1088,6 +1142,33 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
+    readonly OralExamReport: {
+      readonly band: CodecTypes['pg/text@1']['output'];
+      readonly bandLine: CodecTypes['pg/text@1']['output'];
+      readonly gaps: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly materialTitle: CodecTypes['pg/text@1']['output'] | null;
+      readonly percent: CodecTypes['pg/int4@1']['output'];
+      readonly plan: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly questionCount: CodecTypes['pg/int4@1']['output'];
+      readonly score: CodecTypes['pg/int4@1']['output'];
+      readonly strengths: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+      readonly subject: CodecTypes['pg/text@1']['output'] | null;
+      readonly takenAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly total: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly OralExamReportQuestion: {
+      readonly answerText: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly maxScore: CodecTypes['pg/int4@1']['output'];
+      readonly position: CodecTypes['pg/int4@1']['output'];
+      readonly questionText: CodecTypes['pg/text@1']['output'];
+      readonly reportId: CodecTypes['pg/text@1']['output'];
+      readonly score: CodecTypes['pg/int4@1']['output'];
+      readonly topic: CodecTypes['pg/text@1']['output'] | null;
+      readonly verdict: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly Profile: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly faculty: CodecTypes['pg/text@1']['output'] | null;
@@ -1428,6 +1509,33 @@ export type StorageColumnInputTypes = {
       readonly type: 'WRONG_ANSWER' | 'SKIPPED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly OralExamReport: {
+      readonly band: CodecTypes['pg/text@1']['input'];
+      readonly bandLine: CodecTypes['pg/text@1']['input'];
+      readonly gaps: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly materialTitle: CodecTypes['pg/text@1']['input'] | null;
+      readonly percent: CodecTypes['pg/int4@1']['input'];
+      readonly plan: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly questionCount: CodecTypes['pg/int4@1']['input'];
+      readonly score: CodecTypes['pg/int4@1']['input'];
+      readonly strengths: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly subject: CodecTypes['pg/text@1']['input'] | null;
+      readonly takenAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly total: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly OralExamReportQuestion: {
+      readonly answerText: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly maxScore: CodecTypes['pg/int4@1']['input'];
+      readonly position: CodecTypes['pg/int4@1']['input'];
+      readonly questionText: CodecTypes['pg/text@1']['input'];
+      readonly reportId: CodecTypes['pg/text@1']['input'];
+      readonly score: CodecTypes['pg/int4@1']['input'];
+      readonly topic: CodecTypes['pg/text@1']['input'] | null;
+      readonly verdict: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly Profile: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1809,6 +1917,38 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'attempt' | 'question' | 'recallSession' | 'user';
   };
+  export type public_OralExamReport = {
+    band: CodecTypes['pg/text@1']['output'];
+    bandLine: CodecTypes['pg/text@1']['output'];
+    gaps: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+    id: CodecTypes['pg/text@1']['output'];
+    materialTitle: CodecTypes['pg/text@1']['output'] | null;
+    percent: CodecTypes['pg/int4@1']['output'];
+    plan: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+    questionCount: CodecTypes['pg/int4@1']['output'];
+    score: CodecTypes['pg/int4@1']['output'];
+    strengths: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
+    subject: CodecTypes['pg/text@1']['output'] | null;
+    takenAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    total: CodecTypes['pg/int4@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'];
+    questions: public_OralExamReportQuestion[];
+    user: public_User;
+    readonly [RelationKeys]?: 'questions' | 'user';
+  };
+  export type public_OralExamReportQuestion = {
+    answerText: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    maxScore: CodecTypes['pg/int4@1']['output'];
+    position: CodecTypes['pg/int4@1']['output'];
+    questionText: CodecTypes['pg/text@1']['output'];
+    reportId: CodecTypes['pg/text@1']['output'];
+    score: CodecTypes['pg/int4@1']['output'];
+    topic: CodecTypes['pg/text@1']['output'] | null;
+    verdict: CodecTypes['pg/text@1']['output'] | null;
+    report: public_OralExamReport;
+    readonly [RelationKeys]?: 'report';
+  };
   export type public_Profile = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     faculty: CodecTypes['pg/text@1']['output'] | null;
@@ -2023,6 +2163,7 @@ export namespace Models {
     figures: public_Figure[];
     fileAccesses: public_FileAccess[];
     mistakes: public_Mistake[];
+    oralExamReports: public_OralExamReport[];
     profile: public_Profile | null;
     progress: public_Progress[];
     recallSessions: public_RecallSession[];
@@ -2040,6 +2181,7 @@ export namespace Models {
       | 'figures'
       | 'fileAccesses'
       | 'mistakes'
+      | 'oralExamReports'
       | 'profile'
       | 'progress'
       | 'recallSessions'
@@ -2083,6 +2225,8 @@ export declare const models: {
     File: Models.public_File;
     FileAccess: Models.public_FileAccess;
     Mistake: Models.public_Mistake;
+    OralExamReport: Models.public_OralExamReport;
+    OralExamReportQuestion: Models.public_OralExamReportQuestion;
     Profile: Models.public_Profile;
     Progress: Models.public_Progress;
     Question: Models.public_Question;
@@ -3356,6 +3500,192 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'RecallSession';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly OralExamReport: {
+              columns: {
+                readonly band: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly bandLine: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly gaps: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly materialTitle: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly percent: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly plan: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly questionCount: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly score: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly strengths: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly subject: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly takenAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly total: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'OralExamReport_takenAt_idx_328ffc34';
+                  readonly prefix: 'OralExamReport_takenAt_idx';
+                  readonly columns: readonly ['takenAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'OralExamReport_userId_idx_a489d58a';
+                  readonly prefix: 'OralExamReport_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'OralExamReport';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly OralExamReportQuestion: {
+              columns: {
+                readonly answerText: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly maxScore: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 10>;
+                  };
+                };
+                readonly position: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly questionText: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly reportId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly score: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly topic: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly verdict: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'OralExamReportQuestion_reportId_idx_d163019e';
+                  readonly prefix: 'OralExamReportQuestion_reportId_idx';
+                  readonly columns: readonly ['reportId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'OralExamReportQuestion';
+                    readonly columns: readonly ['reportId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'OralExamReport';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -4981,6 +5311,14 @@ type ContractBase = Omit<
       readonly model: 'FileAccess';
     };
     readonly Mistake: { readonly namespace: 'public' & NamespaceId; readonly model: 'Mistake' };
+    readonly OralExamReport: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OralExamReport';
+    };
+    readonly OralExamReportQuestion: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OralExamReportQuestion';
+    };
     readonly Profile: { readonly namespace: 'public' & NamespaceId; readonly model: 'Profile' };
     readonly Progress: { readonly namespace: 'public' & NamespaceId; readonly model: 'Progress' };
     readonly Question: { readonly namespace: 'public' & NamespaceId; readonly model: 'Question' };
@@ -6180,6 +6518,183 @@ type ContractBase = Omit<
                 readonly type: { readonly column: 'type' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly OralExamReport: {
+            readonly fields: {
+              readonly band: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly bandLine: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly gaps: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: true;
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly materialTitle: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly percent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly plan: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: true;
+              };
+              readonly questionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly score: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly strengths: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: true;
+              };
+              readonly subject: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly takenAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly total: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly questions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OralExamReportQuestion';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['reportId'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'OralExamReport';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly band: { readonly column: 'band' };
+                readonly bandLine: { readonly column: 'bandLine' };
+                readonly gaps: { readonly column: 'gaps' };
+                readonly id: { readonly column: 'id' };
+                readonly materialTitle: { readonly column: 'materialTitle' };
+                readonly percent: { readonly column: 'percent' };
+                readonly plan: { readonly column: 'plan' };
+                readonly questionCount: { readonly column: 'questionCount' };
+                readonly score: { readonly column: 'score' };
+                readonly strengths: { readonly column: 'strengths' };
+                readonly subject: { readonly column: 'subject' };
+                readonly takenAt: { readonly column: 'takenAt' };
+                readonly total: { readonly column: 'total' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly OralExamReportQuestion: {
+            readonly fields: {
+              readonly answerText: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly maxScore: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly questionText: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reportId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly score: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly topic: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly verdict: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly report: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OralExamReport';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['reportId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'OralExamReportQuestion';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly answerText: { readonly column: 'answerText' };
+                readonly id: { readonly column: 'id' };
+                readonly maxScore: { readonly column: 'maxScore' };
+                readonly position: { readonly column: 'position' };
+                readonly questionText: { readonly column: 'questionText' };
+                readonly reportId: { readonly column: 'reportId' };
+                readonly score: { readonly column: 'score' };
+                readonly topic: { readonly column: 'topic' };
+                readonly verdict: { readonly column: 'verdict' };
               };
             };
           };
@@ -7510,6 +8025,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly oralExamReports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OralExamReport';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly profile: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -8054,6 +8580,22 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Mistake';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'OralExamReport';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'OralExamReportQuestion';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

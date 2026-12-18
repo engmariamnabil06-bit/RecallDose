@@ -80,6 +80,7 @@ model User {
   studyActivities StudyActivity[]
   aiUsage         AiUsage[]
   examDates       ExamDate[]
+  oralExamReports OralExamReport[]
   subscription   Subscription?
 
   @@index([email])
@@ -668,4 +669,46 @@ model Subscription {
 
   @@index([status, trialEndsAt])
   @@index([plan])
+}
+
+/// One saved oral exam (viva) a student sat, so the report survives the page.
+/// Written when the viva finishes; nothing here is editable afterwards.
+model OralExamReport {
+  id            String   @id @default(uuid())
+  userId        String
+  subject       String?
+  materialTitle String?
+  score         Int
+  total         Int
+  percent       Int
+  band          String
+  bandLine      String
+  strengths     String[]
+  gaps          String[]
+  plan          String[]
+  questionCount Int      @default(0)
+  takenAt       DateTime @default(now())
+
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions OralExamReportQuestion[]
+
+  @@index([userId])
+  @@index([takenAt])
+}
+
+/// The per-question breakdown inside a saved report.
+model OralExamReportQuestion {
+  id           String   @id @default(uuid())
+  reportId     String
+  position     Int
+  questionText String
+  topic        String?
+  answerText   String?
+  score        Int
+  maxScore     Int      @default(10)
+  verdict      String?
+
+  report OralExamReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
 }

@@ -181,3 +181,81 @@
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.55);
 }
+
+/* The saved report: per-question breakdown, so the mark is revisable later. */
+.oe-breakdown {
+  margin: 18px 0 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 16px;
+}
+
+.oe-breakdown h4 {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a2aadb;
+  margin: 0 0 12px;
+}
+
+.oe-breakdown ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.oe-breakdown li {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(20, 22, 29, 0.55);
+}
+
+.oe-breakdown-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.oe-breakdown-head strong {
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+
+.oe-breakdown-topic {
+  font-size: 12px;
+  color: #8f93a6;
+  margin: 6px 0 0;
+}
+
+.oe-breakdown-answer {
+  font-size: 13px;
+  color: #c9cbd6;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+.oe-breakdown-answer span {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a2aadb;
+  margin-right: 8px;
+}
+
+.oe-breakdown-verdict {
+  font-size: 13px;
+  color: #a5a8b6;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+.oe-saved {
+  font-size: 12px;
+  color: #9fe3b5;
+  margin: 14px 0 0;
+}

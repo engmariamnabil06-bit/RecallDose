@@ -31,6 +31,8 @@ type Mark = {
 };
 
 type Summary = {
+  reportId?: string | null;
+  saved?: boolean;
   total: number;
   outOf: number;
   percent: number;
@@ -206,7 +208,7 @@ export default function OralExam() {
   const [hasRecognition, setHasRecognition] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [mark, setMark] = useState<Mark | null>(null);
-  const [marks, setMarks] = useState<{ questionId: string; topic: string; score: number; verdict: string }[]>([]);
+  const [marks, setMarks] = useState<{ questionId: string; topic: string; score: number; verdict: string; question: string; answer: string }[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -392,7 +394,7 @@ export default function OralExam() {
       if (!response.ok) throw new Error(payload.message || copy.error);
       const nextMark = payload as Mark;
       setMark(nextMark);
-      setMarks((old) => [...old, { questionId: current.id, topic: current.topic || "", score: nextMark.score, verdict: nextMark.verdict }]);
+      setMarks((old) => [...old, { questionId: current.id, topic: current.topic || "", score: nextMark.score, verdict: nextMark.verdict, question: current.text, answer: transcript }]);
       setPhase("marked");
       if (nextMark.followUp) window.setTimeout(() => speak(nextMark.followUp), 300);
     } catch (cause) {
@@ -414,7 +416,7 @@ export default function OralExam() {
     try {
       const response = await fetch(apiUrl("/api/ai/oral-exam/finish"), {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ results: marks, language }),
+        body: JSON.stringify({ results: marks, language, subject: subject || null, materialTitle: materials.find((item) => item.id === materialId)?.title || null }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || copy.error);
@@ -615,6 +617,19 @@ export default function OralExam() {
             <div className="oe-list"><h4>{language === "ar" ? "خطة المراجعة" : "What to do next"}</h4>
               <ul>{summary.plan.map((item) => <li key={item}><Isolated>{item}</Isolated></li>)}</ul>
             </div>
+            {marks.length > 0 && <div className="oe-breakdown">
+              <h4>{language === "ar" ? "سؤال بسؤال" : "Question by question"}</h4>
+              <ol>{marks.map((item, markIndex) => <li key={`${item.questionId}-${markIndex}`}>
+                <div className="oe-breakdown-head">
+                  <strong>{markIndex + 1}. {item.question}</strong>
+                  <span className={`oe-band ${scoreClass(item.score)}`}>{item.score}/10</span>
+                </div>
+                {item.topic && <p className="oe-breakdown-topic">{item.topic}</p>}
+                {item.answer && <p className="oe-breakdown-answer"><span>{language === "ar" ? "إجابتك" : "Your answer"}</span>{item.answer}</p>}
+                {item.verdict && <p className="oe-breakdown-verdict">{item.verdict}</p>}
+              </li>)}</ol>
+            </div>}
+            {summary.saved && <p className="oe-saved">{language === "ar" ? "الامتحان ده محفوظ في حسابك، وتقدري ترجعي له من صفحة حسابك." : "This viva is saved to your account, and you can come back to it from your profile."}</p>}
             <button className="oe-primary" onClick={reset}><RotateCcw size={16} /> {copy.again}</button>
           </div>
         )}

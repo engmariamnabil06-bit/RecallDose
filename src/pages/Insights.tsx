@@ -599,6 +599,10 @@ export function ProfilePage() {
   const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
+  const [reports, setReports] = useState<Array<{ id: string; subject: string | null; materialTitle: string | null; score: number; total: number; percent: number; band: string; bandLine: string; questionCount: number; takenAt: string }>>([]);
+  const [openReport, setOpenReport] = useState<string | null>(null);
+  const [reportDetail, setReportDetail] = useState<{ id: string; questions: Array<{ position: number; questionText: string; topic: string | null; answerText: string | null; score: number; maxScore: number; verdict: string | null }> } | null>(null);
+  const [reportsError, setReportsError] = useState("");
   const [closingAccount, setClosingAccount] = useState(false);
   const [closePassword, setClosePassword] = useState("");
   const [closeConfirm, setCloseConfirm] = useState("");
@@ -615,6 +619,31 @@ export function ProfilePage() {
       specialization: data.profile.specialization || "",
     });
   }, [data]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(apiUrl("/api/ai/oral-exam/reports"), { credentials: "include" })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.message || "Could not load your oral exam reports.");
+        if (!cancelled) setReports(Array.isArray(payload.reports) ? payload.reports : []);
+      })
+      .catch((cause) => { if (!cancelled) setReportsError(cause instanceof Error ? cause.message : "Could not load your oral exam reports."); });
+    return () => { cancelled = true; };
+  }, []);
+
+  async function openViva(id: string) {
+    if (openReport === id) { setOpenReport(null); setReportDetail(null); return; }
+    setOpenReport(id); setReportDetail(null); setReportsError("");
+    try {
+      const response = await fetch(apiUrl(`/api/ai/oral-exam/reports/${id}`), { credentials: "include" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "Could not open that report.");
+      setReportDetail({ id, questions: Array.isArray(payload.questions) ? payload.questions : [] });
+    } catch (cause) {
+      setReportsError(cause instanceof Error ? cause.message : "Could not open that report.");
+    }
+  }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -686,6 +715,32 @@ export function ProfilePage() {
           <div className="insight-profile-actions"><button type="submit" className="feature-primary-button" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button><button type="button" className="feature-secondary-button" onClick={() => void signOut()} disabled={signingOut}><LogOut size={16}/>{signingOut ? "Signing out…" : "Sign out"}</button></div>
         </form>
         <p className="insight-note">Your login email is read-only here. Email verification and changing the account email need a separate verified-email workflow.</p>
+        <section className="insight-panel">
+          <h2>Your oral exam reports</h2>
+          {reportsError && <p className="insight-error" role="alert">{reportsError}</p>}
+          {reports.length === 0 ? <p className="insight-note">No viva is saved yet. Sit an oral exam and its report will be kept here.</p> : <div className="insight-viva-list">
+            {reports.map((report) => <article key={report.id} className="insight-viva">
+              <button type="button" className="insight-viva-head" onClick={() => void openViva(report.id)}>
+                <span className="insight-viva-when">{new Date(report.takenAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
+                <strong>{report.subject || report.materialTitle || "Oral exam"}</strong>
+                <span className="insight-viva-score">{report.score}/{report.total} · {report.percent}%</span>
+                <span className={`insight-viva-band is-${report.band}`}>{report.band.replace("-", " ")}</span>
+              </button>
+              {openReport === report.id && <div className="insight-viva-body">
+                <p className="insight-note">{report.bandLine}</p>
+                {!reportDetail && <p className="insight-note">Opening the breakdown…</p>}
+                {reportDetail && reportDetail.id === report.id && <ol className="insight-viva-questions">
+                  {reportDetail.questions.map((question) => <li key={`${report.id}-${question.position}`}>
+                    <div><strong>{question.position}. {question.questionText}</strong><span>{question.score}/{question.maxScore}</span></div>
+                    {question.topic && <p className="insight-note">{question.topic}</p>}
+                    {question.answerText && <p className="insight-viva-answer">{question.answerText}</p>}
+                    {question.verdict && <p className="insight-note">{question.verdict}</p>}
+                  </li>)}
+                </ol>}
+              </div>}
+            </article>)}
+          </div>}
+        </section>
         <form className="insight-panel insight-danger" onSubmit={(event) => void closeAccount(event)}>
           <h2>Close your account</h2>
           {data.user.role === "ADMIN" && <p className="insight-note">An admin account cannot be closed from here. Add a second admin first, then close this one from that account.</p>}
@@ -948,6 +1003,10 @@ export function ReviewSchedulePage() {
     generatedAt: string;
     dueCount: number;
     upcomingCount: number;
+    examDate?: string | null;
+    examTitle?: string | null;
+    daysToExam?: number | null;
+    pulledForwardCount?: number;
     items: Array<{
       mistakeId: string;
       questionId: string;
@@ -956,6 +1015,8 @@ export function ReviewSchedulePage() {
       topic: string;
       reviewCount: number;
       intervalDays: number;
+      plannedIntervalDays?: number;
+      pulledForward?: boolean;
       dueAt: string;
       dueInHours: number;
       status: "DUE" | "UPCOMING";
@@ -992,6 +1053,13 @@ export function ReviewSchedulePage() {
       <LoadState loading={loading} error={error} />
       {data && (
         <>
+          {data.examDate && (
+            <p className="insight-note">
+              Your exam{data.examTitle ? ` (${data.examTitle})` : ""} is on {new Date(`${data.examDate}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+              {typeof data.daysToExam === "number" ? `, ${data.daysToExam === 0 ? "today" : `in ${data.daysToExam} day${data.daysToExam === 1 ? "" : "s"}`}` : ""}.
+              {data.pulledForwardCount ? ` ${data.pulledForwardCount} review${data.pulledForwardCount === 1 ? " is" : "s are"} pulled forward so everything is revisited before that day.` : " Every review already falls before that day."}
+            </p>
+          )}
           <section className="insight-stat-grid">
             <article className="insight-stat"><span>Due now</span><strong>{data.dueCount}</strong><small>Unresolved mistakes ready to revisit</small></article>
             <article className="insight-stat"><span>Coming up</span><strong>{data.upcomingCount}</strong><small>Scheduled for a later review</small></article>
@@ -1008,7 +1076,7 @@ export function ReviewSchedulePage() {
                     <div className="insight-review-copy">
                       <span className="feature-eyebrow">{item.subject} · {item.topic}</span>
                       <h3>{item.questionText}</h3>
-                      <p>Review interval: {item.intervalDays} day{item.intervalDays === 1 ? "" : "s"} · Previous reviews: {item.reviewCount}</p>
+                      <p>Review interval: {item.intervalDays} day{item.intervalDays === 1 ? "" : "s"}{item.pulledForward && item.plannedIntervalDays ? ` (pulled forward from ${item.plannedIntervalDays} days to fit before your exam)` : ""} · Previous reviews: {item.reviewCount}</p>
                     </div>
                     <div className="insight-review-actions">
                       <span className={item.status === "DUE" ? "insight-review-status is-due" : "insight-review-status"}>

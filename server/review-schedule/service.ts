@@ -1,5 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
+import { listExamDates } from "../planner/service.js";
 
 const REVIEW_INTERVAL_DAYS = [1, 3, 7, 14, 30];
 
@@ -10,9 +11,22 @@ const REVIEW_INTERVAL_DAYS = [1, 3, 7, 14, 30];
  */
 export async function buildReviewSchedule(userId: string) {
   const now = Temporal.Now.instant();
+  const today = now.toString().slice(0, 10);
   const mistakes = await db.orm.public.Mistake
     .where({ userId, resolved: false })
     .all();
+
+  // A real exam date changes what "later" means. With one saved, no review is
+  // scheduled after the day before the exam: the remaining reviews are pulled
+  // forward and spread over the days that are actually left.
+  const savedExams = await listExamDates(userId);
+  const nextExam = savedExams.find((row) => row.examDate >= today) ?? null;
+  const daysToExam = nextExam
+    ? Math.max(0, Math.round((Date.parse(nextExam.examDate + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 86_400_000))
+    : null;
+  const lastUsefulDay = nextExam
+    ? Temporal.Instant.from(nextExam.examDate + "T00:00:00Z").subtract({ hours: 24 })
+    : null;
 
   const items = await Promise.all(mistakes.map(async (mistake) => {
     const question = await db.orm.public.Question
@@ -24,7 +38,19 @@ export async function buildReviewSchedule(userId: string) {
     const createdAt = Temporal.Instant.from(
       new Date(String(mistake.updatedAt)).toISOString()
     );
-    const dueAt = createdAt.add({ hours: intervalDays * 24 });
+    let dueAt = createdAt.add({ hours: intervalDays * 24 });
+    let pulledForward = false;
+    let effectiveIntervalDays = intervalDays;
+    if (lastUsefulDay && dueAt.epochMilliseconds > lastUsefulDay.epochMilliseconds) {
+      // Spread what is left: with two reviews left before the exam, each one gets
+      // a third of the remaining days rather than waiting a full fortnight.
+      const slotsLeft = Math.max(1, REVIEW_INTERVAL_DAYS.length - (mistake.reviewCount ?? 0));
+      const compressedDays = Math.max(1, Math.floor((daysToExam ?? 1) / slotsLeft));
+      const compressed = now.add({ hours: compressedDays * 24 });
+      dueAt = compressed.epochMilliseconds > lastUsefulDay.epochMilliseconds ? lastUsefulDay : compressed;
+      pulledForward = true;
+      effectiveIntervalDays = compressedDays;
+    }
     const dueInHours = Math.ceil(
       Number(dueAt.epochMilliseconds - now.epochMilliseconds) / 3_600_000
     );
@@ -35,7 +61,9 @@ export async function buildReviewSchedule(userId: string) {
       subject: question?.subject ?? "Uncategorized",
       topic: question?.topic ?? "General review",
       reviewCount: mistake.reviewCount ?? 0,
-      intervalDays,
+      intervalDays: effectiveIntervalDays,
+      plannedIntervalDays: intervalDays,
+      pulledForward,
       dueAt: dueAt.toString(),
       dueInHours,
       status: dueInHours <= 0 ? "DUE" : "UPCOMING",
@@ -45,6 +73,10 @@ export async function buildReviewSchedule(userId: string) {
   items.sort((a, b) => a.dueInHours - b.dueInHours);
   return {
     generatedAt: now.toString(),
+    examDate: nextExam?.examDate ?? null,
+    examTitle: nextExam?.title ?? null,
+    daysToExam,
+    pulledForwardCount: items.filter((item) => item.pulledForward).length,
     dueCount: items.filter((item) => item.status === "DUE").length,
     upcomingCount: items.filter((item) => item.status === "UPCOMING").length,
     items,
