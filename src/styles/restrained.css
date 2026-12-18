@@ -6,7 +6,7 @@
  *
  * Scope: everything behind login. The public entry page and the login and signup
  * screens keep their own character (starfield, their own palette, their own art),
- * so no rule in this file targets .app, .auth-page or anything inside them.
+ * so no rule here targets .app, .auth-page or anything inside them.
  *
  * What this removes inside the app: gradient text, page glows, coloured shadows,
  * a different corner radius on every element, and an icon beside every heading.
@@ -28,50 +28,33 @@
   --rd-radius:14px;
 }
 
-/* 1. Solid navy inside the app. No page-level glows. */
-.rd-app,
-.ai-page,
-.at-page,
-.uo-page,
-.plans-page,
-.st-page,
-.qr-page,
-.curriculum-page,
-.legal-page,
-.lx-page,
-.pharma-page,
-.dose-page,
-.recall-page,
-.exams-page,
-.progress-page,
-.profile-page,
-.insights-page{
+/* Every signed-in shell. Add a class here and the rules below cover that screen. */
+:is(
+  .rd-app,
+  .ai-page,
+  .at-page,
+  .uo-page,
+  .plans-page,
+  .st-page,
+  .qr-page,
+  .curriculum-page,
+  .legal-page,
+  .lx-page,
+  .pharma-page,
+  .insight-page,
+  .oe-page,
+  .feature-page,
+  .recall-session-page,
+  .aq-page,
+  .ae-page
+){
   background-image:none !important;
   background-color:var(--rd-bg) !important;
+  color:var(--rd-text);
 }
 
-/* 2. No gradient text inside the app. */
-.rd-app h1 span,
-.rd-app h2 span,
-.rd-app h3 span,
-.ai-page h1 span,
-.ai-page h2 span,
-.curriculum-page h1 span,
-.curriculum-page h2 span,
-.st-page h1 span,
-.st-page h2 span,
-.uo-page h1 span,
-.uo-page h2 span,
-.plans-page h1 span,
-.plans-page h2 span,
-.at-page h1 span,
-.at-page h2 span,
-.qr-page h1 span,
-.qr-page h2 span,
-.lx-page h1 span,
-.lx-page h2 span,
-.pharma-page h1 span,
-.pharma-page h2 span{
+/* 1. No gradient text inside the app. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(h1,h2,h3) span{
   background-image:none !important;
   background:none !important;
   -webkit-background-clip:border-box !important;
@@ -80,18 +63,9 @@
   color:var(--rd-text) !important;
 }
 
-/* 3. Colour on primary actions only, as a solid block. */
-.rd-app [class*="primary"],
-.ai-page [class*="primary"],
-.curriculum-page [class*="primary"],
-.st-page [class*="primary"],
-.uo-page [class*="primary"],
-.plans-page [class*="primary"],
-.at-page [class*="primary"],
-.qr-page [class*="primary"],
-.lx-page [class*="primary"],
-.pharma-page [class*="primary"],
-.ai-compose .ai-ask,
+/* 2. Primary actions: one solid violet block with navy text. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(button,a)[class*="primary"],
+:is(.ai-page) .ai-ask,
 .curriculum-save-row button,
 .rd-next-primary{
   background:var(--rd-violet) !important;
@@ -101,14 +75,9 @@
   box-shadow:none !important;
 }
 
-/* Secondary actions are quiet: a border and muted text, no fill. */
-.rd-app [class*="secondary"],
-.ai-page [class*="secondary"],
-.curriculum-page [class*="secondary"],
-.st-page [class*="secondary"],
-.uo-page [class*="secondary"],
-.plans-page [class*="secondary"],
-.ai-compose .ai-voice-toggle,
+/* 3. Secondary actions: border and muted text, no fill. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(button,a)[class*="secondary"],
+:is(.ai-page) .ai-voice-toggle,
 .rd-next-secondary{
   background:transparent !important;
   background-image:none !important;
@@ -118,69 +87,19 @@
 }
 
 /* 4. One corner radius inside the app. Circles keep their shape. */
-.rd-app button:not([class*="avatar"]):not([class*="logo"]):not([class*="dot"]):not([class*="orb"]):not([class*="ring"]):not([class*="circle"]),
-.rd-app input,
-.rd-app select,
-.rd-app textarea,
-.rd-app [class*="card"]:not([class*="avatar"]):not([class*="orb"]),
-.rd-app [class*="panel"]:not([class*="orb"]),
-.rd-app [class*="block"]:not([class*="dot"]),
-.rd-app [class*="modal"],
-.rd-app [class*="sheet"],
-.rd-app [class*="chip"],
-.rd-app [class*="pill"],
-.rd-app [class*="tag"],
-.ai-page button,
-.ai-page input,
-.ai-page select,
-.ai-page textarea,
-.ai-page [class*="card"],
-.ai-page [class*="block"],
-.curriculum-page button,
-.curriculum-page select,
-.curriculum-page [class*="card"],
-.curriculum-page article,
-.st-page button,
-.st-page input,
-.st-page select,
-.st-page textarea,
-.st-page [class*="card"],
-.st-page [class*="block"],
-.uo-page button,
-.uo-page [class*="card"],
-.uo-page [class*="block"],
-.plans-page [class*="card"],
-.plans-page [class*="block"],
-.plans-page button{
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(button,input,select,textarea):not([class*="avatar"]):not([class*="logo"]):not([class*="dot"]):not([class*="orb"]):not([class*="ring"]):not([class*="circle"]),
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is([class*="card"],[class*="panel"],[class*="block"],[class*="modal"],[class*="sheet"],[class*="chip"],[class*="pill"],[class*="tag"],[class*="option"],[class*="row"]):not([class*="avatar"]):not([class*="orb"]):not([class*="dot"]){
   border-radius:var(--rd-radius);
 }
 
-/* 5. No coloured shadows or glows on surfaces inside the app. */
-.rd-app [class*="card"],
-.rd-app [class*="panel"],
-.rd-app [class*="block"],
-.rd-app [class*="modal"],
-.ai-page [class*="card"],
-.ai-page [class*="block"],
-.curriculum-page [class*="card"],
-.st-page [class*="card"],
-.st-page [class*="block"],
-.uo-page [class*="card"],
-.plans-page [class*="card"],
-.plans-page [class*="block"]{
+/* 5. No coloured shadows or glows on surfaces. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is([class*="card"],[class*="panel"],[class*="block"],[class*="modal"],[class*="tile"],[class*="stat"]){
   box-shadow:none !important;
 }
 
-/* 6. No decorative icon beside a heading inside the app. */
-.rd-app h1 > svg,
-.rd-app h2 > svg,
-.rd-app h3 > svg,
-.ai-page h1 > svg,
-.ai-page h2 > svg,
-.ai-page h3 > svg,
-.curriculum-page h1 > svg,
-.curriculum-page h2 > svg,
-.curriculum-page h3 > svg,
+/* 6. No decorative icon beside a heading. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(h1,h2,h3) > svg,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(.section-eyebrow,.feature-eyebrow,.insight-eyebrow,.page-eyebrow) > svg,
 .rd-section-eyebrow > svg,
 .rd-hero-kicker > svg,
 .rd-heading-icon,
@@ -189,28 +108,23 @@
   display:none !important;
 }
 
-/* 7. Headline scale carries the hierarchy inside the app. */
-.rd-app h1,
-.ai-page h1,
-.curriculum-page h1,
-.st-page h1,
-.uo-page h1,
-.plans-page h1{letter-spacing:-.025em}
+/* 7. Eyebrow labels carry the one accent colour. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(.section-eyebrow,.feature-eyebrow,.insight-eyebrow,.page-eyebrow,.rd-section-eyebrow,.ai-eyebrow,.curriculum-kicker){
+  color:var(--rd-lavender) !important;
+}
 
-/* 8. Focus stays visible without a glow ring. */
-.rd-app button:focus-visible,
-.rd-app a:focus-visible,
-.rd-app input:focus-visible,
-.ai-page button:focus-visible,
-.ai-page input:focus-visible,
-.ai-page textarea:focus-visible,
-.curriculum-page button:focus-visible,
-.curriculum-page select:focus-visible{
+/* 8. Headline scale carries the hierarchy. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(h1,h2){
+  letter-spacing:-.022em;
+}
+
+/* 9. Focus stays visible without a glow ring. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(button,a,input,select,textarea):focus-visible{
   outline:2px solid var(--rd-lavender) !important;
   outline-offset:2px;
 }
 
-/* 9. Checkboxes are not the browser's white square. Applies everywhere. */
+/* 10. Checkboxes are not the browser's white square. Applies everywhere. */
 input[type="checkbox"],
 input[type="radio"]{
   appearance:none;
@@ -246,7 +160,7 @@ input[type="radio"]:checked::after{
 }
 .remember-me{gap:9px}
 
-/* 10. Next-action panel: flat, like the approved mockup. No tint, no colour border. */
+/* 11. Next-action panel: flat, like the approved mockup. */
 .rd-next-card{
   background:var(--rd-panel) !important;
   background-image:none !important;
@@ -255,7 +169,7 @@ input[type="radio"]:checked::after{
   border-radius:var(--rd-radius) !important;
 }
 
-/* 11. No gradients on avatars or controls inside the app. */
+/* 12. No gradients on avatars or controls inside the app. */
 .rd-home-avatar,
 .rd-avatar,
 .rd-top-user .rd-avatar{
@@ -272,3 +186,121 @@ input[type="radio"]:checked::after{
   border-color:var(--rd-border) !important;
 }
 .rd-home-keep-head a{color:var(--rd-muted) !important}
+
+/* 13. Gradient text on headings themselves, not only on spans. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(h1,h2,h3){
+  background-image:none !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  -webkit-text-fill-color:currentColor !important;
+  color:var(--rd-text) !important;
+}
+
+/* 14. Panels are flat fills, not gradients. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is([class*="panel"],[class*="card"],[class*="block"],[class*="tile"]){
+  background-image:none !important;
+  background-color:var(--rd-panel) !important;
+}
+
+/* 15. Active tabs and pills: a bordered panel, not a gradient. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is([class*="tab"],[class*="pill"],[class*="chip"])[class*="active"]{
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-lavender) !important;
+  color:var(--rd-text) !important;
+}
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is([class*="tab"],[class*="pill"],[class*="chip"]) button:not([class*="active"]){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  color:var(--rd-muted) !important;
+}
+
+/* 16. Tabs: active is a bordered panel, inactive is a quiet outline. */
+.st-tabs button.active,
+:is(.st-page,.uo-page,.insight-page,.lx-page,.pharma-page,.at-page,.qr-page,.oe-page,.aq-page,.ae-page) :is([class*="tab"]) button.active{
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-lavender) !important;
+  color:var(--rd-text) !important;
+}
+.st-tabs button:not(.active){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  color:var(--rd-muted) !important;
+}
+
+/* 17. Eyebrow icons are decoration; the label carries the accent. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="eyebrow"] > svg{
+  display:none !important;
+}
+
+/* 18. Heading inner elements (em, strong, b) lose their gradient too. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(h1,h2,h3) :is(em,strong,b,i,span){
+  background-image:none !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  -webkit-text-fill-color:currentColor !important;
+  color:var(--rd-text) !important;
+  font-style:normal;
+}
+
+/* 19. Call-to-action buttons are solid violet, like every other primary. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(button,a)[class*="cta"]{
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+  color:var(--rd-bg) !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+
+/* 20. No gradient survives behind login. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.legal-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon){
+  background-image:none !important;
+}
+
+/* 21. Anything shaped like a primary action is solid violet, whatever tag it is. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(button,a,label,span,div)[class*="cta"],
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(button,a,label)[class*="primary"]{
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+  color:var(--rd-bg) !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+
+/* 22. No decorative icon beside a heading or an eyebrow label. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) :is(h1,h2,h3) svg,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="kicker"] svg,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="eyebrow"] svg,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="-head"] > svg{
+  display:none !important;
+}
+
+/* 23. The brand mark keeps a solid violet tile so the letter stays readable. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="brand"] > span,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="logo"] > span,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="mark"]{
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+  color:var(--rd-bg) !important;
+}
+
+/* 24. Card and section titles carry no icon either. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="title"] > svg,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="title"] > :is(span,i,div) > svg:first-child,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="card-head"] svg,
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="section-head"] svg{
+  display:none !important;
+}
+
+/* 25. Stat and metric tiles are flat panels, not tinted blocks. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="stat"]{
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+}
