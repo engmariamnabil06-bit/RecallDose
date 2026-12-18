@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Layers3, RotateCcw, Sparkles, Target, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import StructuredText from "../components/StructuredText";
 
 type StudyCard = {
   id: string;
@@ -111,7 +112,7 @@ export default function PharmaMemoryLab() {
             <div className="pharma-card-heading"><div><span className="pharma-section-label">CARD {String(safeIndex+1).padStart(2,"0")} OF {String(filtered.length).padStart(2,"0")}</span><h2>{card.subject || "General"}</h2></div><span className="pharma-topic-chip">{card.reviewCount} reviews</span></div>
             <article className={`pharma-flashcard ${revealed ? "is-revealed" : ""}`}>
               <div className="pharma-card-topline"><span>{revealed ? "ANSWER" : "RECALL PROMPT"}</span><span><BookOpen size={15}/> SAVED CARD</span></div>
-              {!revealed ? <div className="pharma-question-face"><span className="pharma-question-icon"><Target size={24}/></span><h3>{card.front}</h3><p>Think of your answer before revealing the back of the card.</p><button className="pharma-primary-btn" onClick={()=>setRevealed(true)}>Reveal answer <ArrowRight size={16}/></button></div> : <div className="pharma-answer-face"><h3>{card.back}</h3><div className="pharma-key-point"><strong>Next review</strong><p>{card.nextReviewAt ? new Date(card.nextReviewAt).toLocaleString() : "Not scheduled yet. Rate your recall below."}</p></div><div className="pharma-mnemonic"><div><Clock3 size={17}/><strong>Review interval</strong></div><p>{card.intervalDays ? `${card.intervalDays} day(s)` : "First review"}</p></div></div>}
+              {!revealed ? <div className="pharma-question-face"><span className="pharma-question-icon"><Target size={24}/></span><h3><StructuredText text={card.front} /></h3><p>Think of your answer before revealing the back of the card.</p><button className="pharma-primary-btn" onClick={()=>setRevealed(true)}>Reveal answer <ArrowRight size={16}/></button></div> : <div className="pharma-answer-face"><h3><StructuredText text={card.back} /></h3><div className="pharma-key-point"><strong>Next review</strong><p>{card.nextReviewAt ? new Date(card.nextReviewAt).toLocaleString() : "Not scheduled yet. Rate your recall below."}</p></div><div className="pharma-mnemonic"><div><Clock3 size={17}/><strong>Review interval</strong></div><p>{card.intervalDays ? `${card.intervalDays} day(s)` : "First review"}</p></div></div>}
               <div className="pharma-card-footer"><span>Stored in your account · educational aid</span><button onClick={()=>setRevealed(false)} aria-label="Hide answer"><RotateCcw size={16}/></button></div>
             </article>
             {revealed && <div className="pharma-rating-block"><div><h3>How well did you remember it?</h3><p>Your rating sets the next review interval.</p></div><div className="pharma-rating-actions"><button disabled={busy} className="rating-again" onClick={()=>void rate("again")}><X size={16}/> Forgot</button><button disabled={busy} className="rating-hard" onClick={()=>void rate("hard")}><RotateCcw size={16}/> With effort</button><button disabled={busy} className="rating-easy" onClick={()=>void rate("easy")}><Check size={16}/> Got it</button></div></div>}
