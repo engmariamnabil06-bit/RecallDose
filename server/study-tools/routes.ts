@@ -483,6 +483,12 @@ router.post("/upload", async (req, res) => {
     if (refuse(res, await uploadGate(user.id, file.buffer.length))) return;
 
     const ext = path.extname(file.originalname).toLowerCase();
+    // The host refuses request bodies over 4.5 MB, so a document above this never
+    // arrives whole. Photos are shrunk in the browser and stay far below it.
+    const isPhotoUpload = [".png", ".jpg", ".jpeg", ".webp"].includes(ext);
+    if (!isPhotoUpload && file.buffer.length > 4 * 1024 * 1024) {
+      return res.status(413).json({ message: "Documents are limited to 4 MB. For a long lecture, upload it as a PDF under 4 MB, or photograph the pages." });
+    }
     const sha256 = crypto.createHash("sha256").update(file.buffer).digest("hex");
     const requestedLanguage = req.body?.ocrLanguage;
     const ocrLanguage: "eng" | "ara" | "eng+ara" =
