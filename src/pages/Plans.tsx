@@ -89,7 +89,7 @@ const planCards = (freeAiPerMonth: number | null): Plan[] => [
       "Dashboard, daily study plan, notes, flashcards, question practice and mistake review",
       "Progress tracking and the core curriculum",
       `${freeAiPerMonth ?? 200} AI requests a month across the tutor and the study tools`,
-      "Unlimited saved notes, 5 uploads a day and 8 MB per file",
+      "Unlimited saved notes, 5 uploads a day and 4 MB per file",
     ],
     future: [],
     note: `After the 60-day trial this is what stays. Your ${freeAiPerMonth ?? 200} AI requests are your own, per calendar month, and reset at the start of the next one. They are counted separately from the medical model's shared daily capacity. Your notes are not capped on any plan.
@@ -113,7 +113,7 @@ Both are study support only: not a diagnosis, and not care for a real patient.`,
       "Everything in Free",
       "No monthly AI count: the tutor and the study tools keep answering while the plan is active",
       "The study planner and weakness analysis, which stop at the end of the trial on Free",
-      "Unlimited saved notes, 40 uploads a day and 12 MB per file",
+      "Unlimited saved notes, 40 uploads a day and 4 MB per file",
     ],
     future: [
       "Photo and OCR reading: photograph a page or a slide and have its text read for you",
@@ -132,7 +132,7 @@ Both are study support only: not a diagnosis, and not care for a real patient.`,
     priceNote: "Monthly and annual options planned",
     included: [
       "Everything in Student Plus",
-      "Unlimited saved notes, 80 uploads a day and 12 MB per file",
+      "Unlimited saved notes, 80 uploads a day and 4 MB per file",
     ],
     future: [
       "AI Oral Exam, one question at a time, with written answers graded",
