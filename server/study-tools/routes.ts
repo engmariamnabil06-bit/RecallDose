@@ -490,13 +490,25 @@ router.post("/upload", async (req, res) => {
 
     let extracted: { text: string; method: string };
     try {
-      extracted = await extractText(file.buffer, ext, ocrLanguage);
+      // Reading a photo runs an OCR engine that can stall on a serverless host.
+      // A hard ceiling turns an endless spinner into an answer the student can act on.
+      extracted = await Promise.race([
+        extractText(file.buffer, ext, ocrLanguage),
+        new Promise<never>((_, reject) => {
+          const limit = Number(process.env.STUDY_EXTRACT_TIMEOUT_MS) > 0 ? Number(process.env.STUDY_EXTRACT_TIMEOUT_MS) : 45_000;
+          const timer = setTimeout(() => reject(new Error("text-extraction-timeout")), limit);
+          if (typeof (timer as any).unref === "function") (timer as any).unref();
+        }),
+      ]);
     } catch (error) {
       console.error("study upload extraction failed", { extension: ext, errorName: error instanceof Error ? error.name : "UnknownError" });
+      const timedOut = error instanceof Error && error.message === "text-extraction-timeout";
       return res.status(422).json({
-        message: ext === ".pdf"
-          ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
-          : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
+        message: timedOut
+          ? "Reading this file took too long, so it was stopped. A photographed page is the slowest case: try a clearer, smaller photo, or upload the PDF instead."
+          : ext === ".pdf"
+            ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
+            : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
       });
     }
 

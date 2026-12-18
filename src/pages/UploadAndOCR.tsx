@@ -71,7 +71,19 @@ export default function UploadAndOCR() {
     setBusy(true); setError(""); setNotice(""); setExtracted("");
     try {
       const body = new FormData(); body.append("file", file); body.append("ocrLanguage", ocrLanguage);
-      const response = await fetch(apiUrl("/api/study-tools/upload"), { method: "POST", credentials: "include", body });
+      // A stalled upload used to spin forever with no way out. The request is cut
+      // off after a minute and a half so the student gets an answer either way.
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 90_000);
+      let response: Response;
+      try {
+        response = await fetch(apiUrl("/api/study-tools/upload"), { method: "POST", credentials: "include", body, signal: controller.signal });
+      } catch (cause) {
+        if (controller.signal.aborted) throw new Error("This upload was taking too long and was stopped. If it is a photographed page, try a clearer, smaller photo, or upload the PDF.");
+        throw cause;
+      } finally {
+        window.clearTimeout(timer);
+      }
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Upload or text extraction failed.");
       setExtracted(data.upload?.extractedText || ""); setMethod(data.upload?.extractionMethod || ""); setNotice((data.upload?.hasText ? "File uploaded and text extracted. Review the extracted text before using it." : "File uploaded, but no readable text was found. Try a clearer scan or a text-based PDF.") + (typeof data.upload?.originalNote === "string" ? ` ${data.upload.originalNote}` : ""));
