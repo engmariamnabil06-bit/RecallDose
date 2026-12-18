@@ -67,6 +67,9 @@ model User {
   // When the student was first shown the "upload a lecture" nudge. Kept on the
   // account so it does not come back when they switch devices.
   nudgeSeenAt   DateTime?
+  // Last authenticated request, so the owner can see who is still using the site
+  // without guessing from study activity alone.
+  lastActiveAt  DateTime?
 
   profile       Profile?
   sessions      Session[]

@@ -50,6 +50,7 @@ export default function AdminOverview() {
       <header className="plans-top">
         <Link to="/dashboard" className="plans-brand" aria-label="RecallDose home"><span>R</span> RECALLDOSE</Link>
         <Link to="/admin/questions">Question bank</Link>
+        <Link to="/admin/retention">Retention</Link>
       </header>
       <section className="plans-hero">
         <span className="plans-eyebrow">OWNER VIEW</span>

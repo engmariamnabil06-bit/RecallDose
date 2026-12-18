@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c077fc67791a0dc2b5b06f0472b77d9794c86796271278ba7a85c29614c5922a'>;
+  StorageHashBase<'938eb1f6dc83097cef233d8e2ad77a184c2cf659ead2438be491238430662d94'>;
 export type ExecutionHash =
   ExecutionHashBase<'30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3'>;
 export type ProfileHash =
@@ -631,6 +631,7 @@ export type FieldOutputTypes = {
       readonly firstName: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly lastActiveAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly lastName: CodecTypes['pg/text@1']['output'];
       readonly nudgeSeenAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly passwordHash: CodecTypes['pg/text@1']['output'];
@@ -1036,6 +1037,7 @@ export type FieldInputTypes = {
       readonly firstName: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly lastActiveAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly lastName: CodecTypes['pg/text@1']['input'];
       readonly nudgeSeenAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly passwordHash: CodecTypes['pg/text@1']['input'];
@@ -1441,6 +1443,7 @@ export type StorageColumnTypes = {
       readonly firstName: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly lastActiveAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly lastName: CodecTypes['pg/text@1']['output'];
       readonly nudgeSeenAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly passwordHash: CodecTypes['pg/text@1']['output'];
@@ -1846,6 +1849,7 @@ export type StorageColumnInputTypes = {
       readonly firstName: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly lastActiveAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly lastName: CodecTypes['pg/text@1']['input'];
       readonly nudgeSeenAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly passwordHash: CodecTypes['pg/text@1']['input'];
@@ -2350,6 +2354,7 @@ export namespace Models {
     firstName: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
     isActive: CodecTypes['pg/bool@1']['output'];
+    lastActiveAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     lastName: CodecTypes['pg/text@1']['output'];
     nudgeSeenAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     passwordHash: CodecTypes['pg/text@1']['output'];
@@ -5540,6 +5545,11 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/bool@1', true>;
                   };
+                };
+                readonly lastActiveAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
                 };
                 readonly lastName: {
                   readonly nativeType: 'text';
@@ -8768,6 +8778,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly lastActiveAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly lastName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -9018,6 +9035,7 @@ type ContractBase = Omit<
                 readonly firstName: { readonly column: 'firstName' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
+                readonly lastActiveAt: { readonly column: 'lastActiveAt' };
                 readonly lastName: { readonly column: 'lastName' };
                 readonly nudgeSeenAt: { readonly column: 'nudgeSeenAt' };
                 readonly passwordHash: { readonly column: 'passwordHash' };

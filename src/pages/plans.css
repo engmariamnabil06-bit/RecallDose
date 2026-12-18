@@ -52,3 +52,11 @@
 
 /* The notice is Arabic inside an English note: give it its own line and a readable size. */
 .plans-notice{display:block;margin:8px 0;font-size:13px;line-height:1.9;color:#cfd2ee}
+
+/* Owner retention table */
+.retention-table{display:grid;gap:2px;margin-top:8px;overflow-x:auto}
+.retention-row{display:grid;grid-template-columns:minmax(180px,2fr) repeat(5,minmax(90px,1fr));gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.025);font-size:13px;color:#dbe3f5}
+.retention-row span{min-width:0;overflow-wrap:anywhere}
+.retention-row span small{display:block;color:#8b97ad;font-size:11px}
+.retention-head{background:transparent;color:#9fb0cc;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:760px){.retention-row{grid-template-columns:1.4fr 1fr;row-gap:6px;font-size:12px}.retention-head{display:none}.retention-row span:nth-child(3)::before{content:"Last active: ";color:#8b97ad}.retention-row span:nth-child(4)::before{content:"Questions: ";color:#8b97ad}.retention-row span:nth-child(5)::before{content:"Lectures: ";color:#8b97ad}.retention-row span:nth-child(6)::before{content:"Active days: ";color:#8b97ad}}

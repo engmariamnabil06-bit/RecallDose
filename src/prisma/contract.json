@@ -5089,6 +5089,13 @@
                   "kind": "scalar"
                 }
               },
+              "lastActiveAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "lastName": {
                 "nullable": false,
                 "type": {
@@ -5439,6 +5446,9 @@
                 },
                 "isActive": {
                   "column": "isActive"
+                },
+                "lastActiveAt": {
+                  "column": "lastActiveAt"
                 },
                 "lastName": {
                   "column": "lastName"
@@ -9643,6 +9653,11 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "lastActiveAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "lastName": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -9996,7 +10011,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c077fc67791a0dc2b5b06f0472b77d9794c86796271278ba7a85c29614c5922a"
+    "storageHash": "938eb1f6dc83097cef233d8e2ad77a184c2cf659ead2438be491238430662d94"
   },
   "execution": {
     "executionHash": "30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3",
