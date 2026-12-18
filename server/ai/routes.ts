@@ -1,5 +1,7 @@
 import { callGemini, looksLikePatientAdvice, studyAiEnabled, STUDY_DISCLAIMER } from "./study-ai.js";
 import { Router, type Request } from "express";
+import { Temporal } from "@js-temporal/polyfill";
+import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type MedicalAIProvider } from "./providers.js";
@@ -463,6 +465,46 @@ router.post("/chat/stream", async (req, res) => {
 router.get("/status", (_req, res) => {
   const providers = getMedicalAIProviders();
   res.json({ configured: providers.length > 0, studyConfigured: studyAiEnabled(), strategy: "medical-model-only-automatic-failover", providerCount: providers.length, providers: providers.map(({ name, model }) => ({ name, model })), acceptedModelFamilies: ["MedGemma", "Med42", "BioMistral", "Meditron"], modes: supportedModes });
+});
+
+/**
+ * Whether this account should see the "upload a lecture" nudge.
+ *
+ * It is shown once per account, never again after they upload a lecture (their
+ * material is then in every answer anyway), and the state lives on the account
+ * so it does not come back on another device.
+ */
+router.get("/nudge-state", async (req, res) => {
+  const token = sessionToken(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    const record = await db.orm.public.User.where({ id: user.id }).first();
+    const notes = await db.orm.public.StudyNote.where({ userId: user.id }).all();
+    const hasUploads = (notes as any[]).some((note) => String(note.subject || "") === "Uploaded material");
+    const seen = Boolean((record as any)?.nudgeSeenAt);
+    return res.json({ show: !hasUploads && !seen, hasUploads });
+  } catch (error) {
+    console.warn("nudge state failed", error instanceof Error ? error.message : "unknown");
+    return res.json({ show: false, hasUploads: false });
+  }
+});
+
+/** Record that the student has now seen the nudge. */
+router.post("/nudge-seen", async (req, res) => {
+  const token = sessionToken(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    const record = await db.orm.public.User.where({ id: user.id }).first();
+    if (record && !(record as any).nudgeSeenAt) {
+      await db.orm.public.User.where({ id: user.id }).update({ nudgeSeenAt: Temporal.Now.instant() });
+    }
+    return res.json({ saved: true });
+  } catch (error) {
+    console.warn("nudge seen failed", error instanceof Error ? error.message : "unknown");
+    return res.json({ saved: false });
+  }
 });
 
 router.post("/chat", async (req, res) => {

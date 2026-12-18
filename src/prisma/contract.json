@@ -5096,6 +5096,13 @@
                   "kind": "scalar"
                 }
               },
+              "nudgeSeenAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "passwordHash": {
                 "nullable": false,
                 "type": {
@@ -5435,6 +5442,9 @@
                 },
                 "lastName": {
                   "column": "lastName"
+                },
+                "nudgeSeenAt": {
+                  "column": "nudgeSeenAt"
                 },
                 "passwordHash": {
                   "column": "passwordHash"
@@ -9638,6 +9648,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "nudgeSeenAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "passwordHash": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -9981,7 +9996,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0889054c2bf2319865c26a4111d86fd5a9f1dda5c4a90cdee5a851e6cac739d2"
+    "storageHash": "c077fc67791a0dc2b5b06f0472b77d9794c86796271278ba7a85c29614c5922a"
   },
   "execution": {
     "executionHash": "30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3",
