@@ -825,6 +825,9 @@ export function ExamsPage() {
       });
     return () => { active = false; };
   }, []);
+  // Re-run when a result is left, so the analytics and history on the list page
+  // show the exam the student just finished instead of the state from page load.
+  const [historyRefresh, setHistoryRefresh] = useState(0);
   useEffect(() => {
     let active = true;
     fetch(apiUrl("/api/exams/history"), { credentials: "include" })
@@ -838,7 +841,7 @@ export function ExamsPage() {
       })
       .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : "Could not load exam analytics."); });
     return () => { active = false; };
-  }, []);
+  }, [historyRefresh]);
   useEffect(() => {
     if (!startedAt || result) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -979,7 +982,7 @@ export function ExamsPage() {
     finally { setBusy(false); }
   }
 
-  function leaveExam() { setExam(null); setAttemptId(null); setQuestions([]); setAnswers({}); setCurrentQuestion(0); setStartedAt(null); setResult(null); setError(null); setSuccess(null); }
+  function leaveExam() { setExam(null); setAttemptId(null); setQuestions([]); setAnswers({}); setCurrentQuestion(0); setStartedAt(null); setResult(null); setError(null); setSuccess(null); setHistoryRefresh((n) => n + 1); }
 
   return (
     <PageShell eyebrow="EXAM SIMULATOR" title={result ? "Your exam result." : exam ? exam.title : "Practice under exam conditions."} description={result ? "Each written answer is marked against the points the question asks for, and you can ask for one to be marked again." : exam ? "Choice answers save as you select them; written answers save when you press Save answer. Submit when you are ready." : "Timed exams use published exam records and active questions in the database. No demo scores are shown."}>
