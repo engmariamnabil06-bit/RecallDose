@@ -107,7 +107,7 @@ export default function Dashboard() {
   }, []);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const greetingName = user?.firstName || "Future Doctor";
-  const typedGreeting = useTypewriterOnce(`hey ${greetingName}`, 125);
+  const typedGreeting = useTypewriterOnce(greetingName, 125);
   const typedMotivation = useTypewriterOnce(motivationalLines[0], 48);
 
   useEffect(() => {
