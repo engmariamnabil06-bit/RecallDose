@@ -7,6 +7,29 @@ import "./curriculum-explorer.css";
 
 const yearOptions = ["Year not selected", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5", "Year 6", "Internship / clinical training", "Postgraduate / residency", "Continuing professional development"];
 
+// The account stores the year the way the student picked it at signup ("3rd Year"),
+// while this page lists "Year 3". Match both directions so the picker shows the
+// year the account already has, and saving does not rewrite it into another form.
+const yearAliases: Record<string, string> = { "1st year": "Year 1", "first year": "Year 1", "2nd year": "Year 2", "second year": "Year 2", "3rd year": "Year 3", "third year": "Year 3", "4th year": "Year 4", "fourth year": "Year 4", "5th year": "Year 5", "fifth year": "Year 5", "6th year": "Year 6", "sixth year": "Year 6" };
+
+function matchYearOption(stored: string): string {
+  const key = stored.trim().toLowerCase();
+  if (!key || key === "year not selected") return "";
+  const direct = yearOptions.find((option) => option.toLowerCase() === key);
+  if (direct) return direct;
+  return yearAliases[key] ?? "";
+}
+
+function storedYearLabel(option: string): string {
+  const numbered = /^Year ([1-6])$/.exec(option);
+  if (numbered) {
+    const n = numbered[1];
+    const suffix = n === "1" ? "st" : n === "2" ? "nd" : n === "3" ? "rd" : "th";
+    return `${n}${suffix} Year`;
+  }
+  return option === "Year not selected" ? "" : option;
+}
+
 type Stage = 0 | 1 | 2;
 
 const preClinical = ["anatomy", "histology", "embryology", "physiology", "biochem", "genetics", "biology", "morphology", "materials", "physics", "chemistry", "introduction", "terminology"];
@@ -53,7 +76,7 @@ export default function CurriculumExplorer() {
           if (match) setProgramId(match.id);
         }
         if (typeof profile.year === "string" && profile.year) {
-          const match = yearOptions.find((option) => option.toLowerCase() === profile.year.toLowerCase());
+          const match = matchYearOption(profile.year);
           if (match) {
             setYear(match);
             setOpenStages([stageForYear(match)]);
@@ -88,7 +111,7 @@ export default function CurriculumExplorer() {
     try {
       const response = await fetch(apiUrl("/api/auth/profile"), {
         method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ university, faculty: selected.name, year: year === "Year not selected" ? "" : year, specialization }),
+        body: JSON.stringify({ university, faculty: selected.name, year: storedYearLabel(year), specialization }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || "Could not save your learning path.");
