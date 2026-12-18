@@ -5,7 +5,6 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import pdfParse from "pdf-parse";
 import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
 import { readCardVoice, voiceForCard } from "./voice.js";
@@ -158,13 +157,32 @@ async function migrateLegacyStudyData(userId: string) {
   migratedLegacyUsers.add(userId);
 }
 
+
+/** The selectable text of a PDF, page by page, read with pdfjs. */
+async function pdfTextLayer(buffer: Buffer): Promise<string> {
+  const lib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await lib.getDocument({ data: new Uint8Array(buffer), useSystemFonts: true }).promise;
+  const pages: string[] = [];
+  for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
+    const page = await doc.getPage(pageNumber);
+    const content = await page.getTextContent();
+    const line = content.items.map((item: any) => (typeof item?.str === "string" ? item.str : "")).join(" ").replace(/\s+/g, " ").trim();
+    if (line) pages.push(line);
+  }
+  return pages.join("\n\n");
+}
+
 async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" | "eng+ara"): Promise<{ text: string; method: string }> {
   if (ext === ".txt" || ext === ".md") {
     return { text: buffer.toString("utf8").slice(0, 200_000), method: "text-file" };
   }
   if (ext === ".pdf") {
-    const parsed = await pdfParse(buffer);
-    const text = (parsed.text || "").trim();
+    // Text comes from pdfjs, not pdf-parse: pdf-parse's entry point runs a
+    // debug branch when it is loaded without a CommonJS parent, which is what a
+    // bundled serverless build looks like, and every PDF then failed to read.
+    // pdfjs is already the reader behind figures and page rendering, and it
+    // gives the same text page by page.
+    const text = (await pdfTextLayer(buffer)).trim();
     if (text.length >= 20) {
       return { text: text.slice(0, 200_000), method: "pdf-text-extraction" };
     }
