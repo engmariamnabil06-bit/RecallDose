@@ -36,7 +36,20 @@ export type LectureQuestions = {
   model: string;
 };
 
-const normalise = (value: string) => value.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
+// Arabic marks are dropped on both sides before comparing: a PDF stores them as
+// separate pieces, so the lecture text and the model's quote rarely carry the
+// same marks in the same places, and a literal comparison then rejects a quote
+// that is plainly in the student's own text.
+// The student's lecture decides the language. Without this the model drifted into
+// English on Arabic material, which is useless to a student who studies in Arabic.
+const SAME_LANGUAGE =
+  "Write every word in the language the material itself is written in: an Arabic lecture gets Arabic questions, Arabic options and Arabic answers, with the same technical terms the lecture uses.";
+
+const stripArabicMarks = (value: string) =>
+  value.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
+
+const normalise = (value: string) =>
+  stripArabicMarks(value).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
 
 /**
  * The longest run of the quote's words that appears in the lecture, word for
@@ -94,7 +107,7 @@ export async function summariseLecture(material: string): Promise<LectureSummary
     json: true,
     instruction: `Summarise this lecture for one phone screen of revision.
 Return JSON: {"title":"","structure":[{"text":"","quote":""}],"definitions":[{"term":"","meaning":"","quote":""}],"numbers":[{"fact":"","value":"","quote":""}],"traps":[{"text":"","quote":""}]}
-Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. Every item needs "quote": the exact phrase from the material it comes from, copied word for word. If the material has no numbers, return an empty list rather than inventing one. Do not add anything the material does not say.`,
+Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. Every item needs "quote": the exact phrase from the material it comes from, copied word for word. If the material has no numbers, return an empty list rather than inventing one. Do not add anything the material does not say. ${SAME_LANGUAGE}`,
     material,
   });
 
@@ -166,7 +179,7 @@ export async function expectedQuestions(material: string, count = 8): Promise<Le
     maxOutputTokens: 4000,
     instruction: `Write ${count} questions a professor would plausibly ask on this material, with an answer key.
 Return JSON: {"questions":[{"stem":"","answer":"","why":"","quote":""}]}
-Rules: every question needs "quote": the exact phrase from the material it comes from, copied word for word. No question about anything the material does not cover. These are practice questions, not a prediction of a real exam.`,
+Rules: every question needs "quote": the exact phrase from the material it comes from, copied word for word. No question about anything the material does not cover. These are practice questions, not a prediction of a real exam. ${SAME_LANGUAGE}`,
     material,
   });
 
@@ -214,7 +227,7 @@ export async function expectedChoiceQuestions(material: string, count = 8): Prom
     maxOutputTokens: 5000,
     instruction: `Write ${count} multiple-choice questions a professor would plausibly ask on this material.
 Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"why":"","quote":""}]}
-Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam.`,
+Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${SAME_LANGUAGE}`,
     material,
   });
 

@@ -9,6 +9,7 @@ import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
 import { readCardVoice, voiceForCard } from "./voice.js";
 import { createWorker } from "tesseract.js";
+import { looksArabic, rebuildPage, tidyArabicWords } from "./arabic-text.js";
 import { readPdfWithModel, readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
@@ -167,13 +168,21 @@ async function pdfTextLayer(buffer: Buffer): Promise<string> {
   for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
     const page = await doc.getPage(pageNumber);
     const content = await page.getTextContent();
-    const line = content.items.map((item: any) => (typeof item?.str === "string" ? item.str : "")).join(" ").replace(/\s+/g, " ").trim();
+    // Arabic pages come back as positioned glyph pieces in visual order. Joining
+    // them with spaces splits every word into single letters and runs the words
+    // backwards, so a page that reads as Arabic is rebuilt from the pieces
+    // themselves. Latin pages keep the plain join they always had.
+    const joined = content.items.map((item: any) => (typeof item?.str === "string" ? item.str : "")).join(" ").replace(/\s+/g, " ").trim();
+    const placed = content.items
+      .filter((item: any) => typeof item?.str === "string" && item.str.length > 0)
+      .map((item: any) => ({ str: item.str, x: Number(item.transform?.[4] ?? 0), y: Number(item.transform?.[5] ?? 0), w: Number(item.width ?? 0), dir: typeof item.dir === "string" ? item.dir : undefined }));
+    const line = looksArabic(placed.map((item) => item.str).join("")) ? tidyArabicWords(rebuildPage(placed)) : joined;
     if (line) pages.push(line);
   }
   return pages.join("\n\n");
 }
 
-async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" | "eng+ara"): Promise<{ text: string; method: string }> {
+export async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" | "eng+ara"): Promise<{ text: string; method: string }> {
   if (ext === ".txt" || ext === ".md") {
     return { text: buffer.toString("utf8").slice(0, 200_000), method: "text-file" };
   }
