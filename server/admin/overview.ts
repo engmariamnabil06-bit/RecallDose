@@ -15,6 +15,15 @@ export type AdminOverview = {
   questions: { total: number; active: number; approved: number; pending: number; bySubject: Array<{ subject: string; count: number }> };
   study: { mistakes: number; openMistakes: number; completedSessions: number; examAttempts: number; answersRecorded: number };
   ai: { requestsThisMonth: number; studentsUsingAiThisMonth: number; month: string };
+  /** Times the medical engine did not answer and the general model did. */
+  failovers: {
+    today: number;
+    last7Days: number;
+    lastAt: string | null;
+    lastFromEngine: string | null;
+    lastToEngine: string | null;
+    lastReason: string | null;
+  };
   notes: string[];
 };
 
@@ -22,7 +31,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const monthKey = (date: Date) => date.toISOString().slice(0, 7);
 
 export async function adminOverview(now = new Date()): Promise<AdminOverview> {
-  const [users, subscriptions, files, fileAccesses, questions, mistakes, sessions, attempts, aiRows] = await Promise.all([
+  const [users, subscriptions, files, fileAccesses, questions, mistakes, sessions, attempts, aiRows, engineEvents] = await Promise.all([
     db.orm.public.User.all(),
     db.orm.public.Subscription.all(),
     db.orm.public.File.all(),
@@ -32,6 +41,7 @@ export async function adminOverview(now = new Date()): Promise<AdminOverview> {
     db.orm.public.RecallSession.all(),
     db.orm.public.ExamAttempt.all(),
     db.orm.public.AiUsage.all(),
+    db.orm.public.AiEngineEvent.all(),
   ]);
 
   const weekAgo = now.getTime() - 7 * DAY;
@@ -59,6 +69,12 @@ export async function adminOverview(now = new Date()): Promise<AdminOverview> {
 
   const month = monthKey(now);
   const aiThisMonth = aiRows.filter((row) => row.period === month);
+
+  // A failover is the free medical host running out, refusing, or timing out.
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const failoverRows = [...engineEvents].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const failoverStamps = failoverRows.map((row) => created(row.createdAt)).filter((stamp): stamp is number => stamp !== null);
+  const lastFailover = failoverRows[0];
 
   const notes: string[] = [];
   notes.push("Answers are counted from the Answer table, which only holds exam and recall-session answers, so a question answered outside those flows is not in that number.");
@@ -102,6 +118,14 @@ export async function adminOverview(now = new Date()): Promise<AdminOverview> {
       requestsThisMonth: aiThisMonth.reduce((sum, row) => sum + (row.requests ?? 0), 0),
       studentsUsingAiThisMonth: aiThisMonth.filter((row) => (row.requests ?? 0) > 0).length,
       month,
+    },
+    failovers: {
+      today: failoverStamps.filter((stamp) => stamp >= startOfToday).length,
+      last7Days: failoverStamps.filter((stamp) => stamp >= weekAgo).length,
+      lastAt: lastFailover ? new Date(String(lastFailover.createdAt)).toISOString() : null,
+      lastFromEngine: lastFailover?.fromEngine ?? null,
+      lastToEngine: lastFailover?.toEngine ?? null,
+      lastReason: lastFailover?.reason ?? null,
     },
     notes,
   };
