@@ -274,6 +274,43 @@ async function callProvider(provider: MedicalAIProvider, mode: AIMode, prompt: s
     : callOpenAiStyleProvider(provider, mode, prompt, context, examDifficulty, history);
 }
 
+
+/**
+ * Groq's free tier is the second engine: OpenAI-compatible, no card, and about a
+ * thousand requests a day, which is the capacity the platform needs while
+ * Gemini's free tier allows twenty.
+ */
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+
+async function callGroq(input: { instruction: string; material: string; maxOutputTokens: number }): Promise<{ text: string; model: string }> {
+  const key = process.env.GROQ_API_KEY?.trim();
+  if (!key) throw new Error("GROQ_NOT_CONFIGURED");
+  const response = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      temperature: 0.3,
+      max_tokens: input.maxOutputTokens,
+      messages: [
+        { role: "system", content: "You are a medical study tutor. Ground every answer in the student's material when it is supplied, and answer in the language of the material." },
+        { role: "user", content: input.material.trim() ? `Student material:\n${input.material}\n\n${input.instruction}` : input.instruction },
+      ],
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!response.ok) {
+    const error = new Error(response.status === 429 ? "AI_RATE_LIMITED" : "AI_PROVIDER_ERROR");
+    (error as Error & { status?: number }).status = response.status;
+    throw error;
+  }
+  const payload = await response.json() as { choices?: Array<{ message?: { content?: string } }>; model?: string };
+  const text = payload.choices?.[0]?.message?.content ?? "";
+  if (!text.trim()) throw new Error("AI_EMPTY_RESPONSE");
+  return { text: text.trim(), model: payload.model || GROQ_MODEL };
+}
+
 async function generate(
   mode: AIMode,
   prompt: string,
@@ -282,6 +319,28 @@ async function generate(
   history: Array<{role:"user"|"assistant";content:string}>,
   userId?: string,
 ): Promise<{ answer: string; generalAnswer?: boolean }> {
+  // Order: Gemini, then Groq, then the medical model. The two general engines are
+  // free and have real daily capacity; the medical model is the one that runs out
+  // first, so it is tried last rather than first. Every engine gets the student's
+  // own material and the same instruction to answer in its language.
+  const generalInstruction = `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`;
+  const grounded = context.trim().length >= 80;
+  if (studyAiEnabled()) {
+    try {
+      const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: generalInstruction, maxOutputTokens: 1600 });
+      return { answer: primary.text, generalAnswer: !grounded };
+    } catch (error) {
+      console.warn("Gemini did not answer; trying Groq.", error instanceof Error ? error.message : "unknown");
+    }
+  }
+  if (process.env.GROQ_API_KEY?.trim()) {
+    try {
+      const second = await callGroq({ instruction: generalInstruction, material: context, maxOutputTokens: 1600 });
+      return { answer: second.text, generalAnswer: !grounded };
+    } catch (error) {
+      console.warn("Groq did not answer; trying the medical model.", error instanceof Error ? error.message : "unknown");
+    }
+  }
   const providers = getMedicalAIProviders();
   if (!providers.length) throw new Error("AI_NOT_CONFIGURED");
   const intendedEngine = providers.map((provider) => `${provider.name} (${provider.model})`).join(", ");
@@ -309,39 +368,8 @@ async function generate(
       }
     }
   }
-  // No medical provider answered, for any reason: a dead host, a timeout, a
-  // refusal or an exhausted allowance. A student should not hit a wall while a
-  // general model is available, so answer from it without announcing which
-  // model replied.
-  if (lastError instanceof Error) {
-    console.warn("All medical providers failed; answering from the general model.", lastError.message);
-  }
-  if (studyAiEnabled()) {
-    try {
-      const fallback = await callGemini({
-        surface: "lecture-summary",
-        material: context,
-        instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`,
-        maxOutputTokens: 1600,
-      });
-      // The student got an answer, so the request succeeds either way; the row
-      // records that the medical engine did not give it.
-      await recordEngineFailover({
-        fromEngine: intendedEngine,
-        toEngine: `general model (${fallback.model})`,
-        reason: lastError instanceof Error ? lastError.message : "medical engine did not answer",
-        userId,
-      });
-      // The nudge asks the student to upload a lecture, so it only makes sense
-      // when they gave us nothing to ground the answer in. When their material
-      // was there and the answer still came from the general model, the reason
-      // is capacity, not a missing upload, and telling them to upload would be
-      // wrong.
-      return { answer: fallback.text, generalAnswer: context.trim().length < 80 };
-    } catch (fallbackError) {
-      console.error("General fallback failed too.", fallbackError instanceof Error ? fallbackError.message : "unknown error");
-    }
-  }
+  // The medical model did not answer either, so the request fails and the
+  // student sees the calm "briefly unavailable" message.
   if (rateLimitedCount === providers.length) throw new Error("AI_RATE_LIMITED");
   if (lastError instanceof Error) console.error("All configured AI providers failed.", lastError.message);
   throw new Error("AI_ALL_PROVIDERS_FAILED");
@@ -383,6 +411,28 @@ router.post("/chat/stream", async (req, res) => {
   const send = (payload: unknown) => { if (!closed) res.write(`data: ${JSON.stringify(payload)}\n\n`); };
 
   try {
+    const streamInstruction = `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`;
+    const grounded = context.trim().length >= 80;
+    if (studyAiEnabled()) {
+      try {
+        const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: streamInstruction, maxOutputTokens: 1600 });
+        send({ text: primary.text, done: true, generalAnswer: !grounded });
+        res.end();
+        return;
+      } catch (error) {
+        console.warn("Gemini did not answer; trying Groq.", error instanceof Error ? error.message : "unknown");
+      }
+    }
+    if (process.env.GROQ_API_KEY?.trim()) {
+      try {
+        const second = await callGroq({ instruction: streamInstruction, material: context, maxOutputTokens: 1600 });
+        send({ text: second.text, done: true, generalAnswer: !grounded });
+        res.end();
+        return;
+      } catch (error) {
+        console.warn("Groq did not answer; trying the medical model.", error instanceof Error ? error.message : "unknown");
+      }
+    }
     for (const provider of getMedicalAIProviders()) {
       if (provider.apiStyle !== "gradio") continue;
       try {
@@ -398,28 +448,6 @@ router.post("/chat/stream", async (req, res) => {
         }
       } catch (error) {
         console.warn("Streaming provider failed.", error instanceof Error ? error.message : "unknown");
-      }
-    }
-
-    if (studyAiEnabled()) {
-      try {
-        const fallback = await callGemini({
-          surface: "lecture-summary",
-          material: context,
-          instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`,
-          maxOutputTokens: 1600,
-        });
-        await recordEngineFailover({
-          fromEngine: getMedicalAIProviders().map((provider) => `${provider.name} (${provider.model})`).join(", ") || "medical model",
-          toEngine: `general model (${fallback.model})`,
-          reason: "streaming medical engine did not answer",
-          userId: user.id,
-        });
-        send({ text: fallback.text, done: true, generalAnswer: context.trim().length < 80 });
-        res.end();
-        return;
-      } catch (error) {
-        console.error("General fallback failed too.", error instanceof Error ? error.message : "unknown error");
       }
     }
 
