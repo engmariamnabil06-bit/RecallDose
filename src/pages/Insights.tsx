@@ -287,6 +287,7 @@ type MistakePicture = {
 };
 
 function MistakesPicturePanel() {
+  const { t } = useLanguage();
   const { data, loading, error } = useApiData<MistakePicture>("/api/insights/mistakes");
   if (loading) return <div className="insight-panel insight-empty"><p>Reading your attempts…</p></div>;
   if (error) return <div className="insight-panel insight-empty"><p>{error}</p></div>;
@@ -775,6 +776,7 @@ export function ProfilePage() {
 }
 
 export function ExamsPage() {
+  const { t } = useLanguage();
   type Exam = { id: string; title: string; description: string | null; subject: string | null; topic: string | null; faculty?: string | null; year?: string | null; durationMinutes: number | null; questionCount?: number; eligibleQuestionCount?: number };
   type ActiveAttempt = Exam & { attemptId: string; examId: string; startedAt: string; totalQuestions: number };
   type ExamQuestion = { id: string; text: string; type?: string; subject: string | null; topic: string | null; selectedOptionId?: string | null; textAnswer?: string | null; options: Array<{ id: string; text: string }> };
@@ -1047,6 +1049,7 @@ export function ExamsPage() {
 
 
 export function ReviewSchedulePage() {
+  const { t } = useLanguage();
   type SchedulePayload = {
     generatedAt: string;
     dueCount: number;

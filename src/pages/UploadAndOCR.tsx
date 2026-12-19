@@ -25,11 +25,11 @@ async function shrinkPhoto(file: File): Promise<File> {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
-  if (!context) throw new Error(t("The browser could not prepare this photo."));
+  if (!context) throw new Error("The browser could not prepare this photo.");
   context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close?.();
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", PHOTO_QUALITY));
-  if (!blob) throw new Error(t("The browser could not prepare this photo."));
+  if (!blob) throw new Error("The browser could not prepare this photo.");
   const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
   return new File([blob], name, { type: "image/jpeg" });
 }

@@ -56,6 +56,7 @@ const plans = [
 ];
 
 export default function PlansPreview() {
+  const { t } = useLanguage();
   return (
     <section className="home-plans-section" id="plans" aria-labelledby="home-plans-title">
       <div className="home-plans-orb home-plans-orb-one" aria-hidden="true" />
@@ -63,8 +64,8 @@ export default function PlansPreview() {
       <div className="home-plans-inner">
         <div className="home-plans-heading">
           <span className="home-plans-eyebrow"><WalletCards size={15} /> RECALLDOSE MEMBERSHIP</span>
-          <h2 id="home-plans-title">A plan for every <em>{t("study stage.")}</em></h2>
-          <p>New accounts get 60 {t("days")} to explore the available study features, then keep the essential Free workspace. Student Plus and Pro are being prepared, with their benefits and prices shown before paid access opens.</p>
+          <h2 id="home-plans-title">{t("A plan for every")} <em>{t("study stage.")}</em></h2>
+          <p>{t("New accounts get 60 days to explore the available study features, then keep the essential Free workspace. Student Plus and Pro are being prepared, with their benefits and prices shown before paid access opens.")}</p>
         </div>
 
         <div className="home-plans-grid">

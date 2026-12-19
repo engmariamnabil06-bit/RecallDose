@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { useMemo } from "react";
+import { useLanguage } from "../lib/i18n";
 import "./legal-page.css";
 
 export default function LegalPage() {

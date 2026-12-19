@@ -1,4 +1,4 @@
-import { LanguageToggle } from "../lib/i18n";
+import { LanguageToggle, useLanguage } from "../lib/i18n";
 const Navbar = () => {
   const { t } = useLanguage();
   return (
@@ -11,10 +11,10 @@ const Navbar = () => {
         </a>
 
         <nav className="nav-links">
-          <a href="#features">{t(t("Features"))}</a>
-          <a href="#exams">{t(t("Exams"))}</a>
-          <a href="#how-it-works">{t(t("How it works"))}</a>
-          <a href="#plans">{t(t("Plans"))}</a>
+          <a href="#features">{t("Features")}</a>
+          <a href="#exams">{t("Exams")}</a>
+          <a href="#how-it-works">{t("How it works")}</a>
+          <a href="#plans">{t("Plans")}</a>
         </nav>
 
         <div className="nav-actions">

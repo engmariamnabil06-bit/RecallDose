@@ -5,14 +5,14 @@ import { BookOpen, BrainCircuit, Target, Trophy } from "lucide-react";
 const steps = [
   {
     number: "01",
-    title: t("Learn"),
+    title: "Learn",
     description:
       "Understand the drug, mechanism, indications, and the clinical logic behind it.",
     icon: BookOpen,
   },
   {
     number: "02",
-    title: t("Recall"),
+    title: "Recall",
     description:
       "Close the notes and challenge your memory. Can you bring the information back?",
     icon: BrainCircuit,
@@ -26,7 +26,7 @@ const steps = [
   },
   {
     number: "04",
-    title: t("Master"),
+    title: "Master",
     description:
       "Track your mistakes, strengthen weak areas, and turn knowledge into confidence.",
     icon: Trophy,
@@ -79,7 +79,7 @@ const Method = () => {
 
           <h2>
             A smarter way
-            <span>{t(t("to remember medicine."))}</span>
+            <span>{t("to remember medicine.")}</span>
           </h2>
 
           <p>
@@ -131,11 +131,11 @@ const Method = () => {
               <div className="method-content">
 
                 <h3>
-                  {step.title}
+                  {t(step.title)}
                 </h3>
 
                 <p>
-                  {step.description}
+                  {t(step.description)}
                 </p>
 
               </div>

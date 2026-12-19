@@ -110,6 +110,7 @@ const StatCard = ({
 
 
 const Problem = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
 
   const [sectionVisible, setSectionVisible] =
@@ -156,7 +157,7 @@ const Problem = () => {
 
           <h2>
             Medicine is a lot
-            <span>{t(t("to remember."))}</span>
+            <span>{t("to remember.")}</span>
           </h2>
 
           <p>

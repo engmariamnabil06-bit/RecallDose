@@ -34,7 +34,7 @@ type Plan = {
   note: string;
 };
 
-const platformFeatures = [
+const platformFeatures = (t: (s: string) => string) => [
   {
     icon: Stethoscope,
     title: t("AI tutor on a medical model"),
@@ -77,7 +77,7 @@ const platformFeatures = [
   },
 ];
 
-const planCards = (freeAiPerMonth: number | null): Plan[] => [
+const planCards = (freeAiPerMonth: number | null, t: (s: string) => string): Plan[] => [
   {
     id: "free",
     name: "Free",
@@ -171,7 +171,7 @@ export default function Plans() {
 
   const isTrial = membership?.status === t("TRIALING") && membership.trialDaysRemaining > 0;
   // The same server value the AI gate enforces, so the card and the API agree.
-  const plans = planCards(membership?.limits?.aiPerMonth ?? 200);
+  const plans = planCards(membership?.limits?.aiPerMonth ?? 200, t);
 
   return (
     <>
@@ -204,7 +204,7 @@ export default function Plans() {
         <h2>{t(t("Everything below is built and working."))}</h2>
         <p>These are the parts of RecallDose a student can use right now. Which plan you need for each is spelled out in the tiers underneath.</p>
         <div className="plans-feature-grid">
-          {platformFeatures.map((feature) => {
+          {platformFeatures(t).map((feature) => {
             const Icon = feature.icon;
             return (
               <article key={feature.title} className="plans-feature">

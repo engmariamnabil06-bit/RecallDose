@@ -70,7 +70,7 @@ const FinalCTA = () => {
             className="final-login-link"
           >
             Already have an account?
-            <span>{t(t("Log in"))}</span>
+            <span>{t("Log in")}</span>
           </a>
         </div>
 

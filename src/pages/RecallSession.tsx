@@ -52,6 +52,7 @@ type AnswerResult = {
 };
 
 const RecallSession = () => {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const dailyDoseId = searchParams.get("dailyDoseId");
