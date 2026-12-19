@@ -185,7 +185,7 @@
 .ex-slide-kicker { font-size: 11px; letter-spacing: 0.06em; color: #7fb2ff; }
 .ex-slide h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 23px;
   line-height: 1.4;
   color: #ffffff;
   font-weight: 800;
@@ -385,13 +385,23 @@
   flex: none;
 }
 
-.ex-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; flex: 1; align-content: center; }
+.ex-steps {
+  list-style: none;
+  margin: 0;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
 .ex-steps li {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 19px;
+  line-height: 1.55;
   color: #d7e4f5;
   opacity: 0;
   transform: translateX(10px);
@@ -421,19 +431,25 @@
   margin-top: 5px;
 }
 
-.ex-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; align-content: center; }
+.ex-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; align-content: stretch; }
 .ex-compare-col {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(127, 178, 255, 0.3);
   border-radius: 16px;
-  padding: 14px 12px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  /* The card fills the frame, so its content spreads through it instead of
+     bunching in the middle and leaving the card looking empty. */
+  justify-content: space-evenly;
+  text-align: center;
   opacity: 0;
   animation: ex-chip-in 600ms ease forwards;
 }
-.ex-compare-col strong { display: block; font-size: 16px; color: #ffffff; margin-bottom: 12px; line-height: 1.4; }
-.ex-compare-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ex-compare-col strong { display: block; font-size: 18px; color: #ffffff; margin-bottom: 16px; line-height: 1.4; }
+.ex-compare-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .ex-compare-col li {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: #d7e4f5;
   opacity: 0;
