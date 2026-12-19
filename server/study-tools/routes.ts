@@ -5,11 +5,11 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
+import { extractFigures, pdfPageCount, pdfjs, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
 import { readCardVoice, voiceForCard } from "./voice.js";
 import { createWorker } from "tesseract.js";
-import { readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
+import { readPdfWithModel, readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -159,9 +159,23 @@ async function migrateLegacyStudyData(userId: string) {
 }
 
 
+/**
+ * The same document read with pdf-parse. Its entry point runs a debug branch
+ * when it is loaded outside a CommonJS parent, which is exactly what a bundled
+ * serverless build looks like, so the library file is imported directly.
+ */
+async function pdfParseText(buffer: Buffer): Promise<string> {
+  const spec = "pdf-parse/lib/pdf-parse.js";
+  const mod: any = await import(spec);
+  const parse = typeof mod === "function" ? mod : mod?.default;
+  if (typeof parse !== "function") throw new Error("pdf-parse not loadable");
+  const result = await parse(buffer);
+  return String(result?.text ?? "");
+}
+
 /** The selectable text of a PDF, page by page, read with pdfjs. */
 async function pdfTextLayer(buffer: Buffer): Promise<string> {
-  const lib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const lib = await pdfjs();
   const doc = await lib.getDocument({ data: new Uint8Array(buffer), useSystemFonts: true }).promise;
   const pages: string[] = [];
   for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
@@ -178,14 +192,40 @@ async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" 
     return { text: buffer.toString("utf8").slice(0, 200_000), method: "text-file" };
   }
   if (ext === ".pdf") {
-    // Text comes from pdfjs, not pdf-parse: pdf-parse's entry point runs a
-    // debug branch when it is loaded without a CommonJS parent, which is what a
-    // bundled serverless build looks like, and every PDF then failed to read.
-    // pdfjs is already the reader behind figures and page rendering, and it
-    // gives the same text page by page.
-    const text = (await pdfTextLayer(buffer)).trim();
+    // Three readers, in order, because the host and the laptop disagree about
+    // which one can start. pdfjs gives the text page by page and is what the
+    // figures and page rendering use; pdf-parse is a second, independent reader
+    // in case pdfjs cannot load its worker in the bundle; the model reads the
+    // document when neither finds selectable text. Only then is the page drawn
+    // and OCR'd.
+    let text = "";
+    let method = "pdf-text-extraction";
+    try {
+      text = (await pdfTextLayer(buffer)).trim();
+    } catch (error) {
+      console.warn("pdf text layer failed:", error instanceof Error ? error.message : "unknown");
+    }
+    if (text.length < 20) {
+      try {
+        text = (await pdfParseText(buffer)).trim();
+        method = "pdf-parse-extraction";
+      } catch (error) {
+        console.warn("pdf-parse failed:", error instanceof Error ? error.message : "unknown");
+        text = "";
+      }
+    }
     if (text.length >= 20) {
-      return { text: text.slice(0, 200_000), method: "pdf-text-extraction" };
+      return { text: text.slice(0, 200_000), method };
+    }
+    if (visionOcrAvailable()) {
+      try {
+        const result = await readPdfWithModel(buffer, language);
+        if (result.text) return { text: result.text, method: `pdf-model-read-${language}` };
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "unknown";
+        console.error("pdf model read unavailable", reason);
+        if (reason === "photo-reading-busy") throw new Error("photo-reading-busy");
+      }
     }
     // A scanned PDF: no selectable text, so the pages are drawn and read.
     const pages = Math.min(await pdfPageCount(buffer), 5);
@@ -537,7 +577,7 @@ router.post("/upload", async (req, res) => {
           : timedOut
           ? "Reading this file took too long, so it was stopped. A photographed page is the slowest case: try a clearer, smaller photo, or upload the PDF instead."
           : ext === ".pdf"
-            ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
+            ? "This PDF could not be read. Check that it opens normally and is not password-protected, then try again, or photograph the pages and upload the photo."
             : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
       });
     }

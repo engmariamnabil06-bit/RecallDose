@@ -207,7 +207,7 @@ const COPY = {
       "Your material does not cover this point. None of your notes mention it, and I am not going to fill that gap from another source. Add the lecture that covers it and I will explain it from that.",
     partialTail: "It does not spell out the point this question tests, so check that part in the lecture itself.",
     absent: "Nothing in that passage supports the answer you chose.",
-    courseLead: "For now, the question's own course explanation says:",
+    courseLead: "For now, the question bank's own approved explanation says:",
     uncited: "The passages your notes hold do not support the wording the model produced, so I have not shown a quote.",
   },
   ar: {
@@ -217,7 +217,7 @@ const COPY = {
       "مادتك مش بتغطي النقطة دي. مفيش في مذكراتك حاجة عنها، ومش هكمّلها من مصدر تاني. ارفعي المحاضرة اللي بتشرحها وأنا أشرحلك منها.",
     partialTail: "مش موضّحة النقطة اللي السؤال بيقيسها، فراجعي الجزء ده في المحاضرة.",
     absent: "مفيش في المقطع ده حاجة تدعم الإجابة اللي اخترتيها.",
-    courseLead: "مؤقتًا، شرح السؤال نفسه بيقول:",
+    courseLead: "مؤقتًا، شرح السؤال من بنك الأسئلة بيقول:",
     uncited: "المقاطع اللي في مذكراتك مش بتدعم الصياغة اللي كتبها الموديل، فمش بعرض اقتباس.",
   },
 } as const;

@@ -16,6 +16,8 @@
  * the caller decides whether it is good enough to show a student.
  */
 import { createCanvas } from "@napi-rs/canvas";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 
 export type Figure = {
@@ -36,8 +38,39 @@ type PdfImage = {
   bitmap?: unknown;
 };
 
-async function pdfjs() {
-  return import("pdfjs-dist/legacy/build/pdf.mjs");
+/**
+ * pdfjs loads its worker as a separate module. In the serverless bundle the
+ * worker sits where the traced package was copied, not beside the compiled
+ * file, so the default resolution misses it and every PDF fails to open. Point
+ * the worker at the first candidate path that exists.
+ */
+export async function pdfjs() {
+  const lib: any = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  if (!lib.GlobalWorkerOptions.workerSrc) {
+    const candidates = [
+      "../../../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+      "../../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+      "../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+    ];
+    try {
+      const resolved = (import.meta as any).resolve?.("pdfjs-dist/legacy/build/pdf.worker.mjs");
+      if (resolved) candidates.unshift(resolved);
+    } catch {
+      // Older runtimes have no import.meta.resolve; the paths above still work.
+    }
+    for (const candidate of candidates) {
+      try {
+        const path = candidate.startsWith("file:") ? fileURLToPath(candidate) : fileURLToPath(new URL(candidate, import.meta.url));
+        if (existsSync(path)) {
+          lib.GlobalWorkerOptions.workerSrc = path;
+          break;
+        }
+      } catch {
+        // Try the next candidate.
+      }
+    }
+  }
+  return lib;
 }
 
 /** Turns one decoded PDF image into a PNG, or null when the data is not usable. */
