@@ -106,15 +106,15 @@ export default function Explainers() {
     <main className="ex-page">
       <header className="ex-top">
         <Link to="/dashboard"><ArrowLeft size={16} /> الرئيسية</Link>
-        <span>RECALLDOSE · شروحات بالـAI</span>
+        <span className="ex-brand"><bdi dir="ltr">RECALLDOSE</bdi><span aria-hidden="true"> · </span><span>شروحات بالذكاء الاصطناعي</span></span>
       </header>
 
       <section className="ex-head">
         <span className="ex-kicker"><Sparkles size={13} /> فيديوهات الشرح</span>
         <h1>كل توبيك وليه فيديو شرح.</h1>
         <p>
-          الـAI بيكتب سكريبت من محاضرتك أنت، بصوت عربي وشرائح، وبيستعين بأشكال المحاضرة نفسها. الفيديو مربوط بالتوبيك،
-          فأي سؤال تغلط فيه بتلاقي زرار يوديك لشرح توبيكه.
+          الذكاء الاصطناعي بيكتب سكريبت من محاضرتك أنت، بصوت عربي وشرائح، وبيستعين بأشكال المحاضرة نفسها. الفيديو مربوط
+          بالتوبيك، فأي سؤال تغلط فيه بتلاقي زرار يوديك لشرح توبيكه.
         </p>
       </section>
 
@@ -151,7 +151,8 @@ export default function Explainers() {
             </button>
           </div>
           <p className="ex-note">
-            سكريبت واحد لكل توبيك، بيتحفظ. التكلفة: طلب واحد للـAI، وبعده مفيش أي تكلفة للمشاهدة. الصوت بيتعمل مرة واحدة ويتخزن.
+            سكريبت واحد لكل توبيك، بيتحفظ. التكلفة: طلب واحد للذكاء الاصطناعي، وبعده مفيش أي تكلفة للمشاهدة. الصوت بيتعمل
+            مرة واحدة ويتخزن.
           </p>
           {busy && <p className="ex-note">الكتابة بتاخد من ٢٠ لـ٦٠ ثانية حسب طول المحاضرة.</p>}
           {notice && (
@@ -181,7 +182,7 @@ export default function Explainers() {
                   </div>
                   <div className="ex-card-meta">
                     <span>{video.topic?.name ?? "بدون توبيك"}</span>
-                    {video.withImages > 0 && <span><ImageIcon size={12} style={{ verticalAlign: "-2px" }} /> {video.withImages} أشكال من المحاضرة</span>}
+                    {video.withImages > 0 && <span><ImageIcon size={12} style={{ verticalAlign: "-2px" }} /> {video.withImages === 1 ? "شكل واحد من المحاضرة" : `${video.withImages} أشكال من المحاضرة`}</span>}
                     <span>من: {video.sourceLectureName ?? "محاضرة"}</span>
                   </div>
                   <Link className="ex-watch" to={`/videos/${video.id}`}>اتفرج على الشرح</Link>

@@ -134,7 +134,13 @@ export default function ExplainerPlayer() {
     clearTimer();
     window.speechSynthesis?.cancel();
 
-    const next = () => { if (!cancelled) advance(); };
+    // A beat ends with a pause, not with the next voice starting on its heel:
+    // the silence is what makes it sound like a teacher stopping for breath.
+    const next = () => {
+      if (cancelled) return;
+      clearTimer();
+      timerRef.current = window.setTimeout(() => { if (!cancelled) advance(); }, 750);
+    };
     const fallBack = () => { if (!cancelled) speak(beat, next); };
 
     audio.onended = next;
@@ -168,7 +174,7 @@ export default function ExplainerPlayer() {
   if (error) {
     return (
       <main className="ex-page">
-        <header className="ex-top"><Link to="/videos"><ArrowLeft size={16} /> كل الفيديوهات</Link><span>RECALLDOSE</span></header>
+        <header className="ex-top"><Link to="/videos"><ArrowLeft size={16} /> كل الفيديوهات</Link><span className="ex-brand"><bdi dir="ltr">RECALLDOSE</bdi></span></header>
         <p className="ex-error">{error}</p>
       </main>
     );
@@ -177,7 +183,7 @@ export default function ExplainerPlayer() {
   if (!video) {
     return (
       <main className="ex-page">
-        <header className="ex-top"><Link to="/videos"><ArrowLeft size={16} /> كل الفيديوهات</Link><span>RECALLDOSE</span></header>
+        <header className="ex-top"><Link to="/videos"><ArrowLeft size={16} /> كل الفيديوهات</Link><span className="ex-brand"><bdi dir="ltr">RECALLDOSE</bdi></span></header>
         <p className="ex-empty">بنجهّز الفيديو…</p>
       </main>
     );
@@ -187,7 +193,7 @@ export default function ExplainerPlayer() {
     <main className="ex-page">
       <header className="ex-top">
         <Link to="/videos"><ArrowLeft size={16} /> كل الفيديوهات</Link>
-        <span>RECALLDOSE · شروحات بالـAI</span>
+        <span className="ex-brand"><bdi dir="ltr">RECALLDOSE</bdi><span aria-hidden="true"> · </span><span>شروحات بالذكاء الاصطناعي</span></span>
       </header>
 
       <div className="ex-player">
@@ -242,7 +248,7 @@ export default function ExplainerPlayer() {
             <Sparkles size={15} />
             <span>
               فيديو متولّد بالذكاء الاصطناعي من محاضرة <strong>{video.sourceLectureName ?? "المحاضرة"}</strong>
-              {video.voice ? ` · الصوت: ${video.voice}` : ""}
+              {video.voice ? <> · الصوت: <bdi dir="ltr">{video.voice}</bdi></> : null}
             </span>
           </div>
 

@@ -133,6 +133,7 @@ Return JSON only:
 Rules:
 - 4 to 6 beats, about 40 to 90 seconds spoken in total.
 - "narration": Egyptian colloquial Arabic, a teacher talking to one student, one or two short sentences per beat. It explains, it does not read the bullets aloud.
+- Keep the medical term itself in English, written in Latin letters, the way a student says it out loud: "الأقراص الـ film-coated لازم تتاخد كاملة", "اقرأ الـ generic name الأول". At most two English terms in one beat, and never a whole sentence in English.
 - "title": 2 to 5 Arabic words. "bullets": 2 or 3 lines, each at most 7 words, Arabic; a drug name or a medical term may stay in English inside the Arabic line.
 - "quote": the exact phrase from the material this beat is built on, copied word for word, in the material's own language. A beat without a real quote is thrown away, so never invent one.
 - Say only what the material says. Never add a dose, a number, a guideline or a drug interaction the material does not contain.
