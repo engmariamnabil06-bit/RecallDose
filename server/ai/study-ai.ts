@@ -288,15 +288,77 @@ ${options.material.slice(0, 12000)}
   throw new Error("AI_ALL_MODELS_FAILED");
 }
 
+/** The rules every generated option set has to satisfy. */
+const OPTION_RULES = `How the four options must be written:
+- Exactly one option answers the stem. The other three are wrong for a stated reason, never absurd.
+- Every option belongs to the same category as the correct answer: if the answer is a drug, all four are drugs; if it is a receptor, all four are receptors; if it is a number, all four are numbers in the same unit and a plausible magnitude.
+- A distractor must be something a student could plausibly confuse with the right answer for this subject, not a word borrowed from another topic.
+- Never reuse the same option list for two questions. Distractors are written for the stem in front of you.
+- Same grammatical form and roughly the same length across the four options. No "all of the above", "none of the above", "both A and B".
+- Vary which position holds the correct answer.`;
+
+type GeneratedQuestion = { stem: string; options: string[]; correctIndex: number; explanation?: string; source?: string };
+type GeneratedSet = { questions?: GeneratedQuestion[]; flashcards?: { front: string; back: string }[] };
+
+function parseGeneratedSet(text: string): GeneratedSet | null {
+  const cleaned = String(text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1)) as GeneratedSet;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Why a generated set is not usable as it stands, or null when it is. The check
+ * that matters most is the shared distractor: the same three options travelling
+ * from question to question is what makes a generated exam read as fake.
+ */
+export function questionSetProblem(set: GeneratedSet): string | null {
+  const questions = set.questions ?? [];
+  if (questions.length === 0) return "no questions were returned";
+  const seen: { key: string[]; index: number }[] = [];
+  for (let i = 0; i < questions.length; i += 1) {
+    const options = (questions[i].options ?? []).map((option) => String(option).trim());
+    if (options.length !== 4) return `question ${i + 1} has ${options.length} options instead of 4`;
+    if (new Set(options.map((option) => option.toLowerCase())).size !== 4) return `question ${i + 1} repeats an option`;
+    const correct = questions[i].correctIndex;
+    if (!Number.isInteger(correct) || correct < 0 || correct > 3) return `question ${i + 1} does not mark a valid correct option`;
+    if (options.some((option) => /^(all|none) of the above$|^both a and b$/i.test(option))) return `question ${i + 1} uses a filler option`;
+    const key = options.map((option) => option.toLowerCase()).sort();
+    for (const earlier of seen) {
+      const shared = key.filter((option) => earlier.key.includes(option)).length;
+      if (shared >= 3) return `questions ${earlier.index + 1} and ${i + 1} share ${shared} options`;
+    }
+    seen.push({ key, index: i });
+  }
+  return null;
+}
+
 /** Questions and flashcards from the student's own notes. */
 export async function generateQuestionsFromNotes(material: string, count = 5) {
-  return callGemini({
+  const instruction = `Write ${count} single-best-answer questions from the material, and for each one a flashcard (front and back).
+${OPTION_RULES}
+Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"explanation":"","source":"the phrase in the material it comes from"}],"flashcards":[{"front":"","back":""}]}`;
+  const first = await callGemini({ surface: "question-generation", json: true, instruction, material });
+  const firstSet = parseGeneratedSet(first.text);
+  const problem = firstSet ? questionSetProblem(firstSet) : "unreadable JSON";
+  if (!problem) return first;
+  // One repair pass, quoting the exact problem back. A set whose options were
+  // copied from question to question is what makes an exam read fake, so it is
+  // worth one more request before showing it to a student.
+  const repair = await callGemini({
     surface: "question-generation",
     json: true,
-    instruction: `Write ${count} single-best-answer questions from the material, and for each one a flashcard (front and back).
-Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"explanation":"","source":"the phrase in the material it comes from"}],"flashcards":[{"front":"","back":""}]}`,
+    instruction: `${instruction}\n\nYour previous answer was rejected: ${problem}. Rewrite every option list so each question has its own distractors, written for that stem, following the rules above.`,
     material,
   });
+  const repaired = parseGeneratedSet(repair.text);
+  if (repaired && !questionSetProblem(repaired)) return repair;
+  return first;
 }
 
 /** Why the chosen option was wrong, and what the right one teaches. */

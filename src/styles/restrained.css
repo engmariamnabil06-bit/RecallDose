@@ -471,3 +471,11 @@ input[type="radio"]:checked::after{
   border:1px solid var(--rd-border) !important;
   box-shadow:none !important;
 }
+
+/* 44. The recall start card carries no decorative visual; the panel is the message. */
+.recall-start-card{
+  grid-template-columns:minmax(0,1fr) !important;
+}
+.recall-start-card .feature-card-visual{
+  display:none !important;
+}

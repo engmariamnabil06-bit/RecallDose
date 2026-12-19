@@ -22,7 +22,6 @@ export default function ExamQuestionNav({ answered, current, onJump }: Props) {
   return (
     <div className="eq-nav" role="group" aria-label={`Question list: ${done} of ${total} answered`}>
       <div className="eq-nav-head">
-        <span>{done} of {total} answered</span>
         <span className={blank ? "eq-nav-blank" : "eq-nav-done"}>{blank ? `${blank} still blank` : "All answered"}</span>
       </div>
       <div className="eq-nav-row">

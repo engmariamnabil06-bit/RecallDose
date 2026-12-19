@@ -122,7 +122,7 @@ export default function AdvancedTutor() {
 
         <div className="at-chat" aria-live="polite">
           {history.length === 0 ? (
-            <div className="at-empty"><p><Sparkles size={15} /> {mode === "oral-exam" ? "Example: start an oral exam in Pharmacology about beta blockers for a third-year student." : "Example: explain the mechanism on page 6 and cite the lecture section."}</p></div>
+            <div className="at-empty"><p>{mode === "oral-exam" ? "Example: start an oral exam in Pharmacology about beta blockers for a third-year student." : "Example: explain the mechanism on page 6 and cite the lecture section."}</p></div>
           ) : history.map((turn, index) => (
             <article className={`at-turn ${turn.role}`} key={`${turn.role}-${index}`}>
               <span>{turn.role === "assistant" ? "DR" : "YOU"}</span>

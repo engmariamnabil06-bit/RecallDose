@@ -103,7 +103,7 @@ router.post("/:examId/start", async (req, res) => {
     const active = await db.orm.public.ExamAttempt.where({
       examId: exam.id, userId: user.id, status: "IN_PROGRESS",
     }).first();
-    if (active) return res.status(409).json({ message: "You already have an active attempt. Finish it before starting another." });
+    if (active) return res.status(409).json({ message: "You have an unfinished attempt of this exam. Use Resume exam above to continue it, or finish it before starting a new one." });
 
     const candidates = await activeApprovedQuestionPool();
     const eligible = candidates.filter(({ question }: any) =>
