@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { ArrowRight, BrainCircuit, BookOpenCheck, Stethoscope, Sparkles } from "lucide-react";
 
 import InstallApp from "./InstallApp";
@@ -38,7 +39,7 @@ const Hero = () => (
       </div>
       <div className="hero-actions">
         <a href="/register" className="primary-button">Start your journey <ArrowRight size={18} /></a>
-        <p>Already have an account? <a href="/login">Log in</a></p>
+        <p>Already have an account? <a href="/login">{t(t("Log in"))}</a></p>
       </div>
       <InstallApp />
       <div className="hero-trustline"><span className="trust-dot" /> Built for curious minds in medicine</div>
@@ -47,10 +48,10 @@ const Hero = () => (
     <div className="hero-visual hero-scene" aria-label="Recalldose learning system illustration">
       <div className="scene-orbit scene-orbit-a" /><div className="scene-orbit scene-orbit-b" />
       <div className="scene-halo" />
-      <div className="scene-core"><div className="scene-core-icon"><Stethoscope size={34} strokeWidth={1.5} /></div><span className="scene-core-kicker">YOUR MEMORY,</span><strong>IN TRAINING</strong><small>RECALLDOSE SYSTEM</small></div>
-      <div className="scene-card scene-card-top"><span className="scene-card-icon violet"><BrainCircuit size={18} /></span><span><small>ACTIVE RECALL</small><strong>Make it stick</strong></span><span className="scene-card-spark" aria-hidden="true">✧</span></div>
-      <div className="scene-card scene-card-right"><span className="scene-card-icon cyan"><BookOpenCheck size={18} /></span><span><small>DAILY PRACTICE</small><strong>One step closer</strong></span><span className="scene-status"><i /> LIVE</span></div>
-      <div className="scene-card scene-card-bottom"><span className="scene-mini-bars"><i /><i /><i /><i /><i /></span><span><small>YOUR PROGRESS</small><strong>Small wins add up.</strong></span></div>
+      <div className="scene-core"><div className="scene-core-icon"><Stethoscope size={34} strokeWidth={1.5} /></div><span className="scene-core-kicker">{t(t("YOUR MEMORY,"))}</span><strong>{t(t("IN TRAINING"))}</strong><small>{t(t("RECALLDOSE SYSTEM"))}</small></div>
+      <div className="scene-card scene-card-top"><span className="scene-card-icon violet"><BrainCircuit size={18} /></span><span><small>{t(t("ACTIVE RECALL"))}</small><strong>{t(t("Make it stick"))}</strong></span><span className="scene-card-spark" aria-hidden="true">✧</span></div>
+      <div className="scene-card scene-card-right"><span className="scene-card-icon cyan"><BookOpenCheck size={18} /></span><span><small>{t(t("DAILY PRACTICE"))}</small><strong>{t(t("One step closer"))}</strong></span><span className="scene-status"><i /> LIVE</span></div>
+      <div className="scene-card scene-card-bottom"><span className="scene-mini-bars"><i /><i /><i /><i /><i /></span><span><small>{t(t("YOUR PROGRESS"))}</small><strong>{t(t("Small wins add up."))}</strong></span></div>
       <div className="scene-orbit-label label-left">LEARN <b>↗</b></div><div className="scene-orbit-label label-right">REMEMBER <b>✳</b></div>
     </div>
   </section>

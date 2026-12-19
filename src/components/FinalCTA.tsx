@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 
 const FinalCTA = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -68,7 +70,7 @@ const FinalCTA = () => {
             className="final-login-link"
           >
             Already have an account?
-            <span>Log in</span>
+            <span>{t(t("Log in"))}</span>
           </a>
         </div>
 

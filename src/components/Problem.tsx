@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Pill, BrainCircuit, Infinity as InfinityIcon } from "lucide-react";
 
 type StatCardProps = {
@@ -18,6 +19,7 @@ const StatCard = ({
   icon: Icon,
   delay,
 }: StatCardProps) => {
+  const { t } = useLanguage();
   const [count, setCount] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -154,7 +156,7 @@ const Problem = () => {
 
           <h2>
             Medicine is a lot
-            <span>to remember.</span>
+            <span>{t(t("to remember."))}</span>
           </h2>
 
           <p>

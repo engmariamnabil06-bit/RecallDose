@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { BookOpen, BrainCircuit, Target, Trophy } from "lucide-react";
 
 const steps = [
   {
     number: "01",
-    title: "Learn",
+    title: t("Learn"),
     description:
       "Understand the drug, mechanism, indications, and the clinical logic behind it.",
     icon: BookOpen,
   },
   {
     number: "02",
-    title: "Recall",
+    title: t("Recall"),
     description:
       "Close the notes and challenge your memory. Can you bring the information back?",
     icon: BrainCircuit,
@@ -25,7 +26,7 @@ const steps = [
   },
   {
     number: "04",
-    title: "Master",
+    title: t("Master"),
     description:
       "Track your mistakes, strengthen weak areas, and turn knowledge into confidence.",
     icon: Trophy,
@@ -33,6 +34,7 @@ const steps = [
 ];
 
 const Method = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -77,7 +79,7 @@ const Method = () => {
 
           <h2>
             A smarter way
-            <span>to remember medicine.</span>
+            <span>{t(t("to remember medicine."))}</span>
           </h2>
 
           <p>
