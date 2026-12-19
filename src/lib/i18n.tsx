@@ -25,6 +25,11 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 /** Arabic for the strings that are translated so far, keyed by the English text. */
 const ARABIC: Record<string, string> = {
+  "Last updated: 13 December 2026": "آخر تحديث: ١٣ ديسمبر ٢٠٢٦",
+  "Terms": "الشروط",
+  "Privacy": "الخصوصية",
+  "Membership plans": "خطط العضوية",
+  "Designed & developed by": "تصميم وتطوير",
   "RECALLDOSE · CURRICULA": "RecallDose · المناهج",
   "YOUR STUDY MAP": "خريطة مذاكرتك",
   "year by year.": "سنة بسنة.",
