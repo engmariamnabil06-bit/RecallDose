@@ -462,3 +462,12 @@ input[type="radio"]:checked::after{
 .admin-denied .auth-eyebrow{
   color:#a6a9bb !important;
 }
+
+/* 43. Inner list cards (exams, weak spots) are flat panels too. */
+.insight-weakspot,
+.insight-active-attempts .insight-weakspot{
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+}

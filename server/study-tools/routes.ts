@@ -190,7 +190,7 @@ async function pdfTextLayer(buffer: Buffer): Promise<string> {
     const placed = content.items
       .filter((item: any) => typeof item?.str === "string" && item.str.length > 0)
       .map((item: any) => ({ str: item.str, x: Number(item.transform?.[4] ?? 0), y: Number(item.transform?.[5] ?? 0), w: Number(item.width ?? 0), dir: typeof item.dir === "string" ? item.dir : undefined }));
-    const line = looksArabic(placed.map((item) => item.str).join("")) ? tidyArabicWords(rebuildPage(placed)) : joined;
+    const line = looksArabic(placed.map((item: any) => item.str).join("")) ? tidyArabicWords(rebuildPage(placed)) : joined;
     if (line) pages.push(line);
   }
   return pages.join("\n\n");

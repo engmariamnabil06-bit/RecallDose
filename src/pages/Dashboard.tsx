@@ -192,13 +192,13 @@ export default function Dashboard() {
 
           <section className="rd-home-keep">
             <div className="rd-home-keep-head"><h2>Keep going</h2><Link to="/ai-tutor">All tools <ChevronRight size={15}/></Link></div>
-            <Link className="rd-home-row" to="/mistakes"><span><strong>Mistake bank</strong><small>{openMistakes > 0 ? `${openMistakes} wrong answer${openMistakes === 1 ? "" : "s"} waiting` : "Nothing waiting, your mistakes are cleared"}</small></span><ChevronRight size={17}/></Link>
+            <Link className="rd-home-row" to="/mistakes"><span><strong>Mistake bank</strong><small>{openMistakes > 0 ? `${openMistakes} wrong answer${openMistakes === 1 ? "" : "s"} waiting` : "No wrong answers waiting. Missed questions land here."}</small></span><ChevronRight size={17}/></Link>
             <Link className="rd-home-row" to="/upload-ocr"><span><strong>Upload a lecture</strong><small>PDF, photo or text</small></span><ChevronRight size={17}/></Link>
           </section>
         </>}
 
         <p className="rd-home-foot">Everything else is in the menu: exams, progress, review schedule, plans.</p>
-        <div className="rd-footer-line"><span>RECALLDOSE · Your knowledge, connected.</span><span><CircleHelp size={13}/> Educational support, not a substitute for clinical guidance.</span></div>
+        <div className="rd-footer-line"><span>RECALLDOSE · Your knowledge, connected.</span><span>Educational support, not a substitute for clinical guidance.</span></div>
       </div>
     </main>
   </div>;
