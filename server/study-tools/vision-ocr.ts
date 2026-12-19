@@ -185,3 +185,4 @@ export async function readPhotoWithModel(image: Buffer, mimeType: string, langua
   if (!text || /^NO TEXT$/i.test(text)) return { text: "", model };
   return { text: text.slice(0, 100_000), model };
 }
+
