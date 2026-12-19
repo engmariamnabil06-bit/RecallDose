@@ -78,16 +78,32 @@ async function activeApprovedQuestionPool() {
       : [];
   });
 }
+/**
+ * The questions an exam may draw from.
+ *
+ * An exam that has its own questions uses exactly those: its selection is the
+ * syllabus it was written for, and a wider pool would put questions from other
+ * subjects in it. An exam with no questions of its own falls back to its
+ * subject and topic filters, which is how the catalogue exams work.
+ */
+async function eligibleForExam(exam: any) {
+  const pool = await activeApprovedQuestionPool();
+  const links = await db.orm.public.ExamQuestion.where({ examId: exam.id }).all();
+  const ownIds = new Set(links.map((link: any) => link.questionId));
+  if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id));
+  return pool.filter(({ question }: any) => (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic));
+}
 router.get("/", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to view exams." });
   try {
     const exams = await db.orm.public.Exam.where({ status: "PUBLISHED" }).all();
-    const activeQuestions = await activeApprovedQuestionPool();
-    const visible = exams.map((exam: any) => {
-      const eligible = activeQuestions.filter(({ question }: any) => (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic)).length;
-      return { id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT };
-    }).filter((exam: any) => exam.eligibleQuestionCount > 0);
+    const visible = [];
+    for (const exam of exams as any[]) {
+      const eligible = (await eligibleForExam(exam)).length;
+      visible.push({ id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
+    }
+    visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
     return res.json({ exams: visible });
   } catch (error) { console.error("list published exams", error); return res.status(500).json({ message: "Could not load exams." }); }
 });
@@ -105,10 +121,7 @@ router.post("/:examId/start", async (req, res) => {
     }).first();
     if (active) return res.status(409).json({ message: "You have an unfinished attempt of this exam. Use Resume exam above to continue it, or finish it before starting a new one." });
 
-    const candidates = await activeApprovedQuestionPool();
-    const eligible = candidates.filter(({ question }: any) =>
-      (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic)
-    );
+    const eligible = await eligibleForExam(exam);
     if (!eligible.length) {
       return res.status(409).json({ message: "No active, approved questions with a configured answer match this exam's subject/topic filters. Ask an administrator to review the question bank." });
     }
