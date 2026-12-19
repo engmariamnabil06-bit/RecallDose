@@ -22,6 +22,7 @@ import { consumeAiUse, refuse } from "../plans/entitlements.js";
 import { keepOriginal, readOriginalBytes } from "../study-tools/file-store.js";
 import { beatAudio, explainerVoice } from "./audio.js";
 import { ScriptError, writeScript } from "./script.js";
+import { planVisuals, type Visual } from "./visuals.js";
 
 const router = Router();
 
@@ -47,6 +48,8 @@ type StoredBeat = {
   imageIndex: number | null;
   focus: string;
   page: number | null;
+  /** What the beat shows: a zoomed plate with callouts, steps, or a contrast. */
+  visual: Visual | null;
 };
 type StoredScript = { title: string; beats: StoredBeat[] };
 
@@ -208,12 +211,24 @@ router.post("/", async (req, res) => {
       figures: figures.map(({ number, page, width, height }) => ({ number, page, width, height })),
     });
 
+    // What each beat shows. One multimodal call: the figures are sent as images
+    // so the boxes land on the plate instead of being guessed.
+    const figureBytes = await Promise.all(
+      figures.map(async (figure) => ({ number: figure.number, page: figure.page, png: await readOriginalBytes(figure.row.storageKey) })),
+    );
+    const visuals = await planVisuals({
+      beats: script.beats.map((beat) => ({ title: beat.title, narration: beat.narration, bullets: beat.bullets, image: beat.image })),
+      figures: figureBytes.filter((item): item is { number: number; page: number; png: Buffer } => Boolean(item.png && item.png.length > 1000)),
+    });
+
     const videoId = crypto.randomUUID();
     let storedImages = 0;
     const imageIndexByFigure = new Map<number, number>();
-    for (const beat of script.beats) {
-      if (!beat.image || imageIndexByFigure.has(beat.image)) continue;
-      const figure = figures.find((item) => item.number === beat.image);
+    const wanted = new Set<number>();
+    for (const beat of script.beats) if (beat.image) wanted.add(beat.image);
+    for (const visual of visuals) if (visual?.kind === "figure") wanted.add(visual.figure);
+    for (const number of wanted) {
+      const figure = figures.find((item) => item.number === number);
       if (!figure) continue;
       const bytes = await readOriginalBytes(figure.row.storageKey);
       if (!bytes) continue;
@@ -221,10 +236,10 @@ router.post("/", async (req, res) => {
       const kept = await keepOriginal(imagePathname(videoId, index), bytes, "image/png");
       if (!kept) continue;
       storedImages = index;
-      imageIndexByFigure.set(beat.image, index);
+      imageIndexByFigure.set(number, index);
     }
 
-    const beats: StoredBeat[] = script.beats.map((beat) => ({
+    const beats: StoredBeat[] = script.beats.map((beat, position) => ({
       kind: beat.kind,
       title: beat.title,
       bullets: beat.bullets,
@@ -234,6 +249,15 @@ router.post("/", async (req, res) => {
       imageIndex: beat.image ? imageIndexByFigure.get(beat.image) ?? null : null,
       focus: beat.focus,
       page: beat.page,
+      // A visual that points at a figure whose bytes did not reach the store is
+      // dropped rather than left pointing at a missing image.
+      visual: (() => {
+        const visual = visuals[position] ?? null;
+        if (!visual) return null;
+        if (visual.kind !== "figure") return visual;
+        const imageIndex = imageIndexByFigure.get(visual.figure);
+        return imageIndex ? { ...visual, imageIndex } : null;
+      })(),
     }));
 
     const created = await db.orm.public.ExplainerVideo.create({
@@ -297,7 +321,7 @@ router.get("/:videoId", async (req, res) => {
         createdAt: video.createdAt,
         views: Number(video.views ?? 0),
         ...labels,
-        beats: script.beats.map((beat, index) => ({
+        beats: script.beats.map((beat: StoredBeat, index: number) => ({
           index,
           kind: beat.kind,
           title: beat.title,
@@ -307,6 +331,15 @@ router.get("/:videoId", async (req, res) => {
           focus: beat.focus,
           page: beat.page,
           imageUrl: beat.imageIndex ? `/api/explainers/${video.id}/image/${beat.imageIndex}` : null,
+          visual: beat.visual
+            ? {
+                ...beat.visual,
+                imageUrl:
+                  beat.visual.kind === "figure"
+                    ? `/api/explainers/${video.id}/image/${(beat.visual as Visual & { imageIndex?: number }).imageIndex ?? 1}`
+                    : null,
+              }
+            : null,
           audioUrl: `/api/explainers/${video.id}/beat/${index}/audio`,
         })),
       },

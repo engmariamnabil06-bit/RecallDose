@@ -4,6 +4,12 @@ import { ArrowLeft, ArrowRight, ListVideo, Pause, Play, Sparkles } from "lucide-
 import { apiUrl } from "../lib/api";
 import "../styles/explainers.css";
 
+type Box = { x: number; y: number; w: number; h: number };
+type Visual =
+  | { kind: "figure"; figure: number; zoom: Box | null; callouts: { box: Box; label: string; side: string }[]; imageUrl: string }
+  | { kind: "steps"; steps: string[] }
+  | { kind: "compare"; left: { title: string; items: string[] }; right: { title: string; items: string[] } };
+
 type Beat = {
   index: number;
   kind: "teaching" | "provenance";
@@ -15,6 +21,7 @@ type Beat = {
   page: number | null;
   imageUrl: string | null;
   audioUrl: string;
+  visual?: Visual | null;
 };
 
 type Video = {
@@ -42,6 +49,100 @@ type Video = {
  * Arabic voice either, the slide still advances on a timer, because a silent
  * video with the words on screen is still a revision aid.
  */
+/**
+ * What a beat shows.
+ *
+ * A plate from the lecture, zoomed to the part being talked about, with boxes
+ * that appear one after another as the narration names each detail; or a
+ * procedure revealed step by step; or two things put side by side. The point is
+ * that the screen carries the reasoning while the voice explains it, so the
+ * words on screen stay labels.
+ */
+function BeatVisual({ beat }: { beat: Beat }) {
+  const visual = beat.visual;
+  if (!visual) {
+    return beat.imageUrl ? (
+      <figure className="ex-plate ex-plate-plain">
+        <img src={apiUrl(beat.imageUrl)} alt={beat.focus || "شكل من المحاضرة"} />
+      </figure>
+    ) : (
+      <ul className="ex-bullets ex-bullets-stage">
+        {beat.bullets.map((line, position) => <li key={position} style={{ animationDelay: `${0.25 + position * 0.35}s` }}>{line}</li>)}
+      </ul>
+    );
+  }
+
+  if (visual.kind === "figure") {
+    const zoom = visual.zoom ?? { x: 0, y: 0, w: 1, h: 1 };
+    const scale = Math.min(4, Math.max(1, 1 / Math.max(zoom.w, zoom.h)));
+    const originX = (zoom.x + zoom.w / 2) * 100;
+    const originY = (zoom.y + zoom.h / 2) * 100;
+    return (
+      <div className="ex-visual">
+        <div className={`ex-plate${visual.zoom ? " ex-plate-zoom" : ""}`}>
+          <div
+            className="ex-plate-inner"
+            style={{ transform: `scale(${scale.toFixed(2)})`, transformOrigin: `${originX}% ${originY}%` }}
+          >
+            <img src={apiUrl(visual.imageUrl)} alt={beat.title} />
+            <svg className="ex-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {visual.callouts.map((callout, position) => (
+                <rect
+                  key={position}
+                  x={callout.box.x * 100}
+                  y={callout.box.y * 100}
+                  width={callout.box.w * 100}
+                  height={callout.box.h * 100}
+                  vectorEffect="non-scaling-stroke"
+                  style={{ animationDelay: `${0.4 + position * 1.6}s` }}
+                />
+              ))}
+            </svg>
+          </div>
+        </div>
+        {visual.callouts.length > 0 && (
+          <ol className="ex-callouts">
+            {visual.callouts.map((callout, position) => (
+              <li key={position} style={{ animationDelay: `${0.4 + position * 1.6}s` }}>
+                <span className="ex-callout-index">{position + 1}</span>
+                {callout.label}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    );
+  }
+
+  if (visual.kind === "steps") {
+    return (
+      <ol className="ex-steps">
+        {visual.steps.map((step, position) => (
+          <li key={position} style={{ animationDelay: `${0.3 + position * 0.9}s` }}>
+            <span className="ex-step-dot" aria-hidden="true" />
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  return (
+    <div className="ex-compare">
+      {[visual.left, visual.right].map((column, columnIndex) => (
+        <div className="ex-compare-col" key={columnIndex} style={{ animationDelay: `${0.3 + columnIndex * 0.35}s` }}>
+          <strong>{column.title}</strong>
+          <ul>
+            {column.items.map((item, position) => (
+              <li key={position} style={{ animationDelay: `${0.6 + columnIndex * 0.35 + position * 0.45}s` }}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** The line under a plate: what to look at, then where it came from, said once. */
 function figureCaption(beat: Beat): string {
   const page = beat.page ? `صفحة ${beat.page} من المحاضرة` : "";
@@ -211,14 +312,9 @@ export default function ExplainerPlayer() {
                   {video.topic?.name ?? "شرح"} · {index + 1} / {beats.length}
                 </span>
                 <h2>{beat.title}</h2>
-                <ul className="ex-bullets">
-                  {beat.bullets.map((line, position) => <li key={position}>{line}</li>)}
-                </ul>
-                {beat.imageUrl && (
-                  <figure className="ex-figure">
-                    <img src={apiUrl(beat.imageUrl)} alt={beat.focus || "شكل من المحاضرة"} loading="eager" />
-                    <figcaption>{figureCaption(beat)}</figcaption>
-                  </figure>
+                <BeatVisual beat={beat} />
+                {beat.imageUrl && (!beat.visual || beat.visual.kind === "figure") && (
+                  <p className="ex-plate-note">{figureCaption(beat)}</p>
                 )}
               </div>
             )}
