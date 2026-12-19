@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
 
 const topics = [
@@ -33,6 +34,7 @@ const topics = [
 ];
 
 const WeakSpots = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [activeTopic, setActiveTopic] = useState("Endocrine");
@@ -101,12 +103,12 @@ const WeakSpots = () => {
         {/* Heading */}
         <div className="weak-spots-heading">
           <span className="section-eyebrow">
-            PERFORMANCE ANALYSIS
+            {t("PERFORMANCE ANALYSIS")}
           </span>
 
           <h2>
             Don't just see your score.
-            <span>Understand it.</span>
+            <span>{t("Understand it.")}</span>
           </h2>
 
           <p>
@@ -125,17 +127,17 @@ const WeakSpots = () => {
           <div className="analytics-header">
             <div>
               <span className="analytics-label">
-                LAST MOCK EXAM
+                LAST {t("MOCK EXAM")}
               </span>
 
               <h3>
-                Pharmacology
+                {t("Pharmacology")}
               </h3>
             </div>
 
             <div className="analytics-date">
               <span className="online-dot"></span>
-              Analysis complete
+              Analysis {t("complete")}
             </div>
           </div>
 
@@ -146,7 +148,7 @@ const WeakSpots = () => {
             <div className="accuracy-card">
 
               <div className="accuracy-top">
-                <span>OVERALL ACCURACY</span>
+                <span>{t("OVERALL ACCURACY")}</span>
 
                 <span className="accuracy-badge">
                   +8.4%
@@ -198,9 +200,9 @@ const WeakSpots = () => {
 
               <div className="topic-header">
                 <div>
-                  <span>TOPIC PERFORMANCE</span>
+                  <span>{t("TOPIC PERFORMANCE")}</span>
                   <h4>
-                    Where you stand
+                    {t("Where you stand")}
                   </h4>
                 </div>
 
@@ -291,7 +293,7 @@ const WeakSpots = () => {
             <div className="insight-content">
 
               <span>
-                RECALL INSIGHT
+                {t("RECALL INSIGHT")}
               </span>
 
               <h4>
@@ -330,12 +332,12 @@ const WeakSpots = () => {
               </div>
 
               <span className="card-status weak">
-                FOCUS
+                {t("FOCUS")}
               </span>
             </div>
 
             <span className="performance-label">
-              WEAKEST AREA
+              {t("WEAKEST AREA")}
             </span>
 
             <h3>
@@ -343,8 +345,7 @@ const WeakSpots = () => {
             </h3>
 
             <p>
-              This is where your next recall session
-              should start.
+              {t("This is where your next recall session should start.")}
             </p>
 
             <div className="card-action">
@@ -362,7 +363,7 @@ const WeakSpots = () => {
               </div>
 
               <span className="card-status strong">
-                MASTERED
+                {t("MASTERED")}
               </span>
             </div>
 

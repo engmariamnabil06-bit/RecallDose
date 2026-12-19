@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Sparkles, Timer, Target, ChartNoAxesCombined } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const ExamSimulator = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -38,12 +40,12 @@ const ExamSimulator = () => {
         {/* Heading */}
         <div className="exam-heading">
           <span className="section-eyebrow">
-            EXAM SIMULATOR
+            {t("EXAM SIMULATOR")}
           </span>
 
           <h2>
             Practice like
-            <span>it's the real thing.</span>
+            <span>{t("it's the real thing.")}</span>
           </h2>
 
           <p>
@@ -67,10 +69,10 @@ const ExamSimulator = () => {
               </div>
 
               <div>
-                <span>MOCK EXAM</span>
+                <span>{t("MOCK EXAM")}</span>
 
                 <h3>
-                  Pharmacology
+                  {t("Pharmacology")}
                 </h3>
               </div>
             </div>
@@ -89,23 +91,23 @@ const ExamSimulator = () => {
             <div className="exam-main-info">
 
               <span className="exam-category">
-                CARDIOVASCULAR SYSTEM
+                {t("CARDIOVASCULAR SYSTEM")}
               </span>
 
               <h4>
-                Test your understanding.
+                {t("Test your understanding.")}
               </h4>
 
               <p>
-                Questions designed to challenge
+                {t("Questions")} designed to challenge
                 your recall, reasoning, and
                 clinical thinking.
               </p>
 
               <div className="exam-tags">
                 <span>MCQ</span>
-                <span>Clinical Cases</span>
-                <span>Exam Mode</span>
+                <span>{t("Clinical Cases")}</span>
+                <span>{t("Exam Mode")}</span>
               </div>
 
             </div>
@@ -131,7 +133,7 @@ const ExamSimulator = () => {
 
                 <div>
                   <strong>30</strong>
-                  <span>Minutes</span>
+                  <span>{t("Minutes")}</span>
                 </div>
               </div>
 
@@ -142,7 +144,7 @@ const ExamSimulator = () => {
 
                 <div>
                   <strong>3</strong>
-                  <span>Difficulty levels</span>
+                  <span>{t("Difficulty levels")}</span>
                 </div>
               </div>
 
@@ -160,7 +162,7 @@ const ExamSimulator = () => {
 
               <p>
                 Simulate the pressure.
-                <strong> Master the recall.</strong>
+                <strong> {t("Master the recall.")}</strong>
               </p>
             </div>
 
@@ -183,11 +185,10 @@ const ExamSimulator = () => {
             </div>
 
             <div>
-              <h3>Timed Exams</h3>
+              <h3>{t("Timed Exams")}</h3>
 
               <p>
-                Practice managing your time
-                just like the real exam.
+                {t("Practice managing your time just like the real exam.")}
               </p>
             </div>
           </div>
@@ -198,11 +199,10 @@ const ExamSimulator = () => {
             </div>
 
             <div>
-              <h3>Exam Style</h3>
+              <h3>{t("Exam Style")}</h3>
 
               <p>
-                MCQs and clinical cases built
-                around active recall.
+                {t("MCQs and clinical cases built around active recall.")}
               </p>
             </div>
           </div>
@@ -213,10 +213,10 @@ const ExamSimulator = () => {
             </div>
 
             <div>
-              <h3>Performance Analysis</h3>
+              <h3>{t("Performance Analysis")}</h3>
 
               <p>
-                Know exactly where you are
+                {t("Know exactly where you are")}
                 strong and where you need work.
               </p>
             </div>

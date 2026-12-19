@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Flame, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const DailyDose = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -37,12 +39,12 @@ const DailyDose = () => {
         {/* Heading */}
         <div className="daily-dose-heading">
           <span className="section-eyebrow">
-            YOUR DAILY RECALL DOSE
+            {t("YOUR DAILY RECALL DOSE")}
           </span>
 
           <h2>
             Small dose.
-            <span>Big difference.</span>
+            <span>{t("Big difference.")}</span>
           </h2>
 
           <p>
@@ -63,11 +65,11 @@ const DailyDose = () => {
             <div className="dose-card-top">
               <div>
                 <span className="dose-label">
-                  TODAY'S DOSE
+                  {t("TODAY'S DOSE")}
                 </span>
 
                 <h3>
-                  Ready to recall?
+                  {t("Ready to recall?")}
                 </h3>
               </div>
 
@@ -103,7 +105,7 @@ const DailyDose = () => {
 
                 <div className="progress-center">
                   <strong>0%</strong>
-                  <span>complete</span>
+                  <span>{t("complete")}</span>
                 </div>
 
               </div>
@@ -112,21 +114,21 @@ const DailyDose = () => {
 
                 <div className="dose-stat">
                   <strong>10</strong>
-                  <span>Questions</span>
+                  <span>{t("Questions")}</span>
                 </div>
 
                 <div className="dose-divider"></div>
 
                 <div className="dose-stat">
                   <strong>~10</strong>
-                  <span>Minutes</span>
+                  <span>{t("Minutes")}</span>
                 </div>
 
                 <div className="dose-divider"></div>
 
                 <div className="dose-stat">
                   <strong>+1</strong>
-                  <span>Streak</span>
+                  <span>{t("Streak")}</span>
                 </div>
 
               </div>
@@ -135,9 +137,9 @@ const DailyDose = () => {
 
             <div className="dose-topics">
 
-              <span>Pharmacology</span>
-              <span>Mixed Recall</span>
-              <span>Exam Focus</span>
+              <span>{t("Pharmacology")}</span>
+              <span>{t("Mixed Recall")}</span>
+              <span>{t("Exam Focus")}</span>
 
             </div>
 
@@ -160,12 +162,12 @@ const DailyDose = () => {
               </div>
 
               <div className="mini-card-content">
-                <span>Your streak</span>
+                <span>{t("Your streak")}</span>
                 <strong>
-                  0 <small>days</small>
+                  0 <small>{t("days")}</small>
                 </strong>
                 <p>
-                  Start today and keep it going.
+                  {t("Start today and keep it going.")}
                 </p>
               </div>
 
@@ -181,7 +183,7 @@ const DailyDose = () => {
               </div>
 
               <div className="mini-card-content">
-                <span>Today's progress</span>
+                <span>{t("Today's progress")}</span>
 
                 <div className="mini-progress">
                   <div className="mini-progress-fill"></div>
@@ -201,11 +203,11 @@ const DailyDose = () => {
         {/* Bottom Message */}
         <div className="dose-bottom">
           <span>
-            A few minutes today.
+            {t("A few minutes today.")}
           </span>
 
           <strong>
-            A stronger memory tomorrow.
+            {t("A stronger memory tomorrow.")}
           </strong>
         </div>
 
