@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, ShieldCheck, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck, FileText } from "lucide-react";
 import { useMemo } from "react";
 import { useLanguage } from "../lib/i18n";
 import "./legal-page.css";
@@ -86,7 +86,7 @@ export default function LegalPage() {
   const isPrivacy = useMemo(() => location.pathname === "/privacy", [location.pathname]);
   return (
     <main className="legal-page">
-      <header className="legal-top"><Link to="/"><ArrowLeft size={16}/> {t("Back to RecallDose")}</Link><span><b>R</b> RECALLDOSE</span></header>
+      <header className="legal-top"><Link to="/">{isArabic ? <ArrowRight size={16}/> : <ArrowLeft size={16}/>} {t("Back to RecallDose")}</Link><span><b>R</b> RECALLDOSE</span></header>
       <article className="legal-card">
         <span className="legal-kicker">{isPrivacy ? <ShieldCheck size={16}/> : <FileText size={16}/>} RECALLDOSE · {isPrivacy ? t("PRIVACY INFORMATION") : t("TERMS OF USE")}</span>
         <h1>{isPrivacy ? t("Your study data and privacy") : t("Terms for using RecallDose")}</h1>

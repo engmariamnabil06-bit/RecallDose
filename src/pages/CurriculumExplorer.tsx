@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, GraduationCap, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, GraduationCap, ShieldCheck } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { curriculumPrograms, type CurriculumSubject } from "../data/curriculumMap";
@@ -123,7 +123,7 @@ export default function CurriculumExplorer() {
   }
 
   return <main className="curriculum-page">
-    <header className="curriculum-top"><Link to="/dashboard"><ArrowLeft size={16}/> {t("Dashboard")}</Link><span>{t("RECALLDOSE · CURRICULA")}</span></header>
+    <header className="curriculum-top"><Link to="/dashboard">{isArabic ? <ArrowRight size={16}/> : <ArrowLeft size={16}/>} {t("Dashboard")}</Link><span>{t("RECALLDOSE · CURRICULA")}</span></header>
 
     <section className="curriculum-hero">
       <span className="curriculum-kicker"><GraduationCap size={15}/> {t("YOUR STUDY MAP")}</span>
