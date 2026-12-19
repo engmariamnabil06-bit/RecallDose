@@ -1032,6 +1032,13 @@
                   "kind": "scalar"
                 }
               },
+              "faculty": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1079,6 +1086,13 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
+              },
+              "year": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -1124,6 +1138,9 @@
                 "durationMinutes": {
                   "column": "durationMinutes"
                 },
+                "faculty": {
+                  "column": "faculty"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -1141,6 +1158,9 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "year": {
+                  "column": "year"
                 }
               },
               "namespaceId": "public",
@@ -3455,6 +3475,13 @@
                   "kind": "scalar"
                 }
               },
+              "faculty": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -3579,6 +3606,13 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
+              },
+              "year": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -3685,6 +3719,9 @@
                 "explanation": {
                   "column": "explanation"
                 },
+                "faculty": {
+                  "column": "faculty"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -3732,6 +3769,9 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "year": {
+                  "column": "year"
                 }
               },
               "namespaceId": "public",
@@ -6160,6 +6200,11 @@
                   "nativeType": "int4",
                   "nullable": true
                 },
+                "faculty": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -6199,6 +6244,11 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "nativeType": "timestamptz",
                   "nullable": false
+                },
+                "year": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
@@ -8208,6 +8258,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "faculty": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -8312,6 +8367,11 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "nativeType": "timestamptz",
                   "nullable": false
+                },
+                "year": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -10011,7 +10071,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "938eb1f6dc83097cef233d8e2ad77a184c2cf659ead2438be491238430662d94"
+    "storageHash": "ca7dec47274ec3bc7f1d5af148f84350d18e579d0ba141fb31b37837f6b8dd3a"
   },
   "execution": {
     "executionHash": "30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3",

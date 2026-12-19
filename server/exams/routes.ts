@@ -6,6 +6,7 @@ import { updateProgress } from "../progress/service.js";
 import { detectWeakSpots } from "../weakspots/service.js";
 import { recordStudyActivity } from "../activity/service.js";
 import { callGemini, studyAiEnabled } from "../ai/study-ai.js";
+import { matchesStudent } from "../scoping.js";
 const router = Router();
 // Each attempt persists its freshly sampled questions as placeholder Answer rows (selectedOptionId=null).
 // This lets students resume the same attempt while future attempts receive a new random sample.
@@ -98,12 +99,18 @@ router.get("/", async (req, res) => {
   if (!user) return res.status(401).json({ message: "Please sign in to view exams." });
   try {
     const exams = await db.orm.public.Exam.where({ status: "PUBLISHED" }).all();
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    const student = { faculty: profile?.faculty ?? "", year: profile?.year ?? "" };
     const visible = [];
     for (const exam of exams as any[]) {
+      // Only the exams written for this student's faculty and year, plus the
+      // general ones that name neither.
+      if (!matchesStudent(exam, student)) continue;
       const eligible = (await eligibleForExam(exam)).length;
-      visible.push({ id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
+      visible.push({ id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
     }
     visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
+    return res.json({ exams: visible, student });
     return res.json({ exams: visible });
   } catch (error) { console.error("list published exams", error); return res.status(500).json({ message: "Could not load exams." }); }
 });

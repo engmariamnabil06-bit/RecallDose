@@ -248,6 +248,9 @@ model Question {
   difficulty  Difficulty           @default(MEDIUM)
   subject           String?
   topic             String?
+  // The faculty and year this question was written for. Blank means any.
+  faculty           String?
+  year              String?
   topicId           String?
   sourceTitle       String?
   sourceReference   String?
@@ -292,6 +295,9 @@ model Exam {
   description     String?
   subject         String?
   topic           String?
+  // Which students this exam is for. Blank means every faculty or every year.
+  faculty         String?
+  year            String?
   durationMinutes Int?
   status          ExamStatus           @default(DRAFT)
   createdAt       DateTime             @default(now())

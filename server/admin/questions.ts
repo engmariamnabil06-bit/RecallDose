@@ -66,6 +66,9 @@ router.post("/", async (req, res) => {
       difficulty: req.body.difficulty,
       subject: req.body.subject.trim(),
       topic: req.body.topic.trim(),
+      // Blank faculty or year means the question is usable by any student.
+      faculty: typeof req.body.faculty === "string" && req.body.faculty.trim() ? req.body.faculty.trim().slice(0, 120) : null,
+      year: typeof req.body.year === "string" && req.body.year.trim() ? req.body.year.trim().slice(0, 60) : null,
       sourceTitle: sourceTitle || null,
       sourceReference: sourceReference || null,
       sourcePage: sourcePage || null,

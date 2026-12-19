@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'938eb1f6dc83097cef233d8e2ad77a184c2cf659ead2438be491238430662d94'>;
+  StorageHashBase<'ca7dec47274ec3bc7f1d5af148f84350d18e579d0ba141fb31b37837f6b8dd3a'>;
 export type ExecutionHash =
   ExecutionHashBase<'30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3'>;
 export type ProfileHash =
@@ -305,12 +305,14 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly durationMinutes: CodecTypes['pg/int4@1']['output'] | null;
+      readonly faculty: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
       readonly subject: CodecTypes['pg/text@1']['output'] | null;
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly topic: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly year: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly ExamAttempt: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -499,6 +501,7 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['output'] | null;
+      readonly faculty: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
       readonly markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
@@ -515,6 +518,7 @@ export type FieldOutputTypes = {
       readonly topicId: CodecTypes['pg/text@1']['output'] | null;
       readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly year: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly QuestionOption: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -711,12 +715,14 @@ export type FieldInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly durationMinutes: CodecTypes['pg/int4@1']['input'] | null;
+      readonly faculty: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
       readonly subject: CodecTypes['pg/text@1']['input'] | null;
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly topic: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly year: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly ExamAttempt: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -905,6 +911,7 @@ export type FieldInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['input'] | null;
+      readonly faculty: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
       readonly markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['input']> | null;
@@ -921,6 +928,7 @@ export type FieldInputTypes = {
       readonly topicId: CodecTypes['pg/text@1']['input'] | null;
       readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly year: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly QuestionOption: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1117,12 +1125,14 @@ export type StorageColumnTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly durationMinutes: CodecTypes['pg/int4@1']['output'] | null;
+      readonly faculty: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
       readonly subject: CodecTypes['pg/text@1']['output'] | null;
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly topic: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly year: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly ExamAttempt: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -1311,6 +1321,7 @@ export type StorageColumnTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['output'] | null;
+      readonly faculty: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
       readonly markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
@@ -1327,6 +1338,7 @@ export type StorageColumnTypes = {
       readonly topicId: CodecTypes['pg/text@1']['output'] | null;
       readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly year: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly QuestionOption: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1523,12 +1535,14 @@ export type StorageColumnInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly durationMinutes: CodecTypes['pg/int4@1']['input'] | null;
+      readonly faculty: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
       readonly subject: CodecTypes['pg/text@1']['input'] | null;
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly topic: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly year: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly ExamAttempt: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -1717,6 +1731,7 @@ export type StorageColumnInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['input'] | null;
+      readonly faculty: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
       readonly markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['input']> | null;
@@ -1733,6 +1748,7 @@ export type StorageColumnInputTypes = {
       readonly topicId: CodecTypes['pg/text@1']['input'] | null;
       readonly type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly year: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly QuestionOption: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1938,12 +1954,14 @@ export namespace Models {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     description: CodecTypes['pg/text@1']['output'] | null;
     durationMinutes: CodecTypes['pg/int4@1']['output'] | null;
+    faculty: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
     subject: CodecTypes['pg/text@1']['output'] | null;
     title: CodecTypes['pg/text@1']['output'];
     topic: CodecTypes['pg/text@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    year: CodecTypes['pg/text@1']['output'] | null;
     attempts: public_ExamAttempt[];
     questions: public_ExamQuestion[];
     readonly [RelationKeys]?: 'attempts' | 'questions';
@@ -2186,6 +2204,7 @@ export namespace Models {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     difficulty: 'EASY' | 'MEDIUM' | 'HARD';
     explanation: CodecTypes['pg/text@1']['output'] | null;
+    faculty: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     isActive: CodecTypes['pg/bool@1']['output'];
     markingPoints: ReadonlyArray<CodecTypes['pg/text@1']['output']> | null;
@@ -2202,6 +2221,7 @@ export namespace Models {
     topicId: CodecTypes['pg/text@1']['output'] | null;
     type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'SHORT_ANSWER';
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    year: CodecTypes['pg/text@1']['output'] | null;
     answers: public_Answer[];
     examQuestions: public_ExamQuestion[];
     mistakes: public_Mistake[];
@@ -2872,6 +2892,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                 };
+                readonly faculty: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly id: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -2905,6 +2930,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
+                };
+                readonly year: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
@@ -4434,6 +4464,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly faculty: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly id: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -4525,6 +4560,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
+                };
+                readonly year: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
@@ -6258,6 +6298,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly faculty: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -6284,6 +6328,10 @@ type ContractBase = Omit<
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
+              };
+              readonly year: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
@@ -6317,12 +6365,14 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly durationMinutes: { readonly column: 'durationMinutes' };
+                readonly faculty: { readonly column: 'faculty' };
                 readonly id: { readonly column: 'id' };
                 readonly status: { readonly column: 'status' };
                 readonly subject: { readonly column: 'subject' };
                 readonly title: { readonly column: 'title' };
                 readonly topic: { readonly column: 'topic' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly year: { readonly column: 'year' };
               };
             };
           };
@@ -7745,6 +7795,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly faculty: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -7815,6 +7869,10 @@ type ContractBase = Omit<
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
+              };
+              readonly year: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
@@ -7893,6 +7951,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly difficulty: { readonly column: 'difficulty' };
                 readonly explanation: { readonly column: 'explanation' };
+                readonly faculty: { readonly column: 'faculty' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly markingPoints: { readonly column: 'markingPoints' };
@@ -7909,6 +7968,7 @@ type ContractBase = Omit<
                 readonly topicId: { readonly column: 'topicId' };
                 readonly type: { readonly column: 'type' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly year: { readonly column: 'year' };
               };
             };
           };
