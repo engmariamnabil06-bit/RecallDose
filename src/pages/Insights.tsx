@@ -598,6 +598,7 @@ export function RecallTwinPage() {
 }
 
 export function ProfilePage() {
+  const { t } = useLanguage();
   type ProfilePayload = {
     user: User;
     profile: { university: string; faculty: string; year: string; specialization: string };
@@ -635,10 +636,10 @@ export function ProfilePage() {
     fetch(apiUrl("/api/ai/oral-exam/reports"), { credentials: "include" })
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || "Could not load your oral exam reports.");
+        if (!response.ok) throw new Error(payload.message || t("Could not load your oral exam reports."));
         if (!cancelled) setReports(Array.isArray(payload.reports) ? payload.reports : []);
       })
-      .catch((cause) => { if (!cancelled) setReportsError(cause instanceof Error ? cause.message : "Could not load your oral exam reports."); });
+      .catch((cause) => { if (!cancelled) setReportsError(cause instanceof Error ? cause.message : t("Could not load your oral exam reports.")); });
     return () => { cancelled = true; };
   }, []);
 
@@ -648,10 +649,10 @@ export function ProfilePage() {
     try {
       const response = await fetch(apiUrl(`/api/ai/oral-exam/reports/${id}`), { credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not open that report.");
+      if (!response.ok) throw new Error(payload.message || t("Could not open that report."));
       setReportDetail({ id, questions: Array.isArray(payload.questions) ? payload.questions : [] });
     } catch (cause) {
-      setReportsError(cause instanceof Error ? cause.message : "Could not open that report.");
+      setReportsError(cause instanceof Error ? cause.message : t("Could not open that report."));
     }
   }
 
@@ -665,10 +666,10 @@ export function ProfilePage() {
         body: JSON.stringify(form),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not save your profile.");
-      setMessage(payload.message || "Profile saved.");
+      if (!response.ok) throw new Error(payload.message || t("Could not save your profile."));
+      setMessage(payload.message || t("Profile saved."));
     } catch (cause) {
-      setActionError(cause instanceof Error ? cause.message : "Could not save your profile.");
+      setActionError(cause instanceof Error ? cause.message : t("Could not save your profile."));
     } finally { setSaving(false); }
   }
 
@@ -683,10 +684,10 @@ export function ProfilePage() {
         body: JSON.stringify({ password: closePassword, confirm: closeConfirm }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not close the account.");
+      if (!response.ok) throw new Error(payload.message || t("Could not close the account."));
       navigate("/", { replace: true });
     } catch (cause) {
-      setCloseError(cause instanceof Error ? cause.message : "Could not close the account.");
+      setCloseError(cause instanceof Error ? cause.message : t("Could not close the account."));
     } finally {
       setClosingAccount(false);
     }
@@ -717,12 +718,12 @@ export function ProfilePage() {
             <label>University / institution<input maxLength={160} value={form.university} onChange={(event) => setForm((current) => ({ ...current, university: event.target.value }))}/></label>
             <label>Faculty / program<input maxLength={160} value={form.faculty} onChange={(event) => setForm((current) => ({ ...current, faculty: event.target.value }))}/></label>
             <label>Academic year<input maxLength={160} value={form.year} onChange={(event) => setForm((current) => ({ ...current, year: event.target.value }))}/></label>
-            <label>Specialization<input maxLength={160} value={form.specialization} onChange={(event) => setForm((current) => ({ ...current, specialization: event.target.value }))}/></label>
+            <label>{t(t("Specialization"))}<input maxLength={160} value={form.specialization} onChange={(event) => setForm((current) => ({ ...current, specialization: event.target.value }))}/></label>
           </div>
           <dl><div><dt>Account role</dt><dd>{data.user.role}</dd></div><div><dt>Email status</dt><dd>{data.user.emailVerified ? "Verified" : "Not verified"}</dd></div></dl>
           {message && <p className="insight-success" role="status">{message}</p>}
           {actionError && <p className="insight-error" role="alert">{actionError}</p>}
-          <div className="insight-profile-actions"><button type="submit" className="feature-primary-button" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button><button type="button" className="feature-secondary-button" onClick={() => void signOut()} disabled={signingOut}><LogOut size={16}/>{signingOut ? "Signing out…" : "Sign out"}</button></div>
+          <div className="insight-profile-actions"><button type="submit" className="feature-primary-button" disabled={saving}>{saving ? t("Saving…") : t("Save profile")}</button><button type="button" className="feature-secondary-button" onClick={() => void signOut()} disabled={signingOut}><LogOut size={16}/>{signingOut ? t("Signing out…") : "Sign out"}</button></div>
         </form>
         <p className="insight-note">Your login email is read-only here. Email verification and changing the account email need a separate verified-email workflow.</p>
         <section className="insight-panel">
@@ -757,8 +758,8 @@ export function ProfilePage() {
           {data.user.role !== "ADMIN" && <p className="insight-note">This removes your account and everything inside it: your notes, flashcards, uploaded material, exam attempts, mistakes, review schedule and progress. It cannot be undone, and the same email can be used to start again from nothing.</p>}
           {data.user.role !== "ADMIN" && <>
             <div className="insight-profile-form">
-              <label>Your password<input type="password" autoComplete="current-password" required value={closePassword} onChange={(event) => setClosePassword(event.target.value)}/></label>
-              <label>Type DELETE to confirm<input required value={closeConfirm} onChange={(event) => setCloseConfirm(event.target.value)} placeholder="DELETE"/></label>
+              <label>{t(t("Your password"))}<input type="password" autoComplete="current-password" required value={closePassword} onChange={(event) => setClosePassword(event.target.value)}/></label>
+              <label>{t(t("Type DELETE to confirm"))}<input required value={closeConfirm} onChange={(event) => setCloseConfirm(event.target.value)} placeholder="DELETE"/></label>
             </div>
             {closeError && <p className="insight-error" role="alert">{closeError}</p>}
             <div className="insight-profile-actions">
@@ -1020,7 +1021,7 @@ export function ExamsPage() {
         <Link to="/ai-tutor" className="feature-secondary-button" state={{mode:"subject-doctor",message:"Teach me this exam mistake step by step, then test me with a similar question.",context:[`Question: ${item.text}`,`My answer: ${item.selectedAnswer || "Skipped"}`,`Correct answer: ${item.correctAnswer || "Not available"}`,`Explanation: ${item.explanation || "No explanation supplied"}`,`Subject: ${item.subject || "Not specified"}`,`Topic: ${item.topic || "Not specified"}`].join("\\n")}}>Review with Dr. Subject <ArrowRight size={16}/></Link>
       </article>)}</div>}
       <button type="button" className="feature-primary-button" onClick={leaveExam}>Back to exam list <ArrowRight size={16} /></button><Link to="/mistakes" className="feature-secondary-button">Review mistake bank</Link></section>
-      : exam ? <section className="insight-panel"><div className="insight-dose-meta"><span><Clock3 size={16} /> {remainingSeconds === null ? "Untimed" : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2,"0")} remaining`}</span><span>{Object.keys(answers).length}/{questions.length} answered</span></div><ExamQuestionNav answered={questions.map((question) => Boolean(answers[question.id]))} current={currentQuestion} onJump={jumpToQuestion} />{remainingSeconds === 0 && <p className="insight-error">Time is up. Submit to calculate your score.</p>}{questions.map((question,index) => <article className="insight-weakspot" id={`exam-q-${question.id}`} key={question.id}><div className="insight-weakspot-top"><strong>{index + 1}. {question.text}</strong><span>{question.subject || exam.subject || "Exam"}</span></div>{question.type === "SHORT_ANSWER" ? <div className="exam-written"><textarea aria-label="Your written answer" rows={6} maxLength={4000} value={written[question.id] ?? ""} disabled={busy || result !== null} placeholder="Write your answer here. Marking looks for the key points, not the wording." onChange={(event) => setWritten((current) => ({ ...current, [question.id]: event.target.value }))} /><div className="exam-written-actions"><small>{(written[question.id] ?? "").length}/4000</small><button type="button" className="exam-option" disabled={busy || result !== null} onClick={() => void saveWritten(question, written[question.id] ?? "")}>Save answer</button></div>{answers[question.id] ? <small>Answer saved</small> : <small>Not saved yet</small>}</div> : <div className="exam-option-list">{question.options.map((option) => <button type="button" key={option.id} className={`exam-option ${answers[question.id] === option.id ? "selected" : ""}`} disabled={busy || result !== null} onClick={() => void chooseAnswer(question,option.id)}>{option.text}</button>)}</div>}{question.type !== "SHORT_ANSWER" && answers[question.id] && <small>Answer saved</small>}</article>)}<button type="button" className="feature-primary-button" disabled={busy} onClick={() => void finishExam()}>{busy ? "Saving…" : unansweredCount ? `Submit exam and see result (${unansweredCount} unanswered)` : "Submit exam and see result"} <ArrowRight size={16} /></button></section>
+      : exam ? <section className="insight-panel"><div className="insight-dose-meta"><span><Clock3 size={16} /> {remainingSeconds === null ? "Untimed" : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2,"0")} remaining`}</span><span>{Object.keys(answers).length}/{questions.length} answered</span></div><ExamQuestionNav answered={questions.map((question) => Boolean(answers[question.id]))} current={currentQuestion} onJump={jumpToQuestion} />{remainingSeconds === 0 && <p className="insight-error">Time is up. Submit to calculate your score.</p>}{questions.map((question,index) => <article className="insight-weakspot" id={`exam-q-${question.id}`} key={question.id}><div className="insight-weakspot-top"><strong>{index + 1}. {question.text}</strong><span>{question.subject || exam.subject || "Exam"}</span></div>{question.type === "SHORT_ANSWER" ? <div className="exam-written"><textarea aria-label="Your written answer" rows={6} maxLength={4000} value={written[question.id] ?? ""} disabled={busy || result !== null} placeholder="Write your answer here. Marking looks for the key points, not the wording." onChange={(event) => setWritten((current) => ({ ...current, [question.id]: event.target.value }))} /><div className="exam-written-actions"><small>{(written[question.id] ?? "").length}/4000</small><button type="button" className="exam-option" disabled={busy || result !== null} onClick={() => void saveWritten(question, written[question.id] ?? "")}>Save answer</button></div>{answers[question.id] ? <small>Answer saved</small> : <small>Not saved yet</small>}</div> : <div className="exam-option-list">{question.options.map((option) => <button type="button" key={option.id} className={`exam-option ${answers[question.id] === option.id ? "selected" : ""}`} disabled={busy || result !== null} onClick={() => void chooseAnswer(question,option.id)}>{option.text}</button>)}</div>}{question.type !== "SHORT_ANSWER" && answers[question.id] && <small>Answer saved</small>}</article>)}<button type="button" className="feature-primary-button" disabled={busy} onClick={() => void finishExam()}>{busy ? t("Saving…") : unansweredCount ? `Submit exam and see result (${unansweredCount} unanswered)` : "Submit exam and see result"} <ArrowRight size={16} /></button></section>
       : <>
       <section className="insight-panel"><div className="insight-panel-title"><h2>Three kinds of exam</h2><p className="insight-note">Each one is marked differently, so they are kept apart rather than mixed into one list.</p></div>
         <div className="insight-review-list">
@@ -1130,7 +1131,7 @@ export function ReviewSchedulePage() {
                         {item.status === "DUE" ? "Due now" : `Due in ${Math.max(1, Math.ceil(item.dueInHours / 24))}d`}
                       </span>
                       <button type="button" className="feature-secondary-button" onClick={() => void markReviewed(item.mistakeId)} disabled={reviewingId === item.mistakeId}>
-                        {reviewingId === item.mistakeId ? "Saving…" : "I reviewed this"}
+                        {reviewingId === item.mistakeId ? t("Saving…") : "I reviewed this"}
                       </button>
                     </div>
                   </article>
