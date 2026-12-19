@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 const topics = [
   {
@@ -308,10 +309,11 @@ const WeakSpots = () => {
 
             </div>
 
-            <button className="insight-button">
+            {/* Was a button with no handler; a link cannot fail. */}
+            <Link to="/recall" className="insight-button">
               Practice this topic
               <span>→</span>
-            </button>
+            </Link>
 
           </div>
 

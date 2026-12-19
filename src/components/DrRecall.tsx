@@ -69,6 +69,10 @@ const DrRecall = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [activeMode, setActiveMode] = useState("Smart");
   const [isTyping, setIsTyping] = useState(false);
+  // These buttons used to have no handler at all, so on the live site they did
+  // nothing. They now act on the demo in front of the visitor and always say
+  // what happened, including when the browser refuses to copy.
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -88,6 +92,34 @@ const DrRecall = () => {
   }, []);
 
   const response = modeResponses[activeMode];
+
+  function explainAgain() {
+    setIsTyping(true);
+    setNotice(`Explained again in ${activeMode.toLowerCase()} mode.`);
+    window.setTimeout(() => setIsTyping(false), 550);
+  }
+
+  function createMemoryTrick() {
+    setNotice(`Memory trick: ${response.mnemonic}`);
+  }
+
+  function anotherQuestion() {
+    const index = modes.findIndex((item) => item.name === activeMode);
+    const next = modes[(index + 1) % modes.length].name;
+    handleModeChange(next);
+    setNotice(`Another way to remember it: ${next.toLowerCase()} mode.`);
+  }
+
+  async function saveTrick() {
+    const text = `${response.mnemonic} — ${response.text}`;
+    try {
+      if (!navigator.clipboard) throw new Error("no clipboard");
+      await navigator.clipboard.writeText(text);
+      setNotice("Saved: the trick is on your clipboard, ready to paste into your notes.");
+    } catch {
+      setNotice("This browser would not let the page copy for you. Select the memory trick above and copy it yourself.");
+    }
+  }
 
   const handleModeChange = (mode: string) => {
     if (mode === activeMode) return;
@@ -252,7 +284,7 @@ const DrRecall = () => {
               </p>
             </div>
 
-            <button className="memory-save">
+            <button type="button" className="memory-save" onClick={() => void saveTrick()}>
               <span>＋</span>
               Save
             </button>
@@ -262,22 +294,24 @@ const DrRecall = () => {
           {/* Actions */}
           <div className="dr-actions">
 
-            <button className="dr-secondary-action">
+            <button type="button" className="dr-secondary-action" onClick={explainAgain}>
               <span>↻</span>
               Explain Again
             </button>
 
-            <button className="dr-secondary-action">
+            <button type="button" className="dr-secondary-action" onClick={createMemoryTrick}>
               <span>✦</span>
               Create Memory Trick
             </button>
 
-            <button className="dr-primary-action">
+            <button type="button" className="dr-primary-action" onClick={anotherQuestion}>
               Give Me Another Question
               <span>→</span>
             </button>
 
           </div>
+
+          {notice && <p className="dr-notice" role="status">{notice}</p>}
 
         </div>
 
