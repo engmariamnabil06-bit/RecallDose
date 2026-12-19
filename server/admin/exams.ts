@@ -53,7 +53,9 @@ async function matchingQuestionPool(subject: string | null, topic: string | null
     const hasValidAnswer = question.type === "SHORT_ANSWER"
       ? Boolean(question.modelAnswer) && points.length >= 2
       : questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true);
-    return hasValidAnswer && (!subject || question.subject === subject) && (!topic || question.topic === topic) && matchesStudent({ faculty, year }, question);
+    // The question's own faculty and year decide: a question written for every
+    // student (both blank) belongs in every pool.
+    return hasValidAnswer && (!subject || question.subject === subject) && (!topic || question.topic === topic) && matchesStudent(question, { faculty, year });
   });
 }
 
