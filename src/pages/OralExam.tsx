@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Ear, GraduationCap, Mic, MicOff, RotateCcw, Volume2 } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import "./oral-exam.css";
 
 type Language = "ar" | "en";
@@ -182,7 +183,9 @@ function recognitionCtor() {
 }
 
 export default function OralExam() {
-  const [language, setLanguage] = useState<Language>("en");
+  // The exam follows the site switch, so a student who chose Arabic does not
+  // have to choose again here.
+  const { language, setLanguage } = useLanguage();
   const copy = COPY[language];
   const [phase, setPhase] = useState<Phase>("setup");
   const [subjects, setSubjects] = useState<{ subject: string; count: number }[]>([]);
