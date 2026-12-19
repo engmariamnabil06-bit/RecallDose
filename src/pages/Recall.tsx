@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { BrainCircuit } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 
 const Recall = () => {
+  const { t } = useLanguage();
   // null = not known yet, "" = known to be empty, anything else = set
   const [faculty, setFaculty] = useState<string | null>(null);
 
@@ -30,47 +32,36 @@ const Recall = () => {
     <div className="feature-page">
       <div className="feature-page-inner">
         <Link to="/dashboard" className="feature-back">
-          ← Back to Dashboard
+          ← {t("Back to Dashboard")}
         </Link>
 
         <div className="feature-header">
-          <span className="feature-eyebrow">RECALL ENGINE</span>
+          <span className="feature-eyebrow">{t(t("RECALL ENGINE"))}</span>
 
-          <h1>
-            Let's see what
-            <br />
-            you really remember.
-          </h1>
+          <h1>{t(t("Let's see what you really remember."))}</h1>
 
-          <p>
-            Your Recall Engine will test your memory, understand your
-            mistakes, and learn what you need to review next.
-          </p>
+          <p>{t(t("Your Recall Engine will test your memory, understand your mistakes, and learn what you need to review next."))}</p>
         </div>
 
         <div className="recall-start-card">
           <div>
             {missingFaculty ? (
               <>
-                <span className="feature-card-label">ONE THING FIRST</span>
+                <span className="feature-card-label">{t(t("ONE THING FIRST"))}</span>
 
-                <h2>Add your faculty, then start.</h2>
+                <h2>{t(t("Add your faculty, then start."))}</h2>
 
-                <p>
-                  Your recall questions come from the subjects in your
-                  faculty. Set <strong>Faculty / program</strong> in your
-                  profile, save it, and the session will start from there.
-                </p>
+                <p>{t(t("Your recall questions come from the subjects in your faculty. Set"))} <strong>{t("Faculty / program")}</strong> {t(t("in your profile, save it, and the session will start from there."))}</p>
 
                 <Link to="/profile" className="feature-primary-button">
-                  Open my profile →
+                  {t("Open my profile")} →
                 </Link>
               </>
             ) : (
               <>
-                <span className="feature-card-label">TODAY'S SESSION</span>
+                <span className="feature-card-label">{t(t("TODAY'S SESSION"))}</span>
 
-                <h2>Your personalized recall is ready.</h2>
+                <h2>{t(t("Your personalized recall is ready."))}</h2>
 
                 <p>
                   This session will contain questions selected based on your
