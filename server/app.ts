@@ -31,6 +31,7 @@ const configuredOrigins = new Set([
   process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`,
   process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
   "https://recall-dose-e9im.vercel.app",
+  "https://recall-dose.vercel.app",
   process.env.FRONTEND_ORIGIN, process.env.PUBLIC_ORIGIN, process.env.FRONTEND_ORIGINS,
 ].flatMap(value => value?.split(",").map(origin => origin.trim()).filter(Boolean) ?? []));
 
