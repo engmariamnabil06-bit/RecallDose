@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Timer, Target, ChartNoAxesCombined } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const ExamSimulator = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -163,10 +164,11 @@ const ExamSimulator = () => {
               </p>
             </div>
 
-            <button className="exam-button">
+            {/* This was a button with no handler, so on the live site it did nothing. */}
+            <Link to="/exams" className="exam-button">
               Start Exam
               <span>→</span>
-            </button>
+            </Link>
 
           </div>
 

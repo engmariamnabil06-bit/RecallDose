@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 type Mistake = {
   id: number;
@@ -402,10 +403,11 @@ const MistakeBank = () => {
 
           </div>
 
-          <button className="mistake-cta-button">
+          {/* This was a button with no handler, so on the live site it did nothing. */}
+          <Link to="/mistakes" className="mistake-cta-button">
             Practice My Mistakes
             <span>→</span>
-          </button>
+          </Link>
 
         </div>
 
