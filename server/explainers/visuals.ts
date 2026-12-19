@@ -25,7 +25,7 @@ export type Box = { x: number; y: number; w: number; h: number };
 export type Callout = { box: Box; label: string; side: "left" | "right" | "top" | "bottom" };
 
 export type Visual =
-  | { kind: "figure"; figure: number; zoom: Box | null; callouts: Callout[] }
+  | { kind: "figure"; figure: number; zoom: Box | null; callouts: Callout[]; plate?: { w: number; h: number } }
   | { kind: "steps"; steps: string[] }
   | { kind: "compare"; left: { title: string; items: string[] }; right: { title: string; items: string[] } };
 
@@ -89,6 +89,25 @@ const SCHEMA = {
 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+/**
+ * A box kept inside the framed part of the plate, with a hair of margin.
+ *
+ * A marker that runs past the crop is a box the student cannot see the edge of,
+ * which reads as a mistake even when it points at the right detail. The frame is
+ * the contract: everything drawn sits inside it.
+ */
+export function clampToPlate(box: Box, plate: Box, margin = 0.015): Box {
+  const x0 = plate.x + margin;
+  const y0 = plate.y + margin;
+  const x1 = plate.x + plate.w - margin;
+  const y1 = plate.y + plate.h - margin;
+  const x = Math.min(Math.max(box.x, x0), Math.max(x0, x1 - 0.02));
+  const y = Math.min(Math.max(box.y, y0), Math.max(y0, y1 - 0.02));
+  const w = Math.max(0.02, Math.min(box.w, x1 - x));
+  const h = Math.max(0.02, Math.min(box.h, y1 - y));
+  return { x, y, w, h };
+}
 
 /** A box from the model, kept only if it is really on the image. */
 function toBox(raw: unknown): Box | null {
@@ -214,7 +233,8 @@ export async function planVisuals(input: { beats: { title: string; narration: st
       // phrase. A zoom with no label gets the same label, for the same reason.
       const zoom = toBox(row.zoom) ?? { x: 0.12, y: 0.08, w: 0.76, h: 0.8 };
       if (!callouts.length) callouts.push({ box: zoom, label: beatTitle(index), side: "right" });
-      const figureVisual: Visual = { kind: "figure", figure: known.number, zoom, callouts };
+      const inside = callouts.map((callout) => ({ ...callout, box: clampToPlate(callout.box, zoom) }));
+      const figureVisual: Visual = { kind: "figure", figure: known.number, zoom, callouts: inside };
       return figureVisual;
     }
     if (kind === "steps") {
@@ -238,9 +258,15 @@ export async function planVisuals(input: { beats: { title: string; narration: st
     return null;
   });
 
-  // A beat the model skipped still gets something to look at.
+  // A beat the model skipped still gets something to look at, and a beat that
+  // has a plate of its own always shows that plate with at least one box: the
+  // picture is the reason the video exists, so it cannot be quietly dropped.
   const fallback = fallbackVisuals(input.beats);
-  return planned.map((visual, index) => visual ?? fallback[index]);
+  return planned.map((visual, index) => {
+    const beat = input.beats[index];
+    if (beat?.image && (!visual || visual.kind !== "figure")) return fallback[index] ?? visual;
+    return visual ?? fallback[index];
+  });
 }
 
 /**

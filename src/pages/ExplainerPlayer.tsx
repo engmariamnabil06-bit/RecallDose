@@ -6,7 +6,14 @@ import "../styles/explainers.css";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Visual =
-  | { kind: "figure"; figure: number; zoom: Box | null; callouts: { box: Box; label: string; side: string }[]; imageUrl: string }
+  | {
+      kind: "figure";
+      figure: number;
+      zoom: Box | null;
+      callouts: { box: Box; label: string; side: string }[];
+      imageUrl: string;
+      plate?: { w: number; h: number };
+    }
   | { kind: "steps"; steps: string[] }
   | { kind: "compare"; left: { title: string; items: string[] }; right: { title: string; items: string[] } };
 
@@ -33,6 +40,7 @@ type Video = {
   sourceLectureName: string | null;
   sourceCharacters: number;
   createdAt: string;
+  mine?: boolean;
   topic: { id: string; name: string } | null;
   subject: { id: string; name: string } | null;
   faculty: { id: string; name: string } | null;
@@ -79,10 +87,21 @@ function BeatVisual({ beat }: { beat: Beat }) {
     const originY = (zoom.y + zoom.h / 2) * 100;
     return (
       <div className="ex-visual">
-        <div className={`ex-plate${visual.zoom ? " ex-plate-zoom" : ""}`}>
+        <div
+          className={`ex-plate${visual.zoom ? " ex-plate-zoom" : ""}`}
+          style={visual.plate ? { aspectRatio: `${visual.plate.w} / ${visual.plate.h}`, flex: "0 1 auto" } : undefined}
+        >
           <div
             className="ex-plate-inner"
-            style={{ transform: `scale(${scale.toFixed(2)})`, transformOrigin: `${originX}% ${originY}%` }}
+            style={
+              {
+                // The zoom lives in a custom property, not in `transform`: the
+                // drift animation owns `transform`, and an inline transform would
+                // be overridden by it and silently lose the zoom.
+                ["--ex-scale" as string]: scale.toFixed(2),
+                transformOrigin: `${originX}% ${originY}%`,
+              } as React.CSSProperties
+            }
           >
             <img src={apiUrl(visual.imageUrl)} alt={beat.title} />
             <svg className="ex-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -131,12 +150,16 @@ function BeatVisual({ beat }: { beat: Beat }) {
     <div className="ex-compare">
       {[visual.left, visual.right].map((column, columnIndex) => (
         <div className="ex-compare-col" key={columnIndex} style={{ animationDelay: `${0.3 + columnIndex * 0.35}s` }}>
-          <strong>{column.title}</strong>
-          <ul>
-            {column.items.map((item, position) => (
-              <li key={position} style={{ animationDelay: `${0.6 + columnIndex * 0.35 + position * 0.45}s` }}>{item}</li>
-            ))}
-          </ul>
+          {/* Title and list are one block: the heading belongs to its lines, not
+              floating above them with a gap in between. */}
+          <div className="ex-compare-block">
+            <strong>{column.title}</strong>
+            <ul>
+              {column.items.map((item, position) => (
+                <li key={position} style={{ animationDelay: `${0.6 + columnIndex * 0.35 + position * 0.45}s` }}>{item}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       ))}
     </div>
@@ -158,6 +181,7 @@ export default function ExplainerPlayer() {
   const [playing, setPlaying] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [redrawing, setRedrawing] = useState(false);
   const [error, setError] = useState("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -176,6 +200,30 @@ export default function ExplainerPlayer() {
     })();
     return () => { cancelled = true; };
   }, [videoId]);
+
+  const reload = async () => {
+    const response = await fetch(apiUrl(`/api/explainers/${videoId}`), { credentials: "include" });
+    const payload = await response.json().catch(() => ({}));
+    if (response.ok) setVideo(payload.video as Video);
+  };
+
+  /** Redraw one beat's picture without touching its words or the rest of the video. */
+  const redrawBeat = async () => {
+    if (redrawing) return;
+    setRedrawing(true);
+    setVoiceNote("");
+    try {
+      const response = await fetch(apiUrl(`/api/explainers/${videoId}/beats/${index}/rerun`), { method: "POST", credentials: "include" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "Could not redraw this beat.");
+      await reload();
+      setVoiceNote("الشريحة اتعدلت. الصوت وباقي الفيديو زي ما هما.");
+    } catch (cause) {
+      setVoiceNote(cause instanceof Error ? cause.message : "Could not redraw this beat.");
+    } finally {
+      setRedrawing(false);
+    }
+  };
 
   const beats = video?.beats ?? [];
   const beat = beats[index];
@@ -357,6 +405,11 @@ export default function ExplainerPlayer() {
               </p>
             )}
             {voiceNote && <p className="ex-quote">{voiceNote}</p>}
+            {video.mine && (
+              <button type="button" className="ex-redraw" disabled={redrawing} onClick={() => void redrawBeat()}>
+                {redrawing ? "بیرسم الشريحة…" : "أعد رسم الشريحة دي"}
+              </button>
+            )}
           </div>
 
           <div className="ex-transcript">

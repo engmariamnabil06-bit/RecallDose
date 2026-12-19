@@ -326,7 +326,7 @@
 .ex-plate img { width: 100%; height: 100%; object-fit: contain; display: block; }
 /* A zoomed plate fills its frame and is then magnified, so the frame really is
    the part being talked about instead of the whole picture shrunk to fit. */
-.ex-plate-zoom img { object-fit: cover; }
+.ex-plate-zoom img { object-fit: contain; }
 .ex-plate-inner {
   position: relative;
   width: 100%;
@@ -439,14 +439,17 @@
   padding: 18px 14px;
   display: flex;
   flex-direction: column;
-  /* The card fills the frame, so its content spreads through it instead of
-     bunching in the middle and leaving the card looking empty. */
-  justify-content: space-evenly;
+  /* The card fills the frame; its title and list stay together as one block in
+     the middle, so the column reads as a single statement rather than a heading
+     with stray lines under it. */
+  justify-content: center;
+  gap: 18px;
   text-align: center;
   opacity: 0;
   animation: ex-chip-in 600ms ease forwards;
 }
-.ex-compare-col strong { display: block; font-size: 18px; color: #ffffff; margin-bottom: 16px; line-height: 1.4; }
+.ex-compare-block { display: grid; gap: 14px; justify-items: center; }
+.ex-compare-col strong { display: block; font-size: 18px; color: #ffffff; margin: 0; line-height: 1.4; }
 .ex-compare-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .ex-compare-col li {
   font-size: 16px;
@@ -459,3 +462,16 @@
 .ex-bullets-stage li { opacity: 0; animation: ex-chip-in 600ms ease forwards; }
 .ex-plate-plain { flex: 1; }
 .ex-plate-note { margin: 0; font-size: 11px; color: #9db2d2; line-height: 1.6; }
+
+.ex-redraw {
+  margin-top: 10px;
+  border: 1px solid rgba(127, 178, 255, 0.35);
+  background: transparent;
+  color: #b9cdea;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ex-redraw:disabled { opacity: 0.5; cursor: progress; }

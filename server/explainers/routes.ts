@@ -22,7 +22,7 @@ import { consumeAiUse, refuse } from "../plans/entitlements.js";
 import { keepOriginal, readOriginalBytes } from "../study-tools/file-store.js";
 import { beatAudio, explainerVoice } from "./audio.js";
 import { ScriptError, writeScript } from "./script.js";
-import { planVisuals, type Visual } from "./visuals.js";
+import { clampToPlate, planVisuals, type Visual } from "./visuals.js";
 
 const router = Router();
 
@@ -252,11 +252,23 @@ router.post("/", async (req, res) => {
       // A visual that points at a figure whose bytes did not reach the store is
       // dropped rather than left pointing at a missing image.
       visual: (() => {
-        const visual = visuals[position] ?? null;
+        const planned = visuals[position] ?? null;
+        // A beat that carries a plate shows that plate, always, with one box.
+        const visual: Visual | null =
+          beat.image && (!planned || planned.kind !== "figure")
+            ? (() => {
+                const zoom = { x: 0.15, y: 0.1, w: 0.7, h: 0.75 };
+                return { kind: "figure" as const, figure: beat.image, zoom, callouts: [{ box: zoom, label: beat.title, side: "right" as const }] };
+              })()
+            : planned;
         if (!visual) return null;
         if (visual.kind !== "figure") return visual;
         const imageIndex = imageIndexByFigure.get(visual.figure);
-        return imageIndex ? { ...visual, imageIndex } : null;
+        const figure = figures.find((item) => item.number === visual.figure);
+        // The plate's own aspect is what keeps a marker where it was measured:
+        // a picture cropped to a different shape moves every box on it.
+        const plate = figure ? { w: figure.width, h: figure.height } : visual.plate;
+        return imageIndex ? { ...visual, imageIndex, plate } : null;
       })(),
     }));
 
@@ -320,6 +332,7 @@ router.get("/:videoId", async (req, res) => {
         sourceCharacters: video.sourceCharacters,
         createdAt: video.createdAt,
         views: Number(video.views ?? 0),
+        mine: video.createdByUserId === user.id || user.role === "ADMIN",
         ...labels,
         beats: script.beats.map((beat: StoredBeat, index: number) => ({
           index,
@@ -382,6 +395,56 @@ router.get("/:videoId/beat/:index/audio", async (req, res) => {
   res.setHeader("Content-Type", "audio/mpeg");
   res.setHeader("Cache-Control", "private, max-age=86400");
   return res.send(audio);
+});
+
+/**
+ * Re-plan one beat, without touching the rest of the video.
+ *
+ * The visual is the part that goes wrong: a frame in the wrong place, or a beat
+ * the model answered with a step list when it had a plate to show. Re-running the
+ * whole video for that would cost another script call and change words the
+ * student may already have heard, so this re-plans the picture of one beat from
+ * the figures the video already keeps.
+ */
+router.post("/:videoId/beats/:index/rerun", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+  if (!video) return res.status(404).json({ message: "Video not found." });
+  if (video.createdByUserId !== user.id && user.role !== "ADMIN") {
+    return res.status(403).json({ message: "Only the person who made this video can change it." });
+  }
+  const script = readScript(video);
+  const index = Number(req.params.index);
+  const beat = Number.isInteger(index) ? script.beats[index] : undefined;
+  if (!beat) return res.status(404).json({ message: "That beat does not exist." });
+  if (refuse(res, await consumeAiUse(user.id))) return;
+
+  try {
+    const figures: { number: number; page: number; png: Buffer }[] = [];
+    for (let number = 1; number <= 8; number += 1) {
+      const png = await readOriginalBytes(imagePathname(video.id, number));
+      if (png && png.length > 1000) figures.push({ number, page: beat.page ?? 0, png });
+    }
+    if (!figures.length) {
+      return res.status(400).json({ message: "This video has no figures to re-plan a beat from." });
+    }
+    const [planned] = await planVisuals({
+      beats: [{ title: beat.title, narration: beat.narration, bullets: beat.bullets, image: beat.image ?? 1 }],
+      figures,
+    });
+    if (!planned) return res.status(422).json({ message: "The visual planner gave nothing usable for this beat. Try again in a minute." });
+    const visual =
+      planned.kind === "figure"
+        ? { ...planned, imageIndex: planned.figure, plate: beat.visual?.kind === "figure" ? beat.visual.plate : undefined }
+        : planned;
+    script.beats[index] = { ...beat, visual };
+    await db.orm.public.ExplainerVideo.where({ id: video.id }).update({ scriptJson: JSON.stringify(script) });
+    return res.json({ beat: script.beats[index], note: "The beat was redrawn. The narration and the rest of the video are unchanged." });
+  } catch (error) {
+    console.error("rerun beat", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ message: "Could not redraw this beat right now. Try again in a minute." });
+  }
 });
 
 /** The creator or an admin can remove a video. */
