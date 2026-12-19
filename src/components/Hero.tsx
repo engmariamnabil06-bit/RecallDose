@@ -39,7 +39,7 @@ const Hero = () => (
       </div>
       <div className="hero-actions">
         <a href="/register" className="primary-button">Start your journey <ArrowRight size={18} /></a>
-        <p>Already have an account? <a href="/login">{t(t("Log in"))}</a></p>
+        <p>Already have an account? <a href="/login">{t("Log in")}</a></p>
       </div>
       <InstallApp />
       <div className="hero-trustline"><span className="trust-dot" /> Built for curious minds in medicine</div>
