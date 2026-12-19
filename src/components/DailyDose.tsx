@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Flame, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const DailyDose = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -140,10 +141,11 @@ const DailyDose = () => {
 
             </div>
 
-            <button className="dose-button">
+            {/* Was a button with no handler; a link cannot fail. */}
+            <Link to="/recall" className="dose-button">
               Start Today's Dose
               <span>→</span>
-            </button>
+            </Link>
 
           </div>
 
