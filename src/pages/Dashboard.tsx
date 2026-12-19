@@ -131,8 +131,8 @@ export default function Dashboard() {
 
   const filteredSubjects = useMemo(() => (dashboard?.subjects || []).filter((item) => item.subject.toLowerCase().includes(searchText.trim().toLowerCase())), [dashboard, searchText]);
 
-  if (loading) return <div className="rd-loading"><div className="rd-logo">R</div><span>{t(t("Preparing your recall space…"))}</span><div className="rd-loading-line" /></div>;
-  if (!user || !dashboard) return <div className="rd-loading"><div className="rd-logo">R</div><h2>{t(t("We couldn’t load your recall space"))}</h2><p>{error || t("Please sign in and try again.")}</p><Link className="rd-primary-btn" to="/login">Back to login <ArrowRight size={16}/></Link></div>;
+  if (loading) return <div className="rd-loading"><div className="rd-logo">R</div><span>{t("Preparing your recall space…")}</span><div className="rd-loading-line" /></div>;
+  if (!user || !dashboard) return <div className="rd-loading"><div className="rd-logo">R</div><h2>{t("We couldn’t load your recall space")}</h2><p>{error || t("Please sign in and try again.")}</p><Link className="rd-primary-btn" to="/login">Back to login <ArrowRight size={16}/></Link></div>;
 
   const stats = dashboard.stats;
   // One letter only: two Arabic initials read as a typo, a single letter reads as a monogram.
@@ -152,16 +152,16 @@ export default function Dashboard() {
       <nav className="rd-navigation">
         {navGroups.map((group) => <div className="rd-nav-group" key={group.label}>
           <div className="rd-nav-caption">{t(group.label)}</div>
-          {group.items.map(({ label, to, icon: Icon, tag }) => <Link onClick={() => setMobileNav(false)} key={label} to={to} className={`rd-nav-item ${label === "Home" ? "rd-nav-active" : ""}`}><Icon size={18}/><span>{label}</span>{tag && <small>{tag}</small>}</Link>)}
+          {group.items.map(({ label, to, icon: Icon, tag }) => <Link onClick={() => setMobileNav(false)} key={label} to={to} className={`rd-nav-item ${label === "Home" ? "rd-nav-active" : ""}`}><Icon size={18}/><span>{t(label)}</span>{tag && <small>{tag}</small>}</Link>)}
         </div>)}
-        <div className="rd-nav-group"><div className="rd-nav-caption">{t(t("WORKSPACE"))}</div>
-          <Link className="rd-nav-item" to="/plans"><CreditCard size={18}/><span>{t(t("Plans & Membership"))}</span><small>NEW</small></Link>
-          <Link className="rd-nav-item" to="/study-tools"><FileText size={18}/><span>{t(t("Notes & Flashcards"))}</span></Link>
-          <Link className="rd-nav-item" to="/upload-ocr"><CloudUpload size={18}/><span>{t(t("Upload & OCR"))}</span><small>NEW</small></Link>
-          {user.role === "ADMIN" && <><Link className="rd-nav-item" to="/admin/questions"><ClipboardList size={18}/><span>{t(t("Question Bank Admin"))}</span></Link><Link className="rd-nav-item" to="/admin/exams"><ClipboardList size={18}/><span>{t(t("Exam Builder"))}</span></Link></>}
+        <div className="rd-nav-group"><div className="rd-nav-caption">{t("WORKSPACE")}</div>
+          <Link className="rd-nav-item" to="/plans"><CreditCard size={18}/><span>{t("Plans & Membership")}</span><small>NEW</small></Link>
+          <Link className="rd-nav-item" to="/study-tools"><FileText size={18}/><span>{t("Notes & Flashcards")}</span></Link>
+          <Link className="rd-nav-item" to="/upload-ocr"><CloudUpload size={18}/><span>{t("Upload & OCR")}</span><small>NEW</small></Link>
+          {user.role === "ADMIN" && <><Link className="rd-nav-item" to="/admin/questions"><ClipboardList size={18}/><span>{t("Question Bank Admin")}</span></Link><Link className="rd-nav-item" to="/admin/exams"><ClipboardList size={18}/><span>{t("Exam Builder")}</span></Link></>}
         </div>
       </nav>
-      <div className="rd-sidebar-bottom"><Link to="/profile" className="rd-profile-mini"><span className="rd-avatar">{initials}</span><span className="rd-profile-copy"><strong>{user.firstName} {user.lastName}</strong><small>{t(t("Medical Student"))}</small></span><ChevronDown size={16}/></Link><button className="rd-signout" onClick={signOut} disabled={signingOut}><LogOut size={16}/>{signingOut ? t("Signing out…") : t("Sign out")}</button></div>
+      <div className="rd-sidebar-bottom"><Link to="/profile" className="rd-profile-mini"><span className="rd-avatar">{initials}</span><span className="rd-profile-copy"><strong>{user.firstName} {user.lastName}</strong><small>{t("Medical Student")}</small></span><ChevronDown size={16}/></Link><button className="rd-signout" onClick={signOut} disabled={signingOut}><LogOut size={16}/>{signingOut ? t("Signing out…") : t("Sign out")}</button></div>
     </aside>
     {mobileNav && <button className="rd-nav-backdrop" aria-label={t("Close navigation")} onClick={() => setMobileNav(false)} />}
 
@@ -175,32 +175,32 @@ export default function Dashboard() {
         <p className="rd-home-context">{context || t("Set your faculty and year")}{context ? "" : <> · <Link to="/curriculum">{t("choose them here")}</Link></>}</p>
 
         {searchText.trim() ? <section className="rd-home-search">
-          <h2>{t(t("Search results"))}</h2>
+          <h2>{t("Search results")}</h2>
           {searchMatches.length === 0 ? <p className="rd-home-empty">No tracked subject matches “{searchText.trim()}”.</p> : searchMatches.map((item)=><Link key={item.subject} to="/curriculum" className="rd-home-row"><span><strong>{item.subject}</strong><small>{item.questionsSolved} answered · {item.accuracy}% accuracy</small></span><ChevronRight size={17}/></Link>)}
         </section> : <>
           <section className="rd-next-card">
-            <span className="rd-next-kicker">{t(t("PICK UP WHERE YOU LEFT OFF"))}</span>
+            <span className="rd-next-kicker">{t("PICK UP WHERE YOU LEFT OFF")}</span>
             <h2>{nextUp ? `${nextUp.subject}${dueToday > 0 ? ` · ${dueToday} card${dueToday === 1 ? "" : "s"} due today` : ""}` : t("Start with one recall session")}</h2>
             <p>{nextUp ? `${t("Next up this week is")} ${nextUp.topic}. ${t("Ten minutes of recall now moves it up the schedule.")}` : t("Answer a few questions and this card will tell you exactly what to do next.")}</p>
             <Link className="rd-next-primary" to="/recall">{t("Start today’s recall")} <ArrowRight size={17}/></Link>
-            {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>Ask the tutor about {nextUp.topic}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t(t("Upload a lecture instead"))}</Link>}
+            {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>Ask the tutor about {nextUp.topic}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
           </section>
 
           <section className="rd-home-strip" aria-label={t("Your numbers")}>
-            <div><strong>{accuracy}%</strong><span>{t(t("ACCURACY"))}</span></div>
-            <div><strong>{dueToday}</strong><span>{t(t("DUE TODAY"))}</span></div>
-            <div><strong>{stats.dayStreak}</strong><span>{t(t("DAY STREAK"))}</span></div>
+            <div><strong>{accuracy}%</strong><span>{t("ACCURACY")}</span></div>
+            <div><strong>{dueToday}</strong><span>{t("DUE TODAY")}</span></div>
+            <div><strong>{stats.dayStreak}</strong><span>{t("DAY STREAK")}</span></div>
           </section>
 
           <section className="rd-home-keep">
             <div className="rd-home-keep-head"><h2>{t("Keep going")}</h2><Link to="/ai-tutor">{t("All tools")} <ChevronRight size={15}/></Link></div>
-            <Link className="rd-home-row" to="/mistakes"><span><strong>{t(t("Mistake bank"))}</strong><small>{openMistakes > 0 ? `${openMistakes} wrong answer${openMistakes === 1 ? "" : "s"} waiting` : t("No wrong answers waiting. Missed questions land here.")}</small></span><ChevronRight size={17}/></Link>
-            <Link className="rd-home-row" to="/upload-ocr"><span><strong>{t(t("Upload a lecture"))}</strong><small>{t(t("PDF, photo or text"))}</small></span><ChevronRight size={17}/></Link>
+            <Link className="rd-home-row" to="/mistakes"><span><strong>{t("Mistake bank")}</strong><small>{openMistakes > 0 ? `${openMistakes} wrong answer${openMistakes === 1 ? "" : "s"} waiting` : t("No wrong answers waiting. Missed questions land here.")}</small></span><ChevronRight size={17}/></Link>
+            <Link className="rd-home-row" to="/upload-ocr"><span><strong>{t("Upload a lecture")}</strong><small>{t("PDF, photo or text")}</small></span><ChevronRight size={17}/></Link>
           </section>
         </>}
 
         <p className="rd-home-foot">{t("Everything else is in the menu: exams, progress, review schedule, plans.")}</p>
-        <div className="rd-footer-line"><span>{t(t("RECALLDOSE · Your knowledge, connected."))}</span><span>{t(t("Educational support, not a substitute for clinical guidance."))}</span></div>
+        <div className="rd-footer-line"><span>{t("RECALLDOSE · Your knowledge, connected.")}</span><span>{t("Educational support, not a substitute for clinical guidance.")}</span></div>
       </div>
     </main>
   </div>;

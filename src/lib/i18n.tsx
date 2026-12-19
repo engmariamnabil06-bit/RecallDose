@@ -25,6 +25,9 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 /** Arabic for the strings that are translated so far, keyed by the English text. */
 const ARABIC: Record<string, string> = {
+  "Home": "الرئيسية",
+  "YOUR PROGRESS": "تقدمك",
+  "LEARN": "التعلّم",
   "choose them here": "اختارهم من هنا",
   "Next up this week is": "الجاي الأسبوع ده",
   "Ten minutes of recall now moves it up the schedule.": "عشر دقايق مراجعة دلوقتي بيقدّمه في الجدول.",
@@ -47,7 +50,7 @@ const ARABIC: Record<string, string> = {
   "Plans & Membership": "الخطط والاشتراك",
   "Preparing your recall space…": "بنجهّز مساحة المراجعة…",
   "Question Bank Admin": "إدارة بنك الأسئلة",
-  "RECALLDOSE · Your knowledge, connected.": "RECALLDOSE · معرفتك مترابطة.",
+  "RECALLDOSE · Your knowledge, connected.": "RECALLDOSE · معرفتك كلها في مكان واحد.",
   "Search results": "نتائج البحث",
   "Start today’s recall": "ابدأ مراجعة النهاردة",
   "Upload & OCR": "ارفع المحاضرة",
