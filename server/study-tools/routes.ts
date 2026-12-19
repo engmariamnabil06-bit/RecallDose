@@ -9,6 +9,7 @@ import { extractFigures, pdfPageCount, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
 import { readCardVoice, voiceForCard } from "./voice.js";
 import { createWorker } from "tesseract.js";
+import { readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -205,6 +206,22 @@ async function extractText(buffer: Buffer, ext: string, language: "eng" | "ara" 
       text: chunks.join("\n\n").slice(0, 200_000),
       method: chunks.length > 0 ? "pdf-page-ocr-" + language + " (" + pages + " pages)" : "pdf-page-ocr-empty",
     };
+  }
+  // A photographed page is read by the model that already answers the tutor:
+  // one request, no worker to start inside the function, and a clear refusal
+  // when the page cannot be read. The local engine stays as the fallback.
+  const mimeType = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
+  if (visionOcrAvailable()) {
+    try {
+      const result = await readPhotoWithModel(buffer, mimeType, language);
+      return { text: result.text, method: result.text ? `vision-ocr-${language}` : "vision-ocr-empty" };
+    } catch (error) {
+      // Falling back to the local engine here would put the student back in the
+      // hang this replaced: on the host that worker never returns. Say so instead.
+      const reason = error instanceof Error ? error.message : "unknown";
+      console.error("photo reading failed", reason);
+      throw new Error(reason === "photo-reading-busy" ? "photo-reading-busy" : "photo-reading-failed");
+    }
   }
   const worker = await createWorker(language);
   try {
@@ -483,6 +500,12 @@ router.post("/upload", async (req, res) => {
     if (refuse(res, await uploadGate(user.id, file.buffer.length))) return;
 
     const ext = path.extname(file.originalname).toLowerCase();
+    // The host refuses request bodies over 4.5 MB, so a document above this never
+    // arrives whole. Photos are shrunk in the browser and stay far below it.
+    const isPhotoUpload = [".png", ".jpg", ".jpeg", ".webp"].includes(ext);
+    if (!isPhotoUpload && file.buffer.length > 4 * 1024 * 1024) {
+      return res.status(413).json({ message: "Documents are limited to 4 MB. For a long lecture, upload it as a PDF under 4 MB, or photograph the pages." });
+    }
     const sha256 = crypto.createHash("sha256").update(file.buffer).digest("hex");
     const requestedLanguage = req.body?.ocrLanguage;
     const ocrLanguage: "eng" | "ara" | "eng+ara" =
@@ -490,13 +513,32 @@ router.post("/upload", async (req, res) => {
 
     let extracted: { text: string; method: string };
     try {
-      extracted = await extractText(file.buffer, ext, ocrLanguage);
+      // Reading a photo runs an OCR engine that can stall on a serverless host.
+      // A hard ceiling turns an endless spinner into an answer the student can act on.
+      extracted = await Promise.race([
+        extractText(file.buffer, ext, ocrLanguage),
+        new Promise<never>((_, reject) => {
+          const limit = Number(process.env.STUDY_EXTRACT_TIMEOUT_MS) > 0 ? Number(process.env.STUDY_EXTRACT_TIMEOUT_MS) : 45_000;
+          const timer = setTimeout(() => reject(new Error("text-extraction-timeout")), limit);
+          if (typeof (timer as any).unref === "function") (timer as any).unref();
+        }),
+      ]);
     } catch (error) {
       console.error("study upload extraction failed", { extension: ext, errorName: error instanceof Error ? error.name : "UnknownError" });
+      const timedOut = error instanceof Error && error.message === "text-extraction-timeout";
+      const busy = error instanceof Error && error.message === "photo-reading-busy";
       return res.status(422).json({
-        message: ext === ".pdf"
-          ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
-          : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
+        message: busy
+          ? "Photo reading is busy right now. Try again in a minute, or upload the PDF."
+          : error instanceof Error && error.message === "photo-reading-failed"
+          ? "This photo could not be read. Check that the page is sharp and the whole page is in the frame, then try again, or upload the PDF."
+          : error instanceof Error && error.message === "photo-reading-not-configured"
+          ? "Photo reading is not set up on this site yet. Upload the PDF instead, or ask for it to be switched on."
+          : timedOut
+          ? "Reading this file took too long, so it was stopped. A photographed page is the slowest case: try a clearer, smaller photo, or upload the PDF instead."
+          : ext === ".pdf"
+            ? "The PDF could not be read. Check that it opens normally and is not password-protected, then export or download it again."
+            : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
       });
     }
 

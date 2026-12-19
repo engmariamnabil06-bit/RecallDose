@@ -5,7 +5,8 @@
   "installCommand": "npm install",
   "functions": {
     "api/index.ts": {
-      "includeFiles": "{api/_server/**,src/prisma/**}"
+      "includeFiles": "{api/_server/**,src/prisma/**}",
+      "maxDuration": 60
     }
   },
   "rewrites": [
