@@ -332,3 +332,25 @@ input[type="radio"]:checked::after{
   background-image:none !important;
   border:1px solid var(--rd-border) !important;
 }
+
+/* 29. The brand mark stays a readable violet tile wherever it sits. */
+:is(.rd-app,.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.lx-page,.pharma-page,.insight-page,.oe-page,.feature-page,.recall-session-page,.aq-page,.ae-page) [class*="brand"] > :is(span,i,b,div):first-child{
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+  color:var(--rd-bg) !important;
+}
+
+/* 30. Profile meta tiles are flat panels. */
+[class*="profile"] :is([class*="meta"],[class*="role"],[class*="status"],[class*="badge"]){
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+}
+
+/* 31. Plans headings use the app's sans, not the marketing serif. */
+.plans-page :is(h1,h2,h3),
+.plans-page :is([class*="title"],[class*="headline"]){
+  font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif !important;
+  letter-spacing:-.02em !important;
+}
