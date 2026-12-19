@@ -28,11 +28,6 @@ const Footer = () => {
               <span className="footer-logo-mark">R</span>
               <span>RECALLDOSE</span>
             </Link>
-            <p className="footer-statement">{t("Egypt's First All-in-One AI-Powered Medical Learning Platform.")}<br />{t("Learn Smarter. Understand Deeper. Remember Longer.")}</p>
-            <h3 className="footer-created">{t("Created by")}</h3>
-            <a href="https://mariamnabilawad.vercel.app/" target="_blank" rel="noopener noreferrer" className="creator-name">Mariam Nabil Awad</a>
-            <span className="footer-tagline">{t("Learn. Recall. Practice. Master.")}</span>
-            <small className="footer-education-note">{t("Educational support only. RecallDose does not diagnose, prescribe, or replace clinical supervision or official university teaching.")}</small>
           </div>
 
           <nav className="footer-column" aria-label={t("Platform links")}>
@@ -66,12 +61,9 @@ const Footer = () => {
           </nav>
 
           <div className="footer-column creator-column">
-            <p className="footer-description">{t("Your daily dose of medical recall. A focused learning workspace for medical and health-science students in Egypt.")}</p>
-            <div className="footer-socials" aria-label={t("Platform commitments")}>
-              <span><ShieldCheck size={14} /> {t("Study-first")}</span>
-              <span><GraduationCap size={14} /> {t("Egypt-focused")}</span>
-              <span><HeartPulse size={14} /> {t("Health-science learning")}</span>
-            </div>
+            <p className="footer-statement">{t("Egypt's First All-in-One AI-Powered Medical Learning Platform.")}<br />{t("Learn Smarter. Understand Deeper. Remember Longer.")}</p>
+            <h3 className="footer-created">{t("Created by")}</h3>
+            <a href="https://mariamnabilawad.vercel.app/" target="_blank" rel="noopener noreferrer" className="creator-name">Mariam Nabil Awad</a>
           </div>
         </div>
 
