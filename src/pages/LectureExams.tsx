@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, ClipboardList, LoaderCircle, Play, RefreshCw, X } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import ExamQuestionNav from "../components/ExamQuestionNav";
 import "./lecture-exams.css";
 
@@ -12,6 +13,7 @@ type Attempt = { attemptId: string; total: number; questions: Question[] };
 type Result = { correct: number; total: number; percent: number; breakdown: Array<{ position: number; stem: string; options: string[]; selectedIndex: number | null; correctIndex: number; isCorrect: boolean; why: string | null; quote: string | null }> };
 
 export default function LectureExams() {
+  const { t } = useLanguage();
   const [sets, setSets] = useState<SetRow[]>([]);
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [fileId, setFileId] = useState("");
@@ -40,7 +42,7 @@ export default function LectureExams() {
   }, []);
 
   async function build(fresh: boolean) {
-    if (!fileId) { setError("Choose one of your uploaded lectures first."); return; }
+    if (!fileId) { setError(t("Choose one of your uploaded lectures first.")); return; }
     setBusy(fresh ? "fresh" : "build"); setError(""); setNotice("");
     try {
       const response = await fetch(apiUrl(`/api/lecture-exams/${fileId}/generate`), {
@@ -48,11 +50,11 @@ export default function LectureExams() {
         body: JSON.stringify({ count, fresh }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not build an exam from that lecture.");
+      if (!response.ok) throw new Error(payload.message || t("Could not build an exam from that lecture."));
       setNotice(payload.reused ? "You already have an exam for this lecture, so the same questions were reused. Use \"Generate fresh questions\" for a new set." : `Built ${payload.questions?.length ?? 0} questions from ${payload.lectureName}.`);
       await loadSets();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not build an exam from that lecture.");
+      setError(cause instanceof Error ? cause.message : t("Could not build an exam from that lecture."));
     } finally { setBusy(""); }
   }
 
@@ -61,11 +63,11 @@ export default function LectureExams() {
     try {
       const response = await fetch(apiUrl(`/api/lecture-exams/${setId}/start`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not start that exam.");
+      if (!response.ok) throw new Error(payload.message || t("Could not start that exam."));
       setAttempt({ attemptId: payload.attemptId, total: payload.total, questions: payload.questions || [] });
       setCurrentQuestion(0);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not start that exam.");
+      setError(cause instanceof Error ? cause.message : t("Could not start that exam."));
     } finally { setBusy(""); }
   }
 
@@ -79,10 +81,10 @@ export default function LectureExams() {
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.message || "Could not save that answer.");
+        throw new Error(payload.message || t("Could not save that answer."));
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save that answer.");
+      setError(cause instanceof Error ? cause.message : t("Could not save that answer."));
     }
   }
 
@@ -99,12 +101,12 @@ export default function LectureExams() {
     try {
       const response = await fetch(apiUrl(`/api/lecture-exams/attempts/${attempt.attemptId}/finish`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not finish that exam.");
+      if (!response.ok) throw new Error(payload.message || t("Could not finish that exam."));
       setResult(payload as Result);
       setAttempt(null);
       await loadSets();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not finish that exam.");
+      setError(cause instanceof Error ? cause.message : t("Could not finish that exam."));
     } finally { setBusy(""); }
   }
 
@@ -127,7 +129,7 @@ export default function LectureExams() {
         {result ? (
           <section className="lx-panel">
             <div className="lx-result-head">
-              <div><h2>Your mark</h2><p>{result.correct} of {result.total} correct</p></div>
+              <div><h2>{t(t("Your mark"))}</h2><p>{result.correct} of {result.total} correct</p></div>
               <span className="lx-score">{result.percent}%</span>
             </div>
             <ol className="lx-breakdown">
@@ -144,12 +146,12 @@ export default function LectureExams() {
                 </li>
               ))}
             </ol>
-            <button className="lx-primary" onClick={() => { setResult(null); setNotice(""); }}>Back to my lecture exams</button>
+            <button className="lx-primary" onClick={() => { setResult(null); setNotice(""); }}>{t(t("Back to my lecture exams"))}</button>
           </section>
         ) : attempt ? (
           <section className="lx-panel">
             <div className="lx-result-head">
-              <div><h2>Sitting this exam</h2><p>{answered} of {attempt.total} answered</p></div>
+              <div><h2>{t(t("Sitting this exam"))}</h2><p>{answered} of {attempt.total} answered</p></div>
               <span className="lx-score">{Math.round((answered / Math.max(1, attempt.total)) * 100)}%</span>
             </div>
             <ExamQuestionNav answered={attempt.questions.map((question) => question.answered)} current={currentQuestion} onJump={jumpToQuestion} />
@@ -167,34 +169,34 @@ export default function LectureExams() {
                 </li>
               ))}
             </ol>
-            <button className="lx-primary" onClick={() => void finish()} disabled={busy === "finish"}>{busy === "finish" ? "Marking…" : unanswered ? `Finish and see my mark (${unanswered} unanswered)` : "Finish and see my mark"}</button>
+            <button className="lx-primary" onClick={() => void finish()} disabled={busy === "finish"}>{busy === "finish" ? t("Marking…") : unanswered ? `Finish and see my mark (${unanswered} unanswered)` : t("Finish and see my mark")}</button>
           </section>
         ) : (
           <>
             <section className="lx-panel">
-              <h2>Build an exam from a lecture</h2>
+              <h2>{t(t("Build an exam from a lecture"))}</h2>
               <p className="lx-note">Choose one of your uploaded lectures. Building spends one AI request; the questions are then kept, so a retake uses the same ones.</p>
               <div className="lx-build">
                 <select value={fileId} onChange={(event) => setFileId(event.target.value)}>
-                  <option value="">Choose a lecture…</option>
+                  <option value="">{t(t("Choose a lecture…"))}</option>
                   {uploads.map((upload) => <option key={upload.id} value={upload.id}>{upload.originalName}</option>)}
                 </select>
                 <select value={count} onChange={(event) => setCount(Number(event.target.value))}>
                   {[4, 6, 8, 10, 12].map((value) => <option key={value} value={value}>{value} questions</option>)}
                 </select>
-                <button className="lx-primary" onClick={() => void build(false)} disabled={busy !== ""}>{busy === "build" ? <><LoaderCircle className="lx-spin" size={16}/> Building…</> : "Build the exam"}</button>
+                <button className="lx-primary" onClick={() => void build(false)} disabled={busy !== ""}>{busy === "build" ? <><LoaderCircle className="lx-spin" size={16}/> Building…</> : t("Build the exam")}</button>
               </div>
-              <button className="lx-secondary" onClick={() => void build(true)} disabled={!fileId || busy !== ""}><RefreshCw size={15}/> {busy === "fresh" ? "Generating fresh questions…" : "Generate fresh questions (spends one AI request)"}</button>
+              <button className="lx-secondary" onClick={() => void build(true)} disabled={!fileId || busy !== ""}><RefreshCw size={15}/> {busy === "fresh" ? t("Generating fresh questions…") : t("Generate fresh questions (spends one AI request)")}</button>
             </section>
 
             <section className="lx-panel">
-              <h2>Your lecture exams</h2>
-              {sets.length === 0 ? <p className="lx-note">No lecture exam yet. Build one above.</p> : (
+              <h2>{t(t("Your lecture exams"))}</h2>
+              {sets.length === 0 ? <p className="lx-note">{t(t("No lecture exam yet. Build one above."))}</p> : (
                 <div className="lx-list">
                   {sets.map((set) => (
                     <article key={set.id}>
                       <div><strong>{set.lectureName}</strong><small>{set.questionCount} questions · {set.attempts} sitting{set.attempts === 1 ? "" : "s"}{set.bestPercent !== null ? ` · best ${set.bestPercent}%` : ""}</small></div>
-                      <button className="lx-secondary" onClick={() => void start(set.id)} disabled={busy !== ""}><Play size={15}/> {busy === set.id ? "Starting…" : set.attempts ? "Sit it again" : "Sit the exam"}</button>
+                      <button className="lx-secondary" onClick={() => void start(set.id)} disabled={busy !== ""}><Play size={15}/> {busy === set.id ? t("Starting…") : set.attempts ? t("Sit it again") : t("Sit the exam")}</button>
                     </article>
                   ))}
                 </div>
