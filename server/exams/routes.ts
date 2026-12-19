@@ -396,6 +396,8 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
       return {
         questionId: question.id, text: question.text, subject: question.subject,
         topic: question.topic,
+        // The topic id is what points a wrong answer at its explanation video.
+        topicId: question.topicId ?? null,
         // A written question's explanation is its model answer: it stays behind the
         // marking, which returns the points earned and the points missed instead.
         explanation: question.type === "SHORT_ANSWER" ? null : question.explanation,

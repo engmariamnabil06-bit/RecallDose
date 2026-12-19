@@ -47,6 +47,7 @@ model Topic {
 
   subject   Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   questions Question[]
+  explainerVideos ExplainerVideo[]
 
   @@unique([subjectId, name])
   @@index([subjectId])
@@ -784,4 +785,48 @@ model LectureExamAnswer {
 
   @@unique([attemptId, questionId])
   @@index([attemptId])
+}
+
+enum ExplainerStatus {
+  DRAFT
+  READY
+  FAILED
+}
+
+/// One explanation video the AI wrote for one curriculum topic, from one
+/// lecture the student or teacher uploaded.
+///
+/// A video is a list of beats, not a rendered file: each beat is a slide title,
+/// two or three lines for the screen, the narration to speak, and the figure
+/// from the lecture it points at. The page animates the beats and plays the
+/// narration, so a video costs one model call to write and nothing to watch.
+/// The same beats are what an MP4 export would render, which is why they are
+/// stored whole rather than flattened into HTML.
+model ExplainerVideo {
+  id                String          @id @default(uuid())
+  topicId           String
+  subjectId         String?
+  facultyId         String?
+  title             String
+  language          String          @default("ar")
+  status            ExplainerStatus @default(DRAFT)
+  /// {"title":"","beats":[{"title","bullets","narration","quote","image"}]}
+  scriptJson        String
+  /// The neural voice that reads the narration, e.g. ar-EG-SalmaNeural.
+  voice             String?
+  sourceFileId      String?
+  sourceLectureName String?
+  sourceCharacters  Int             @default(0)
+  model             String?
+  error             String?
+  createdByUserId   String?
+  views             Int             @default(0)
+  createdAt         DateTime        @default(now())
+  updatedAt         temporal.updatedAt()
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId, status])
+  @@index([subjectId])
+  @@index([createdAt])
 }

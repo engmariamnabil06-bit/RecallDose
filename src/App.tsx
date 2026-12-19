@@ -53,6 +53,8 @@ import {
   WeakSpotsPage,
 } from "./pages/Insights";
 import LectureExams from "./pages/LectureExams";
+import Explainers from "./pages/Explainers";
+import ExplainerPlayer from "./pages/ExplainerPlayer";
 
 import "./styles/globals.css";
 import "./styles/insights.css";
@@ -175,6 +177,8 @@ function App() {
         />
         <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
         <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
+        <Route path="/videos" element={<ProtectedRoute><Explainers /></ProtectedRoute>} />
+        <Route path="/videos/:videoId" element={<ProtectedRoute><ExplainerPlayer /></ProtectedRoute>} />
 <Route
   path="/recall/session"
   element={

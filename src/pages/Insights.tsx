@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Target,
   TrendingUp,
+  Film,
 } from "lucide-react";
 import { apiUrl } from "../lib/api";
 
@@ -767,7 +768,7 @@ export function ExamsPage() {
   type Exam = { id: string; title: string; description: string | null; subject: string | null; topic: string | null; durationMinutes: number | null; questionCount?: number; eligibleQuestionCount?: number };
   type ActiveAttempt = Exam & { attemptId: string; examId: string; startedAt: string; totalQuestions: number };
   type ExamQuestion = { id: string; text: string; type?: string; subject: string | null; topic: string | null; selectedOptionId?: string | null; textAnswer?: string | null; options: Array<{ id: string; text: string }> };
-  type Result = { score: number; correctAnswers: number; wrongAnswers: number; skippedAnswers: number; totalQuestions: number; review?: Array<{questionId:string;text:string;subject:string|null;topic:string|null;explanation:string|null;selectedAnswer:string|null;correctAnswer:string|null;isCorrect:boolean;skipped:boolean;sourceTitle:string|null;sourceReference:string|null;reviewed:boolean}> };
+  type Result = { score: number; correctAnswers: number; wrongAnswers: number; skippedAnswers: number; totalQuestions: number; review?: Array<{questionId:string;text:string;subject:string|null;topic:string|null;topicId?:string|null;explanation:string|null;selectedAnswer:string|null;correctAnswer:string|null;isCorrect:boolean;skipped:boolean;sourceTitle:string|null;sourceReference:string|null;reviewed:boolean}> };
   const [exams, setExams] = useState<Exam[]>([]);
   const [examHistory, setExamHistory] = useState<Array<{attemptId:string;title:string;subject:string|null;topic:string|null;score:number|null;pendingMarking?:boolean;writtenPoints?:number|null;writtenMaxPoints?:number|null;correctAnswers:number;wrongAnswers:number;skippedAnswers:number;totalQuestions:number;completedAt:string}>>([]);
   const [examAnalytics, setExamAnalytics] = useState<{totalExams:number;averageScore:number|null;bestScore:number|null;pendingExams?:number;bySubject:Array<{subject:string;exams:number;averageScore:number}>}>({totalExams:0,averageScore:null,bestScore:null,bySubject:[]});
@@ -781,6 +782,26 @@ export function ExamsPage() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [result, setResult] = useState<Result | null>(null);
+  // Which topics already have an explanation video, so a wrong answer can offer
+  // the one that belongs to it instead of a generic "revise this" link.
+  const [topicVideos, setTopicVideos] = useState<Record<string, { videoId: string; title: string }>>({});
+  useEffect(() => {
+    if (!result) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await fetch(apiUrl("/api/explainers/topics"), { credentials: "include" });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || cancelled) return;
+        const map: Record<string, { videoId: string; title: string }> = {};
+        for (const row of payload.topics ?? []) map[row.topicId] = { videoId: row.videoId, title: row.title };
+        setTopicVideos(map);
+      } catch {
+        // A missing video list must never break the result screen.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [result]);
   // A written answer is marked separately from the choice questions, so the
   // percentage alone would read as a zero on an exam made only of written answers.
   const writtenCount = questions.filter((question) => question.type === "SHORT_ANSWER").length;
@@ -984,6 +1005,7 @@ export function ExamsPage() {
         )}
         {item.explanation && <p className="insight-explanation">{item.explanation}</p>}<p className="insight-note">{item.reviewed && item.sourceReference ? "Source-linked and reviewed by RecallDose." : "Source review details are not available for this question."}{item.sourceTitle ? ` Source: ${item.sourceTitle}.` : ""}{item.sourceReference ? ` Reference: ${item.sourceReference}` : ""}</p>
         <Link to="/ai-tutor" className="feature-secondary-button" state={{mode:"subject-doctor",message:"Teach me this exam mistake step by step, then test me with a similar question.",context:[`Question: ${item.text}`,`My answer: ${item.selectedAnswer || "Skipped"}`,`Correct answer: ${item.correctAnswer || "Not available"}`,`Explanation: ${item.explanation || "No explanation supplied"}`,`Subject: ${item.subject || "Not specified"}`,`Topic: ${item.topic || "Not specified"}`].join("\\n")}}>Review with Dr. Subject <ArrowRight size={16}/></Link>
+        {!item.isCorrect && item.topicId && topicVideos[item.topicId] && <Link to={`/videos/${topicVideos[item.topicId].videoId}`} className="feature-secondary-button"><Film size={16}/> Watch the explanation for this topic</Link>}
       </article>)}</div>}
       <button type="button" className="feature-primary-button" onClick={leaveExam}>Back to exam list <ArrowRight size={16} /></button><Link to="/mistakes" className="feature-secondary-button">Review mistake bank</Link></section>
       : exam ? <section className="insight-panel"><div className="insight-dose-meta"><span><Clock3 size={16} /> {remainingSeconds === null ? "Untimed" : `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2,"0")} remaining`}</span><span>{Object.keys(answers).length}/{questions.length} answered</span></div>{remainingSeconds === 0 && <p className="insight-error">Time is up. Submit to calculate your score.</p>}{questions.map((question,index) => <article className="insight-weakspot" key={question.id}><div className="insight-weakspot-top"><strong>{index + 1}. {question.text}</strong><span>{question.subject || exam.subject || "Exam"}</span></div>{question.type === "SHORT_ANSWER" ? <div className="exam-written"><textarea aria-label="Your written answer" rows={6} maxLength={4000} value={written[question.id] ?? ""} disabled={busy || result !== null} placeholder="Write your answer here. Marking looks for the key points, not the wording." onChange={(event) => setWritten((current) => ({ ...current, [question.id]: event.target.value }))} /><div className="exam-written-actions"><small>{(written[question.id] ?? "").length}/4000</small><button type="button" className="exam-option" disabled={busy || result !== null} onClick={() => void saveWritten(question, written[question.id] ?? "")}>Save answer</button></div>{answers[question.id] ? <small>Answer saved</small> : <small>Not saved yet</small>}</div> : <div className="exam-option-list">{question.options.map((option) => <button type="button" key={option.id} className={`exam-option ${answers[question.id] === option.id ? "selected" : ""}`} disabled={Boolean(answers[question.id]) || busy || result !== null} onClick={() => void chooseAnswer(question,option.id)}>{option.text}</button>)}</div>}{question.type !== "SHORT_ANSWER" && answers[question.id] && <small>Answer saved</small>}</article>)}<button type="button" className="feature-primary-button" disabled={busy} onClick={() => void finishExam()}>{busy ? "Saving…" : "Submit exam and see result"} <ArrowRight size={16} /></button></section>

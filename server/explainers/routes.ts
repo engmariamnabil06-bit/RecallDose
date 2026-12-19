@@ -1,0 +1,367 @@
+/**
+ * Explanation videos: one per curriculum topic, written from one lecture.
+ *
+ * Why a video lives on a topic rather than on a question or a student: the
+ * student asked for the videos to be part of the subject, so a student opens a
+ * subject, finds its topics, and a topic has its video. That also makes the
+ * video the natural thing to offer after a wrong answer - the question knows
+ * its topic, and the topic knows its video - without generating anything per
+ * student, which would cost a model call per view and could not be checked by
+ * anyone.
+ *
+ * What the client gets is the whole script: beats with their title, lines,
+ * narration and the figure each one points at, plus the URL of that figure and
+ * of the narration MP3. The page animates it; nothing is rendered on the
+ * server, so watching costs nothing.
+ */
+import { Router, type Request } from "express";
+import crypto from "node:crypto";
+import { db } from "../db.js";
+import { getSessionUser } from "../auth/sessionUser.js";
+import { consumeAiUse, refuse } from "../plans/entitlements.js";
+import { keepOriginal, readOriginalBytes } from "../study-tools/file-store.js";
+import { beatAudio, explainerVoice } from "./audio.js";
+import { ScriptError, writeScript } from "./script.js";
+
+const router = Router();
+
+function tokenFrom(req: Request): string | null {
+  const part = req.headers.cookie?.split(";").find((value) => value.trim().startsWith("session="));
+  if (!part) return null;
+  try { return decodeURIComponent(part.trim().slice("session=".length)); } catch { return null; }
+}
+async function userFor(req: Request) {
+  const token = tokenFrom(req);
+  return token ? getSessionUser(token) : null;
+}
+
+const imagePathname = (videoId: string, index: number) => `recalldose/explainers/${videoId}/figure-${index}.png`;
+
+type StoredBeat = {
+  kind: "teaching" | "provenance";
+  title: string;
+  bullets: string[];
+  narration: string;
+  quote: string;
+  image: number | null;
+  imageIndex: number | null;
+  focus: string;
+  page: number | null;
+};
+type StoredScript = { title: string; beats: StoredBeat[] };
+
+function readScript(video: { scriptJson: string }): StoredScript {
+  try {
+    const parsed = JSON.parse(video.scriptJson) as StoredScript;
+    return { title: parsed.title || "", beats: Array.isArray(parsed.beats) ? parsed.beats : [] };
+  } catch {
+    return { title: "", beats: [] };
+  }
+}
+
+/** Topic, subject and faculty names for a set of videos, without a query per row. */
+async function namesFor(videos: any[]) {
+  const [topics, subjects, faculties] = await Promise.all([
+    db.orm.public.Topic.all(),
+    db.orm.public.Subject.all(),
+    db.orm.public.Faculty.all(),
+  ]);
+  const topicById = new Map<string, any>((topics as any[]).map((row) => [row.id, row]));
+  const subjectById = new Map<string, any>((subjects as any[]).map((row) => [row.id, row]));
+  const facultyById = new Map<string, any>((faculties as any[]).map((row) => [row.id, row]));
+  return (video: any) => {
+    const topic = topicById.get(video.topicId);
+    const subject = topic ? subjectById.get(topic.subjectId) : undefined;
+    const faculty = subject ? facultyById.get(subject.facultyId) : undefined;
+    return {
+      topic: topic ? { id: topic.id, name: topic.name } : null,
+      subject: subject ? { id: subject.id, name: subject.name } : null,
+      faculty: faculty ? { id: faculty.id, name: faculty.name } : null,
+    };
+  };
+}
+
+/** The curriculum tree, so the generate form can offer a real topic. */
+router.get("/curriculum", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    const [faculties, subjects, topics] = await Promise.all([
+      db.orm.public.Faculty.all(),
+      db.orm.public.Subject.all(),
+      db.orm.public.Topic.all(),
+    ]);
+    const tree = (faculties as any[])
+      .map((faculty) => ({
+        id: faculty.id,
+        name: faculty.name,
+        subjects: (subjects as any[])
+          .filter((subject) => subject.facultyId === faculty.id)
+          .map((subject) => ({
+            id: subject.id,
+            name: subject.name,
+            topics: (topics as any[])
+              .filter((topic) => topic.subjectId === subject.id)
+              .map((topic) => ({ id: topic.id, name: topic.name })),
+          }))
+          .filter((subject) => subject.topics.length > 0),
+      }))
+      .filter((faculty) => faculty.subjects.length > 0);
+    return res.json({ faculties: tree });
+  } catch (error) {
+    console.error("explainer curriculum", error);
+    return res.status(500).json({ message: "Could not load the curriculum." });
+  }
+});
+
+/** Which topics already have a video, for the "watch the explanation" link. */
+router.get("/topics", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  try {
+    const rows = (await db.orm.public.ExplainerVideo.where({ status: "READY" }).all()) as any[];
+    return res.json({
+      topics: rows.map((row) => ({ topicId: row.topicId, videoId: row.id, title: row.title })),
+    });
+  } catch (error) {
+    console.error("explainer topics", error);
+    return res.status(500).json({ message: "Could not load the topic videos." });
+  }
+});
+
+/** Every video, newest first, with the subject and topic it hangs on. */
+router.get("/", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to see the explanation videos." });
+  try {
+    const rows = ((await db.orm.public.ExplainerVideo.all()) as any[])
+      .filter((row) => row.status === "READY" || row.createdByUserId === user.id)
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+      .slice(0, 100);
+    const name = await namesFor(rows);
+    return res.json({
+      videos: rows.map((row) => {
+        const script = readScript(row);
+        return {
+          id: row.id,
+          title: row.title,
+          status: row.status,
+          beats: script.beats.length,
+          withImages: script.beats.filter((beat) => beat.imageIndex).length,
+          sourceLectureName: row.sourceLectureName,
+          voice: row.voice,
+          error: row.error,
+          createdAt: row.createdAt,
+          mine: row.createdByUserId === user.id,
+          ...name(row),
+        };
+      }),
+    });
+  } catch (error) {
+    console.error("list explainers", error);
+    return res.status(500).json({ message: "Could not load the explanation videos." });
+  }
+});
+
+/**
+ * Writes one video: the script first, then the figures it uses are copied into
+ * the video's own folder so a student who never uploaded that lecture can still
+ * see its plates. The copy is what makes a video shareable without sharing the
+ * lecture it came from.
+ */
+router.post("/", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to build a video." });
+  const fileId = typeof req.body?.fileId === "string" ? req.body.fileId : "";
+  const topicId = typeof req.body?.topicId === "string" ? req.body.topicId : "";
+  if (!fileId || !topicId) return res.status(400).json({ message: "Choose a lecture and a topic." });
+
+  try {
+    const access = await db.orm.public.FileAccess.where({ fileId, userId: user.id }).first();
+    if (!access) return res.status(404).json({ message: "That lecture is not in your material." });
+    const file = await db.orm.public.File.where({ id: fileId }).first();
+    if (!file) return res.status(404).json({ message: "That lecture is not in your material." });
+    const topic = await db.orm.public.Topic.where({ id: topicId }).first();
+    if (!topic) return res.status(404).json({ message: "That topic is not in the curriculum." });
+    const subject = await db.orm.public.Subject.where({ id: topic.subjectId }).first();
+    const faculty = subject ? await db.orm.public.Faculty.where({ id: subject.facultyId }).first() : null;
+
+    const note = file.storageKey ? await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first() : null;
+    const material = String(note?.content ?? "").trim();
+    if (material.length < 400) {
+      return res.status(400).json({
+        message: "There is not enough readable text in this lecture to write a video. A lecture with real text works better than a scan.",
+      });
+    }
+
+    if (refuse(res, await consumeAiUse(user.id))) return;
+
+    const figureRows = ((await db.orm.public.Figure.where({ fileId, userId: user.id }).all()) as any[])
+      .sort((a, b) => a.page - b.page || a.indexOnPage - b.indexOnPage);
+    const figures = figureRows.map((row, index) => ({ number: index + 1, page: row.page, width: row.width, height: row.height, row }));
+
+    const script = await writeScript({
+      material,
+      topic: topic.name,
+      subject: subject?.name ?? null,
+      lectureName: file.originalName,
+      figures: figures.map(({ number, page, width, height }) => ({ number, page, width, height })),
+    });
+
+    const videoId = crypto.randomUUID();
+    let storedImages = 0;
+    const imageIndexByFigure = new Map<number, number>();
+    for (const beat of script.beats) {
+      if (!beat.image || imageIndexByFigure.has(beat.image)) continue;
+      const figure = figures.find((item) => item.number === beat.image);
+      if (!figure) continue;
+      const bytes = await readOriginalBytes(figure.row.storageKey);
+      if (!bytes) continue;
+      const index = storedImages + 1;
+      const kept = await keepOriginal(imagePathname(videoId, index), bytes, "image/png");
+      if (!kept) continue;
+      storedImages = index;
+      imageIndexByFigure.set(beat.image, index);
+    }
+
+    const beats: StoredBeat[] = script.beats.map((beat) => ({
+      kind: beat.kind,
+      title: beat.title,
+      bullets: beat.bullets,
+      narration: beat.narration,
+      quote: beat.quote,
+      image: beat.image,
+      imageIndex: beat.image ? imageIndexByFigure.get(beat.image) ?? null : null,
+      focus: beat.focus,
+      page: beat.page,
+    }));
+
+    const created = await db.orm.public.ExplainerVideo.create({
+      id: videoId,
+      topicId: topic.id,
+      subjectId: subject?.id ?? null,
+      facultyId: faculty?.id ?? null,
+      title: script.title.slice(0, 200),
+      language: "ar",
+      status: "READY",
+      scriptJson: JSON.stringify({ title: script.title, beats }),
+      voice: explainerVoice(),
+      sourceFileId: file.id,
+      sourceLectureName: file.originalName,
+      sourceCharacters: material.length,
+      model: script.model,
+      createdByUserId: user.id,
+      views: 0,
+    });
+
+    return res.status(201).json({
+      video: { id: created.id, title: created.title, beats: beats.length, images: storedImages, droppedBeats: script.droppedBeats },
+      note: storedImages
+        ? "The video is built. Figures from the lecture are shown where the narration points at them."
+        : "The video is built from the lecture text. This lecture had no usable figures, so it is text slides only.",
+    });
+  } catch (error) {
+    if (error instanceof ScriptError) {
+      return res.status(422).json({ message: error.message, code: error.code });
+    }
+    console.error("build explainer", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ message: "The video could not be written right now. Your lecture is untouched; try again in a minute.", retryable: true });
+  }
+});
+
+/** One video, with everything the player needs. */
+router.get("/:videoId", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to watch." });
+  try {
+    const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+    if (!video) return res.status(404).json({ message: "That video does not exist." });
+    if (video.status !== "READY" && video.createdByUserId !== user.id) {
+      return res.status(404).json({ message: "That video does not exist." });
+    }
+    const script = readScript(video);
+    const name = await namesFor([video]);
+    const labels = name(video);
+    db.orm.public.ExplainerVideo.where({ id: video.id }).update({ views: Number(video.views ?? 0) + 1 }).catch(() => undefined);
+    return res.json({
+      video: {
+        id: video.id,
+        title: video.title,
+        status: video.status,
+        language: video.language,
+        voice: video.voice,
+        model: video.model,
+        error: video.error,
+        sourceLectureName: video.sourceLectureName,
+        sourceCharacters: video.sourceCharacters,
+        createdAt: video.createdAt,
+        views: Number(video.views ?? 0),
+        ...labels,
+        beats: script.beats.map((beat, index) => ({
+          index,
+          kind: beat.kind,
+          title: beat.title,
+          bullets: beat.bullets,
+          narration: beat.narration,
+          quote: beat.quote,
+          focus: beat.focus,
+          page: beat.page,
+          imageUrl: beat.imageIndex ? `/api/explainers/${video.id}/image/${beat.imageIndex}` : null,
+          audioUrl: `/api/explainers/${video.id}/beat/${index}/audio`,
+        })),
+      },
+    });
+  } catch (error) {
+    console.error("read explainer", error);
+    return res.status(500).json({ message: "Could not load that video." });
+  }
+});
+
+/** One figure of the video, served to any signed-in student. */
+router.get("/:videoId/image/:index", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+  if (!video) return res.status(404).json({ message: "Video not found." });
+  const index = Number(req.params.index);
+  if (!Number.isInteger(index) || index < 1) return res.status(400).json({ message: "Invalid figure." });
+  const bytes = await readOriginalBytes(imagePathname(video.id, index));
+  if (!bytes) return res.status(404).json({ message: "That figure is no longer stored." });
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  return res.send(bytes);
+});
+
+/** The narration of one beat. Made on first listen, stored after that. */
+router.get("/:videoId/beat/:index/audio", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+  if (!video) return res.status(404).json({ message: "Video not found." });
+  const index = Number(req.params.index);
+  const script = readScript(video);
+  const beat = Number.isInteger(index) ? script.beats[index] : undefined;
+  if (!beat) return res.status(404).json({ message: "That beat does not exist." });
+  const audio = await beatAudio(video.id, index, beat.narration);
+  if (!audio) {
+    return res.status(503).json({ message: "The voice is unavailable right now. The slides still play, and the words are on the screen." });
+  }
+  res.setHeader("Content-Type", "audio/mpeg");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  return res.send(audio);
+});
+
+/** The creator or an admin can remove a video. */
+router.delete("/:videoId", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+  if (!video) return res.status(404).json({ message: "Video not found." });
+  if (video.createdByUserId !== user.id && user.role !== "ADMIN") {
+    return res.status(403).json({ message: "Only the person who made this video can delete it." });
+  }
+  await db.orm.public.ExplainerVideo.where({ id: video.id }).delete();
+  return res.json({ deleted: true });
+});
+
+export default router;

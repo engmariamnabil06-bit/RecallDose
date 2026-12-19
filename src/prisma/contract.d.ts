@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'0889054c2bf2319865c26a4111d86fd5a9f1dda5c4a90cdee5a851e6cac739d2'>;
+  StorageHashBase<'054617cc3064ae75a5a835dbb40436d1c620e7ae77fed6832e940fc10a3bc643'>;
 export type ExecutionHash =
-  ExecutionHashBase<'30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3'>;
+  ExecutionHashBase<'bcfa3ad06fd58393e4ca3462cbaa9cf152fbf4cbf1d298b28983f0ce9c867527'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -340,6 +340,26 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly questionId: CodecTypes['pg/text@1']['output'];
       readonly questionOrder: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly ExplainerVideo: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly createdByUserId: CodecTypes['pg/text@1']['output'] | null;
+      readonly error: CodecTypes['pg/text@1']['output'] | null;
+      readonly facultyId: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly language: CodecTypes['pg/text@1']['output'];
+      readonly model: CodecTypes['pg/text@1']['output'] | null;
+      readonly scriptJson: CodecTypes['pg/text@1']['output'];
+      readonly sourceCharacters: CodecTypes['pg/int4@1']['output'];
+      readonly sourceFileId: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceLectureName: CodecTypes['pg/text@1']['output'] | null;
+      readonly status: 'DRAFT' | 'READY' | 'FAILED';
+      readonly subjectId: CodecTypes['pg/text@1']['output'] | null;
+      readonly title: CodecTypes['pg/text@1']['output'];
+      readonly topicId: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly views: CodecTypes['pg/int4@1']['output'];
+      readonly voice: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly Faculty: {
       readonly code: CodecTypes['pg/text@1']['output'] | null;
@@ -745,6 +765,26 @@ export type FieldInputTypes = {
       readonly questionId: CodecTypes['pg/text@1']['input'];
       readonly questionOrder: CodecTypes['pg/int4@1']['input'];
     };
+    readonly ExplainerVideo: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly createdByUserId: CodecTypes['pg/text@1']['input'] | null;
+      readonly error: CodecTypes['pg/text@1']['input'] | null;
+      readonly facultyId: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly language: CodecTypes['pg/text@1']['input'];
+      readonly model: CodecTypes['pg/text@1']['input'] | null;
+      readonly scriptJson: CodecTypes['pg/text@1']['input'];
+      readonly sourceCharacters: CodecTypes['pg/int4@1']['input'];
+      readonly sourceFileId: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceLectureName: CodecTypes['pg/text@1']['input'] | null;
+      readonly status: 'DRAFT' | 'READY' | 'FAILED';
+      readonly subjectId: CodecTypes['pg/text@1']['input'] | null;
+      readonly title: CodecTypes['pg/text@1']['input'];
+      readonly topicId: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly views: CodecTypes['pg/int4@1']['input'];
+      readonly voice: CodecTypes['pg/text@1']['input'] | null;
+    };
     readonly Faculty: {
       readonly code: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1149,6 +1189,26 @@ export type StorageColumnTypes = {
       readonly questionId: CodecTypes['pg/text@1']['output'];
       readonly questionOrder: CodecTypes['pg/int4@1']['output'];
     };
+    readonly ExplainerVideo: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly createdByUserId: CodecTypes['pg/text@1']['output'] | null;
+      readonly error: CodecTypes['pg/text@1']['output'] | null;
+      readonly facultyId: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly language: CodecTypes['pg/text@1']['output'];
+      readonly model: CodecTypes['pg/text@1']['output'] | null;
+      readonly scriptJson: CodecTypes['pg/text@1']['output'];
+      readonly sourceCharacters: CodecTypes['pg/int4@1']['output'];
+      readonly sourceFileId: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceLectureName: CodecTypes['pg/text@1']['output'] | null;
+      readonly status: 'DRAFT' | 'READY' | 'FAILED';
+      readonly subjectId: CodecTypes['pg/text@1']['output'] | null;
+      readonly title: CodecTypes['pg/text@1']['output'];
+      readonly topicId: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly views: CodecTypes['pg/int4@1']['output'];
+      readonly voice: CodecTypes['pg/text@1']['output'] | null;
+    };
     readonly Faculty: {
       readonly code: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1552,6 +1612,26 @@ export type StorageColumnInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly questionId: CodecTypes['pg/text@1']['input'];
       readonly questionOrder: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly ExplainerVideo: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly createdByUserId: CodecTypes['pg/text@1']['input'] | null;
+      readonly error: CodecTypes['pg/text@1']['input'] | null;
+      readonly facultyId: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly language: CodecTypes['pg/text@1']['input'];
+      readonly model: CodecTypes['pg/text@1']['input'] | null;
+      readonly scriptJson: CodecTypes['pg/text@1']['input'];
+      readonly sourceCharacters: CodecTypes['pg/int4@1']['input'];
+      readonly sourceFileId: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceLectureName: CodecTypes['pg/text@1']['input'] | null;
+      readonly status: 'DRAFT' | 'READY' | 'FAILED';
+      readonly subjectId: CodecTypes['pg/text@1']['input'] | null;
+      readonly title: CodecTypes['pg/text@1']['input'];
+      readonly topicId: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly views: CodecTypes['pg/int4@1']['input'];
+      readonly voice: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly Faculty: {
       readonly code: CodecTypes['pg/text@1']['input'] | null;
@@ -1979,6 +2059,28 @@ export namespace Models {
     question: public_Question;
     readonly [RelationKeys]?: 'exam' | 'question';
   };
+  export type public_ExplainerVideo = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    createdByUserId: CodecTypes['pg/text@1']['output'] | null;
+    error: CodecTypes['pg/text@1']['output'] | null;
+    facultyId: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    language: CodecTypes['pg/text@1']['output'];
+    model: CodecTypes['pg/text@1']['output'] | null;
+    scriptJson: CodecTypes['pg/text@1']['output'];
+    sourceCharacters: CodecTypes['pg/int4@1']['output'];
+    sourceFileId: CodecTypes['pg/text@1']['output'] | null;
+    sourceLectureName: CodecTypes['pg/text@1']['output'] | null;
+    status: 'DRAFT' | 'READY' | 'FAILED';
+    subjectId: CodecTypes['pg/text@1']['output'] | null;
+    title: CodecTypes['pg/text@1']['output'];
+    topicId: CodecTypes['pg/text@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    views: CodecTypes['pg/int4@1']['output'];
+    voice: CodecTypes['pg/text@1']['output'] | null;
+    topic: public_Topic;
+    readonly [RelationKeys]?: 'topic';
+  };
   export type public_Faculty = {
     code: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -2335,9 +2437,10 @@ export namespace Models {
     name: CodecTypes['pg/text@1']['output'];
     subjectId: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    explainerVideos: public_ExplainerVideo[];
     questions: public_Question[];
     subject: public_Subject;
-    readonly [RelationKeys]?: 'questions' | 'subject';
+    readonly [RelationKeys]?: 'explainerVideos' | 'questions' | 'subject';
   };
   export type public_User = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -2418,6 +2521,7 @@ export declare const models: {
     ExamAttempt: Models.public_ExamAttempt;
     ExamDate: Models.public_ExamDate;
     ExamQuestion: Models.public_ExamQuestion;
+    ExplainerVideo: Models.public_ExplainerVideo;
     Faculty: Models.public_Faculty;
     Figure: Models.public_Figure;
     File: Models.public_File;
@@ -3160,6 +3264,159 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Question';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ExplainerVideo: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly createdByUserId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly error: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly facultyId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly language: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ar'>;
+                  };
+                };
+                readonly model: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly scriptJson: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly sourceCharacters: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly sourceFileId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly sourceLectureName: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
+                  };
+                };
+                readonly subjectId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly title: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly topicId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly views: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly voice: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ExplainerVideo_createdAt_idx_9575dbd7';
+                  readonly prefix: 'ExplainerVideo_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ExplainerVideo_subjectId_idx_84df2a1d';
+                  readonly prefix: 'ExplainerVideo_subjectId_idx';
+                  readonly columns: readonly ['subjectId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ExplainerVideo_topicId_idx_6f05808f';
+                  readonly prefix: 'ExplainerVideo_topicId_idx';
+                  readonly columns: readonly ['topicId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ExplainerVideo_topicId_status_idx_33ec5f78';
+                  readonly prefix: 'ExplainerVideo_topicId_status_idx';
+                  readonly columns: readonly ['topicId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ExplainerVideo';
+                    readonly columns: readonly ['topicId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Topic';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5725,6 +5982,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['DRAFT', 'PUBLISHED', 'ARCHIVED'];
             };
+            readonly ExplainerStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['DRAFT', 'READY', 'FAILED'];
+            };
             readonly FileStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['UPLOADING', 'PROCESSING', 'READY', 'FAILED', 'DELETED'];
@@ -5803,6 +6064,10 @@ type ContractBase = Omit<
     readonly ExamQuestion: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ExamQuestion';
+    };
+    readonly ExplainerVideo: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ExplainerVideo';
     };
     readonly Faculty: { readonly namespace: 'public' & NamespaceId; readonly model: 'Faculty' };
     readonly Figure: { readonly namespace: 'public' & NamespaceId; readonly model: 'Figure' };
@@ -6539,6 +6804,126 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly questionId: { readonly column: 'questionId' };
                 readonly questionOrder: { readonly column: 'questionOrder' };
+              };
+            };
+          };
+          readonly ExplainerVideo: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly createdByUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly error: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly facultyId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly model: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly scriptJson: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceCharacters: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sourceFileId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceLectureName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly subjectId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topicId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly views: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly voice: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly topic: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Topic';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['topicId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ExplainerVideo';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdByUserId: { readonly column: 'createdByUserId' };
+                readonly error: { readonly column: 'error' };
+                readonly facultyId: { readonly column: 'facultyId' };
+                readonly id: { readonly column: 'id' };
+                readonly language: { readonly column: 'language' };
+                readonly model: { readonly column: 'model' };
+                readonly scriptJson: { readonly column: 'scriptJson' };
+                readonly sourceCharacters: { readonly column: 'sourceCharacters' };
+                readonly sourceFileId: { readonly column: 'sourceFileId' };
+                readonly sourceLectureName: { readonly column: 'sourceLectureName' };
+                readonly status: { readonly column: 'status' };
+                readonly subjectId: { readonly column: 'subjectId' };
+                readonly title: { readonly column: 'title' };
+                readonly topicId: { readonly column: 'topicId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly views: { readonly column: 'views' };
+                readonly voice: { readonly column: 'voice' };
               };
             };
           };
@@ -8691,6 +9076,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly explainerVideos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ExplainerVideo';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['topicId'];
+                };
+              };
               readonly questions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -9146,6 +9542,14 @@ type ContractBase = Omit<
               { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
             ];
           };
+          readonly ExplainerStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+              { readonly name: 'READY'; readonly value: 'READY' },
+              { readonly name: 'FAILED'; readonly value: 'FAILED' },
+            ];
+          };
           readonly FileStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -9357,6 +9761,23 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'ExamQuestion';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ExplainerVideo';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ExplainerVideo';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

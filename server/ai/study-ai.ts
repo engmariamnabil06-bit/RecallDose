@@ -15,7 +15,8 @@ export type StudySurface =
   | "case-exam"
   | "oral-exam"
   | "oral-exam-questions"
-  | "lecture-summary";
+  | "lecture-summary"
+  | "explainer-script";
 
 // Overridable so a deployment can point at a proxy, and so the model path can
 // be exercised against a stub in tests.
@@ -35,6 +36,9 @@ export const STUDY_MODELS: Record<StudySurface, string> = {
   // A summary is a rewrite of one lecture, not generation: the fast model is
   // enough and it keeps the call cheap for a student on a monthly allowance.
   "lecture-summary": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
+  // A video's script is written once and watched many times, so it is worth the
+  // deeper model: the same call also decides which figure each scene shows.
+  "explainer-script": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
 };
 
 const SHARED_RULES = `You are a medical study assistant inside RecallDose, used by medical students revising their own lecture notes.
@@ -62,6 +66,21 @@ type CallOptions = {
   material: string;
   json?: boolean;
   maxOutputTokens?: number;
+  /**
+   * A JSON schema for the reply, on the Gemini path only. A long Arabic answer
+   * with quotes and bullets is exactly where a free-form JSON reply breaks: one
+   * raw newline inside a string and the whole script is lost. The schema makes
+   * the model emit the shape or fail, and the parser is left with nothing to
+   * repair.
+   */
+  schema?: Record<string, unknown>;
+  /**
+   * Whether the model may think before answering. A Gemini 3 model spends the
+   * same output budget on thinking that it spends on the reply, so a long JSON
+   * answer arrives cut in half. A task with a schema to fill does not need the
+   * thinking, and turning it off is what makes the reply arrive whole.
+   */
+  thinking?: boolean;
 };
 
 export type StudyAiResult = {
@@ -162,6 +181,8 @@ async function callModel(model: string, key: string, prompt: string, options: Ca
         temperature: 0.4,
         maxOutputTokens: options.maxOutputTokens ?? 1200,
         ...(options.json ? { responseMimeType: "application/json" } : {}),
+        ...(options.schema ? { responseSchema: options.schema } : {}),
+        ...(options.thinking === false ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
     }),
   });

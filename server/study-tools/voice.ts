@@ -25,6 +25,12 @@ import { blobConfigured, keepOriginal, readOriginal } from "./file-store.js";
 const VOICE = process.env.CARD_VOICE?.trim() || "ar-EG-SalmaNeural";
 const VOICE_EN = process.env.CARD_VOICE_EN?.trim() || "en-GB-RyanNeural";
 
+/**
+ * The Egyptian Arabic voice, named once so an explanation video can report the
+ * voice it was narrated with instead of guessing it from the text.
+ */
+export const ARABIC_VOICE = VOICE;
+
 export const voicePathname = (userId: string, cardId: string) => `recalldose/voices/${userId}/${cardId}.mp3`;
 
 /** The text a card says out loud: the prompt, the line that makes it stick, the answer. */
@@ -40,9 +46,9 @@ export function isMostlyArabic(text: string): boolean {
 }
 
 /** Synthesises one MP3. Throws when the engine refuses; the caller degrades. */
-export async function synthesise(text: string): Promise<Buffer> {
+export async function synthesise(text: string, voiceOverride?: string): Promise<Buffer> {
   const tts = new MsEdgeTTS();
-  const voice = isMostlyArabic(text) ? VOICE : VOICE_EN;
+  const voice = voiceOverride || (isMostlyArabic(text) ? VOICE : VOICE_EN);
   await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
   const { audioStream } = tts.toStream(text.slice(0, 2000));
   const chunks: Buffer[] = [];
