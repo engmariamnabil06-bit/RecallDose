@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ca7dec47274ec3bc7f1d5af148f84350d18e579d0ba141fb31b37837f6b8dd3a'>;
+  StorageHashBase<'1f4ea25a97cdcaecedc4c353c8c22dca044b5c07c9d9a8ed5cad9194934ced19'>;
 export type ExecutionHash =
   ExecutionHashBase<'30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3'>;
 export type ProfileHash =
@@ -476,6 +476,7 @@ export type FieldOutputTypes = {
       readonly faculty: CodecTypes['pg/text@1']['output'] | null;
       readonly facultyId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly language: CodecTypes['pg/text@1']['output'] | null;
       readonly specialization: CodecTypes['pg/text@1']['output'] | null;
       readonly university: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -886,6 +887,7 @@ export type FieldInputTypes = {
       readonly faculty: CodecTypes['pg/text@1']['input'] | null;
       readonly facultyId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly language: CodecTypes['pg/text@1']['input'] | null;
       readonly specialization: CodecTypes['pg/text@1']['input'] | null;
       readonly university: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1296,6 +1298,7 @@ export type StorageColumnTypes = {
       readonly faculty: CodecTypes['pg/text@1']['output'] | null;
       readonly facultyId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly language: CodecTypes['pg/text@1']['output'] | null;
       readonly specialization: CodecTypes['pg/text@1']['output'] | null;
       readonly university: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1706,6 +1709,7 @@ export type StorageColumnInputTypes = {
       readonly faculty: CodecTypes['pg/text@1']['input'] | null;
       readonly facultyId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly language: CodecTypes['pg/text@1']['input'] | null;
       readonly specialization: CodecTypes['pg/text@1']['input'] | null;
       readonly university: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -2174,6 +2178,7 @@ export namespace Models {
     faculty: CodecTypes['pg/text@1']['output'] | null;
     facultyId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
+    language: CodecTypes['pg/text@1']['output'] | null;
     specialization: CodecTypes['pg/text@1']['output'] | null;
     university: CodecTypes['pg/text@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -4254,6 +4259,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly language: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly specialization: {
                   readonly nativeType: 'text';
@@ -7620,6 +7630,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly language: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly specialization: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -7675,6 +7689,7 @@ type ContractBase = Omit<
                 readonly faculty: { readonly column: 'faculty' };
                 readonly facultyId: { readonly column: 'facultyId' };
                 readonly id: { readonly column: 'id' };
+                readonly language: { readonly column: 'language' };
                 readonly specialization: { readonly column: 'specialization' };
                 readonly university: { readonly column: 'university' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

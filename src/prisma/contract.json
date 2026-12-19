@@ -3184,6 +3184,13 @@
                   "kind": "scalar"
                 }
               },
+              "language": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "specialization": {
                 "nullable": true,
                 "type": {
@@ -3267,6 +3274,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "language": {
+                  "column": "language"
                 },
                 "specialization": {
                   "column": "specialization"
@@ -7971,6 +7981,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "language": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "specialization": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -10071,7 +10086,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ca7dec47274ec3bc7f1d5af148f84350d18e579d0ba141fb31b37837f6b8dd3a"
+    "storageHash": "1f4ea25a97cdcaecedc4c353c8c22dca044b5c07c9d9a8ed5cad9194934ced19"
   },
   "execution": {
     "executionHash": "30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3",

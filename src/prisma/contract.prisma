@@ -172,6 +172,9 @@ model Profile {
   university     String?
   year           String?
   specialization String?
+  // "en" or "ar". The site reads English unless the student switches it, and the
+  // choice follows them to another device.
+  language       String?
   createdAt      DateTime             @default(now())
   updatedAt      temporal.updatedAt()
 

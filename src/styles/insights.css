@@ -745,3 +745,9 @@
     row-gap: 4px;
   }
 }
+
+/* Language switch: same control on every page, English on the left. */
+.lang-toggle { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; background: rgba(255,255,255,0.04); }
+.lang-toggle button { border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; line-height: 1; padding: 6px 10px; border-radius: 999px; cursor: pointer; opacity: 0.7; }
+.lang-toggle button.is-active { background: #6c5ce7; color: #fff; opacity: 1; }
+.insight-page-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

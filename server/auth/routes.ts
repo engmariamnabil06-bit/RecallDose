@@ -282,7 +282,8 @@ router.get("/profile", async (req, res) => {
         faculty: profile.faculty,
         year: profile.year,
         specialization: profile.specialization,
-      } : { university: "", faculty: "", year: "", specialization: "" },
+        language: profile.language ?? null,
+      } : { university: "", faculty: "", year: "", specialization: "", language: null },
     });
   } catch (error) {
     console.error("GET /api/auth/profile error:", error);
@@ -297,6 +298,7 @@ router.put("/profile", async (req, res) => {
     if (!user) return res.status(401).json({ message: "Please sign in." });
     const body = req.body ?? {};
     const fields = ["firstName", "lastName", "university", "faculty", "year", "specialization"] as const;
+    const wantsLanguage = body.language === "ar" || body.language === "en";
     for (const field of fields) {
       if (body[field] !== undefined && (typeof body[field] !== "string" || body[field].length > 160)) {
         return res.status(400).json({ message: "Profile fields must be text with a maximum of 160 characters." });
@@ -316,6 +318,7 @@ router.put("/profile", async (req, res) => {
     const existing = await db.orm.public.Profile.where({ userId: user.id }).first();
     if (existing) {
       await db.orm.public.Profile.where({ id: existing.id }).update({
+        ...(wantsLanguage ? { language: body.language } : {}),
         university: profileValues.university || null,
         faculty: profileValues.faculty || null,
         year: profileValues.year || null,
@@ -324,6 +327,7 @@ router.put("/profile", async (req, res) => {
     } else {
       await db.orm.public.Profile.create({
         userId: user.id,
+        ...(wantsLanguage ? { language: body.language } : {}),
         university: profileValues.university || null,
         faculty: profileValues.faculty || null,
         year: profileValues.year || null,
@@ -347,7 +351,7 @@ router.get("/me", async (req, res) => {
     if (!user) return res.status(401).json({ message: "Invalid or expired session" });
 
     const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
-    return res.json({ user, faculty: profile?.faculty ?? "" });
+    return res.json({ user, faculty: profile?.faculty ?? "", language: profile?.language ?? null });
   } catch (error) {
     console.error("GET /api/auth/me error:", error);
     return res.status(500).json({ message: "Internal server error" });

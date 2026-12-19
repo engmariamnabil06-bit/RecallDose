@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import { useLanguage, LanguageToggle } from "../lib/i18n";
 import ExamQuestionNav from "../components/ExamQuestionNav";
 
 type SubjectSummary = {
@@ -168,16 +169,20 @@ function PageShell({
   description: string;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <main className="insight-page">
       <div className="insight-page-inner">
-        <Link to="/dashboard" className="feature-back">
-          <ArrowLeft size={16} /> Back to Dashboard
-        </Link>
+        <div className="insight-page-topbar">
+          <Link to="/dashboard" className="feature-back">
+            <ArrowLeft size={16} /> {t("Back to Dashboard")}
+          </Link>
+          <LanguageToggle />
+        </div>
         <header className="insight-page-heading">
-          <span className="feature-eyebrow">{eyebrow}</span>
-          <h1>{title}</h1>
-          <p>{description}</p>
+          <span className="feature-eyebrow">{t(eyebrow)}</span>
+          <h1>{t(title)}</h1>
+          <p>{t(description)}</p>
         </header>
         {children}
       </div>

@@ -1,3 +1,4 @@
+import { LanguageToggle } from "../lib/i18n";
 const Navbar = () => {
   return (
     <header className="navbar">
@@ -16,6 +17,7 @@ const Navbar = () => {
         </nav>
 
         <div className="nav-actions">
+          <LanguageToggle />
           <a href="/login" className="login-link">
             Log in
           </a>
