@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, GraduationCap, ShieldCheck } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import { curriculumPrograms, type CurriculumSubject } from "../data/curriculumMap";
 import "./curriculum-explorer.css";
 
@@ -50,6 +51,7 @@ function stageForYear(year: string): Stage {
 }
 
 export default function CurriculumExplorer() {
+  const { t, isArabic } = useLanguage();
   const [programId, setProgramId] = useState("medicine");
   const [year, setYear] = useState("Year not selected");
   const [university, setUniversity] = useState("");
@@ -114,30 +116,30 @@ export default function CurriculumExplorer() {
         body: JSON.stringify({ university, faculty: selected.name, year: storedYearLabel(year), specialization }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not save your learning path.");
-      setNotice("Saved. This is the faculty and year your study map opens with.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save your learning path."); }
+      if (!response.ok) throw new Error(payload.message || t("Could not save your learning path."));
+      setNotice(t("Saved. This is the faculty and year your study map opens with."));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : t("Could not save your learning path.")); }
     finally { setSaving(false); }
   }
 
   return <main className="curriculum-page">
-    <header className="curriculum-top"><Link to="/dashboard"><ArrowLeft size={16}/> Dashboard</Link><span>RECALLDOSE · CURRICULA</span></header>
+    <header className="curriculum-top"><Link to="/dashboard"><ArrowLeft size={16}/> {t("Dashboard")}</Link><span>{t("RECALLDOSE · CURRICULA")}</span></header>
 
     <section className="curriculum-hero">
-      <span className="curriculum-kicker"><GraduationCap size={15}/> YOUR STUDY MAP</span>
-      <h1>{selected.name}, <span>year by year.</span></h1>
-      <p>Only what your faculty actually teaches, grouped so you can find the term you are in.</p>
+      <span className="curriculum-kicker"><GraduationCap size={15}/> {t("YOUR STUDY MAP")}</span>
+      <h1>{isArabic ? selected.nameAr : selected.name}{isArabic ? "،" : ","} <span>{t("year by year.")}</span></h1>
+      <p>{t("Only what your faculty actually teaches, grouped so you can find the term you are in.")}</p>
     </section>
 
-    <section className="curriculum-picks" aria-label="Faculty and year">
-      <label><span>FACULTY</span>
+    <section className="curriculum-picks" aria-label={t("Faculty and year")}>
+      <label><span>{t("FACULTY")}</span>
         <select value={programId} onChange={(event)=>{setProgramId(event.target.value);setOpenSubject("");}}>
-          {curriculumPrograms.map((program)=><option key={program.id} value={program.id}>{program.name} — {program.nameAr}</option>)}
+          {curriculumPrograms.map((program)=><option key={program.id} value={program.id}>{isArabic ? program.nameAr : program.name}</option>)}
         </select>
       </label>
-      <label><span>YEAR</span>
+      <label><span>{t("YEAR")}</span>
         <select value={year} onChange={(event)=>{setYear(event.target.value);setOpenStages([stageForYear(event.target.value)]);setOpenSubject("");}}>
-          {yearOptions.map((option)=><option key={option}>{option}</option>)}
+          {yearOptions.map((option)=><option key={option} value={option}>{t(option)}</option>)}
         </select>
       </label>
     </section>
@@ -145,20 +147,20 @@ export default function CurriculumExplorer() {
     <section className="curriculum-terms">
       {groups.map((group)=><div className="curriculum-term" key={group.title}>
         <button type="button" className="curriculum-term-head" onClick={()=>toggleStage(group.index)} aria-expanded={openStages.includes(group.index)}>
-          <strong>{group.title}</strong>
-          <span>{group.items.length} {group.items.length === 1 ? "subject" : "subjects"}<ChevronRight size={16} className={openStages.includes(group.index) ? "open" : ""}/></span>
+          <strong>{t(group.title)}</strong>
+          <span>{group.items.length} {group.items.length === 1 ? t("subject") : t("subjects")}<ChevronRight size={16} className={openStages.includes(group.index) ? "open" : ""}/></span>
         </button>
         {openStages.includes(group.index) && <div className="curriculum-subjects">
           {group.items.map((subject)=>{
             const isOpen = openSubject === subject.name;
             return <article key={subject.name} className={isOpen ? "open" : ""}>
               <button type="button" className="curriculum-subject-row" onClick={()=>setOpenSubject(isOpen ? "" : subject.name)} aria-expanded={isOpen}>
-                <span><strong>{subject.name}</strong><small dir="rtl">{subject.nameAr}</small></span>
+                <span><strong>{isArabic ? subject.nameAr : subject.name}</strong><small dir={isArabic ? "ltr" : "rtl"}>{isArabic ? subject.name : subject.nameAr}</small></span>
                 <ChevronRight size={16}/>
               </button>
               {isOpen && <div className="curriculum-subject-action">
-                <Link to="/ai-tutor" state={{mode:"tutor",message:`Teach me ${subject.name} from the ${selected.name} program at ${year}. Start with the foundations, then test my understanding.`,context:`Program: ${selected.name} (${selected.nameAr})\nUniversity: ${university || "Not specified"}\nAcademic stage: ${year}\nSubject: ${subject.name} (${subject.nameAr})\nSpecialty: ${specialization || "Not specified"}\nCountry: Egypt. This is a study map, not an official syllabus.`}}>
-                  <BookOpen size={15}/> Study with AI
+                <Link to="/ai-tutor" state={{mode:"tutor",message:`Teach me ${subject.name} from the ${selected.name} program at ${year}. Start with the foundations, then test my understanding.`,context:`Program: ${selected.name} (${subject.nameAr})\nUniversity: ${university || "Not specified"}\nAcademic stage: ${year}\nSubject: ${subject.name} (${subject.nameAr})\nSpecialty: ${specialization || "Not specified"}\nCountry: Egypt. This is a study map, not an official syllabus.`}}>
+                  <BookOpen size={15}/> {t("Study with AI")}
                 </Link>
               </div>}
             </article>;
@@ -167,13 +169,13 @@ export default function CurriculumExplorer() {
       </div>)}
     </section>
 
-    <p className="curriculum-footnote">Each term starts closed except the one you are in. Tapping a subject opens it with its Study with AI action.</p>
+    <p className="curriculum-footnote">{t("Each term starts closed except the one you are in. Tapping a subject opens it with its Study with AI action.")}</p>
 
     <div className="curriculum-save-row">
       <div>{notice && <p className="curriculum-success" role="status"><CheckCircle2 size={16}/>{notice}</p>}{error && <p className="curriculum-error" role="alert">{error}</p>}</div>
-      <button type="button" onClick={()=>void saveCurriculum()} disabled={saving}>{saving ? "Saving…" : "Save my learning path"}</button>
+      <button type="button" onClick={()=>void saveCurriculum()} disabled={saving}>{saving ? t("Saving…") : t("Save my learning path")}</button>
     </div>
 
-    <aside className="curriculum-note"><ShieldCheck size={18}/><p>{university.trim() ? `${university.trim()} · ${year}. ` : `مصر · ${year}. `}خريطة مذاكرة استرشادية وليست لائحة رسمية موحدة؛ أسماء المواد وترتيبها يختلف من جامعة لأخرى.</p></aside>
+    <aside className="curriculum-note"><ShieldCheck size={18}/><p>{university.trim() ? `${university.trim()} · ${t(year)}. ` : `${t("Egypt")} · ${t(year)}. `}{t("This is an indicative study map, not an official unified regulation; subject names and their order differ from one university to another.")}</p></aside>
   </main>;
 }
