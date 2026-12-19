@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Sparkles, CircleDot, Flame, Diamond } from "lucide-react";
 
 const milestones = [
@@ -33,6 +34,7 @@ const milestones = [
 ];
 
 const Progress = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
 
   const [isVisible, setIsVisible] = useState(false);
@@ -101,12 +103,12 @@ const Progress = () => {
 
         <div className="progress-heading">
           <span className="section-eyebrow">
-            YOUR PROGRESS
+            {t("YOUR PROGRESS")}
           </span>
 
           <h2>
             Every recall
-            <span>moves you forward.</span>
+            <span>{t("moves you forward.")}</span>
           </h2>
 
           <p>
@@ -135,7 +137,7 @@ const Progress = () => {
 
               <div>
                 <span className="level-label">
-                  CURRENT RECALL LEVEL
+                  {t("CURRENT RECALL LEVEL")}
                 </span>
 
                 <h3>
@@ -143,8 +145,7 @@ const Progress = () => {
                 </h3>
 
                 <p>
-                  Keep recalling. You're building
-                  stronger memory every day.
+                  {t("Keep recalling. You're building stronger memory every day.")}
                 </p>
               </div>
 
@@ -193,15 +194,15 @@ const Progress = () => {
 
               <div>
                 <span>
-                  CURRENT STREAK
+                  {t("CURRENT STREAK")}
                 </span>
 
                 <strong>
-                  6 <small>days</small>
+                  6 <small>{t("days")}</small>
                 </strong>
 
                 <p>
-                  Keep it alive.
+                  {t("Keep it alive.")}
                 </p>
               </div>
 
@@ -215,7 +216,7 @@ const Progress = () => {
 
               <div>
                 <span>
-                  QUESTIONS SOLVED
+                  {t("QUESTION")}S SOLVED
                 </span>
 
                 <strong>
@@ -223,7 +224,7 @@ const Progress = () => {
                 </strong>
 
                 <p>
-                  And counting.
+                  {t("And counting.")}
                 </p>
               </div>
 
@@ -237,7 +238,7 @@ const Progress = () => {
 
               <div>
                 <span>
-                  ACCURACY
+                  {t("ACCURACY")}
                 </span>
 
                 <strong>
@@ -259,7 +260,7 @@ const Progress = () => {
 
               <div>
                 <span>
-                  TOPICS MASTERED
+                  {t("TOPICS MASTERED")}
                 </span>
 
                 <strong>
@@ -267,7 +268,7 @@ const Progress = () => {
                 </strong>
 
                 <p>
-                  Keep expanding.
+                  {t("Keep expanding.")}
                 </p>
               </div>
 
@@ -285,12 +286,12 @@ const Progress = () => {
 
             <div>
               <span className="section-eyebrow">
-                YOUR JOURNEY
+                {t("YOUR JOURNEY")}
               </span>
 
               <h3>
                 Small milestones.
-                <span>Real progress.</span>
+                <span>{t("Real progress.")}</span>
               </h3>
             </div>
 
@@ -362,16 +363,15 @@ const Progress = () => {
 
             <div>
               <span>
-                THIS MONTH
+                {t("THIS MONTH")}
               </span>
 
               <h3>
-                You're improving.
+                {t("You're improving.")}
               </h3>
 
               <p>
-                Your recall accuracy is higher
-                than your previous month.
+                {t("Your recall accuracy is higher than your previous month.")}
               </p>
             </div>
 
@@ -389,7 +389,7 @@ const Progress = () => {
 
             <div>
               <span>
-                STUDY SMARTER
+                {t("STUDY SMARTER")}
               </span>
 
               <h3>
@@ -397,12 +397,12 @@ const Progress = () => {
               </h3>
 
               <p>
-                Your average daily recall time.
+                {t("Your average daily recall time.")}
               </p>
             </div>
 
             <strong>
-              Optimal
+              {t("Optimal")}
             </strong>
 
           </div>
@@ -415,7 +415,7 @@ const Progress = () => {
 
             <div>
               <span>
-                NEXT GOAL
+                {t("NEXT GOAL")}
               </span>
 
               <h3>
@@ -423,7 +423,7 @@ const Progress = () => {
               </h3>
 
               <p>
-                Reach the next Recall Level.
+                {t("Reach the next Recall Level.")}
               </p>
             </div>
 
@@ -439,11 +439,11 @@ const Progress = () => {
 
         <div className="progress-bottom">
           <span>
-            Keep going.
+            {t("Keep going.")}
           </span>
 
           <strong>
-            Your future self will thank you.
+            {t("Your future self will thank you.")}
           </strong>
         </div>
 

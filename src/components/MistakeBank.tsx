@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
 
 type Mistake = {
@@ -62,6 +63,7 @@ const mistakes: Mistake[] = [
 ];
 
 const MistakeBank = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
 
   const [isVisible, setIsVisible] = useState(false);
@@ -118,12 +120,12 @@ const MistakeBank = () => {
 
         <div className="mistake-bank-heading">
           <span className="section-eyebrow">
-            YOUR MISTAKE BANK
+            {t("YOUR MISTAKE BANK")}
           </span>
 
           <h2>
             Every mistake
-            <span>becomes a lesson.</span>
+            <span>{t("becomes a lesson.")}</span>
           </h2>
 
           <p>
@@ -143,15 +145,15 @@ const MistakeBank = () => {
 
             <div className="mistake-list-header">
               <div>
-                <span>RECENT MISTAKES</span>
+                <span>{t("RECENT MISTAKES")}</span>
                 <h3>
-                  Your recall gaps
+                  {t("Your recall gaps")}
                 </h3>
               </div>
 
               <div className="mistake-counter">
                 {mistakes.length}
-                <span>saved</span>
+                <span>{t("saved")}</span>
               </div>
             </div>
 
@@ -239,7 +241,7 @@ const MistakeBank = () => {
             <div className="review-question">
 
               <span className="question-label">
-                QUESTION
+                {t("QUESTION")}
               </span>
 
               <h3>
@@ -258,7 +260,7 @@ const MistakeBank = () => {
 
                 <div>
                   <span>
-                    YOUR ANSWER
+                    {t("YOUR ANSWER")}
                   </span>
 
                   <p>
@@ -282,7 +284,7 @@ const MistakeBank = () => {
 
                 <div>
                   <span>
-                    CORRECT ANSWER
+                    {t("CORRECT ANSWER")}
                   </span>
 
                   <p>
@@ -305,7 +307,7 @@ const MistakeBank = () => {
 
                 <div>
                   <span>
-                    WHY?
+                    {t("WHY?")}
                   </span>
 
                   <p>
@@ -393,11 +395,11 @@ const MistakeBank = () => {
 
             <div>
               <span>
-                READY TO FIX YOUR WEAK SPOTS?
+                {t("READY TO FIX YOUR WEAK SPOTS?")}
               </span>
 
               <h3>
-                Turn your mistakes into mastery.
+                {t("Turn your mistakes into mastery.")}
               </h3>
             </div>
 
@@ -415,11 +417,11 @@ const MistakeBank = () => {
 
         <div className="mistake-bank-bottom">
           <span>
-            Wrong answers aren't failures.
+            {t("Wrong answers aren't failures.")}
           </span>
 
           <strong>
-            They're directions.
+            {t("They're directions.")}
           </strong>
         </div>
 
