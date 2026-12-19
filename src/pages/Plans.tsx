@@ -6,6 +6,7 @@ import {
   FileText, Stethoscope, ClipboardList, type LucideIcon,
 } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import Footer from "../components/Footer";
 import "./plans.css";
 
@@ -36,7 +37,7 @@ type Plan = {
 const platformFeatures = [
   {
     icon: Stethoscope,
-    title: "AI tutor on a medical model",
+    title: t("AI tutor on a medical model"),
     body: "Ask a medical question and get an answer from a medical-tuned model, with the reasoning laid out. When its shared daily capacity is used up, a general model answers instead and says so at the top of the reply.",
   },
   {
@@ -46,33 +47,33 @@ const platformFeatures = [
   },
   {
     icon: Brain,
-    title: "Flashcards with a memory hook",
-    body: "Save cards by subject, with a memory hook on the back, or ask the AI to write them from your own material.",
+    title: t("Flashcards with a memory hook"),
+    body: t("Save cards by subject, with a memory hook on the back, or ask the AI to write them from your own material."),
   },
   {
     icon: ClipboardList,
-    title: "Practice exams with the clock running",
-    body: "Sit a timed exam with the answers hidden until you submit. Every wrong answer lands in your mistake bank.",
+    title: t("Practice exams with the clock running"),
+    body: t("Sit a timed exam with the answers hidden until you submit. Every wrong answer lands in your mistake bank."),
   },
   {
     icon: BookOpen,
-    title: "Notes by subject",
-    body: "Keep your own notes, organised by subject, with no cap on how many you save.",
+    title: t("Notes by subject"),
+    body: t("Keep your own notes, organised by subject, with no cap on how many you save."),
   },
   {
     icon: Sparkles,
-    title: "Study planner",
-    body: "A plan built around your exam dates, so you know what to revise each day.",
+    title: t("Study planner"),
+    body: t("A plan built around your exam dates, so you know what to revise each day."),
   },
   {
     icon: ShieldCheck,
     title: "Weak spots and mistake review",
-    body: "See the topics you keep missing, and go back over the questions you got wrong.",
+    body: t("See the topics you keep missing, and go back over the questions you got wrong."),
   },
   {
     icon: Zap,
-    title: "Daily dose",
-    body: "A short set each day to keep your streak going and your recall sharp.",
+    title: t("Daily dose"),
+    body: t("A short set each day to keep your streak going and your recall sharp."),
   },
 ];
 
@@ -81,13 +82,13 @@ const planCards = (freeAiPerMonth: number | null): Plan[] => [
     id: "free",
     name: "Free",
     eyebrow: "Your permanent study space",
-    subtitle: "Everything you need to revise, with no card and no payment details.",
+    subtitle: t("Everything you need to revise, with no card and no payment details."),
     icon: GraduationCap,
     price: "Free",
-    priceNote: "No card or payment details required",
+    priceNote: t("No card or payment details required"),
     included: [
-      "Dashboard, daily study plan, notes, flashcards, question practice and mistake review",
-      "Progress tracking and the core curriculum",
+      t("Dashboard, daily study plan, notes, flashcards, question practice and mistake review"),
+      t("Progress tracking and the core curriculum"),
       `${freeAiPerMonth ?? 200} AI requests a month across the tutor and the study tools`,
       "Unlimited saved notes, 5 uploads a day and 4 MB per file",
     ],
@@ -103,47 +104,48 @@ Both are study support only: not a diagnosis, and not care for a real patient.`,
   {
     id: "plus",
     name: "Student Plus",
-    eyebrow: "For everyday study progress",
-    subtitle: "The same workspace, without the monthly AI count.",
+    eyebrow: t("For everyday study progress"),
+    subtitle: t("The same workspace, without the monthly AI count."),
     icon: Zap,
     featured: true,
-    price: "Price to be announced",
-    priceNote: "Monthly and annual options planned",
+    price: t("Price to be announced"),
+    priceNote: t("Monthly and annual options planned"),
     included: [
-      "Everything in Free",
-      "No monthly AI count: the tutor and the study tools keep answering while the plan is active",
-      "The study planner and weakness analysis, which stop at the end of the trial on Free",
+      t("Everything in Free"),
+      t("No monthly AI count: the tutor and the study tools keep answering while the plan is active"),
+      t("The study planner and weakness analysis, which stop at the end of the trial on Free"),
       "Unlimited saved notes, 40 uploads a day and 4 MB per file",
     ],
     future: [
-      "Photo and OCR reading: photograph a page or a slide and have its text read for you",
-      "Longer medical-model answers, so the medical model keeps answering after the shared daily capacity is gone",
-      "Price and checkout, to be announced",
+      t("Photo and OCR reading: photograph a page or a slide and have its text read for you"),
+      t("Longer medical-model answers, so the medical model keeps answering after the shared daily capacity is gone"),
+      t("Price and checkout, to be announced"),
     ],
     note: "Paid access is not open yet, so nothing on this page can be bought today. While a paid plan is active the AI count is unlimited under fair use. Notes are never capped on any plan; the upload and file-size numbers above are the ones the server enforces now.",
   },
   {
     id: "pro",
     name: "Pro",
-    eyebrow: "For intensive study periods",
-    subtitle: "The same features as Student Plus, with the largest daily upload count.",
+    eyebrow: t("For intensive study periods"),
+    subtitle: t("The same features as Student Plus, with the largest daily upload count."),
     icon: Crown,
-    price: "Price to be announced",
-    priceNote: "Monthly and annual options planned",
+    price: t("Price to be announced"),
+    priceNote: t("Monthly and annual options planned"),
     included: [
-      "Everything in Student Plus",
+      t("Everything in Student Plus"),
       "Unlimited saved notes, 80 uploads a day and 4 MB per file",
     ],
     future: [
-      "AI Oral Exam, one question at a time, with written answers graded",
-      "Photo and OCR reading for scanned pages and photographed slides",
-      "The longest medical-model answers of the three plans",
+      t("AI Oral Exam, one question at a time, with written answers graded"),
+      t("Photo and OCR reading for scanned pages and photographed slides"),
+      t("The longest medical-model answers of the three plans"),
     ],
     note: "Same features as Student Plus. What Pro adds today is a larger daily upload count, with the same file size and no note limit. The upload number is enforced by the server, and the planned items above are not built yet.",
   },
 ];
 
 export default function Plans() {
+  const { t } = useLanguage();
   // The number comes from the same server value the gate enforces, so the page
   // cannot promise an allowance the API refuses.
 
@@ -156,7 +158,7 @@ export default function Plans() {
       .then(async (response) => {
         if (response.status === 401) return null;
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || "Membership status is temporarily unavailable.");
+        if (!response.ok) throw new Error(payload.message || t("Membership status is temporarily unavailable."));
         return payload as Membership;
       })
       .then((payload) => {
@@ -167,7 +169,7 @@ export default function Plans() {
     return () => { active = false; };
   }, []);
 
-  const isTrial = membership?.status === "TRIALING" && membership.trialDaysRemaining > 0;
+  const isTrial = membership?.status === t("TRIALING") && membership.trialDaysRemaining > 0;
   // The same server value the AI gate enforces, so the card and the API agree.
   const plans = planCards(membership?.limits?.aiPerMonth ?? 200);
 
@@ -176,7 +178,7 @@ export default function Plans() {
     <main className="plans-page">
       <header className="plans-top">
         <Link to="/"><ArrowLeft size={16} /> Back to RecallDose</Link>
-        <Link to="/" className="plans-brand" aria-label="RecallDose home"><span>R</span> RECALLDOSE</Link>
+        <Link to="/" className="plans-brand" aria-label={t("RecallDose home")}><span>R</span> RECALLDOSE</Link>
       </header>
 
       <section className="plans-hero">
@@ -199,7 +201,7 @@ export default function Plans() {
 
       <section className="plans-features" aria-label="What you can do on RecallDose today">
         <span className="plans-eyebrow"><Sparkles size={15} /> WHAT YOU CAN DO TODAY</span>
-        <h2>Everything below is built and working.</h2>
+        <h2>{t(t("Everything below is built and working."))}</h2>
         <p>These are the parts of RecallDose a student can use right now. Which plan you need for each is spelled out in the tiers underneath.</p>
         <div className="plans-feature-grid">
           {platformFeatures.map((feature) => {
@@ -215,12 +217,12 @@ export default function Plans() {
         </div>
       </section>
 
-      <section className="plans-grid" aria-label="RecallDose membership plans">
+      <section className="plans-grid" aria-label={t("RecallDose membership plans")}>
         {plans.map((plan) => {
           const Icon = plan.icon;
           return (
             <article id={`plan-${plan.id}`} key={plan.id} className={`plans-card ${plan.featured ? "plans-featured" : ""}`}>
-              {plan.featured && <span className="plans-popular">PLANNED STUDENT FAVORITE</span>}
+              {plan.featured && <span className="plans-popular">{t(t("PLANNED STUDENT FAVORITE"))}</span>}
               <span className="plans-card-eyebrow">{plan.eyebrow}</span>
               <span className="plans-icon"><Icon size={21} /></span>
               <h2>{plan.name}</h2>
@@ -257,7 +259,7 @@ export default function Plans() {
         student does need in front of them is the one line below.
       */}
       <p className="plans-study-aid">
-        <span lang="en">A study aid, not a substitute for a doctor's judgement.</span>
+        <span lang="en">{t(t("A study aid, not a substitute for a doctor's judgement."))}</span>
         <span lang="ar" dir="rtl">أداة مساعدة للدراسة، وليست بديلاً عن حكم الطبيب.</span>
       </p>
 
@@ -265,19 +267,19 @@ export default function Plans() {
         <div className="plans-payment-copy">
           <ShieldCheck size={22} />
           <div>
-            <h2>Payment methods are prepared, not activated</h2>
+            <h2>{t(t("Payment methods are prepared, not activated"))}</h2>
             <p>No checkout is connected and no payment is collected. Final prices, limits, renewal terms and cancellation details will appear before subscriptions open.</p>
           </div>
         </div>
         <div className="plans-methods">
-          <span>Planned payment options in Egypt</span>
-          <strong>Fawry Plus <small>Coming soon</small></strong>
-          <strong>Orange Wallet <small>Coming soon</small></strong>
-          <small>Activation depends on merchant onboarding, provider approval and secure webhook testing.</small>
+          <span>{t(t("Planned payment options in Egypt"))}</span>
+          <strong>Fawry Plus <small>{t(t("Coming soon"))}</small></strong>
+          <strong>Orange Wallet <small>{t(t("Coming soon"))}</small></strong>
+          <small>{t(t("Activation depends on merchant onboarding, provider approval and secure webhook testing."))}</small>
         </div>
       </section>
 
-      <div className="plans-benefit-summary" aria-label="Plan highlights">
+      <div className="plans-benefit-summary" aria-label={t("Plan highlights")}>
         <span><BookOpen size={16} /> Study workspace</span>
         <span><FileText size={16} /> Lecture tools</span>
         <span><ClipboardList size={16} /> Exam practice</span>

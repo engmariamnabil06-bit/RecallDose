@@ -4,14 +4,15 @@ import { useMemo } from "react";
 import "./legal-page.css";
 
 export default function LegalPage() {
+  const { t, isArabic } = useLanguage();
   const location = useLocation();
   const isPrivacy = useMemo(() => location.pathname === "/privacy", [location.pathname]);
   return (
     <main className="legal-page">
       <header className="legal-top"><Link to="/"><ArrowLeft size={16}/> Back to RecallDose</Link><span><b>R</b> RECALLDOSE</span></header>
       <article className="legal-card">
-        <span className="legal-kicker">{isPrivacy ? <ShieldCheck size={16}/> : <FileText size={16}/>} RECALLDOSE · {isPrivacy ? "PRIVACY INFORMATION" : "TERMS OF USE"}</span>
-        <h1>{isPrivacy ? "Your study data and privacy" : "Terms for using RecallDose"}</h1>
+        <span className="legal-kicker">{isPrivacy ? <ShieldCheck size={16}/> : <FileText size={16}/>} RECALLDOSE · {isPrivacy ? t("PRIVACY INFORMATION") : t("TERMS OF USE")}</span>
+        <h1>{isPrivacy ? t("Your study data and privacy") : t("Terms for using RecallDose")}</h1>
         <p className="legal-updated">Last updated: 13 December 2026</p>
         {isPrivacy ? (
           <>
@@ -22,8 +23,16 @@ export default function LegalPage() {
             <h3>What the oral exam sends to the model</h3>
             <p>The oral exam writes its questions from your own material, so it sends text to the model. When you pick one of your saved notes, up to 12,000 characters of that note are sent. When you paste a section of a lecture into the exam, that pasted text is sent the same way. Nothing else from your account goes with it: not your name, your email, your phone number or your account id.</p>
             <p>Marking works the same way. The question, its four options, the answer key and the words your answer was transcribed into are sent to the model to be marked. Mistakes you have saved can also be explained the same way, together with the passage from your own notes that the explanation quotes.</p>
-            <p dir="rtl" lang="ar">الامتحان الشفوي بيكتب أسئلته من مادتك انتي، فبيبعت نص للموديل. لما تختاري واحدة من مذكراتك، بيتبعت منها لحد ١٢٠٠٠ حرف. ولما تلصقي جزء من المحاضرة في الامتحان، النص اللي لصقتيه بيتبعت بنفس الطريقة. مفيش حاجة تانية من حسابك بتتبعت معاه: لا اسمك، ولا إيميلك، ولا رقم تليفونك، ولا رقم حسابك.</p>
-            <p dir="rtl" lang="ar">التصحيح بيشتغل بنفس الطريقة: السؤال، واختياراته الأربعة، والإجابة الصح، والكلام اللي اتسمع منك بيتحول لنص وبيتبعت للموديل علشان يتصحح. وأي غلطة محفوظة عندك ممكن تتشرح بنفس الطريقة، ومعاها المقطع من مذكراتك اللي الشرح بيقتبس منه.</p>
+            {isArabic ? (
+              <p dir="rtl" lang="ar">الامتحان الشفوي بيكتب أسئلته من مادتك انتي، فبيبعت نص للموديل. لما تختاري واحدة من مذكراتك، بيتبعت منها لحد ١٢٠٠٠ حرف. ولما تلصقي جزء من المحاضرة في الامتحان، النص اللي لصقتيه بيتبعت بنفس الطريقة. مفيش حاجة تانية من حسابك بتتبعت معاه: لا اسمك، ولا إيميلك، ولا رقم تليفونك، ولا رقم حسابك.</p>
+            ) : (
+              <p>The oral exam writes its questions from your own material, so it sends text to the model. When you choose one of your saved notes, up to 12,000 characters of it are sent. When you paste a section of a lecture into the exam, the text you pasted is sent the same way. Nothing else from your account goes with it: not your name, your email, your phone number or your account number.</p>
+            )}
+            {isArabic ? (
+              <p dir="rtl" lang="ar">التصحيح بيشتغل بنفس الطريقة: السؤال، واختياراته الأربعة، والإجابة الصح، والكلام اللي اتسمع منك بيتحول لنص وبيتبعت للموديل علشان يتصحح. وأي غلطة محفوظة عندك ممكن تتشرح بنفس الطريقة، ومعاها المقطع من مذكراتك اللي الشرح بيقتبس منه.</p>
+            ) : (
+              <p>Marking works the same way: the question, its four options, the answer key and the words your answer was transcribed into are sent to the model to be marked. A saved mistake can be explained the same way, with the passage from your notes that the explanation quotes.</p>
+            )}
             <h2>File handling</h2>
             <p>Uploaded files and extracted text are handled by the application server. The current development configuration uses server file storage; it must be backed by private durable storage and an appropriate retention policy before public production use. Do not treat this service as a medical-record repository or a long-term archive.</p>
             <h2>Security and account access</h2>
