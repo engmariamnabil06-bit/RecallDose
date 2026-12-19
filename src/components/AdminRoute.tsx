@@ -41,7 +41,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
 
   if (state === "checking") {
     return (
-      <div className="auth-page">
+      <div className="auth-page admin-denied">
         <div className="auth-container">
           <div className="auth-card">
             <div className="auth-welcome">
@@ -59,7 +59,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
     // A silent redirect looks like a broken link. Say what the page is and give
     // the student one obvious way back to their own workspace.
     return (
-      <div className="auth-page">
+      <div className="auth-page admin-denied">
         <div className="auth-container">
           <div className="auth-card">
             <div className="auth-welcome">

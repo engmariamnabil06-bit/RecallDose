@@ -433,3 +433,32 @@ input[type="radio"]:checked::after{
   display:none !important;
   background:none !important;
 }
+
+/* 41. Session progress fill uses the violet accent, literal so it wins everywhere. */
+.session-progress-bar > span{
+  background:#898ac4 !important;
+  background-image:none !important;
+}
+
+/* 42. Admin access-denied screens read as the app, not the public auth page. */
+.admin-denied .auth-card{
+  background:#141722 !important;
+  background-image:none !important;
+  border:1px solid rgba(255,255,255,.09) !important;
+  border-radius:14px !important;
+  box-shadow:none !important;
+}
+.admin-denied .auth-page,
+.admin-denied{
+  background-image:none !important;
+}
+.admin-denied :is(.auth-primary,button,.auth-button,a[class*="button"]){
+  background:#898ac4 !important;
+  background-image:none !important;
+  color:#0b0d16 !important;
+  border-radius:14px !important;
+  box-shadow:none !important;
+}
+.admin-denied .auth-eyebrow{
+  color:#a6a9bb !important;
+}
