@@ -354,3 +354,82 @@ input[type="radio"]:checked::after{
   font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif !important;
   letter-spacing:-.02em !important;
 }
+
+/* 32. Profile avatar and meta tiles are flat panels. */
+.insight-profile-avatar,
+.insight-profile dl > div{
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+  color:var(--rd-lavender) !important;
+}
+
+/* 33. Recall start card is a flat panel. */
+.recall-start-card{
+  background:var(--rd-panel) !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+}
+
+/* 34. Session progress uses the violet accent, not the old blue. */
+.session-progress-bar > span,
+.session-progress-bar > div{
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+}
+
+/* 35. Brand mark stays a solid violet tile on signed-in headers. */
+:is(.at-page,.qr-page,.oe-page,.ae-page,.aq-page,.legal-page,.feature-page,.curriculum-page,.pharma-page,.insight-page) [class$="-brand"] b,
+:is(.at-page,.qr-page,.oe-page,.ae-page,.aq-page,.legal-page,.feature-page,.curriculum-page,.pharma-page,.insight-page) [class$="-brand"] > span{
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+  color:#0b0d16 !important;
+  border-radius:10px !important;
+  box-shadow:none !important;
+}
+
+/* 36. Form fields on signed-in screens sit flat on the panel, no blue tint. */
+:is(.at-page,.qr-page,.oe-page,.ae-page,.aq-page,.legal-page,.feature-page,.curriculum-page,.pharma-page,.insight-page) :is(input,textarea,select){
+  background:#111420 !important;
+  background-image:none !important;
+  border:1px solid var(--rd-border) !important;
+  box-shadow:none !important;
+}
+
+/* 37. Brand mark tile, any header variant. */
+:is(.at-page,.qr-page,.oe-page,.ae-page,.aq-page,.legal-page,.feature-page,.curriculum-page,.pharma-page,.insight-page) [class*="brand"] :is(b,span:first-child){
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+  color:#0b0d16 !important;
+  border-radius:10px !important;
+  box-shadow:none !important;
+}
+
+/* 38. Recall start card interior carries no tint or overlay. */
+.recall-start-card > div{
+  background:none !important;
+  background-image:none !important;
+}
+
+/* 39. Brand mark tile in headers that use a bare span, and no decorative icons beside headings. */
+:is(.at-page,.qr-page,.oe-page,.ae-page,.aq-page,.legal-page,.feature-page,.curriculum-page,.pharma-page,.insight-page) header b{
+  background:var(--rd-violet) !important;
+  background-image:none !important;
+  color:#0b0d16 !important;
+  border-radius:10px !important;
+  box-shadow:none !important;
+}
+:is(.at-heading,.feature-heading,.oe-heading,.qr-heading) > span > svg,
+:is(.at-info,.feature-info) > svg{
+  display:none !important;
+}
+
+/* 40. Recall start card carries no glow layer. */
+.recall-start-card::before,
+.recall-start-card::after{
+  content:none !important;
+  display:none !important;
+  background:none !important;
+}
