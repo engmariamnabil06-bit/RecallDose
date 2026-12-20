@@ -125,7 +125,10 @@ router.get("/topics", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in." });
   try {
-    const rows = (await db.orm.public.ExplainerVideo.where({ status: "READY" }).all()) as any[];
+    // Only the videos this account made. A topic entry carries a video id, so an
+    // unscoped list here would hand another student a route into their boards.
+    const rows = ((await db.orm.public.ExplainerVideo.where({ status: "READY" }).all()) as any[])
+      .filter((row) => row.createdByUserId === user.id);
     return res.json({
       topics: rows.map((row) => ({ topicId: row.topicId, videoId: row.id, title: row.title })),
     });
