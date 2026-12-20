@@ -147,7 +147,7 @@ function parseJson(text: string): Record<string, unknown> | null {
 }
 
 /** The line's own audio, and the time each word starts in it. */
-async function speakLine(text: string, voice?: string): Promise<{ buffer: Buffer; words: BoardLine["words"]; durationMs: number }> {
+export async function speakLine(text: string, voice?: string): Promise<{ buffer: Buffer; words: BoardLine["words"]; durationMs: number }> {
   const segments = splitForVoices(text);
   const words: BoardLine["words"] = [];
   const parts: Buffer[] = [];
