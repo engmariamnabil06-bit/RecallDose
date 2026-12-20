@@ -14,12 +14,12 @@
  */
 import { callGemini } from "../ai/study-ai.js";
 
-export type MapBranch = { heading: string; body: string; tags?: string[] };
+export type MapBranch = { heading: string; body: string; tags?: string[]; excerpt: string; page?: number; lines?: [number, number] };
 export type MapSpec = { title: string; center: string; centerEn?: string; branches: MapBranch[] };
 
 export class MapError extends Error {
-  code: "UNREADABLE" | "UNSOURCEABLE";
-  constructor(code: "UNREADABLE" | "UNSOURCEABLE", message: string) {
+  code: "UNREADABLE" | "UNSOURCEABLE" | "UNSUPPORTED";
+  constructor(code: "UNREADABLE" | "UNSOURCEABLE" | "UNSUPPORTED", message: string) {
     super(message);
     this.code = code;
   }
@@ -28,61 +28,161 @@ export class MapError extends Error {
 export const MAP_INSTRUCTION = `Turn this lecture into one summary card for the student who will revise from it.
 
 Answer with JSON only, no prose, no code fence:
-{"title":"...","center":"...","centerEn":"...","branches":[{"heading":"...","body":"...","tags":["..."]}]}
+{"title":"...","center":"...","centerEn":"...","branches":[{"heading":"...","body":"...","tags":["..."],"lines":[12,14]}]}
 
 Rules:
 - 5 or 6 branches. Each branch is ONE idea: a short heading that is a question or a claim, one body sentence of at most 22 words, and at most 3 tags.
 - Write in Egyptian Arabic as a teacher explaining, not as the lecture speaks. Keep drug names, terms and abbreviations in English inside the Arabic.
-- Use ONLY facts that appear in the lecture text. Never add a fact from outside it, never generalise a claim the lecture scopes, and never turn a treatment into advice.
-- If the lecture does not support 5 branches, return fewer branches rather than inventing one.
+- lines: the exact range of numbered lines from the lecture that this branch is built on, as [first, last]. The lines must be consecutive, at most 12 of them, and together they must support every fact in the body. Never point at lines that are apart from each other: if the support is spread over two places, shorten the body until one range covers it.
+- The body may only say what that excerpt supports. Never add a fact from outside the lecture, never widen a scoped claim, and never turn a treatment into advice.
 - title: what the lecture is about, under 8 words. center: the one concept everything hangs from, 1 to 3 words.`;
 
-function contentWords(text: string): string[] {
-  return text
-    .replace(/[\u064B-\u0652]/g, "")
-    .toLowerCase()
-    // Arabic carries its grammar on the front of the word: ال، و، ب، ل turn the
-    // same idea into a different token, so they are stripped before comparing.
-    .replace(/(^|[^\p{L}])(?:وال|بال|كال|فال|لل|ال|و|ف|ب)(?=[\u0600-\u06FF]{3})/gu, "$1")
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word.length >= 3 && !/^(the|and|for|with|that|this|من|في|على|عن|إلى|اللي|التي|الذي|هو|هي|مع|أو|إن|أن|ده|دي|كل|بس)$/.test(word));
+
+/** The lecture with line numbers, which is what the model cites. */
+export function numberedLines(material: string): string[] {
+  return material.split(/\r?\n/);
+}
+
+export function numberedMaterial(material: string): string {
+  return numberedLines(material)
+    .map((line, index) => `L${index + 1}: ${line}`)
+    .join("\n");
 }
 
 /**
- * Does the map actually come from this lecture?
+ * Turns the model's line range into the passage itself.
  *
- * Word-for-word overlap alone is the wrong test for Arabic: the model explains
- * in its own words, and "أثبتوا فاعليتهم" is a faithful reading of "proven
- * beneficial" with no shared token. So the check has two parts. Every Latin
- * term and every number a branch uses must appear in the lecture, because a
- * drug name or a figure that is not in the source is exactly the invented
- * detail a student cannot catch. And each branch must share at least a quarter
- * of its Arabic content words with the lecture, which catches a branch written
- * about a different topic in the same language.
+ * The quote is not written by the model any more: it is read out of the lecture
+ * at the lines the model named, so it is exact by construction. What is left to
+ * check is that the range is real and consecutive, and whether the claim is
+ * supported by what those lines say.
  */
-export function mapIsGrounded(spec: MapSpec, material: string): { ok: boolean; branchShare: number[]; foreign: string[] } {
-  const lower = material.toLowerCase();
-  const source = new Set(contentWords(material));
-  const foreign = new Set<string>();
-  const share = spec.branches.map((branch) => {
-    const text = `${branch.heading} ${branch.body} ${(branch.tags ?? []).join(" ")}`;
-    for (const term of text.match(/[A-Za-z][A-Za-z0-9\-]{2,}|\d+(?:\.\d+)?/g) ?? []) {
-      const needle = term.toLowerCase();
-      // A Latin term the lecture never uses is an invention, whatever the Arabic says.
-      if (!lower.includes(needle) && !lower.includes(needle.replace(/-/g, " ")) && !lower.includes(needle.replace(/-/g, ""))) foreign.add(term);
+export function resolveExcerpts(spec: MapSpec, material: string): { ok: boolean; problems: string[] } {
+  const lines = numberedLines(material);
+  const problems: string[] = [];
+  for (const branch of spec.branches) {
+    const range = (branch as unknown as { lines?: [number, number] }).lines;
+    if (!Array.isArray(range) || range.length !== 2) { problems.push(`${branch.heading}: no line range`); continue; }
+    const [first, last] = range.map(Number);
+    if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last < first || last > lines.length || last - first > 11) {
+      problems.push(`${branch.heading}: line range ${first}-${last} is not usable`);
+      continue;
     }
-    const words = contentWords(branch.body);
-    if (!words.length) return 0;
-    return words.filter((word) => source.has(word)).length / words.length;
-  });
-  return { ok: foreign.size === 0 && share.every((value) => value >= 0.15), branchShare: share, foreign: [...foreign] };
+    const passage = lines.slice(first - 1, last).join(" ").replace(/\s+/g, " ").trim();
+    if (passage.split(" ").length < 6) { problems.push(`${branch.heading}: the cited lines are nearly empty`); continue; }
+    branch.excerpt = passage.slice(0, 400);
+  }
+  return { ok: problems.length === 0, problems };
 }
 
-export async function writeMindMap(input: { material: string; lectureName: string }): Promise<{ spec: MapSpec; model: string; branchShare: number[] }> {
+/** Text as it is compared: whitespace collapsed, Arabic diacritics removed, case folded. */
+function normalize(text: string): string {
+  return text
+    .replace(/[\u064B-\u0652]/g, "")
+    .replace(/[\u200c\u200d\u200e\u200f]/g, "")
+    // A hyphen or a slash is punctuation the model may drop or keep: "β-blockers"
+    // and "beta blockers" are the same word to a reader and to this check.
+    .replace(/[-/–—]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+export type Page = { page: number; text: string };
+
+/** The lecture split into the pages the excerpt check cites. */
+export function splitPages(material: string): Page[] {
+  const parts = material.split(/---\s*page\s+(\d+)\s*---/i);
+  if (parts.length < 3) return [{ page: 1, text: material }];
+  const pages: Page[] = [];
+  for (let index = 1; index < parts.length; index += 2) {
+    pages.push({ page: Number(parts[index]), text: parts[index + 1] ?? "" });
+  }
+  return pages;
+}
+
+/**
+ * Is every branch built on a passage the lecture actually contains?
+ *
+ * This replaces any similarity score. The model has to hand back the passage it
+ * used, character for character, and that passage has to be found in the
+ * lecture. The comparison runs on words rather than raw text, because the same
+ * sentence comes back with different line breaks and with the page's own header
+ * and number sitting inside it, and neither of those is a change of wording. A
+ * paraphrase cannot pass, and neither can a passage assembled from two places,
+ * because the words are not there in that order. It is a check a person can
+ * repeat by hand.
+ */
+export function excerptProblems(spec: MapSpec, pages: Page[]): { ok: boolean; problems: string[] } {
+  const problems: string[] = [];
+  const tokens = (text: string) => normalize(text)
+    .split(" ")
+    .filter((word) => word.length > 1 && !/^\d+$/.test(word));
+  const pageTokens = pages.map((page) => ({ page: page.page, words: tokens(page.text) }));
+  const pageCheck = pages.length > 1;
+  const contains = (haystack: string[], needle: string[]) => {
+    if (!needle.length) return false;
+    for (let start = 0; start + needle.length <= haystack.length; start += 1) {
+      let hit = true;
+      for (let index = 0; index < needle.length; index += 1) {
+        if (haystack[start + index] !== needle[index]) { hit = false; break; }
+      }
+      if (hit) return true;
+    }
+    return false;
+  };
+  for (const branch of spec.branches) {
+    const needle = tokens(branch.excerpt ?? "");
+    if (needle.length < 8) { problems.push(`${branch.heading}: excerpt missing or too short`); continue; }
+    const found = pageTokens.filter((page) => contains(page.words, needle));
+    if (!found.length) { problems.push(`${branch.heading}: excerpt is not in the lecture`); continue; }
+    if (pageCheck && branch.page && !found.some((page) => page.page === branch.page)) {
+      problems.push(`${branch.heading}: excerpt is on page ${found.map((page) => page.page).join("/")}, not ${branch.page}`);
+    }
+  }
+  return { ok: problems.length === 0, problems };
+}
+
+/**
+ * Is the paraphrase actually supported by the sentence it quotes?
+ *
+ * Exact quotes stop invention, but not a false reading of a true sentence: a
+ * branch can quote the lecture's digoxin line and then claim it cuts mortality,
+ * which shares almost every word with the source and is still wrong. So the
+ * body is put back to the model against its own excerpt alone, and a verdict of
+ * "not supported" refuses the map.
+ */
+export async function supportProblems(spec: MapSpec): Promise<{ ok: boolean; problems: string[] }> {
+  const verdicts = await callGemini({
+    surface: "lecture-summary",
+    instruction: `You are checking a summary against the exact sentence it quotes from a lecture.
+
+For each numbered item, decide whether the CLAIM is fully supported by the EXCERPT alone. The claim fails if it adds a fact the excerpt does not state, widens a scoped claim, reverses a direction, or turns a mechanism into a recommendation. Sharing vocabulary is not support.
+
+Answer with JSON only: {"verdicts":[{"n":1,"supported":true|false,"reason":"one short sentence"}]}`,
+    material: spec.branches
+      .map((branch, index) => `ITEM ${index + 1}\nCLAIM: ${branch.body}\nEXCERPT: ${branch.excerpt}`)
+      .join("\n\n"),
+  });
+  const raw = String(verdicts.text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  let parsed: { verdicts?: { n: number; supported: boolean; reason?: string }[] };
+  try { parsed = JSON.parse(raw); } catch { return { ok: false, problems: ["the support check could not be read"] }; }
+  const problems: string[] = [];
+  for (const verdict of parsed.verdicts ?? []) {
+    if (verdict.supported) continue;
+    const branch = spec.branches[Number(verdict.n) - 1];
+    problems.push(`${branch?.heading ?? `branch ${verdict.n}`}: ${verdict.reason ?? "not supported by its excerpt"}`);
+  }
+  if ((parsed.verdicts ?? []).length !== spec.branches.length) problems.push("the support check skipped a branch");
+  return { ok: problems.length === 0, problems };
+}
+
+export async function writeMindMap(input: { material: string; lectureName: string }): Promise<{ spec: MapSpec; model: string; pages: number[] }> {
+  const pages = splitPages(input.material);
   const result = await callGemini({
     surface: "lecture-summary",
     instruction: `${MAP_INSTRUCTION}\n\nThe lecture is: ${input.lectureName}`,
-    material: input.material,
+    material: numberedMaterial(input.material),
   });
   const raw = String(result.text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
   let parsed: MapSpec;
@@ -103,11 +203,49 @@ export async function writeMindMap(input: { material: string; lectureName: strin
       heading: String(branch.heading).slice(0, 90),
       body: String(branch.body).slice(0, 240),
       tags: Array.isArray(branch.tags) ? branch.tags.slice(0, 3).map((tag: unknown) => String(tag).slice(0, 40)) : [],
+      excerpt: String(branch.excerpt ?? "").slice(0, 400),
+      page: Number.isFinite(branch.page) ? Number(branch.page) : undefined,
+      lines: Array.isArray(branch.lines) && branch.lines.length === 2 ? [Number(branch.lines[0]), Number(branch.lines[1])] : undefined,
     })),
   };
-  const grounded = mapIsGrounded(spec, input.material);
-  if (!grounded.ok) {
-    throw new MapError("UNSOURCEABLE", "The map came back with ideas the lecture does not contain. Nothing was saved.");
+
+  // The excerpt is read out of the lecture at the lines the model cited, so it is
+  // exact by construction; what remains to check is that the claim is supported
+  // by what those lines actually say.
+  const resolved = resolveExcerpts(spec, input.material);
+  if (!resolved.ok) {
+    throw new MapError("UNSOURCEABLE", `The map did not point at the lecture's own lines, so nothing was saved. ${resolved.problems.slice(0, 3).join("; ")}`);
   }
-  return { spec, model: result.model ?? "gemini", branchShare: grounded.branchShare };
+  let support = await supportProblems(spec);
+  if (!support.ok) {
+    // One repair pass: the claim has to come down to what its lines say, or the
+    // range has to widen to cover it. The model is told which branches failed
+    // and why, and its second answer is checked the same way as the first.
+    const repair = await callGemini({
+      surface: "lecture-summary",
+      instruction: `${MAP_INSTRUCTION}\n\nThe lecture is: ${input.lectureName}\n\nYour previous answer had branches whose claim goes beyond the lines they cite. Either widen the cited range so it supports the whole body, or cut the body down to what the range says. Keep the same JSON shape. Problems: ${support.problems.slice(0, 6).join("; ")}`,
+      material: numberedMaterial(input.material),
+    });
+    const rawAgain = String(repair.text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    try {
+      const again = JSON.parse(rawAgain) as MapSpec;
+      const rows = Array.isArray(again?.branches) ? again.branches.filter((branch) => branch && branch.heading && branch.body) : [];
+      if (rows.length >= 3 && again?.center) {
+        spec.branches = rows.slice(0, 6).map((branch) => ({
+          heading: String(branch.heading).slice(0, 90),
+          body: String(branch.body).slice(0, 240),
+          tags: Array.isArray(branch.tags) ? branch.tags.slice(0, 3).map((tag: unknown) => String(tag).slice(0, 40)) : [],
+          excerpt: "",
+          lines: Array.isArray(branch.lines) && branch.lines.length === 2 ? [Number(branch.lines[0]), Number(branch.lines[1])] : undefined,
+        }));
+        if (again.title) spec.title = String(again.title).slice(0, 120);
+        if (again.center) spec.center = String(again.center).slice(0, 60);
+        if (resolveExcerpts(spec, input.material).ok) support = await supportProblems(spec);
+      }
+    } catch { /* keep the first verdicts */ }
+  }
+  if (!support.ok) {
+    throw new MapError("UNSUPPORTED", `The map says more than its own lines support, so nothing was saved. ${support.problems.slice(0, 3).join("; ")}`);
+  }
+  return { spec, model: result.model ?? "gemini", pages: [...new Set(spec.branches.map((branch) => branch.page ?? 1))] };
 }

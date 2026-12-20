@@ -57,7 +57,7 @@ router.post("/", async (req, res) => {
 
     if (refuse(res, await consumeAiUse(user.id))) return;
 
-    const { spec, model, branchShare } = await writeMindMap({ material, lectureName: file.originalName });
+    const { spec, model } = await writeMindMap({ material, lectureName: file.originalName });
 
     const created = await db.orm.public.MindMap.create({
       title: spec.title,
@@ -71,7 +71,7 @@ router.post("/", async (req, res) => {
       createdByUserId: user.id,
     } as any);
     const row = Array.isArray(created) ? created[0] : created;
-    return res.status(201).json({ id: (row as any)?.id, map: spec, branchShare });
+    return res.status(201).json({ id: (row as any)?.id, map: spec });
   } catch (error) {
     if (error instanceof MapError) {
       return res.status(422).json({ message: error.message, code: error.code });
