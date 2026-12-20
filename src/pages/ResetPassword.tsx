@@ -1,8 +1,10 @@
 import { FormEvent, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
 export default function ResetPassword() {
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get("token") || "";
@@ -63,20 +65,20 @@ export default function ResetPassword() {
         <section className="auth-card forgot-card">
           <div className="forgot-icon" aria-hidden="true">✦</div>
           <header className="auth-header">
-            <span className="auth-eyebrow">SECURE ACCOUNT RECOVERY</span>
-            <h1>Choose a new <span>password.</span></h1>
-            <p>Use at least 8 characters. This reset link expires after 30 minutes and works only once.</p>
+            <span className="auth-eyebrow">{t("SECURE ACCOUNT RECOVERY")}</span>
+            <h1>{t("Choose a new")} <span>{t("password.")}</span></h1>
+            <p>{t("Use at least 8 characters. This reset link expires after 30 minutes and works only once.")}</p>
           </header>
 
           {!token ? (
             <div className="auth-form">
-              <p className="form-error" role="alert">This password reset link is missing or invalid.</p>
-              <Link to="/forgot-password" className="auth-primary-button">Request a new link</Link>
+              <p className="form-error" role="alert">{t("This password reset link is missing or invalid.")}</p>
+              <Link to="/forgot-password" className="auth-primary-button">{t("Request a new link")}</Link>
             </div>
           ) : (
             <form className="auth-form" onSubmit={submit}>
               <div className="form-group">
-                <label htmlFor="newPassword">New password</label>
+                <label htmlFor="newPassword">{t("New password")}</label>
                 <input
                   id="newPassword"
                   type="password"
@@ -90,7 +92,7 @@ export default function ResetPassword() {
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="confirmNewPassword">Confirm new password</label>
+                <label htmlFor="confirmNewPassword">{t("Confirm new password")}</label>
                 <input
                   id="confirmNewPassword"
                   type="password"
@@ -105,16 +107,16 @@ export default function ResetPassword() {
               </div>
               {error && <p className="form-error" role="alert">{error}</p>}
               <button type="submit" className="auth-primary-button" disabled={busy}>
-                {busy ? "Updating password…" : "Update password"}
+                {busy ? t("Updating password…") : t("Update password")}
               </button>
             </form>
           )}
 
           <div className="auth-switch">
-            <Link to="/login">Back to login</Link>
+            <Link to="/login">{t("Back to login")}</Link>
           </div>
         </section>
-        <p className="auth-footer">Your daily dose of medical recall.</p>
+        <p className="auth-footer">{t("Your daily dose of medical recall.")}</p>
       </div>
     </div>
   );

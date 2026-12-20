@@ -1,8 +1,10 @@
 import { FormEvent, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
 export default function ForgotPassword() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -30,7 +32,7 @@ export default function ForgotPassword() {
         setDevelopmentResetUrl(payload.developmentResetUrl);
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+      setError(cause instanceof Error ? cause.message : t("Something went wrong. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -49,19 +51,19 @@ export default function ForgotPassword() {
         <section className="auth-card forgot-card">
           <div className="forgot-icon" aria-hidden="true">✦</div>
           <header className="auth-header">
-            <span className="auth-eyebrow">ACCOUNT RECOVERY</span>
-            <h1>Forgot your <span>password?</span></h1>
-            <p>Enter the email address linked to your account. We’ll send a secure reset link if an account matches.</p>
+            <span className="auth-eyebrow">{t("ACCOUNT RECOVERY")}</span>
+            <h1>{t("Forgot your")} <span>{t("password?")}</span></h1>
+            <p>{t("Enter the email address linked to your account. We will send a secure reset link if an account matches.")}</p>
           </header>
 
           <form className="auth-form" onSubmit={submit}>
             <div className="form-group">
-              <label htmlFor="forgotEmail">Email address</label>
+              <label htmlFor="forgotEmail">{t("Email address")}</label>
               <input
                 id="forgotEmail"
                 name="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder={t("you@example.com")}
                 autoComplete="email"
                 required
                 maxLength={254}
@@ -75,23 +77,23 @@ export default function ForgotPassword() {
             {message && <p className="form-success" role="status">{message}</p>}
             {developmentResetUrl && (
               <div className="dev-reset-link">
-                <strong>Local development link</strong>
-                <p>Email delivery is not configured in development. Open this one-time link to test the reset flow:</p>
-                <a href={developmentResetUrl}>Open password reset page</a>
+                <strong>{t("Local development link")}</strong>
+                <p>{t("Email delivery is not configured in development. Open this one-time link to test the reset flow:")}</p>
+                <a href={developmentResetUrl}>{t("Open password reset page")}</a>
               </div>
             )}
 
             <button type="submit" className="auth-primary-button" disabled={busy || !email.trim()}>
-              {busy ? "Sending…" : "Send reset link"}
+              {busy ? t("Sending…") : t("Send reset link")}
             </button>
           </form>
 
           <div className="auth-switch">
-            Remember your password? <Link to="/login">Back to login</Link>
+            {t("Remember your password?")} <Link to="/login">{t("Back to login")}</Link>
           </div>
         </section>
 
-        <p className="auth-footer">Your daily dose of medical recall.</p>
+        <p className="auth-footer">{t("Your daily dose of medical recall.")}</p>
       </div>
     </div>
   );
