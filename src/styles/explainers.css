@@ -633,3 +633,77 @@
 .ex-anatomy-drawn { display: flex; flex-direction: column; gap: 2px; }
 .ex-anatomy-drawn svg { width: 100%; height: 96px; display: block; }
 .ex-anatomy-drawn .ex-diagram-caption { font-size: 11px; }
+
+/* Clip frame: the board is the whole video. No page header, no title block, and
+   one line of provenance pinned under the board, because a clip that leaves the
+   app has to carry the fact that it was generated and from which lecture. */
+.ex-page-bare {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #0a121f;
+}
+.ex-bare-board { flex: 1; display: flex; }
+.ex-bare-board .ex-board-wrap { max-width: none; width: 100%; display: flex; }
+.ex-bare-board .ex-board {
+  width: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: none;
+  padding: 22px 18px 18px;
+}
+.ex-bare-label {
+  margin: 0;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+  font-size: 11px;
+  line-height: 1.6;
+  color: #8ea6c9;
+  background: #0a121f;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+/* Clip frame: the board is the whole video, so the writing has to fill it.
+   In the app the board is one panel of a page; in a clip it is the page, and a
+   small type floating in empty space is what she called dead space. */
+.ex-bare-board .ex-board { padding: 26px 18px 14px; }
+.ex-bare-board .ex-board-lines { gap: 0; }
+.ex-bare-board .ex-chalk {
+  font-size: calc((40px - var(--lines, 3) * 2px) * max(0.78, var(--fit, 1)));
+  padding: 6px 10px;
+}
+.ex-bare-board .ex-diagram-wrap .ex-diagram { height: clamp(96px, 150px, 170px); }
+.ex-bare-board .ex-diagram-wrap { max-width: 100%; }
+.ex-bare-board .ex-diagram-caption { font-size: 13px; }
+.ex-bare-board .ex-anatomy-drawn svg { height: 150px; }
+.ex-bare-board .ex-chip { font-size: 15px; padding: 4px 10px; }
+.ex-bare-board .ex-note { font-size: 13px; }
+.ex-bare-board .ex-board-foot { justify-content: flex-start; }
+.ex-bare-board .ex-board-foot button { display: none; }
+
+/* The mortality split: two named groups side by side, because the lecture's
+   point is the difference between them, not any single drug. */
+.ex-mortality { display: flex; flex-direction: column; gap: 8px; }
+.ex-mortality-scope { font-size: 12px; color: rgba(226, 240, 255, 0.62); }
+.ex-mortality-cols { display: flex; gap: 10px; align-items: stretch; }
+.ex-mortality-col { flex: 1; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.ex-mortality-col.yes { background: rgba(127, 209, 185, 0.14); border: 1px solid rgba(127, 209, 185, 0.4); }
+.ex-mortality-col.no { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); }
+.ex-mortality-head { font-size: 13px; line-height: 1.4; color: #eef6f2; }
+.ex-mortality-col.yes .ex-mortality-head { color: #b7f0de; }
+.ex-mortality-items { display: flex; flex-wrap: wrap; gap: 4px; }
+.ex-mortality-items span { font-size: 12px; padding: 2px 7px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); color: #e8f2ee; }
+.ex-mortality-col.yes .ex-mortality-items span { background: rgba(127, 209, 185, 0.22); }
+
+/* A licensed photograph on the board: the picture is the teaching point, so it
+   takes the width it needs, and its credit sits under it, always visible. */
+.ex-slide-img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: block;
+}
+.ex-bare-board .ex-slide-img { max-height: 320px; }

@@ -24,13 +24,15 @@ type Visual =
 type BoardLine = {
   write: string;
   say: string;
+  /** A licensed photograph for a line whose teaching point is the picture. */
+  image?: { src: string; credit: string } | null;
   quote: string;
   sketch: { kind: "timeline" | "arrow" | "box" | "none"; labels: string[] };
   audio: string;
   words: { text: string; offsetMs: number; durationMs: number }[];
   durationMs: number;
 };
-type BoardVideo = { format: "board"; title: string; kind: "theory" | "clinical"; boards: { lines: BoardLine[] }[] };
+export type BoardVideo = { format: "board"; title: string; kind: "theory" | "clinical"; boards: { lines: BoardLine[] }[] };
 
 type Beat = {
   index: number;
@@ -82,7 +84,7 @@ type Video = {
  * board while the next line is written under it. A sketch beside a line draws
  * itself when the line lands.
  */
-function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine: number; revealAll?: boolean }) {
+export function BoardSurface({ board, atLine, revealAll, keepVisuals }: { board: BoardVideo; atLine: number; revealAll?: boolean; keepVisuals?: boolean }) {
   const flat = board.boards.flatMap((item, boardIndex) => item.lines.map((line, lineIndex) => ({ line, boardIndex, lineIndex })));
   const start = Math.max(0, Math.min(atLine, flat.length - 1));
   const [index, setIndex] = useState(start);
@@ -203,8 +205,24 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                       : group.words.map((word, inner) => <span key={`${position}-${inner}`} className="ex-word">{word} </span>)
                   ))}
                 </p>
-                {(() => { const d = diagramFor(item.line.write, item.line.say); return d ? <BoardDiagram id={d} /> : null; })()}
-                {item.line.sketch.kind === "arrow" && (
+                {/* Only the line being spoken carries a picture. Every earlier
+                    line keeps its words but drops its drawing, so the board
+                    shows one thing at a time instead of a wall of stacked
+                    panels that pushes the newest line off the frame. */}
+                {(isCurrent || keepVisuals) && item.line.image ? (
+                  <div className="ex-diagram-wrap ex-slide">
+                    <img className="ex-slide-img" src={item.line.image.src} alt="" />
+                    <p className="ex-credit">{item.line.image.credit}</p>
+                  </div>
+                ) : null}
+                {(isCurrent || keepVisuals) && !item.line.image && (() => {
+                  const d = diagramFor(item.line.write, item.line.say);
+                  // A note that makes a choice claim only appears on the line that
+                  // is about choosing, so it cannot ride along on an unrelated beat.
+                  const showNote = /أول اختيار|first choice|الاختيار الأول/i.test(`${item.line.write} ${item.line.say}`);
+                  return d ? <BoardDiagram id={d} showNote={showNote} /> : null;
+                })()}
+                {(isCurrent || keepVisuals) && item.line.sketch.kind === "arrow" && (
                   // Arabic reads right to left, so the cause sits on the right and
                   // the arrow points left, the way the sentence runs. The labels are
                   // text, not part of the drawing, so they never clip.
@@ -214,7 +232,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                     <span className="ex-sketch-label">{item.line.sketch.labels[1] ?? ""}</span>
                   </div>
                 )}
-                {item.line.sketch.kind === "timeline" && (
+                {(isCurrent || keepVisuals) && item.line.sketch.kind === "timeline" && (
                   <div className="ex-sketch ex-sketch-timeline">
                     {item.line.sketch.labels.slice(0, 3).map((label, position) => (
                       <span className="ex-sketch-stop" key={position}>
@@ -224,7 +242,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                     ))}
                   </div>
                 )}
-                {item.line.sketch.kind === "box" && (
+                {(isCurrent || keepVisuals) && item.line.sketch.kind === "box" && (
                   <div className="ex-sketch ex-sketch-box">
                     <span className="ex-sketch-label">{item.line.sketch.labels[0] ?? ""}</span>
                   </div>

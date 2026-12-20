@@ -55,6 +55,7 @@ import {
 import LectureExams from "./pages/LectureExams";
 import Explainers from "./pages/Explainers";
 import ExplainerPlayer from "./pages/ExplainerPlayer";
+import BoardPreview from "./pages/BoardPreview";
 
 import "./styles/globals.css";
 import "./styles/insights.css";
@@ -179,6 +180,7 @@ function App() {
         <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
         <Route path="/videos" element={<ProtectedRoute><Explainers /></ProtectedRoute>} />
         <Route path="/videos/:videoId" element={<ProtectedRoute><ExplainerPlayer /></ProtectedRoute>} />
+        <Route path="/preview-board" element={<BoardPreview />} />
 <Route
   path="/recall/session"
   element={

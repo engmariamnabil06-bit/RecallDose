@@ -15,7 +15,8 @@ export type DiagramId =
   | "vasodilators"
   | "digoxin"
   | "conduction"
-  | "myocardium";
+  | "myocardium"
+  | "mortality";
 
 type Chain = { drug: string; steps: string[]; note?: string };
 
@@ -34,8 +35,10 @@ const chains: Partial<Record<DiagramId, Chain>> = {
   "acei-arb": {
     drug: "Captopril · Losartan",
     steps: ["↓ السمبثاوي و ↓ الألدوستيرون", "↓ preload و afterload", "↓ negative remodeling → ↓ mortality"],
-    // The lecture's own sentence from its summary table, kept in its terms.
-    note: "المحاضرة: أول اختيار في علاج الـ HF مع مدرات البول",
+    // The lecture's own sentence from its summary table. It is a choice claim,
+    // so it is only shown on a line that is about choosing, and always with the
+    // lecture named: on a line about remodeling it read as general guidance.
+    note: "المحاضرة: أول اختيار في علاج الـ HF المزمن مع المدرات",
   },
   vasodilators: {
     drug: "Nitroglycerin · Hydralazine · Na nitroprusside",
@@ -49,16 +52,33 @@ const chains: Partial<Record<DiagramId, Chain>> = {
 };
 
 /** Which visual belongs to a line, from what the line says. */
-export function diagramFor(write: string, say: string): DiagramId | null {
-  const text = `${write} ${say}`;
+function matchDiagram(text: string): DiagramId | null {
   if (/Digoxin/i.test(text) && /رجفان|رفرفة|AV|عقدة|بطين/i.test(text)) return "conduction";
-  if (/مدرات|diuretic|furosemide|spironolactone|preload/i.test(text)) return "diuretics";
-  if (/beta|بيتا/i.test(text)) return "beta-blockers";
+  // A line that puts several drug classes against mortality is the mortality
+  // line, whatever else it names: showing one drug's mechanism chain there would
+  // hand that single drug the claim the lecture makes about the group.
+  const classes = ["ACEIs", "ARBs", "beta", "spironolactone"].filter((name) => new RegExp(name, "i").test(text)).length;
+  if (classes >= 2 && /الوفيات|mortality|survival/i.test(text)) return "mortality";
+  if (/Digoxin/i.test(text)) return "digoxin";
   if (/ACEIs|ARBs|captopril|losartan/i.test(text)) return "acei-arb";
+  if (/beta|بيتا/i.test(text)) return "beta-blockers";
   if (/vasodilat|nitroglycerin|hydralazine|nitroprusside|موسع/i.test(text)) return "vasodilators";
   if (/remodeling|تشكيل|تدهور عضلة|شكل عضلة/i.test(text)) return "myocardium";
-  if (/Digoxin/i.test(text)) return "digoxin";
+  // A line about survival with no drug named in it is the mortality line, and it
+  // gets the split panel. Diuretics come last on purpose: naming spironolactone
+  // used to drag the diuretic chain onto a line about mortality, which read as
+  // furosemide cutting deaths. The lecture does not say that.
+  if (/الوفيات|mortality|survival/i.test(text)) return "mortality";
+  if (/مدرات|diuretic|furosemide|spironolactone|preload/i.test(text)) return "diuretics";
   return null;
+}
+
+export function diagramFor(write: string, say: string): DiagramId | null {
+  // The written line decides the picture, and the spoken sentence is only the
+  // fallback. A line headed "ACEIs and ARBs reduce remodeling" was drawing the
+  // diuretic chain because the sentence under it also named spironolactone: the
+  // board showed a picture of the previous idea while she spoke the next one.
+  return matchDiagram(write) ?? matchDiagram(say);
 }
 
 /**
@@ -96,27 +116,55 @@ function ConductionPath() {
 }
 
 function Remodeling() {
-  // A ventricular cross-section, before and after. The wall is the drawing:
-  // thick with a small cavity, then thin with a large cavity. The lecture's
-  // sentence is about preventing that change, so the change is the picture.
+  // One ventricle in cross-section, and one only. The lecture says therapy aims
+  // to prevent remodeling and never describes a course of it, so the drawing is
+  // a single schematic example of a remodeled ventricle - large cavity, thin
+  // wall - labelled as an example and not as a progression. It also carries no
+  // arrow: an arrow from thick to thin would be a claim the lecture does not
+  // make, and it read left to right against right-to-left labels.
   return (
     <div className="ex-anatomy-drawn">
+      <div className="ex-diagram-caption top" dir="rtl"><span>من المحاضرة: منع تغير شكل عضلة القلب هدف العلاج</span></div>
       <svg viewBox="0 0 200 120" aria-hidden="true">
-        <circle cx="54" cy="60" r="30" fill="none" stroke="rgba(226,240,255,.92)" strokeWidth="14" />
-        <circle cx="54" cy="60" r="23" fill="rgba(11,18,32,.9)" stroke="none" />
-        <circle cx="152" cy="60" r="38" fill="none" stroke="rgba(226,240,255,.92)" strokeWidth="5" />
-        <circle cx="152" cy="60" r="35" fill="rgba(11,18,32,.9)" stroke="none" />
-        <path {...faint} d="M90 60h20" />
-        <path {...stroke} d="M106 52l8 8-8 8" />
+        <circle cx="100" cy="60" r="44" fill="none" stroke="rgba(226,240,255,.92)" strokeWidth="7" />
+        <circle cx="100" cy="60" r="40" fill="rgba(11,18,32,.9)" stroke="none" />
       </svg>
-      <div className="ex-diagram-caption bottom" dir="ltr"><span>قبل: جدار سميك</span><span>بعد: تجويف أكبر وجدار أرفع</span></div>
+      <div className="ex-diagram-caption bottom" dir="rtl"><span>مثال تخطيطي: تجويف أكبر وجدار أرفع</span></div>
     </div>
   );
 }
 
-export default function BoardDiagram({ id }: { id: DiagramId }) {
+function MortalityPanel() {
+  // The one distinction the lecture makes and a student will be examined on:
+  // four drugs are proven to cut deaths, and the diuretic is for symptoms. The
+  // panel is the lecture's own split, scoped to chronic heart failure, with the
+  // lecture named on it, so nothing here reads as advice for another patient.
+  return (
+    <div className="ex-diagram-wrap ex-mortality">
+      <div className="ex-mortality-scope">في فشل القلب الانقباضي (systolic HF · EF منخفض) · من المحاضرة</div>
+      <div className="ex-mortality-cols">
+        <div className="ex-mortality-col yes">
+          <div className="ex-mortality-head">أثبتت إنها بتقلل الوفيات</div>
+          <div className="ex-mortality-items">
+            <span>ACEIs</span><span>ARBs</span><span>Beta blockers</span><span>Spironolactone</span>
+          </div>
+        </div>
+        <div className="ex-mortality-col no">
+          <div className="ex-mortality-head">لتحسين الأعراض</div>
+          <div className="ex-mortality-items">
+            <span>Furosemide</span><span>Digoxin</span>
+          </div>
+        </div>
+      </div>
+      <div className="ex-note">المدرات لتقليل الـ preload والأعراض، والـ Digoxin بيحسن الأعراض ويقلل دخول المستشفى.</div>
+    </div>
+  );
+}
+
+export default function BoardDiagram({ id, showNote }: { id: DiagramId; showNote?: boolean }) {
   if (id === "conduction") return <div className="ex-diagram-wrap"><ConductionPath /></div>;
   if (id === "myocardium") return <div className="ex-diagram-wrap"><Remodeling /></div>;
+  if (id === "mortality") return <MortalityPanel />;
   const chain = chains[id];
   if (!chain) return null;
   return (
@@ -128,7 +176,7 @@ export default function BoardDiagram({ id }: { id: DiagramId }) {
           <div className="ex-chip effect">{step}</div>
         </div>
       ))}
-      {chain.note ? <div className="ex-note">{chain.note}</div> : null}
+      {chain.note && showNote ? <div className="ex-note">{chain.note}</div> : null}
     </div>
   );
 }

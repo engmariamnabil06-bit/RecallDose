@@ -53,38 +53,52 @@ export function splitOnSilence(filePath: string, options: { noiseDb?: number; mi
  */
 export function cutForLines(filePath: string, expected: number[], outPrefix: string): { path: string; durationMs: number }[] {
   const n = expected.length;
-  let pieces = splitOnSilence(filePath);
-  // Speech pauses inside a sentence, so there are always more pieces than lines.
-  // Merge across the shortest silences until the count matches the board: a
-  // merge across a short pause joins a sentence to itself, a merge across a long
-  // one would swallow a line boundary, which is exactly the order we want.
-  while (pieces.length > n) {
-    let best = 0;
-    let bestGap = Number.POSITIVE_INFINITY;
-    for (let i = 0; i < pieces.length - 1; i += 1) {
-      const gap = pieces[i + 1].startMs - pieces[i].endMs;
-      if (gap < bestGap) { bestGap = gap; best = i; }
+  const pieces = splitOnSilence(filePath);
+  let chosen: Segment[];
+  if (pieces.length >= n) {
+    // Every pause is a candidate boundary, and there are always more pauses than
+    // lines because a sentence has pauses inside it. Picking the n-1 longest
+    // pauses is wrong: a line boundary can be quieter than a comma. Instead the
+    // pieces are grouped so the group lengths match the script's own expected
+    // lengths as closely as possible, which puts the cuts where the lines are.
+    const m = pieces.length;
+    const prefix = [0];
+    for (const piece of pieces) prefix.push(prefix[prefix.length - 1] + (piece.endMs - piece.startMs));
+    const cost: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(Number.POSITIVE_INFINITY));
+    const from: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(-1));
+    cost[0][0] = 0;
+    for (let line = 1; line <= n; line += 1) {
+      for (let end = line; end <= m - (n - line); end += 1) {
+        for (let begin = line - 1; begin < end; begin += 1) {
+          if (!Number.isFinite(cost[line - 1][begin])) continue;
+          const length = prefix[end] - prefix[begin];
+          // Relative error, so a long line is allowed a longer absolute drift.
+          const error = Math.abs(length - expected[line - 1]) / Math.max(1000, expected[line - 1]);
+          const total = cost[line - 1][begin] + error;
+          if (total < cost[line][end]) { cost[line][end] = total; from[line][end] = begin; }
+        }
+      }
     }
-    pieces = [
-      ...pieces.slice(0, best),
-      { startMs: pieces[best].startMs, endMs: pieces[best + 1].endMs },
-      ...pieces.slice(best + 2),
-    ];
-  }
-  if (pieces.length < n) {
-    // Fewer pauses than lines: cut the longest pieces by proportion of what the
-    // script expects, so the count still matches the board.
+    chosen = [];
+    let end = m;
+    for (let line = n; line >= 1; line -= 1) {
+      const begin = from[line][end];
+      chosen.unshift({ startMs: pieces[begin].startMs, endMs: pieces[end - 1].endMs });
+      end = begin;
+    }
+  } else {
+    // Fewer pauses than lines: cut by proportion of what the script expects.
     const totalMs = pieces.length ? pieces[pieces.length - 1].endMs : 0;
     const sum = expected.reduce((a, b) => a + b, 0) || 1;
-    pieces = [];
+    chosen = [];
     let cursor = 0;
     for (const share of expected) {
       const length = Math.round((share / sum) * totalMs);
-      pieces.push({ startMs: cursor, endMs: Math.min(totalMs, cursor + length) });
+      chosen.push({ startMs: cursor, endMs: Math.min(totalMs, cursor + length) });
       cursor += length;
     }
   }
-  return pieces.map((segment, index) => {
+  return chosen.map((segment, index) => {
     const path = `${outPrefix}-${index}.wav`;
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", filePath, "-ss", String(segment.startMs / 1000), "-to", String(segment.endMs / 1000), "-ar", "24000", "-ac", "1", path]);
     return { path, durationMs: segment.endMs - segment.startMs };
