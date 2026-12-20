@@ -684,6 +684,8 @@ const ARABIC: Record<string, string> = {
   "75%+": "75% وأكثر",
   "Hey, future doctor.": "أهلًا يا دكتور المستقبل.",
   "OR": "أو",
+  "Don't have an account?": "معندكيش حساب؟",
+  "Create one": "اعملي حساب",
   "WELCOME BACK": "أهلًا بيك تاني",
   "Ready for your next recall?": "جاهز للمراجعة الجاية؟",
   "Continue your": "كمّل",
