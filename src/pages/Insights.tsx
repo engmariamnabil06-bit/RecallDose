@@ -374,6 +374,7 @@ type AiLesson = {
 };
 
 export function MistakesPage() {
+  const { t } = useLanguage();
   const { data, loading, error } = useApiData<DashboardPayload>("/api/dashboard");
 
   // Dr. Subject lessons are generated on demand from the saved question, so a
@@ -414,9 +415,9 @@ export function MistakesPage() {
 
   return (
     <PageShell
-      eyebrow="MISTAKE BANK"
-      title="Wrong answers worth revisiting."
-      description="Your unresolved mistakes stay visible so you can revisit the underlying concept."
+      eyebrow={t("MISTAKE BANK")}
+      title={t("Wrong answers worth revisiting.")}
+      description={t("Your unresolved mistakes stay visible so you can revisit the underlying concept.")}
     >
       <MistakesPicturePanel />
       <LoadState loading={loading} error={error} />
@@ -454,10 +455,10 @@ export function MistakesPage() {
                     )}
                     <small>
                       {aiLessons[mistake.questionId].usedFallback
-                        ? "Your own material does not cover this point. This comes from the question's own course explanation. Not medical advice."
+                        ? t("Your own material does not cover this point. This comes from the question's own course explanation. Not medical advice.")
                         : (aiLessons[mistake.questionId].citations?.length ?? 0) > 0
-                          ? "Study aid only, quoted from your own material. It is not medical advice."
-                          : "Study aid only. It is not medical advice."}
+                          ? t("Study aid only, quoted from your own material. It is not medical advice.")
+                          : t("Study aid only. It is not medical advice.")}
                     </small>
                   </>
                 ) : (

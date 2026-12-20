@@ -25,6 +25,10 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 /** Arabic for the strings that are translated so far, keyed by the English text. */
 const ARABIC: Record<string, string> = {
+  "MISTAKE BANK": "بنك الأخطاء",
+  "Wrong answers worth revisiting.": "إجابات غلط تستاهل ترجع لها.",
+  "Your unresolved mistakes stay visible so you can revisit the underlying concept.": "أخطاءك اللي لسه محلولة بتفضل ظاهرة عشان ترجع للفكرة اللي وراها.",
+  "Your own material does not cover this point. This comes from the question's own course explanation. Not medical advice.": "مادتك مش بتغطي النقطة دي. الكلام ده من شرح السؤال نفسه في البنك. مش نصيحة طبية.",
   "Free": "مجاني",
   "Personal dashboard and daily study plan": "لوحة تحكم شخصية وخطة مذاكرة يومية",
   "Notes, flashcards and available practice questions": "مذكرات، بطاقات مراجعة، وأسئلة تمرين متاحة",
