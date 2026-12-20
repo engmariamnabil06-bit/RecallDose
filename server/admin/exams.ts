@@ -55,7 +55,7 @@ async function matchingQuestionPool(subject: string | null, topic: string | null
       : questionOptions.length >= 2 && questionOptions.some((option) => option.isCorrect === true);
     // The question's own faculty and year decide: a question written for every
     // student (both blank) belongs in every pool.
-    return hasValidAnswer && (!subject || question.subject === subject) && (!topic || question.topic === topic) && matchesStudent(question, { faculty, year });
+    return hasValidAnswer && (!subject || question.subject === subject) && (!topic || question.topic === topic) && (!block || question.block === block) && matchesStudent(question, { faculty, year });
   });
 }
 
@@ -90,6 +90,7 @@ router.get("/question-bank", async (req, res) => {
         text: question.text,
         subject: question.subject,
         topic: question.topic,
+        block: question.block ?? null,
         difficulty: question.difficulty,
         sourceTitle: question.sourceTitle,
       })),

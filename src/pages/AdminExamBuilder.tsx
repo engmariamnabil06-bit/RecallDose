@@ -82,8 +82,9 @@ export default function AdminExamBuilder() {
   const visibleQuestions = useMemo(() => questions.filter((question) =>
     (!subject.trim() || question.subject === subject.trim()) &&
     (!topic.trim() || question.topic === topic.trim()) &&
+    (!block.trim() || (question as any).block === block.trim()) &&
     (!questionSearch.trim() || (question.text + " " + (question.subject || "") + " " + (question.topic || "")).toLowerCase().includes(questionSearch.trim().toLowerCase()))
-  ), [questions, subject, topic, questionSearch]);
+  ), [questions, subject, topic, block, questionSearch]);
 
   function editExam(exam: Exam) {
     setEditingExam(exam);
@@ -211,7 +212,7 @@ export default function AdminExamBuilder() {
               {loading ? <p>Loading exams…</p> : exams.length === 0 ? <p>No exams created yet. Add approved questions, then create an exam with matching filters.</p> : (
                 <div className="ae-list">{exams.map((exam) => (
                   <article className="ae-item" key={exam.id}>
-                    <div className="ae-item-top"><div><h3>{exam.title}</h3><p>{[exam.subject, exam.topic, exam.faculty, exam.year].filter(Boolean).join(" · ") || "Mixed question pool · all students"}</p></div><span className={exam.status === "PUBLISHED" ? "ae-live" : "ae-draft"}>{exam.status}</span></div>
+                    <div className="ae-item-top"><div><h3>{exam.title}</h3><p>{[exam.subject, exam.topic, (exam as any).block, exam.faculty, exam.year].filter(Boolean).join(" · ") || "Mixed question pool · all students"}</p></div><span className={exam.status === "PUBLISHED" ? "ae-live" : "ae-draft"}>{exam.status}</span></div>
                     <div className="ae-meta"><span><ClipboardList size={15} />{exam.questionCount} random questions / attempt</span><span><Shuffle size={15} />{exam.eligibleQuestionCount} eligible in pool</span><span><Clock3 size={15} />{exam.durationMinutes ? `${exam.durationMinutes} min` : "Untimed"}</span></div>
                     {exam.description && <p>{exam.description}</p>}
                     {exam.eligibleQuestionCount === 0 && <p className="ae-warning">No active, approved questions currently match these filters.</p>}
