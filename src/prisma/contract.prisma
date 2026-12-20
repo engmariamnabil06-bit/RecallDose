@@ -844,3 +844,22 @@ model ExplainerVideo {
   @@index([subjectId])
   @@index([createdAt])
 }
+
+model MindMap {
+  id                String          @id @default(uuid())
+  title             String
+  language          String          @default("ar")
+  status            ExplainerStatus @default(DRAFT)
+  mapJson           String
+  sourceFileId      String?
+  sourceLectureName String?
+  sourceCharacters  Int             @default(0)
+  model             String?
+  error             String?
+  createdByUserId   String?
+  createdAt         DateTime        @default(now())
+  updatedAt         temporal.updatedAt()
+
+  @@index([createdByUserId, createdAt])
+  @@index([sourceFileId])
+}

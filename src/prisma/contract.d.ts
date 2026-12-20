@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2f59cb636e8028385fa1591c9618dd1bb4d9bda0d5127598ec17b3ca1b888505'>;
+  StorageHashBase<'38bc122687ba2b971ef8591df0a4d861dbe993a1e720bd6678c5291f498fae3a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'9218fb59b7f2918d26bc94a31331e5d2b6c19fd8e457c1e47a6994370dbe3051'>;
+  ExecutionHashBase<'117c155d29d59b6a83786e06d41d4d960bf4e70ae3948bea1893dd029357e3de'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -455,6 +455,21 @@ export type FieldOutputTypes = {
       readonly lectureName: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly MindMap: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly createdByUserId: CodecTypes['pg/text@1']['output'] | null;
+      readonly error: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly language: CodecTypes['pg/text@1']['output'];
+      readonly mapJson: CodecTypes['pg/text@1']['output'];
+      readonly model: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceCharacters: CodecTypes['pg/int4@1']['output'];
+      readonly sourceFileId: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceLectureName: CodecTypes['pg/text@1']['output'] | null;
+      readonly status: 'DRAFT' | 'READY' | 'FAILED';
+      readonly title: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Mistake: {
       readonly attemptId: CodecTypes['pg/text@1']['output'] | null;
@@ -888,6 +903,21 @@ export type FieldInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
+    readonly MindMap: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly createdByUserId: CodecTypes['pg/text@1']['input'] | null;
+      readonly error: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly language: CodecTypes['pg/text@1']['input'];
+      readonly mapJson: CodecTypes['pg/text@1']['input'];
+      readonly model: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceCharacters: CodecTypes['pg/int4@1']['input'];
+      readonly sourceFileId: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceLectureName: CodecTypes['pg/text@1']['input'] | null;
+      readonly status: 'DRAFT' | 'READY' | 'FAILED';
+      readonly title: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
     readonly Mistake: {
       readonly attemptId: CodecTypes['pg/text@1']['input'] | null;
       readonly correctAnswer: CodecTypes['pg/text@1']['input'] | null;
@@ -1320,6 +1350,21 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
+    readonly MindMap: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly createdByUserId: CodecTypes['pg/text@1']['output'] | null;
+      readonly error: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly language: CodecTypes['pg/text@1']['output'];
+      readonly mapJson: CodecTypes['pg/text@1']['output'];
+      readonly model: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceCharacters: CodecTypes['pg/int4@1']['output'];
+      readonly sourceFileId: CodecTypes['pg/text@1']['output'] | null;
+      readonly sourceLectureName: CodecTypes['pg/text@1']['output'] | null;
+      readonly status: 'DRAFT' | 'READY' | 'FAILED';
+      readonly title: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
     readonly Mistake: {
       readonly attemptId: CodecTypes['pg/text@1']['output'] | null;
       readonly correctAnswer: CodecTypes['pg/text@1']['output'] | null;
@@ -1751,6 +1796,21 @@ export type StorageColumnInputTypes = {
       readonly lectureName: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly MindMap: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly createdByUserId: CodecTypes['pg/text@1']['input'] | null;
+      readonly error: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly language: CodecTypes['pg/text@1']['input'];
+      readonly mapJson: CodecTypes['pg/text@1']['input'];
+      readonly model: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceCharacters: CodecTypes['pg/int4@1']['input'];
+      readonly sourceFileId: CodecTypes['pg/text@1']['input'] | null;
+      readonly sourceLectureName: CodecTypes['pg/text@1']['input'] | null;
+      readonly status: 'DRAFT' | 'READY' | 'FAILED';
+      readonly title: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Mistake: {
       readonly attemptId: CodecTypes['pg/text@1']['input'] | null;
@@ -2235,6 +2295,22 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'attempts' | 'questions' | 'user';
   };
+  export type public_MindMap = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    createdByUserId: CodecTypes['pg/text@1']['output'] | null;
+    error: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    language: CodecTypes['pg/text@1']['output'];
+    mapJson: CodecTypes['pg/text@1']['output'];
+    model: CodecTypes['pg/text@1']['output'] | null;
+    sourceCharacters: CodecTypes['pg/int4@1']['output'];
+    sourceFileId: CodecTypes['pg/text@1']['output'] | null;
+    sourceLectureName: CodecTypes['pg/text@1']['output'] | null;
+    status: 'DRAFT' | 'READY' | 'FAILED';
+    title: CodecTypes['pg/text@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Mistake = {
     attemptId: CodecTypes['pg/text@1']['output'] | null;
     correctAnswer: CodecTypes['pg/text@1']['output'] | null;
@@ -2572,6 +2648,7 @@ export declare const models: {
     LectureExamAttempt: Models.public_LectureExamAttempt;
     LectureExamQuestion: Models.public_LectureExamQuestion;
     LectureExamSet: Models.public_LectureExamSet;
+    MindMap: Models.public_MindMap;
     Mistake: Models.public_Mistake;
     OralExamReport: Models.public_OralExamReport;
     OralExamReportQuestion: Models.public_OralExamReportQuestion;
@@ -4189,6 +4266,105 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly MindMap: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly createdByUserId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly error: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly language: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ar'>;
+                  };
+                };
+                readonly mapJson: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly model: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly sourceCharacters: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly sourceFileId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly sourceLectureName: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
+                  };
+                };
+                readonly title: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'MindMap_createdByUserId_createdAt_idx_c7fac170';
+                  readonly prefix: 'MindMap_createdByUserId_createdAt_idx';
+                  readonly columns: readonly ['createdByUserId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MindMap_sourceFileId_idx_ed7a4057';
+                  readonly prefix: 'MindMap_sourceFileId_idx';
+                  readonly columns: readonly ['sourceFileId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly Mistake: {
               columns: {
@@ -6184,6 +6360,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LectureExamSet';
     };
+    readonly MindMap: { readonly namespace: 'public' & NamespaceId; readonly model: 'MindMap' };
     readonly Mistake: { readonly namespace: 'public' & NamespaceId; readonly model: 'Mistake' };
     readonly OralExamReport: {
       readonly namespace: 'public' & NamespaceId;
@@ -7747,6 +7924,88 @@ type ContractBase = Omit<
                 readonly lectureName: { readonly column: 'lectureName' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly MindMap: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly createdByUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly error: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly mapJson: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly model: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceCharacters: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sourceFileId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceLectureName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'MindMap';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdByUserId: { readonly column: 'createdByUserId' };
+                readonly error: { readonly column: 'error' };
+                readonly id: { readonly column: 'id' };
+                readonly language: { readonly column: 'language' };
+                readonly mapJson: { readonly column: 'mapJson' };
+                readonly model: { readonly column: 'model' };
+                readonly sourceCharacters: { readonly column: 'sourceCharacters' };
+                readonly sourceFileId: { readonly column: 'sourceFileId' };
+                readonly sourceLectureName: { readonly column: 'sourceLectureName' };
+                readonly status: { readonly column: 'status' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -10021,6 +10280,23 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'LectureExamSet';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MindMap';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MindMap';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

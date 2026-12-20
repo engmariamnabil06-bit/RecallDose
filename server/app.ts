@@ -23,6 +23,7 @@ import plannerRoutes from "./planner/routes.js";
 import lectureExamRoutes from "./lecture-exam/routes.js";
 import overviewRoutes from "./admin/overview-routes.js";
 import explainerRoutes from "./explainers/routes.js";
+import mindMapRoutes from "./mindmaps/routes.js";
 dotenv.config();
 
 const app = express();
@@ -93,6 +94,7 @@ app.use("/api/admin/questions", adminQuestionRoutes);
 app.use("/api/admin/exams", adminExamRoutes);
 app.use("/api/plans", plansRoutes);
 app.use("/api/explainers", explainerRoutes);
+app.use("/api/mindmaps", mindMapRoutes);
 
 
 export default app;
