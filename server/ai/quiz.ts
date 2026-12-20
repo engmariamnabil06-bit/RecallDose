@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { Temporal } from "@js-temporal/polyfill";
+import { db } from "../db.js";
 import { generateQuestionsFromNotes, parseGeneratedSet, questionSetProblem } from "./study-ai.js";
 
 /**
@@ -20,18 +22,16 @@ type StoredAnswer = {
   source?: string;
 };
 
-type StoredQuiz = {
-  userId: string;
-  createdAt: number;
-  answers: StoredAnswer[];
-};
-
-const store = new Map<string, StoredQuiz>();
-
-function prune() {
-  const now = Date.now();
-  for (const [id, quiz] of store) {
-    if (now - quiz.createdAt > TTL_MS) store.delete(id);
+/** Drop quizzes that are past their expiry; cheap and only runs on start. */
+async function prune() {
+  const now = Temporal.Now.instant();
+  const rows: any[] = await db.orm.public.QuizAttempt.all();
+  for (const row of rows) {
+    const expires = row?.expiresAt as any;
+    if (!expires) continue;
+    if (Temporal.Instant.compare(expires, now) < 0) {
+      await db.orm.public.QuizAttempt.where({ id: String(row.id) }).delete();
+    }
   }
 }
 
@@ -60,10 +60,16 @@ export async function startQuiz(
     source: question.source ? String(question.source) : undefined,
   }));
 
-  prune();
+  await prune();
 
   const quizId = crypto.randomUUID();
-  store.set(quizId, { userId, createdAt: Date.now(), answers });
+
+  await db.orm.public.QuizAttempt.create({
+    id: quizId,
+    userId,
+    answers: JSON.stringify(answers),
+    expiresAt: Temporal.Instant.fromEpochMilliseconds(Date.now() + TTL_MS),
+  });
 
   return {
     quizId,
@@ -80,19 +86,33 @@ export type GradeResult =
   | { ok: false; reason: "expired" | "forbidden" };
 
 /** Release one answer, only to the student who started that quiz. */
-export function gradeAnswer(
+export async function gradeAnswer(
   userId: string,
   quizId: string,
   index: number,
   chosen: number
-): GradeResult {
-  prune();
+): Promise<GradeResult> {
+  const row: any = await db.orm.public.QuizAttempt
+    .where({ id: String(quizId ?? "") })
+    .first();
 
-  const quiz = store.get(String(quizId ?? ""));
-  if (!quiz) return { ok: false, reason: "expired" };
-  if (quiz.userId !== userId) return { ok: false, reason: "forbidden" };
+  if (!row) return { ok: false, reason: "expired" };
+  if (String(row.userId) !== userId) return { ok: false, reason: "forbidden" };
 
-  const answer = quiz.answers[Number(index)];
+  const expires = row.expiresAt as any;
+  if (!expires || Temporal.Instant.compare(expires, Temporal.Now.instant()) < 0) {
+    await db.orm.public.QuizAttempt.where({ id: String(row.id) }).delete();
+    return { ok: false, reason: "expired" };
+  }
+
+  let answers: StoredAnswer[] = [];
+  try {
+    answers = JSON.parse(String(row.answers ?? "[]")) as StoredAnswer[];
+  } catch {
+    return { ok: false, reason: "expired" };
+  }
+
+  const answer = answers[Number(index)];
   if (!answer) return { ok: false, reason: "expired" };
 
   return {
@@ -104,13 +124,21 @@ export function gradeAnswer(
   };
 }
 
-/** Test hooks: seed a quiz without calling a model, and clear the store. */
-export function seedQuizForTests(userId: string, answers: StoredAnswer[]): string {
+/** Test hook: write a quiz row without calling a model. */
+export async function seedQuizForTests(userId: string, answers: StoredAnswer[]): Promise<string> {
   const quizId = crypto.randomUUID();
-  store.set(quizId, { userId, createdAt: Date.now(), answers });
+  await db.orm.public.QuizAttempt.create({
+    id: quizId,
+    userId,
+    answers: JSON.stringify(answers),
+    expiresAt: Temporal.Instant.fromEpochMilliseconds(Date.now() + TTL_MS),
+  });
   return quizId;
 }
 
-export function resetQuizzesForTests() {
-  store.clear();
+export async function resetQuizzesForTests() {
+  const rows: any[] = await db.orm.public.QuizAttempt.all();
+  for (const row of rows) {
+    await db.orm.public.QuizAttempt.where({ id: String(row.id) }).delete();
+  }
 }

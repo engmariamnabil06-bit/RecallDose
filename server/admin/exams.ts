@@ -33,10 +33,10 @@ function readExamInput(body: any) {
       (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 240))) {
     throw new Error("Enter a title, optional description, subject/topic filters, faculty and year; duration must be 1–240 minutes or blank.");
   }
-  return { title, description: description || null, subject: subject || null, topic: topic || null, faculty: faculty || null, year: year || null, durationMinutes: duration };
+  return { title, description: description || null, subject: subject || null, topic: topic || null, faculty: faculty || null, year: year || null, block: typeof body?.block === "string" && body.block.trim() ? body.block.trim() : null, durationMinutes: duration };
 }
 
-async function matchingQuestionPool(subject: string | null, topic: string | null, faculty: string | null = null, year: string | null = null) {
+async function matchingQuestionPool(subject: string | null, topic: string | null, faculty: string | null = null, year: string | null = null, block: string | null = null) {
   const [active, options] = await Promise.all([
     db.orm.public.Question.where({ isActive: true, reviewStatus: "APPROVED" }).all(),
     db.orm.public.QuestionOption.all(),
@@ -64,7 +64,7 @@ async function examSummary(exam: any) {
   // that matters. One without falls back to its subject and topic filters.
   const links = await db.orm.public.ExamQuestion.where({ examId: exam.id }).all();
   const ownIds = new Set(links.map((link: any) => link.questionId));
-  const pool = await matchingQuestionPool(exam.subject ?? null, exam.topic ?? null, exam.faculty ?? null, exam.year ?? null);
+  const pool = await matchingQuestionPool(exam.subject ?? null, exam.topic ?? null, exam.faculty ?? null, exam.year ?? null, (exam as any).block ?? null);
   const eligible = ownIds.size ? pool.filter((question: any) => ownIds.has(question.id)).length : pool.length;
   return {
     ...exam,
@@ -118,7 +118,7 @@ router.post("/", async (req, res) => {
   if (!admin) return res.status(403).json({ message: "Administrator access is required." });
   try {
     const input = readExamInput(req.body);
-    const pool = await matchingQuestionPool(input.subject, input.topic, input.faculty, input.year);
+    const pool = await matchingQuestionPool(input.subject, input.topic, input.faculty, input.year, (input as any).block ?? null);
     if (pool.length === 0) throw new Error("No active, approved questions match these subject, topic, faculty and year filters. Approve or add matching questions first.");
     const exam = await db.orm.public.Exam.create({ ...input, status: "PUBLISHED" });
     return res.status(201).json({
@@ -142,7 +142,7 @@ router.put("/:id", async (req, res) => {
     const current = await db.orm.public.Exam.where({ id: req.params.id }).first();
     if (!current) return res.status(404).json({ message: "Exam not found." });
     const input = readExamInput(req.body);
-    const pool = await matchingQuestionPool(input.subject, input.topic, input.faculty, input.year);
+    const pool = await matchingQuestionPool(input.subject, input.topic, input.faculty, input.year, (input as any).block ?? null);
     if (pool.length === 0) throw new Error("No active, approved questions match these subject, topic, faculty and year filters. Approve or add matching questions first.");
     const updated = await db.orm.public.Exam.where({ id: current.id }).update(input);
     return res.json({
@@ -179,7 +179,7 @@ router.post("/:id/publish", async (req, res) => {
   try {
     const exam = await db.orm.public.Exam.where({ id: req.params.id }).first();
     if (!exam) return res.status(404).json({ message: "Exam not found." });
-    const eligible = await matchingQuestionPool(exam.subject ?? null, exam.topic ?? null);
+    const eligible = await matchingQuestionPool(exam.subject ?? null, exam.topic ?? null, exam.faculty ?? null, exam.year ?? null, (exam as any).block ?? null);
     if (eligible.length === 0) return res.status(409).json({ message: "No active, approved questions match this exam's subject/topic filters." });
     const updated = await db.orm.public.Exam.where({ id: exam.id }).update({ status: "PUBLISHED" });
     return res.json({ exam: await examSummary(updated), eligibleQuestionCount: eligible.length, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible.length), message: "Exam published. Every new attempt draws a fresh random question set." });
@@ -190,3 +190,28 @@ router.post("/:id/publish", async (req, res) => {
 });
 
 export default router;
+
+/** Blocks that hold approved questions, for the exam builder's block filter. */
+router.get("/blocks", async (req, res) => {
+  const admin = await adminFor(req);
+  if (!admin) return res.status(403).json({ message: "Administrator access is required." });
+  try {
+    const questions: any[] = await db.orm.public.Question
+      .where({ isActive: true, reviewStatus: "APPROVED" })
+      .all();
+    const counts = new Map<string, number>();
+    for (const question of questions) {
+      const block = String(question.block ?? "").trim();
+      if (!block) continue;
+      counts.set(block, (counts.get(block) ?? 0) + 1);
+    }
+    return res.json({
+      blocks: [...counts.entries()]
+        .map(([block, count]) => ({ block, count }))
+        .sort((a, b) => a.block.localeCompare(b.block)),
+    });
+  } catch (error) {
+    console.error("admin blocks", error);
+    return res.status(500).json({ message: "Could not load blocks." });
+  }
+});

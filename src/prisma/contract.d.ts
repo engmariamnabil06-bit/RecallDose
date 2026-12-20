@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2bba4ae42cc898d5ef8326547c19970e7bda22238d40c35e3696acf06a883ac3'>;
+  StorageHashBase<'4292923bf00326708718246c25dfd7b3717d4f9fa7e5c183c106a1c790edf6fe'>;
 export type ExecutionHash =
-  ExecutionHashBase<'30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3'>;
+  ExecutionHashBase<'9d16518d644257c55070b93554f77f32996a85cfccfc9a42bcec37ce64681988'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -302,6 +302,7 @@ export type FieldOutputTypes = {
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
     readonly Exam: {
+      readonly block: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly durationMinutes: CodecTypes['pg/int4@1']['output'] | null;
@@ -529,6 +530,13 @@ export type FieldOutputTypes = {
       readonly optionOrder: CodecTypes['pg/int4@1']['output'];
       readonly questionId: CodecTypes['pg/text@1']['output'];
       readonly text: CodecTypes['pg/text@1']['output'];
+    };
+    readonly QuizAttempt: {
+      readonly answers: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
     };
     readonly RecallSession: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
@@ -714,6 +722,7 @@ export type FieldInputTypes = {
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
     readonly Exam: {
+      readonly block: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly durationMinutes: CodecTypes['pg/int4@1']['input'] | null;
@@ -942,6 +951,13 @@ export type FieldInputTypes = {
       readonly questionId: CodecTypes['pg/text@1']['input'];
       readonly text: CodecTypes['pg/text@1']['input'];
     };
+    readonly QuizAttempt: {
+      readonly answers: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
     readonly RecallSession: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly correctAnswers: CodecTypes['pg/int4@1']['input'];
@@ -1126,6 +1142,7 @@ export type StorageColumnTypes = {
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
     readonly Exam: {
+      readonly block: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly durationMinutes: CodecTypes['pg/int4@1']['output'] | null;
@@ -1354,6 +1371,13 @@ export type StorageColumnTypes = {
       readonly questionId: CodecTypes['pg/text@1']['output'];
       readonly text: CodecTypes['pg/text@1']['output'];
     };
+    readonly QuizAttempt: {
+      readonly answers: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
     readonly RecallSession: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly correctAnswers: CodecTypes['pg/int4@1']['output'];
@@ -1538,6 +1562,7 @@ export type StorageColumnInputTypes = {
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
     readonly Exam: {
+      readonly block: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly durationMinutes: CodecTypes['pg/int4@1']['input'] | null;
@@ -1765,6 +1790,13 @@ export type StorageColumnInputTypes = {
       readonly optionOrder: CodecTypes['pg/int4@1']['input'];
       readonly questionId: CodecTypes['pg/text@1']['input'];
       readonly text: CodecTypes['pg/text@1']['input'];
+    };
+    readonly QuizAttempt: {
+      readonly answers: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
     };
     readonly RecallSession: {
       readonly completedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
@@ -1959,6 +1991,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'sessions' | 'user';
   };
   export type public_Exam = {
+    block: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     description: CodecTypes['pg/text@1']['output'] | null;
     durationMinutes: CodecTypes['pg/int4@1']['output'] | null;
@@ -2251,6 +2284,14 @@ export namespace Models {
     question: public_Question;
     readonly [RelationKeys]?: 'question';
   };
+  export type public_QuizAttempt = {
+    answers: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    expiresAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_RecallSession = {
     completedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     correctAnswers: CodecTypes['pg/int4@1']['output'];
@@ -2473,6 +2514,7 @@ export declare const models: {
     Progress: Models.public_Progress;
     Question: Models.public_Question;
     QuestionOption: Models.public_QuestionOption;
+    QuizAttempt: Models.public_QuizAttempt;
     RecallSession: Models.public_RecallSession;
     RecallSessionQuestion: Models.public_RecallSessionQuestion;
     Session: Models.public_Session;
@@ -2886,6 +2928,11 @@ type ContractBase = Omit<
             };
             readonly Exam: {
               columns: {
+                readonly block: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -4699,6 +4746,40 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly QuizAttempt: {
+              columns: {
+                readonly answers: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly expiresAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly RecallSession: {
               columns: {
                 readonly completedAt: {
@@ -5923,6 +6004,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'QuestionOption';
     };
+    readonly QuizAttempt: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'QuizAttempt';
+    };
     readonly RecallSession: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'RecallSession';
@@ -6303,6 +6388,10 @@ type ContractBase = Omit<
           };
           readonly Exam: {
             readonly fields: {
+              readonly block: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -6382,6 +6471,7 @@ type ContractBase = Omit<
               readonly table: 'Exam';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly block: { readonly column: 'block' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly durationMinutes: { readonly column: 'durationMinutes' };
@@ -8059,6 +8149,48 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly QuizAttempt: {
+            readonly fields: {
+              readonly answers: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'QuizAttempt';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly answers: { readonly column: 'answers' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly RecallSession: {
             readonly fields: {
               readonly completedAt: {
@@ -9674,6 +9806,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'QuestionOption';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'QuizAttempt';
             readonly field: 'id';
             readonly namespace: 'public';
           };

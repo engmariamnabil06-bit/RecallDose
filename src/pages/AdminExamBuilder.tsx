@@ -33,6 +33,8 @@ export default function AdminExamBuilder() {
   const [description, setDescription] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
+  const [block, setBlock] = useState("");
+  const [blocks, setBlocks] = useState<{ block: string; count: number }[]>([]);
   // Blank means the exam is for every faculty or every year.
   const [faculty, setFaculty] = useState("");
   const [year, setYear] = useState("");
@@ -69,6 +71,14 @@ export default function AdminExamBuilder() {
 
   useEffect(() => { void load(); }, []);
 
+  // Blocks that hold approved questions, for the block filter.
+  useEffect(() => {
+    fetch(apiUrl("/api/admin/exams/blocks"), { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : { blocks: [] }))
+      .then((data) => setBlocks(Array.isArray(data?.blocks) ? data.blocks : []))
+      .catch(() => {});
+  }, []);
+
   const visibleQuestions = useMemo(() => questions.filter((question) =>
     (!subject.trim() || question.subject === subject.trim()) &&
     (!topic.trim() || question.topic === topic.trim()) &&
@@ -81,6 +91,7 @@ export default function AdminExamBuilder() {
     setDescription(exam.description || "");
     setSubject(exam.subject || "");
     setTopic(exam.topic || "");
+    setBlock((exam as any).block || "");
     setFaculty(exam.faculty || "");
     setYear(exam.year || "");
     setDurationMinutes(exam.durationMinutes ? String(exam.durationMinutes) : "");
@@ -96,6 +107,7 @@ export default function AdminExamBuilder() {
     setDescription("");
     setSubject("");
     setTopic("");
+    setBlock("");
     setDurationMinutes("30");
     setQuestionSearch("");
   }
@@ -117,7 +129,7 @@ export default function AdminExamBuilder() {
         method: editing ? "PUT" : "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, subject, topic, faculty, year, durationMinutes }),
+        body: JSON.stringify({ title, description, subject, topic, faculty, year, block, durationMinutes }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || "Could not save the exam.");
@@ -169,6 +181,10 @@ export default function AdminExamBuilder() {
                 <div className="ae-grid">
                   <label>Subject filter<input maxLength={120} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Exact subject name; blank = all subjects" /></label>
                   <label>Topic filter<input maxLength={160} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="Exact topic name; blank = all topics" /></label>
+                  <label>Block filter<select value={block} onChange={(event) => setBlock(event.target.value)}>
+                    <option value="">All blocks</option>
+                    {blocks.map((option) => <option key={option.block} value={option.block}>{option.block} ({option.count})</option>)}
+                  </select></label>
                   <label>Faculty<input maxLength={120} value={faculty} onChange={(event) => setFaculty(event.target.value)} placeholder="Blank = every faculty" /></label>
                   <label>Year<input maxLength={60} value={year} onChange={(event) => setYear(event.target.value)} placeholder="e.g. 3rd Year; blank = every year" /></label>
                   <label>Duration in minutes<input type="number" min={1} max={240} value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} placeholder="Blank = untimed" /></label>

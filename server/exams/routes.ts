@@ -92,7 +92,7 @@ async function eligibleForExam(exam: any) {
   const links = await db.orm.public.ExamQuestion.where({ examId: exam.id }).all();
   const ownIds = new Set(links.map((link: any) => link.questionId));
   if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id));
-  return pool.filter(({ question }: any) => (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic));
+  return pool.filter(({ question }: any) => (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic) && (!(exam as any).block || question.block === (exam as any).block));
 }
 router.get("/", async (req, res) => {
   const user = await userFor(req);
@@ -107,7 +107,7 @@ router.get("/", async (req, res) => {
       // general ones that name neither.
       if (!matchesStudent(exam, student)) continue;
       const eligible = (await eligibleForExam(exam)).length;
-      visible.push({ id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
+      visible.push({ id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
     }
     visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
     return res.json({ exams: visible, student });

@@ -484,7 +484,7 @@ router.post("/quiz/answer", async (req, res) => {
   const user = await getSessionUser(sessionToken(req) ?? "");
   if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
 
-  const result = gradeAnswer(
+  const result = await gradeAnswer(
     user.id,
     String(req.body?.quizId ?? ""),
     Number(req.body?.index ?? -1),

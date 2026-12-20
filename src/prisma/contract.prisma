@@ -300,6 +300,8 @@ model Exam {
   description     String?
   subject         String?
   topic           String?
+  // Curriculum block the exam draws from. Blank means every block.
+  block           String?
   // Which students this exam is for. Blank means every faculty or every year.
   faculty         String?
   year            String?
@@ -801,4 +803,14 @@ model LectureExamAnswer {
 
   @@unique([attemptId, questionId])
   @@index([attemptId])
+}
+
+/// One tutor quiz in flight. The answers stay here, server-side, until the
+/// student answers; the browser only ever holds the id.
+model QuizAttempt {
+  id        String   @id @default(uuid())
+  userId    String
+  answers   String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
 }

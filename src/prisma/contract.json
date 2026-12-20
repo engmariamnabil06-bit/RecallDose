@@ -96,6 +96,10 @@
       "model": "QuestionOption",
       "namespace": "public"
     },
+    "QuizAttempt": {
+      "model": "QuizAttempt",
+      "namespace": "public"
+    },
     "RecallSession": {
       "model": "RecallSession",
       "namespace": "public"
@@ -1011,6 +1015,13 @@
           },
           "Exam": {
             "fields": {
+              "block": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1129,6 +1140,9 @@
             },
             "storage": {
               "fields": {
+                "block": {
+                  "column": "block"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -3886,6 +3900,67 @@
               "table": "QuestionOption"
             }
           },
+          "QuizAttempt": {
+            "fields": {
+              "answers": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "answers": {
+                  "column": "answers"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "QuizAttempt"
+            }
+          },
           "RecallSession": {
             "fields": {
               "completedAt": {
@@ -6201,6 +6276,11 @@
                 }
               ],
               "columns": {
+                "block": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -8549,6 +8629,47 @@
               },
               "uniques": []
             },
+            "QuizAttempt": {
+              "columns": {
+                "answers": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "RecallSession": {
               "checks": [
                 {
@@ -10101,10 +10222,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2bba4ae42cc898d5ef8326547c19970e7bda22238d40c35e3696acf06a883ac3"
+    "storageHash": "4292923bf00326708718246c25dfd7b3717d4f9fa7e5c183c106a1c790edf6fe"
   },
   "execution": {
-    "executionHash": "30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3",
+    "executionHash": "9d16518d644257c55070b93554f77f32996a85cfccfc9a42bcec37ce64681988",
     "mutations": {
       "defaults": [
         {
@@ -10536,6 +10657,17 @@
           },
           "ref": {
             "entry": "QuestionOption",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "QuizAttempt",
             "field": "id",
             "namespace": "public"
           }
