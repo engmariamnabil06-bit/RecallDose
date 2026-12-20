@@ -176,6 +176,12 @@ export default function LectureExams() {
             <section className="lx-panel">
               <h2>{t(t("Build an exam from a lecture"))}</h2>
               <p className="lx-note">{t("Choose one of your uploaded lectures. Building spends one AI request; the questions are then kept, so a retake uses the same ones.")}</p>
+              {uploads.length === 0 ? (
+                <div className="lx-invite">
+                  <p>{t("You have not uploaded a lecture yet. Upload one PDF or a photo of your notes, and this page turns it into an exam written only for you.")}</p>
+                  <Link className="lx-primary" to="/upload-ocr">{t("Upload a lecture")}</Link>
+                </div>
+              ) : (
               <div className="lx-build">
                 <select value={fileId} onChange={(event) => setFileId(event.target.value)}>
                   <option value="">{t(t("Choose a lecture…"))}</option>
@@ -186,6 +192,7 @@ export default function LectureExams() {
                 </select>
                 <button className="lx-primary" onClick={() => void build(false)} disabled={busy !== ""}>{busy === "build" ? <><LoaderCircle className="lx-spin" size={16}/> {t("Building…")}</> : t("Build the exam")}</button>
               </div>
+              )}
               <button className="lx-secondary" onClick={() => void build(true)} disabled={!fileId || busy !== ""}><RefreshCw size={15}/> {busy === "fresh" ? t("Generating fresh questions…") : t("Generate fresh questions (spends one AI request)")}</button>
             </section>
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink, BookOpen, GraduationCap, Library, ShieldCheck, FileQuestion, Microscope } from "lucide-react";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
@@ -122,6 +123,7 @@ const groups = [
 ];
 
 export default function QuestionResources() {
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const { t } = useLanguage();
   return (
     <main className="qr-page">
@@ -150,7 +152,7 @@ export default function QuestionResources() {
               <p>{t(group.description)}</p>
             </div>
             <div className="qr-grid">
-              {items.filter((item) => group.kinds.includes(item.kind)).map((item) => (
+              {items.filter((item) => group.kinds.includes(item.kind)).slice(0, openGroups[group.title] ? undefined : 4).map((item) => (
                 <article className="qr-card" key={item.name}>
                   <div className="qr-card-icon">
                     {item.kind === "reference" ? <Microscope size={20}/> : item.kind === "open" ? <BookOpen size={20}/> : <FileQuestion size={20}/>}
@@ -163,6 +165,11 @@ export default function QuestionResources() {
                   <a href={item.url} target="_blank" rel="noopener noreferrer">{t("Open resource")} <ExternalLink size={14}/></a>
                 </article>
               ))}
+              {items.filter((item) => group.kinds.includes(item.kind)).length > 4 ? (
+                <button type="button" className="insight-more" onClick={() => setOpenGroups((current: Record<string, boolean>) => ({ ...current, [group.title]: !current[group.title] }))}>
+                  {openGroups[group.title] ? t("Show fewer") : t("Show all in this group")}
+                </button>
+              ) : null}
             </div>
           </section>
         ))}

@@ -128,3 +128,8 @@ section:empty, div:empty:not([class*="glow"]):not([class*="cursor"]) { display: 
 .rd-home-name { font-size: 21px !important; margin: 2px 0 2px !important; }
 .rd-home-context { font-size: 12px !important; margin-bottom: 12px !important; }
 .rd-next-card { margin-top: 4px !important; }
+.insight-bar-zero{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:10px;letter-spacing:.2px;color:#9aa0b8;z-index:1}
+.lx-invite{border:1px dashed rgba(255,255,255,.16);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.lx-invite p{margin:0;font-size:13px;color:#a8adbd;line-height:1.7}
+.insight-more{display:inline-flex;align-items:center;gap:6px;margin:10px 0 2px;padding:9px 13px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.04);color:#d8dbf0;font-size:12px;font-weight:700;cursor:pointer}
+.insight-more:hover{border-color:rgba(255,255,255,.28)}

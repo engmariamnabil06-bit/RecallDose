@@ -295,7 +295,7 @@ export function WeakSpotsPage() {
                   </div>
                   <span className="insight-priority">{tn("Priority {n}/100", { n: spot.priority })}</span>
                 </div>
-                <div className="insight-bar"><span style={{ width: `${Math.max(0, Math.min(100, spot.accuracy))}%` }} /></div>
+                <div className="insight-bar">{spot.accuracy <= 0 ? <em className="insight-bar-zero">{t("no correct answer yet")}</em> : null}<span style={{ width: `${Math.max(0, Math.min(100, spot.accuracy))}%` }} /></div>
                 <div className="insight-weakspot-foot"><strong>{spot.accuracy}%</strong><small>{tn("{n} recorded wrong answers", { n: spot.mistakeCount })}</small></div>
               </article>
             );
@@ -324,6 +324,7 @@ type MistakePicture = {
 function MistakesPicturePanel() {
   const { t, tn } = useLanguage();
   const { data, loading, error } = useApiData<MistakePicture>("/api/insights/mistakes");
+  const [showAllTopics, setShowAllTopics] = useState(false);
   if (loading) return <div className="insight-panel insight-empty"><p>{t("Reading your attempts…")}</p></div>;
   if (error) return <div className="insight-panel insight-empty"><p>{error}</p></div>;
   if (!data || data.totals.answered === 0) {
@@ -363,7 +364,7 @@ function MistakesPicturePanel() {
       <section className="insight-panel">
         <div className="insight-panel-title"><AlertTriangle size={19} /><h2>{t("Where your misses sit")}</h2></div>
         <div className="insight-review-list">
-          {data.byTopic.map((item) => (
+          {(showAllTopics ? data.byTopic : data.byTopic.slice(0, 5)).map((item) => (
             <div className="insight-subject" key={`${item.subject}-${item.topic}`}>
               <div className="insight-subject-top">
                 <strong>{item.topic || item.subject}</strong>
@@ -372,6 +373,11 @@ function MistakesPicturePanel() {
               <div className="insight-meter"><span style={{ width: `${Math.max(4, item.share)}%` }} /></div>
             </div>
           ))}
+          {data.byTopic.length > 5 ? (
+            <button type="button" className="insight-more" onClick={() => setShowAllTopics((value) => !value)}>
+              {showAllTopics ? t("Show fewer topics") : tn("Show all {n} topics", { n: data.byTopic.length })}
+            </button>
+          ) : null}
         </div>
       </section>
 
@@ -409,7 +415,8 @@ type AiLesson = {
 };
 
 export function MistakesPage() {
-  const { t } = useLanguage();
+  const [showAllMistakes, setShowAllMistakes] = useState(false);
+  const { t, tn } = useLanguage();
   const { data, loading, error } = useApiData<DashboardPayload>("/api/dashboard");
 
   // Dr. Subject lessons are generated on demand from the saved question, so a
@@ -463,7 +470,7 @@ export function MistakesPage() {
               <CheckCircle2 size={24} />
               <p>{t("No unresolved mistakes recorded. Your next recall session will help build this bank.")}</p>
             </div>
-          ) : data.allMistakes.map((mistake) => (
+          ) : (showAllMistakes ? data.allMistakes : data.allMistakes.slice(0, 5)).map((mistake) => (
             <article className="insight-panel insight-mistake" key={mistake.id}>
               <div className="insight-panel-title"><AlertTriangle size={18} /><span>{mistake.type.replaceAll("_", " ")}</span><small>{new Date(mistake.createdAt).toLocaleDateString()}</small></div>
               <h2>{mistake.questionText}</h2>
@@ -514,6 +521,11 @@ export function MistakesPage() {
               </div>
             </article>
           ))}
+          {data.allMistakes.length > 5 ? (
+            <button type="button" className="insight-more" onClick={() => setShowAllMistakes((value) => !value)}>
+              {showAllMistakes ? t("Show fewer mistakes") : tn("Show all {n} mistakes", { n: data.allMistakes.length })}
+            </button>
+          ) : null}
         </section>
       )}
     </PageShell>
@@ -820,6 +832,7 @@ export function ExamsPage() {
   type ExamQuestion = { id: string; text: string; type?: string; subject: string | null; topic: string | null; selectedOptionId?: string | null; textAnswer?: string | null; options: Array<{ id: string; text: string }> };
   type Result = { score: number; correctAnswers: number; wrongAnswers: number; skippedAnswers: number; totalQuestions: number; review?: Array<{questionId:string;text:string;subject:string|null;topic:string|null;explanation:string|null;selectedAnswer:string|null;correctAnswer:string|null;isCorrect:boolean;skipped:boolean;sourceTitle:string|null;sourceReference:string|null;reviewed:boolean}> };
   const [exams, setExams] = useState<Exam[]>([]);
+  const [showAllExams, setShowAllExams] = useState(false);
   // The exams a student sees are the ones written for their faculty and year,
   // so the page has to know what those are set to.
   const [studentScope, setStudentScope] = useState<{ faculty: string | null; year: string | null }>({ faculty: null, year: null });
@@ -1073,7 +1086,8 @@ export function ExamsPage() {
       <section className="insight-panel"><div className="insight-panel-title"><Clock3 size={19} /><h2>{t("Available exams")}</h2><p className="insight-note">{t("You can also sit an exam built only from your own uploaded lectures.")} <Link to="/lecture-exams">{t("Open your lecture exams")}</Link>.</p></div>
         {(!studentScope.faculty || !studentScope.year) && <p className="insight-note">{t("Your faculty and year decide which exams appear here.")} <Link to="/profile">{t("Set them in your profile")}</Link> {t("so you only see the exams written for your year.")}</p>}
         {(studentScope.faculty || studentScope.year) && <p className="insight-note">{tn("Showing exams for {scope}. Change them in", { scope: [studentScope.faculty, studentScope.year].filter(Boolean).join(" · ") })} <Link to="/profile">{t("your profile")}</Link>.</p>}
-        {activeAttempts.length > 0 && <div className="insight-active-attempts"><h3>{t("Continue an active attempt")}</h3>{activeAttempts.map((item) => <article className="insight-weakspot" key={item.attemptId}><div className="insight-weakspot-top"><div><strong>{item.title}</strong><span>{[item.subject, item.topic].filter(Boolean).join(" · ") || t("Mixed questions")}</span></div><span>{tn("{n} questions", { n: item.totalQuestions })}</span></div><p>{new Date(item.startedAt).toLocaleString()} · {t("Your saved answers will be restored.")}</p><button type="button" className="feature-primary-button" disabled={busy} onClick={() => void resumeAttempt(item)}>{busy ? t("Restoring…") : t("Resume exam")} <ArrowRight size={16} /></button></article>)}</div>}{loading ? <p className="insight-empty">{t("Loading exams…")}</p> : exams.length === 0 ? <div className="insight-empty"><p>{t("No published exams are available yet. Once reviewed questions and a published exam are added to the database, they will appear here.")}</p><Link to="/recall" className="feature-primary-button">{t("Practice recall")} <ArrowRight size={16} /></Link></div> : exams.map((item) => <article className="insight-weakspot" key={item.id}><div className="insight-weakspot-top"><div><strong>{item.title}</strong><span>{[item.subject,item.topic,item.faculty,item.year].filter(Boolean).join(" · ") || t("Mixed questions")}</span></div><span>{item.durationMinutes ? tn("{n} min", { n: item.durationMinutes }) : t("Untimed")}</span></div><p>{item.description || t("A focused practice exam based on the active question bank.")}</p><small className="insight-note">{tn("{n} random questions per attempt · selected from {m} matching active, approved questions.", { n: item.questionCount ?? 20, m: item.eligibleQuestionCount ?? "the" })}</small><button type="button" className="feature-primary-button" disabled={busy} onClick={() => void startExam(item)}>{busy ? t("Preparing…") : t("Start exam")} <ArrowRight size={16} /></button></article>)}</section>
+        {exams.length > 3 ? <button type="button" className="insight-more" onClick={() => setShowAllExams((value) => !value)}>{showAllExams ? t("Show fewer exams") : tn("Show all {n} exams", { n: exams.length })}</button> : null}
+        {activeAttempts.length > 0 && <div className="insight-active-attempts"><h3>{t("Continue an active attempt")}</h3>{activeAttempts.map((item) => <article className="insight-weakspot" key={item.attemptId}><div className="insight-weakspot-top"><div><strong>{item.title}</strong><span>{[item.subject, item.topic].filter(Boolean).join(" · ") || t("Mixed questions")}</span></div><span>{tn("{n} questions", { n: item.totalQuestions })}</span></div><p>{new Date(item.startedAt).toLocaleString()} · {t("Your saved answers will be restored.")}</p><button type="button" className="feature-primary-button" disabled={busy} onClick={() => void resumeAttempt(item)}>{busy ? t("Restoring…") : t("Resume exam")} <ArrowRight size={16} /></button></article>)}</div>}{loading ? <p className="insight-empty">{t("Loading exams…")}</p> : exams.length === 0 ? <div className="insight-empty"><p>{t("No published exams are available yet. Once reviewed questions and a published exam are added to the database, they will appear here.")}</p><Link to="/recall" className="feature-primary-button">{t("Practice recall")} <ArrowRight size={16} /></Link></div> : (showAllExams ? exams : exams.slice(0, 3)).map((item) => <article className="insight-weakspot" key={item.id}><div className="insight-weakspot-top"><div><strong>{item.title}</strong><span>{[item.subject,item.topic,item.faculty,item.year].filter(Boolean).join(" · ") || t("Mixed questions")}</span></div><span>{item.durationMinutes ? tn("{n} min", { n: item.durationMinutes }) : t("Untimed")}</span></div><p>{item.description || t("A focused practice exam based on the active question bank.")}</p><small className="insight-note">{tn("{n} random questions per attempt · selected from {m} matching active, approved questions.", { n: item.questionCount ?? 20, m: item.eligibleQuestionCount ?? "the" })}</small><button type="button" className="feature-primary-button" disabled={busy} onClick={() => void startExam(item)}>{busy ? t("Preparing…") : t("Start exam")} <ArrowRight size={16} /></button></article>)}</section>
       <section className="insight-panel"><div className="insight-panel-title"><TrendingUp size={19}/><h2>{t("Your exam analytics")}</h2></div>
         {examAnalytics.totalExams === 0 && !examAnalytics.pendingExams && examAnalytics.bySubject.length === 0 && examHistory.length === 0 ? <p className="insight-note">{t("No exam completed yet. Your scores, best result and subject breakdown appear here after your first exam.")}</p> : <>
         <div className="insight-stat-grid"><article className="insight-stat"><span>{t("Exams completed")}</span><strong>{examAnalytics.totalExams}</strong></article><article className="insight-stat"><span>{t("Average score")}</span><strong>{examAnalytics.averageScore === null ? t("Not yet") : `${examAnalytics.averageScore}%`}</strong></article><article className="insight-stat"><span>{t("Best score")}</span><strong>{examAnalytics.bestScore === null ? t("Not yet") : `${examAnalytics.bestScore}%`}</strong></article></div>{examAnalytics.pendingExams ? <p className="insight-note">{examAnalytics.pendingExams} completed {examAnalytics.pendingExams === 1 ? "exam is" : "exams are"} still being marked, so {examAnalytics.pendingExams === 1 ? "it is" : "they are"} not in these numbers yet.</p> : null}{examAnalytics.bySubject.length > 0 && <div className="insight-review-list"><h3>{t("Performance by subject")}</h3>{examAnalytics.bySubject.map(item=><div className="insight-subject" key={item.subject}><div className="insight-subject-top"><strong>{item.subject}</strong><span>{tn("{a}% correct · {n} questions", { a: item.averageScore, n: item.exams })}</span></div><div className="insight-meter"><span style={{width:`${item.averageScore}%`}}/></div></div>)}</div>}
@@ -1088,6 +1102,7 @@ export function ExamsPage() {
 
 export function ReviewSchedulePage() {
   const { t, tn } = useLanguage();
+  const [showAllReview, setShowAllReview] = useState(false);
   type SchedulePayload = {
     generatedAt: string;
     dueCount: number;
@@ -1160,7 +1175,7 @@ export function ReviewSchedulePage() {
               <p className="insight-empty">{t("No unresolved mistakes yet. Complete a recall session and your review queue will appear here.")}</p>
             ) : (
               <div className="insight-review-list">
-                {data.items.map((item) => (
+                {(showAllReview ? data.items : data.items.slice(0, 4)).map((item) => (
                   <article className="insight-review-item" key={item.mistakeId}>
                     <div className="insight-review-copy">
                       <span className="feature-eyebrow">{item.subject} · {item.topic}</span>
@@ -1179,6 +1194,11 @@ export function ReviewSchedulePage() {
                 ))}
               </div>
             )}
+            {data.items.length > 4 ? (
+              <button type="button" className="insight-more" onClick={() => setShowAllReview((value) => !value)}>
+                {showAllReview ? t("Show fewer") : tn("Show all {n} questions", { n: data.items.length })}
+              </button>
+            ) : null}
             <Link to="/recall" className="feature-primary-button">{t("Practice recall")} <ArrowRight size={16} /></Link>
           </section>
         </>
