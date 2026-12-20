@@ -485,7 +485,7 @@
   position: relative;
   aspect-ratio: 9 / 16;
   border-radius: 18px;
-  padding: 26px 20px 16px;
+  padding: 20px 20px 14px;
   background:
     radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 60%),
     radial-gradient(90% 60% at 80% 100%, rgba(255, 255, 255, 0.04) 0%, transparent 55%),
@@ -512,7 +512,7 @@
   letter-spacing: 0.06em;
   color: rgba(226, 240, 255, 0.55);
 }
-.ex-board-lines { display: flex; flex-direction: column; justify-content: space-evenly; gap: 16px; flex: 1; min-height: 0; overflow: hidden; }
+.ex-board-lines { display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; flex: 1; min-height: 0; overflow: hidden; }
 .ex-board-line { display: flex; flex-direction: column; gap: 8px; opacity: 0.55; transition: opacity 300ms ease; }
 .ex-board-line.is-current { opacity: 1; }
 .ex-chalk {
@@ -590,3 +590,24 @@
   padding: 10px 14px;
   width: auto;
 }
+
+/* The drawing that carries the idea. Chalk strokes, phone-readable, above the
+   written line so the eye goes picture first, words second. */
+.ex-diagram {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 4px 0 2px;
+  align-self: flex-start;
+  opacity: .95;
+}
+.ex-diagram text { font-family: inherit; }
+.ex-diagram-wrap { width: 100%; max-width: 240px; align-self: flex-start; margin: 4px 0 0; }
+/* The board is a fixed frame, so the drawing takes a fixed slice of it: a heart
+   tall enough to read, short enough that three lines and three drawings still
+   fit without anything being cut off. */
+.ex-diagram-wrap .ex-diagram { height: clamp(50px, calc(104px - var(--lines, 3) * 10px), 88px); width: auto; max-width: 100%; display: block; }
+.ex-diagram-caption { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: rgba(226,240,255,.8); }
+.ex-diagram-caption.top { margin-bottom: 2px; }
+.ex-diagram-caption.bottom { margin-top: 2px; }
+.ex-diagram-caption span { white-space: nowrap; }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ListVideo, Music2, Pause, Play, Sparkles } from "lucide-react";
+import BoardDiagram, { diagramFor } from "../components/BoardDiagram";
 import { apiUrl } from "../lib/api";
 import "../styles/explainers.css";
 
@@ -202,6 +203,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                       : group.words.map((word, inner) => <span key={`${position}-${inner}`} className="ex-word">{word} </span>)
                   ))}
                 </p>
+                {(() => { const d = diagramFor(item.line.write, item.line.say); return d ? <BoardDiagram id={d} /> : null; })()}
                 {item.line.sketch.kind === "arrow" && (
                   // Arabic reads right to left, so the cause sits on the right and
                   // the arrow points left, the way the sentence runs. The labels are
