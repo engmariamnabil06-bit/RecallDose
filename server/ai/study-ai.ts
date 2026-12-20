@@ -300,7 +300,7 @@ const OPTION_RULES = `How the four options must be written:
 type GeneratedQuestion = { stem: string; options: string[]; correctIndex: number; explanation?: string; source?: string };
 type GeneratedSet = { questions?: GeneratedQuestion[]; flashcards?: { front: string; back: string }[] };
 
-function parseGeneratedSet(text: string): GeneratedSet | null {
+export function parseGeneratedSet(text: string): GeneratedSet | null {
   const cleaned = String(text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");

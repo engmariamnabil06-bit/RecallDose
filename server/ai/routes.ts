@@ -7,6 +7,7 @@ import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type MedicalAIProvider } from "./providers.js";
 import { recordEngineFailover } from "./engine-events.js";
 import { consumeAiUse, refuse } from "../plans/entitlements.js";
+import { startQuiz, openAnswer } from "./quiz.js";
 
 const router = Router();
 const WINDOW_MS = 60_000;
@@ -460,6 +461,37 @@ router.post("/chat/stream", async (req, res) => {
     send({ error: "The AI tutor is briefly unavailable. Your notes, recall sessions and mistake bank keep working." });
     res.end();
   }
+});
+
+router.post("/quiz/start", async (req, res) => {
+  const user = await getSessionUser(sessionToken(req) ?? "");
+  if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+  const material = String(req.body?.material ?? "").trim();
+  const count = Math.min(10, Math.max(1, Number(req.body?.count ?? 5)));
+  if (material.length < 80) return res.status(400).json({ message: "Paste at least 80 characters of study notes first." });
+  if (looksLikePatientAdvice(material)) return res.status(400).json({ message: "That looks like patient information. Remove names and identifying details before sending it." });
+  try {
+    res.json(await startQuiz(material, count));
+  } catch (error) {
+    res.status(503).json({ message: error instanceof Error ? error.message : "The questions are briefly unavailable. Try again in a minute." });
+  }
+});
+
+/** Release one answer, only after the student has chosen. */
+router.post("/quiz/answer", async (req, res) => {
+  const user = await getSessionUser(sessionToken(req) ?? "");
+  if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
+  const payload = openAnswer(String(req.body?.token ?? ""));
+  if (!payload) return res.status(400).json({ message: "This question is no longer valid. Start the quiz again." });
+  const chosen = Number(req.body?.chosen);
+  res.json({
+    correct: chosen === payload.correct,
+    correctIndex: payload.correct,
+    explanation: payload.explanation,
+    source: payload.source ?? null,
+  });
 });
 
 router.get("/status", (_req, res) => {
