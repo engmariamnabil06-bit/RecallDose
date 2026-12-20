@@ -75,6 +75,18 @@ async function legacyDataPath(userId: string) {
   return path.join(dataRoot, `${crypto.createHash("sha256").update(userId).digest("hex")}.json`);
 }
 
+/**
+ * PostgreSQL text columns reject NUL and the other C0 control characters, and a
+ * PDF's text layer can carry them. Stripping them keeps the upload that was read
+ * from also being saved, instead of failing after the expensive part succeeded.
+ */
+function plainText(value: string): string {
+  return value
+    .replace(/\u0000/g, "")
+    .replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/\r\n?/g, "\n");
+}
+
 async function upsertNote(userId: string, input: { id?: unknown; title: string; subject: string; content: string }) {
   let id = safeId(input.id) ? input.id : crypto.randomUUID();
   const existing = await db.orm.public.StudyNote.where({ id, userId }).first();
@@ -82,7 +94,7 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
     return db.orm.public.StudyNote.where({ id, userId }).update({
       title: input.title.trim(),
       subject: input.subject.trim(),
-      content: input.content.trim(),
+      content: plainText(input.content).trim(),
     });
   }
   const collision = await db.orm.public.StudyNote.where({ id }).first();
@@ -92,7 +104,7 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
     userId,
     title: input.title.trim(),
     subject: input.subject.trim(),
-    content: input.content.trim(),
+    content: plainText(input.content).trim(),
   });
 }
 
@@ -586,7 +598,7 @@ router.post("/upload", async (req, res) => {
     let noteId: string | null = null;
 
     try {
-      const text = extracted.text.slice(0, 100_000);
+      const text = plainText(extracted.text).slice(0, 100_000);
       if (text) {
         // The extracted text is the artifact that matters, so it lives in the
         // database and the file record points at it.
