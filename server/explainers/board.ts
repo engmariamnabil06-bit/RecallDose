@@ -126,6 +126,9 @@ Rules:
 - "write": Arabic script, the way she would chalk it, and the Arabic comes first: "الـ ACEIs بتعمل كحة ناشفة" and not "ACEIs side effect: dry cough"; "تشخيص الـ heart failure" and not "Heart Failure Diagnosis". Only the drug name or the medical term stays in Latin letters. A line written mostly in Latin letters is thrown away, so write every line in Arabic.
 - "quote": the exact phrase from the material this line is built on, copied word for word. A line whose quote is not in the material is thrown away.
 - "sketch": optionally a small drawing beside the line: "timeline" (2 or 3 short labels along a line), "arrow" (2 labels, from then to), "box" (1 or 2 labels in a box), or "none". Every sketch label is Arabic script, at most 3 words, like the written line. Use a sketch only where a drawing helps the idea.
+- Terminology: "AF" is atrial fibrillation, which is رجفان أذيني in Arabic; atrial flutter is رفرفة أذينية. They are two different rhythms. The material names both, so name both: "فشل القلب مع رجفان أو رفرفة أذينية". Never write رفرفة for AF.
+- A claim that a drug is the first choice, or that "we use" it, belongs to the material's own sentence and its own situation, and is said as the material says it: "المحاضرة بتقول إن الـ Digoxin أول اختيار في فشل القلب اللي معاه رجفان أو رفرفة أذينية" — not "الـ Digoxin هو الاختيار الأول". If the material says the drug does not improve survival, the line says that too. Add no condition the material does not state: no "مع مدرات البول" unless the material puts it there.
+- Inotropes are never a general rule for acute heart failure. The material says they are more beneficial in acute CHF and that they are a short-term, intravenous treatment; say both, and say it as the material's statement: "المحاضرة بتقول إن الـ Inotropes أنفع في الـ acute HF، وبتتاخد على المدى القصير بس". Do not write a line that sounds like every acute case gets them.
 - A line about treatment keeps the material's own condition: who it is for, when it is used, and what it is used for. "الـ Digoxin في الـ AF مع قصور القلب" and "الـ ACEIs في مرضى الـ heart failure اللي عندهم ضعف في الضخ", never a blanket "الـ Digoxin ممنوع" or "الـ ACEIs بتعالج". If the material limits a drug to symptoms, to a stage, or to a group of patients, the line says so; a rule stated for one situation is not a rule for every patient.
 - Never invent a fact, a number, a dose or a guideline that the material does not contain.`;
 }
@@ -224,7 +227,7 @@ export async function writeBoardVideo(input: {
     for (const rawLine of (rawBoard as { lines?: unknown[] })?.lines ?? []) {
       const line = rawLine as Record<string, unknown>;
       const write = asText(line.write, 90);
-      const say = asText(line.say, 220);
+      let say = asText(line.say, 220);
       const quote = asText(line.quote, 400);
       if (!write || !say) { dropped += 1; continue; }
       if (!isArabicLine(write)) {
@@ -237,6 +240,13 @@ export async function writeBoardVideo(input: {
         console.warn("board: dropped a line that is not in Arabic script:", say.slice(0, 60));
         continue;
       }
+      // A lecture that calls a drug "the first choice" is making a claim about
+      // its own era, not giving an instruction. Said plainly it reads as
+      // treatment guidance, so the sentence carries who says it.
+      const claimsPriority = /الاختيار الأول|أول اختيار|أول حل|drug of choice/i.test(say);
+      const attributed = /المحاضرة|حسب المحاضرة|في المحاضرة/.test(say);
+      if (claimsPriority && !attributed) say = `المحاضرة بتقول إن ${say}`;
+
       if (!quote || !(quoteIsGrounded(quote, input.material) || groundedSpan(quote, input.material))) {
         dropped += 1;
         console.warn("board: dropped a line whose quote is not in the lecture:", write);
@@ -248,8 +258,11 @@ export async function writeBoardVideo(input: {
         .map((label) => asText(label, 40))
         .filter((label) => label && isMostlyArabic(label))
         .slice(0, 3);
-      const drawn = ["timeline", "arrow", "box"].includes(kind) && labels.length && sketchIsExplained(labels, say);
-      if (["timeline", "arrow", "box"].includes(kind) && labels.length && !drawn) {
+      // An arrow needs a thing on each end, a timeline needs two points, a box
+      // needs its label. A drawing short of its own labels is not a drawing.
+      const neededLabels = kind === "arrow" ? 2 : kind === "timeline" ? 2 : kind === "box" ? 1 : 99;
+      const drawn = ["timeline", "arrow", "box"].includes(kind) && labels.length >= neededLabels && sketchIsExplained(labels, say);
+      if (["timeline", "arrow", "box"].includes(kind) && !drawn) {
         console.warn("board: dropped a drawing the narration does not mention:", labels.join(" / "));
       }
       const sketch: Sketch = drawn ? { kind: kind as Sketch["kind"], labels } : { kind: "none", labels: [] };
