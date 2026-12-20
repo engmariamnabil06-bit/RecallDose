@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, Volume2, VolumeX } from "lucide-react";
+import { useLanguage } from "../lib/i18n";
 import "./voice-controls.css";
 
 type SpeechAlternativeLike = { transcript?: string };
@@ -48,6 +49,7 @@ function isArabicText(value: string): boolean {
 }
 
 export default function VoiceControls({ text = "", onTranscript, disabled = false, label = "AI response", preferredLanguage }: VoiceControlsProps) {
+  const { t } = useLanguage();
   const [language, setLanguage] = useState(preferredLanguage || "en-US");
   const [chosenByHand, setChosenByHand] = useState(false);
   // The question or the material decides the language until the student picks one.
@@ -142,25 +144,25 @@ export default function VoiceControls({ text = "", onTranscript, disabled = fals
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);
-    setNotice(match ? "Read-aloud uses the speech voice available on your device; it is not a separate medical AI model." : `No ${speakLanguage.startsWith("ar") ? "Arabic" : "English"} voice is installed on this device, so read-aloud may sound wrong. Install one in your device settings.`);
+    setNotice(match ? t("Read-aloud uses the speech voice available on your device; it is not a separate medical AI model.") : `No ${speakLanguage.startsWith("ar") ? "Arabic" : "English"} voice is installed on this device, so read-aloud may sound wrong. Install one in your device settings.`);
   }
 
   return (
-    <div className="voice-controls" aria-label="Voice tools">
+    <div className="voice-controls" aria-label={t("Voice tools")}>
       <label className="voice-language">
-        <span>Voice language</span>
+        <span>{t("Voice language")}</span>
         <select value={language} onChange={(event) => { setChosenByHand(true); setLanguage(event.target.value === "ar-EG" ? "ar-EG" : "en-US"); }} disabled={disabled || listening || speaking}>
-          <option value="en-US">English</option>
+          <option value="en-US">{t("English")}</option>
           <option value="ar-EG">العربية المصرية</option>
         </select>
       </label>
       <button type="button" className={listening ? "voice-button is-active" : "voice-button"} onClick={toggleListening} disabled={disabled} aria-pressed={listening}>
         {listening ? <MicOff size={16} /> : <Mic size={16} />}
-        {listening ? "Stop voice input" : "Ask by voice"}
+        {listening ? t("Stop voice input") : t("Ask by voice")}
       </button>
       <button type="button" className={speaking ? "voice-button is-active" : "voice-button"} onClick={toggleSpeaking} disabled={disabled || !text.trim()} aria-pressed={speaking} aria-label={`${speaking ? "Stop" : "Read"} ${label}`}>
         {speaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
-        {speaking ? "Stop reading" : "Read response"}
+        {speaking ? t("Stop reading") : t("Read response")}
       </button>
       {notice && <span className="voice-notice" role="status">{notice}</span>}
     </div>

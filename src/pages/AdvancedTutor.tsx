@@ -21,7 +21,7 @@ function markSource(raw: string): string {
 }
 
 export default function AdvancedTutor() {
-  const { t } = useLanguage();
+  const { t, tn } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>(location.state?.mode === "lecture-grounded" ? "lecture-grounded" : "oral-exam");
@@ -101,51 +101,51 @@ export default function AdvancedTutor() {
             <Stethoscope size={17} /> {t("AI Oral Exam")}
           </button>
           <button type="button" disabled={busy} className={mode === "lecture-grounded" ? "active" : ""} onClick={() => changeMode("lecture-grounded")}>
-            <BookOpenCheck size={17} /> Lecture-Grounded Answers
+            <BookOpenCheck size={17} /> {t("Lecture-Grounded Answers")}
           </button>
         </div>
 
         {mode === "oral-exam" ? (
-          <div className="at-info"><GraduationCap size={19} /><div><strong>One question at a time — just like a viva.</strong><p>The examiner waits for your answer, evaluates how you think and asks one adaptive follow-up. Start by entering your faculty, subject and topic. You can type or use your device's voice typing.</p></div></div>
+          <div className="at-info"><GraduationCap size={19} /><div><strong>{t("One question at a time — just like a viva.")}</strong><p>{t("The examiner waits for your answer, evaluates how you think and asks one adaptive follow-up. Start by entering your faculty, subject and topic. You can type or use your device's voice typing.")}</p></div></div>
         ) : (
-          <div className="at-info"><FileText size={19} /><div><strong>Lecture first. Citations always.</strong><p>Answers are limited to the source. PDF page markers are used only when extraction preserves page boundaries; text without reliable markers is labelled accordingly.</p></div></div>
+          <div className="at-info"><FileText size={19} /><div><strong>{t("Lecture first. Citations always.")}</strong><p>{t("Answers are limited to the source. PDF page markers are used only when extraction preserves page boundaries; text without reliable markers is labelled accordingly.")}</p></div></div>
         )}
 
         {mode === "lecture-grounded" && (
           <div className="at-source">
             <div className="at-source-head">
-              <div><strong>Lecture material</strong><small>Required · do not include patient-identifiable information</small></div>
+              <div><strong>{t("Lecture material")}</strong><small>{t("Required · do not include patient-identifiable information")}</small></div>
               <button type="button" onClick={() => navigate("/upload-ocr", { state: { returnTo: "/advanced-tutor", mode } })}><Upload size={15} /> Upload lecture</button>
             </div>
-            <textarea value={source} onChange={(event) => setSource(event.target.value)} rows={8} maxLength={18000} placeholder="Upload a lecture or paste its text. Keep [PAGE 4] markers if available." />
-            <small>{source.length.toLocaleString()} / 18,000 characters · verify OCR against the original.</small>
+            <textarea value={source} onChange={(event) => setSource(event.target.value)} rows={8} maxLength={18000} placeholder={t("Upload a lecture or paste its text. Keep [PAGE 4] markers if available.")} />
+            <small>{tn("{n} / 18,000 characters · verify OCR against the original.", { n: source.length.toLocaleString() })}</small>
           </div>
         )}
 
         <div className="at-chat" aria-live="polite">
           {history.length === 0 ? (
-            <div className="at-empty"><p>{mode === "oral-exam" ? "Example: start an oral exam in Pharmacology about beta blockers for a third-year student." : "Example: explain the mechanism on page 6 and cite the lecture section."}</p></div>
+            <div className="at-empty"><p>{mode === "oral-exam" ? t("Example: start an oral exam in Pharmacology about beta blockers for a third-year student.") : t("Example: explain the mechanism on page 6 and cite the lecture section.")}</p></div>
           ) : history.map((turn, index) => (
             <article className={`at-turn ${turn.role}`} key={`${turn.role}-${index}`}>
               <span>{turn.role === "assistant" ? "DR" : "YOU"}</span>
               <div className="at-turn-content">{turn.role === "assistant" ? <FormattedMessage content={turn.content} /> : <p>{turn.content}</p>}</div>
             </article>
           ))}
-          {busy && <div className="at-loading">The examiner is thinking…</div>}
+          {busy && <div className="at-loading">{t("The examiner is thinking…")}</div>}
         </div>
 
         <form className="at-compose" onSubmit={(event) => void submit(event)}>
           <div className="at-compose-heading">
-            <label htmlFor="advanced-message">{mode === "oral-exam" ? "Your answer or exam topic" : "Your lecture question"}</label>
-            {history.length > 0 && <button className="at-reset" type="button" onClick={resetSession} disabled={busy}><RotateCcw size={13} /> New session</button>}
+            <label htmlFor="advanced-message">{mode === "oral-exam" ? t("Your answer or exam topic") : t("Your lecture question")}</label>
+            {history.length > 0 && <button className="at-reset" type="button" onClick={resetSession} disabled={busy}><RotateCcw size={13} /> {t("New session")}</button>}
           </div>
-          <textarea id="advanced-message" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} maxLength={4000} placeholder={mode === "oral-exam" ? "Start an oral exam in Anatomy about the brachial plexus…" : "Ask a question about the lecture…"} required />
-          <div className="at-compose-foot"><small>{mode === "oral-exam" ? "After the first question, answer in your own words." : "The AI should say when the lecture does not contain the answer."}</small><button disabled={busy || message.trim().length < 2 || (mode === "lecture-grounded" && source.trim().length < 80)}>{busy ? "Thinking…" : <>Send <Send size={15} /></>}</button></div>
+          <textarea id="advanced-message" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} maxLength={4000} placeholder={mode === "oral-exam" ? t("Start an oral exam in Anatomy about the brachial plexus…") : t("Ask a question about the lecture…")} required />
+          <div className="at-compose-foot"><small>{mode === "oral-exam" ? t("After the first question, answer in your own words.") : t("The AI should say when the lecture does not contain the answer.")}</small><button disabled={busy || message.trim().length < 2 || (mode === "lecture-grounded" && source.trim().length < 80)}>{busy ? t("Thinking…") : <>{t("Send")} <Send size={15} /></>}</button></div>
           <VoiceControls text={latestAnswer} onTranscript={(transcript) => setMessage((current: string) => current ? `${current} ${transcript}` : transcript)} disabled={busy} />
           {error && <p className="at-error" role="alert">{error}</p>}
         </form>
 
-        <p className="at-disclaimer">Educational simulation only, not an official examination or medical advice. Verify medical facts against current course references.</p>
+        <p className="at-disclaimer">{t("Educational simulation only, not an official examination or medical advice. Verify medical facts against current course references.")}</p>
       </section>
     </main>
   );
