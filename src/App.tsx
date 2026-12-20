@@ -58,7 +58,7 @@ import LectureExams from "./pages/LectureExams";
 import "./styles/globals.css";
 import "./styles/insights.css";
 import "./styles/workspace-consistency.css";
-import "./styles/restrained.css";
+import CapsuleCursor from "./components/CapsuleCursor";
 
 const LandingPage = () => {
   return (
@@ -87,6 +87,7 @@ const LandingPage = () => {
 function App() {
   return (
     <BrowserRouter>
+      <CapsuleCursor />
       <Routes>
 
         <Route

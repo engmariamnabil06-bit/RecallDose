@@ -1,0 +1,42 @@
+/* Spinning capsule desktop cursor.
+   Only the follower is styled here. The native arrow is hidden per element in
+   CapsuleCursor.tsx (and restored right after), so every cursor the app or the
+   browser already defines — text I-beam, hand, not-allowed — stays intact. */
+
+.capsule-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s linear;
+  will-change: transform;
+  contain: layout style;
+  z-index: 2147483000;
+}
+
+.capsule-cursor img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  animation: capsule-cursor-turn 9s linear infinite;
+}
+
+@keyframes capsule-cursor-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Static fallback: no turning at all when the device asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .capsule-cursor img {
+    animation: none;
+  }
+}
