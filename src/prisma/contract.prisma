@@ -243,6 +243,7 @@ model Question {
   difficulty  Difficulty           @default(MEDIUM)
   subject           String?
   topic             String?
+  block             String?
   topicId           String?
   sourceTitle       String?
   sourceReference   String?
@@ -287,6 +288,7 @@ model Exam {
   description     String?
   subject         String?
   topic           String?
+  block           String?
   durationMinutes Int?
   status          ExamStatus           @default(DRAFT)
   createdAt       DateTime             @default(now())

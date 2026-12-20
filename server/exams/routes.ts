@@ -85,8 +85,8 @@ router.get("/", async (req, res) => {
     const exams = await db.orm.public.Exam.where({ status: "PUBLISHED" }).all();
     const activeQuestions = await activeApprovedQuestionPool();
     const visible = exams.map((exam: any) => {
-      const eligible = activeQuestions.filter(({ question }: any) => (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic)).length;
-      return { id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT };
+      const eligible = activeQuestions.filter(({ question }: any) => (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic) && (!exam.block || question.block === exam.block)).length;
+      return { id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: exam.block, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT };
     }).filter((exam: any) => exam.eligibleQuestionCount > 0);
     return res.json({ exams: visible });
   } catch (error) { console.error("list published exams", error); return res.status(500).json({ message: "Could not load exams." }); }
@@ -106,8 +106,13 @@ router.post("/:examId/start", async (req, res) => {
     if (active) return res.status(409).json({ message: "You already have an active attempt. Finish it before starting another." });
 
     const candidates = await activeApprovedQuestionPool();
+    // exam.block is in the runtime contract but not yet in the generated row
+    // type, so it is read through a cast here.
+    const examBlock = (exam as any).block ?? null;
     const eligible = candidates.filter(({ question }: any) =>
-      (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic)
+      (!exam.subject || question.subject === exam.subject) &&
+      (!exam.topic || question.topic === exam.topic) &&
+      (!examBlock || question.block === examBlock)
     );
     if (!eligible.length) {
       return res.status(409).json({ message: "No active, approved questions with a configured answer match this exam's subject/topic filters. Ask an administrator to review the question bank." });

@@ -31,8 +31,17 @@ export default function AdminExamBuilder() {
   const [description, setDescription] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
+  const [block, setBlock] = useState("");
+  const [blocks, setBlocks] = useState<{ block: string; count: number }[]>([]);
   const [durationMinutes, setDurationMinutes] = useState("30");
   const [questionSearch, setQuestionSearch] = useState("");
+
+  useEffect(() => {
+    fetch(apiUrl("/api/admin/exams/blocks"), { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : { blocks: [] }))
+      .then((data) => setBlocks(Array.isArray(data?.blocks) ? data.blocks : []))
+      .catch(() => {});
+  }, []);
 
   async function load() {
     setLoading(true);
@@ -76,6 +85,7 @@ export default function AdminExamBuilder() {
     setDescription(exam.description || "");
     setSubject(exam.subject || "");
     setTopic(exam.topic || "");
+    setBlock((exam as any).block || "");
     setDurationMinutes(exam.durationMinutes ? String(exam.durationMinutes) : "");
     setQuestionSearch("");
     setError("");
@@ -110,7 +120,7 @@ export default function AdminExamBuilder() {
         method: editing ? "PUT" : "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, subject, topic, durationMinutes }),
+        body: JSON.stringify({ title, description, subject, topic, block, durationMinutes }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || "Could not save the exam.");
@@ -162,6 +172,14 @@ export default function AdminExamBuilder() {
                 <div className="ae-grid">
                   <label>Subject filter<input maxLength={120} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Exact subject name; blank = all subjects" /></label>
                   <label>Topic filter<input maxLength={160} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="Exact topic name; blank = all topics" /></label>
+                  <label>Block filter
+                    <select value={block} onChange={(event) => setBlock(event.target.value)}>
+                      <option value="">All blocks</option>
+                      {blocks.map((option) => (
+                        <option key={option.block} value={option.block}>{option.block} ({option.count})</option>
+                      ))}
+                    </select>
+                  </label>
                   <label>Duration in minutes<input type="number" min={1} max={240} value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} placeholder="Blank = untimed" /></label>
                 </div>
                 <div className="ae-question-picker">
@@ -186,7 +204,7 @@ export default function AdminExamBuilder() {
               {loading ? <p>Loading exams…</p> : exams.length === 0 ? <p>No exams created yet. Add approved questions, then create an exam with matching filters.</p> : (
                 <div className="ae-list">{exams.map((exam) => (
                   <article className="ae-item" key={exam.id}>
-                    <div className="ae-item-top"><div><h3>{exam.title}</h3><p>{[exam.subject, exam.topic].filter(Boolean).join(" · ") || "Mixed question pool"}</p></div><span className={exam.status === "PUBLISHED" ? "ae-live" : "ae-draft"}>{exam.status}</span></div>
+                    <div className="ae-item-top"><div><h3>{exam.title}</h3><p>{[exam.subject, exam.topic, (exam as any).block].filter(Boolean).join(" · ") || "Mixed question pool"}</p></div><span className={exam.status === "PUBLISHED" ? "ae-live" : "ae-draft"}>{exam.status}</span></div>
                     <div className="ae-meta"><span><ClipboardList size={15} />{exam.questionCount} random questions / attempt</span><span><Shuffle size={15} />{exam.eligibleQuestionCount} eligible in pool</span><span><Clock3 size={15} />{exam.durationMinutes ? `${exam.durationMinutes} min` : "Untimed"}</span></div>
                     {exam.description && <p>{exam.description}</p>}
                     {exam.eligibleQuestionCount === 0 && <p className="ae-warning">No active, approved questions currently match these filters.</p>}

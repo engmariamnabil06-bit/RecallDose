@@ -6,6 +6,8 @@ const MAX_QUESTION_COUNT = 10;
 
 type CreateRecallSessionOptions = {
   dailyDoseId?: string | null;
+  // Optional curriculum block, so a student can practise a single block.
+  block?: string | null;
 };
 
 async function buildSessionResponse(
@@ -222,6 +224,28 @@ export async function createRecallSession(
           question.subject
         )
     );
+
+  // 6b. Optional curriculum block filter. The block column is part of the
+  // runtime contract but not yet of the generated types, hence the cast.
+  const blockFilter =
+    typeof options.block === "string" &&
+    options.block.trim().length > 0
+      ? options.block.trim()
+      : null;
+
+  if (blockFilter) {
+    facultyQuestions =
+      facultyQuestions.filter(
+        (question: any) =>
+          question.block === blockFilter
+      );
+
+    if (facultyQuestions.length === 0) {
+      throw new Error(
+        "No recall questions are available in that block yet"
+      );
+    }
+  }
 
   // 7. Restrict Daily Dose sessions to
   // their assigned subject/topic.

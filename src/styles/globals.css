@@ -13190,3 +13190,27 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
   .scene-card small { font-size: 6.5px; letter-spacing: 1.1px; }
   .scene-card-icon { width: 26px; height: 26px; }
 }
+
+/* Block filter on the recall start card: one optional control, no new screen. */
+.recall-block-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 14px;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.recall-block-filter select {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font-size: 0.95rem;
+  letter-spacing: normal;
+  text-transform: none;
+  max-width: 320px;
+}
