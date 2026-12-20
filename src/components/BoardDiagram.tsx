@@ -31,15 +31,15 @@ const captions: Record<DiagramId, Captions> = {
   remodeling: { bottom: ["قبل", "بعد: العضلة اتكبرت"] },
   preload: { top: ["سوائل داخلة"], bottom: ["سوائل خارجة"] },
   vessel: { bottom: ["قبل", "بعد التوسيع"] },
-  survival: { bottom: ["Digoxin", "ACEIs/ARBs", "أعراض بس"] },
+  survival: { top: ["تقليل الوفيات"], bottom: ["Digoxin: أعراض بس", "ACEIs/ARBs: وفيات أقل"] },
   "av-node": { top: ["نبضات أذينية سريعة"], bottom: ["البطين أهدى"] },
   fluid: { bottom: ["احتباس سوائل: تورم وكحة"] },
 };
 
-function Row({ items, position }: { items?: string[]; position: "top" | "bottom" }) {
+function Row({ items, position, stack }: { items?: string[]; position: "top" | "bottom"; stack?: boolean }) {
   if (!items?.length) return null;
   return (
-    <div className={`ex-diagram-caption ${position}`} dir="ltr">
+    <div className={`ex-diagram-caption ${position}${stack ? " stack" : ""}`} dir="ltr">
       {items.map((text, index) => <span key={index}>{text}</span>)}
     </div>
   );
@@ -51,7 +51,7 @@ export default function BoardDiagram({ id }: { id: DiagramId }) {
     <div className="ex-diagram-wrap">
       <Row items={cap.top} position="top" />
       <Drawing id={id} />
-      <Row items={cap.bottom} position="bottom" />
+      <Row items={cap.bottom} position="bottom" stack={id === "survival"} />
     </div>
   );
 }
@@ -103,12 +103,16 @@ function Drawing({ id }: { id: DiagramId }) {
     );
   }
   if (id === "survival") {
+    // Two categories only: what the lecture actually compares is digoxin
+    // against the drugs that lower mortality. Digoxin is the short bar, and
+    // "symptoms only" belongs in its label, not in a bar of its own that reads
+    // like a third kind of drug.
     return (
       <svg className="ex-diagram" viewBox="0 0 200 120" aria-hidden="true">
-        <line x1="24" y1="96" x2="188" y2="96" {...faint} />
-        <rect x="40" y="60" width="26" height="36" {...faint} />
-        <rect x="86" y="28" width="26" height="68" {...stroke} />
-        <rect x="132" y="76" width="26" height="20" {...faint} />
+        <line x1="24" y1="98" x2="188" y2="98" {...faint} />
+        <rect x="46" y="74" width="34" height="24" {...faint} />
+        <rect x="118" y="26" width="34" height="72" {...stroke} />
+        <path {...faint} d="M24 26h164" />
       </svg>
     );
   }

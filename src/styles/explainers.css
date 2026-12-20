@@ -602,7 +602,7 @@
   opacity: .95;
 }
 .ex-diagram text { font-family: inherit; }
-.ex-diagram-wrap { width: 100%; max-width: 240px; align-self: flex-start; margin: 4px 0 0; }
+.ex-diagram-wrap { width: 100%; max-width: 300px; align-self: flex-start; margin: 4px 0 0; }
 /* The board is a fixed frame, so the drawing takes a fixed slice of it: a heart
    tall enough to read, short enough that three lines and three drawings still
    fit without anything being cut off. */
@@ -610,4 +610,8 @@
 .ex-diagram-caption { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: rgba(226,240,255,.8); }
 .ex-diagram-caption.top { margin-bottom: 2px; }
 .ex-diagram-caption.bottom { margin-top: 2px; }
-.ex-diagram-caption span { white-space: nowrap; }
+.ex-diagram-caption span { white-space: normal; line-height: 1.35; }
+
+/* A chart's two categories are named under the bars, one under the other, so
+   neither label is squeezed into the other's half of the width. */
+.ex-diagram-caption.stack { flex-direction: column; align-items: flex-start; gap: 2px; }
