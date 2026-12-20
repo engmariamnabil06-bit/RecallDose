@@ -30,7 +30,11 @@ export default function BoardPreview() {
           <BoardSurface board={board} atLine={Number.isFinite(at) ? at : 0} revealAll={revealAll} />
         </div>
         <p className="ex-bare-label" dir="auto">
-          <bdi dir="ltr">AI</bdi> · شرح متولّد بالذكاء الاصطناعي من محاضرة <bdi>{board.lecture ?? ""}</bdi>
+          {board.lecture?.startsWith("demo") ? (
+            <><bdi dir="ltr">AI</bdi> · شرح توضيحي للعرض، مش من محاضراتك</>
+          ) : (
+            <><bdi dir="ltr">AI</bdi> · شرح متولّد بالذكاء الاصطناعي من محاضرة <bdi>{board.lecture ?? ""}</bdi></>
+          )}
         </p>
       </main>
     );

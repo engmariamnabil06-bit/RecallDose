@@ -16,7 +16,8 @@ export type DiagramId =
   | "digoxin"
   | "conduction"
   | "myocardium"
-  | "mortality";
+  | "mortality"
+  | "heart-chambers";
 
 type Chain = { drug: string; steps: string[]; note?: string };
 
@@ -161,10 +162,42 @@ function MortalityPanel() {
   );
 }
 
+function HeartChambers() {
+  // Four chambers, the septum between them, and the two valve levels. Schematic
+  // on purpose: the teaching point is the arrangement and the one-way flow, not
+  // the shape of a specimen. Labels are text beside the drawing, never inside it,
+  // so nothing clips at phone width.
+  return (
+    <div className="ex-anatomy-drawn">
+      <div className="ex-diagram-caption top" dir="rtl"><span>أذين أيمن</span><span>أذين أيسر</span></div>
+      <svg viewBox="0 0 200 150" aria-hidden="true">
+        {/* the heart itself: atria across the top, tapering to the apex below */}
+        <path {...stroke} d="M100 10c32 0 58 16 58 40 0 8-3 15-8 22-9 12-24 30-50 62-26-32-41-50-50-62-5-7-8-14-8-22 0-24 26-40 58-40z" />
+        {/* the two atria sit above this line, the two ventricles below it */}
+        <path {...faint} d="M44 62h112" />
+        {/* the septum, running down to the apex */}
+        <path {...stroke} d="M100 62v62" />
+        {/* atrioventricular valves: a flap on each side of the septum */}
+        <path {...stroke} d="M88 62l-9 14M88 62l9 14" />
+        <path {...stroke} d="M112 62l-9 14M112 62l9 14" />
+        {/* semilunar valves at the two outflows, up in the atria */}
+        <path {...stroke} d="M70 24l10 10M70 24l-1 13" />
+        <path {...stroke} d="M130 24l-10 10M130 24l1 13" />
+        {/* the two atria, named by the two openings at the top */}
+        <circle cx="70" cy="46" r="2.5" {...accent} />
+        <circle cx="130" cy="46" r="2.5" {...accent} />
+      </svg>
+      <div className="ex-diagram-caption bottom" dir="rtl"><span>بطين أيمن</span><span>بطين أيسر</span></div>
+      <div className="ex-note">الصمامات: Tricuspid و Mitral بين الأذين والبطين · Aortic و Pulmonary على الخروج</div>
+    </div>
+  );
+}
+
 export default function BoardDiagram({ id, showNote }: { id: DiagramId; showNote?: boolean }) {
   if (id === "conduction") return <div className="ex-diagram-wrap"><ConductionPath /></div>;
   if (id === "myocardium") return <div className="ex-diagram-wrap"><Remodeling /></div>;
   if (id === "mortality") return <MortalityPanel />;
+  if (id === "heart-chambers") return <div className="ex-diagram-wrap"><HeartChambers /></div>;
   const chain = chains[id];
   if (!chain) return null;
   return (

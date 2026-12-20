@@ -26,6 +26,8 @@ type BoardLine = {
   say: string;
   /** A licensed photograph for a line whose teaching point is the picture. */
   image?: { src: string; credit: string } | null;
+  /** A picture that belongs to every line of this board, named by the board. */
+  diagram?: string | null;
   quote: string;
   sketch: { kind: "timeline" | "arrow" | "box" | "none"; labels: string[] };
   audio: string;
@@ -216,7 +218,7 @@ export function BoardSurface({ board, atLine, revealAll, keepVisuals }: { board:
                   </div>
                 ) : null}
                 {(isCurrent || keepVisuals) && !item.line.image && (() => {
-                  const d = diagramFor(item.line.write, item.line.say);
+                  const d = (item.line.diagram as never) ?? diagramFor(item.line.write, item.line.say);
                   // A note that makes a choice claim only appears on the line that
                   // is about choosing, so it cannot ride along on an unrelated beat.
                   const showNote = /أول اختيار|first choice|الاختيار الأول/i.test(`${item.line.write} ${item.line.say}`);
