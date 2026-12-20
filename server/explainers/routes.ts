@@ -141,7 +141,7 @@ router.get("/", async (req, res) => {
   if (!user) return res.status(401).json({ message: "Please sign in to see the explanation videos." });
   try {
     const rows = ((await db.orm.public.ExplainerVideo.all()) as any[])
-      .filter((row) => row.status === "READY" || row.createdByUserId === user.id)
+      .filter((row) => row.createdByUserId === user.id)
       .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
       .slice(0, 100);
     const name = await namesFor(rows);
@@ -158,7 +158,7 @@ router.get("/", async (req, res) => {
           voice: row.voice,
           error: row.error,
           createdAt: row.createdAt,
-          mine: row.createdByUserId === user.id,
+          mine: true,
           ...name(row),
         };
       }),
@@ -168,6 +168,22 @@ router.get("/", async (req, res) => {
     return res.status(500).json({ message: "Could not load the explanation videos." });
   }
 });
+
+/**
+ * The video this user owns, or null.
+ *
+ * A video made from a student's own lecture is theirs: its script, its voice and
+ * its figures are the lecture's content in another shape. So every read - the
+ * list, the player, the audio, the figures - is answered only for the person who
+ * made it, and for anyone else the id answers exactly like an id that does not
+ * exist. A deliberately shared catalogue, if it ever exists, is a separate thing
+ * with its own flag, not the default this list falls back to.
+ */
+async function ownedVideo(userId: string, videoId: string) {
+  const video = await db.orm.public.ExplainerVideo.where({ id: videoId }).first();
+  if (!video) return null;
+  return video.createdByUserId === userId ? video : null;
+}
 
 /**
  * Writes one video: the script first, then the figures it uses are copied into
@@ -411,7 +427,7 @@ router.post("/board", async (req, res) => {
 router.get("/:videoId/line/:index/audio", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in." });
-  const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+  const video = await ownedVideo(user.id, req.params.videoId);
   if (!video) return res.status(404).json({ message: "Video not found." });
   const index = Number(req.params.index);
   if (!Number.isInteger(index) || index < 0) return res.status(400).json({ message: "Invalid line." });
@@ -427,11 +443,8 @@ router.get("/:videoId", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to watch." });
   try {
-    const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+    const video = await ownedVideo(user.id, req.params.videoId);
     if (!video) return res.status(404).json({ message: "That video does not exist." });
-    if (video.status !== "READY" && video.createdByUserId !== user.id) {
-      return res.status(404).json({ message: "That video does not exist." });
-    }
     const script = readScript(video);
     // A board video keeps its script in the same column but in its own shape.
     let board: unknown = null;
@@ -493,7 +506,7 @@ router.get("/:videoId", async (req, res) => {
 router.get("/:videoId/image/:index", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in." });
-  const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+  const video = await ownedVideo(user.id, req.params.videoId);
   if (!video) return res.status(404).json({ message: "Video not found." });
   const index = Number(req.params.index);
   if (!Number.isInteger(index) || index < 1) return res.status(400).json({ message: "Invalid figure." });
@@ -508,7 +521,7 @@ router.get("/:videoId/image/:index", async (req, res) => {
 router.get("/:videoId/beat/:index/audio", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in." });
-  const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+  const video = await ownedVideo(user.id, req.params.videoId);
   if (!video) return res.status(404).json({ message: "Video not found." });
   const index = Number(req.params.index);
   const script = readScript(video);
@@ -537,8 +550,10 @@ router.post("/:videoId/beats/:index/rerun", async (req, res) => {
   if (!user) return res.status(401).json({ message: "Please sign in." });
   const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
   if (!video) return res.status(404).json({ message: "Video not found." });
-  if (video.createdByUserId !== user.id && user.role !== "ADMIN") {
-    return res.status(403).json({ message: "Only the person who made this video can change it." });
+  // Someone else's video answers like one that does not exist, so an id cannot
+  // be probed for existence either.
+  if (video.createdByUserId !== user.id) {
+    return res.status(404).json({ message: "Video not found." });
   }
   const script = readScript(video);
   const index = Number(req.params.index);
@@ -579,8 +594,8 @@ router.delete("/:videoId", async (req, res) => {
   if (!user) return res.status(401).json({ message: "Please sign in." });
   const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
   if (!video) return res.status(404).json({ message: "Video not found." });
-  if (video.createdByUserId !== user.id && user.role !== "ADMIN") {
-    return res.status(403).json({ message: "Only the person who made this video can delete it." });
+  if (video.createdByUserId !== user.id) {
+    return res.status(404).json({ message: "Video not found." });
   }
   await db.orm.public.ExplainerVideo.where({ id: video.id }).delete();
   return res.json({ deleted: true });
