@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Check, ClipboardList, LoaderCircle, Play, RefreshCw, X } from "lucide-react";
 import { apiUrl } from "../lib/api";
-import { useLanguage } from "../lib/i18n";
+import { useLanguage, LanguageToggle } from "../lib/i18n";
 import ExamQuestionNav from "../components/ExamQuestionNav";
 import "./lecture-exams.css";
 
@@ -115,7 +115,7 @@ export default function LectureExams() {
 
   return (
     <main className="lx-page">
-      <header className="lx-top"><Link to="/exams"><ArrowLeft size={16}/> {t("Exams")}</Link><span className="lx-brand"><span>R</span> RECALLDOSE</span></header>
+      <header className="lx-top"><Link to="/exams"><ArrowLeft size={16}/> {t("Exams")}</Link><span className="lx-brand"><span>R</span> RECALLDOSE</span><LanguageToggle /></header>
       <section className="lx-shell">
         <div className="lx-heading">
           <span className="lx-kicker"><ClipboardList size={15}/> {t("YOUR OWN LECTURES")}</span>

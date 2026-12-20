@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Layers3, RotateCcw, Sparkles, Target, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
-import { useLanguage } from "../lib/i18n";
+import { useLanguage, LanguageToggle } from "../lib/i18n";
 import StructuredText from "../components/StructuredText";
 
 type StudyCard = {
@@ -89,6 +89,7 @@ export default function PharmaMemoryLab() {
       <header className="pharma-topbar">
         <Link to="/dashboard" className="pharma-back"><ArrowLeft size={17}/> {t("Dashboard")}</Link>
         <Link to="/" className="pharma-brand"><span className="pharma-brand-mark">R</span> RECALLDOSE</Link>
+        <LanguageToggle />
         <span className="pharma-preview-pill"><span/> {t("Account-backed review")}</span>
       </header>
       <section className="pharma-intro">

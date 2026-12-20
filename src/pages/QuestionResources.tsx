@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink, BookOpen, GraduationCap, Library, ShieldCheck, FileQuestion, Microscope } from "lucide-react";
-import { useLanguage } from "../lib/i18n";
+import { useLanguage, LanguageToggle } from "../lib/i18n";
 import "./question-resources.css";
 
 type Resource = {
@@ -128,6 +128,7 @@ export default function QuestionResources() {
       <header className="qr-top">
         <Link to="/study-tools"><ArrowLeft size={16}/> {t("Study workspace")}</Link>
         <span><b>R</b> RECALLDOSE</span>
+        <LanguageToggle />
       </header>
       <section className="qr-shell">
         <div className="qr-heading">
