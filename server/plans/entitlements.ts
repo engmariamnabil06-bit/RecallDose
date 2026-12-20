@@ -188,6 +188,36 @@ export async function consumeAiUse(userId: string): Promise<Gate> {
 }
 
 /** The path taken when another instance created the row first. */
+
+/**
+ * How much of this month's AI allowance is left, so the tutor can say it before the
+ * student runs into it instead of after.
+ */
+export async function aiUsageFor(userId: string): Promise<{ cap: number | null; used: number; remaining: number | null }> {
+  const { limits } = await entitlementsFor(userId);
+  const cap = limits.aiPerMonth;
+  if (cap === null) return { cap: null, used: 0, remaining: null };
+  const period = currentPeriod();
+  const row = await db.orm.public.AiUsage.where({ userId, period }).first().catch(() => null);
+  const used = Math.min(cap, (row as any)?.requests ?? 0);
+  return { cap, used, remaining: Math.max(0, cap - used) };
+}
+/**
+ * Gives back one use when the request it paid for never produced an answer, so a
+ * dead model does not quietly spend the student's allowance.
+ */
+export async function refundAiUse(userId: string): Promise<void> {
+  try {
+    const { limits } = await entitlementsFor(userId);
+    if (limits.aiPerMonth === null) return;
+    const period = currentPeriod();
+    const row = await db.orm.public.AiUsage.where({ userId, period }).first();
+    if (!row || (row as any).requests <= 0) return;
+    await db.orm.public.AiUsage.where({ id: (row as any).id }).update({ requests: (row as any).requests - 1, updatedAt: Temporal.Now.instant() });
+  } catch (error) {
+    console.warn("could not refund an AI use", error instanceof Error ? error.message : "unknown");
+  }
+}
 async function bumpExistingUse(userId: string, period: string, cap: number, now: Temporal.Instant): Promise<Gate> {
   const row = await db.orm.public.AiUsage.where({ userId, period }).first();
   if (!row) return { allowed: true };

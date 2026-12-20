@@ -2,7 +2,7 @@ import { Router, type Request } from "express";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
-import { entitlementsFor } from "./entitlements.js";
+import { entitlementsFor, aiUsageFor } from "./entitlements.js";
 
 const router = Router();
 
@@ -86,6 +86,7 @@ router.get("/me", async (req, res) => {
       plan: entitlements.plan,
       status: trialActive ? "TRIALING" : activeSubscription.status,
       limits: { ai: entitlements.limits.ai, aiPerMonth: entitlements.limits.aiPerMonth, uploadsPerDay: entitlements.limits.uploadsPerDay, maxFileBytes: entitlements.limits.maxFileBytes },
+      aiUsage: await aiUsageFor(user.id),
       trialStartedAt: activeSubscription.trialStartedAt,
       trialEndsAt: activeSubscription.trialEndsAt,
       trialDaysRemaining: daysRemaining,

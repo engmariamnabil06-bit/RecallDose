@@ -6,7 +6,7 @@ import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type MedicalAIProvider } from "./providers.js";
 import { recordEngineFailover } from "./engine-events.js";
-import { consumeAiUse, refuse } from "../plans/entitlements.js";
+import { consumeAiUse, refuse, refundAiUse } from "../plans/entitlements.js";
 import { startQuiz, gradeAnswer } from "./quiz.js";
 
 const router = Router();
@@ -321,7 +321,7 @@ async function generate(
   examDifficulty: "university" | "medium" | "hard",
   history: Array<{role:"user"|"assistant";content:string}>,
   userId?: string,
-): Promise<{ answer: string; generalAnswer?: boolean }> {
+): Promise<{ answer: string; generalAnswer?: boolean; engine?: string }> {
   // Order: Gemini, then Groq, then the medical model. The two general engines are
   // free and have real daily capacity; the medical model is the one that runs out
   // first, so it is tried last rather than first. Every engine gets the student's
@@ -331,7 +331,7 @@ async function generate(
   if (studyAiEnabled()) {
     try {
       const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: generalInstruction, maxOutputTokens: 1600 });
-      return { answer: primary.text, generalAnswer: !grounded };
+      return { answer: primary.text, generalAnswer: !grounded, engine: primary.model };
     } catch (error) {
       console.warn("Gemini did not answer; trying Groq.", error instanceof Error ? error.message : "unknown");
     }
@@ -339,7 +339,7 @@ async function generate(
   if (process.env.GROQ_API_KEY?.trim()) {
     try {
       const second = await callGroq({ instruction: generalInstruction, material: context, maxOutputTokens: 1600 });
-      return { answer: second.text, generalAnswer: !grounded };
+      return { answer: second.text, generalAnswer: !grounded, engine: "groq" };
     } catch (error) {
       console.warn("Groq did not answer; trying the medical model.", error instanceof Error ? error.message : "unknown");
     }
@@ -594,12 +594,18 @@ router.post("/chat", async (req, res) => {
     const result = await generate(mode, prompt, context, examDifficulty, history, user.id);
     return res.json({
       answer: result.answer, mode,
+      // The student is told when an answer is a general one rather than one built
+      // from their own material, instead of it quietly changing shape.
+      generalAnswer: Boolean(result.generalAnswer),
+      engine: result.engine ?? null,
       disclaimer: "For learning only. Verify medical facts with trusted course references; not for patient care.",
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "AI_PROVIDER_ERROR";
+    // No answer means no charge: the use goes back on the student's allowance.
+    await refundAiUse(user.id);
     if (message === "AI_NOT_CONFIGURED") return res.status(503).json({ message: MEDICAL_MODEL_CONFIGURATION_MESSAGE });
-    if (message === "AI_RATE_LIMITED") return res.status(429).json({ message: "All configured AI providers are temporarily rate-limiting requests. Try again shortly." });
+    if (message === "AI_RATE_LIMITED" || message === "AI_QUOTA_EXHAUSTED") return res.status(429).json({ message: "The free AI allowance is used up for now, so the tutor cannot answer. Your notes, recall sessions and mistake bank keep working. It comes back at 10:00 in the morning, Cairo time.", retryable: true });
     console.error("AI generation error:", message);
     // Every model failed. The student gets a calm sentence and is told what
     // still works, instead of a page that looks broken.

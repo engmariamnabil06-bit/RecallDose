@@ -200,7 +200,9 @@ export async function getDashboardData(userId: string) {
       // Progress stores only each topic's latest activity date.
       dayStreak: calculateCurrentStreak(activities.map((activity) => activity.activityDate)),
       flashcards: studyCards.length,
-      notes: studyNotes.length,
+      // Uploaded lectures are material, not notes: counting them made an account
+      // with two uploads and no notes of its own read "Notes 2".
+      notes: studyNotes.filter((note) => String((note as any).subject ?? "") !== "Uploaded material").length,
       subjectsTracked: subjectPerformance.length,
       availableQuestions: questionRecords.filter((question) => question.isActive).length,
     },

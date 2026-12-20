@@ -87,7 +87,10 @@ router.post("/:fileId/generate", async (req, res) => {
     }
 
     if (refuse(res, await consumeAiUse(user.id))) return;
-    const generated = await expectedChoiceQuestions(lecture.material, count);
+    // The student's own faculty and year constrain the questions, rather than being
+    // a hint to the model.
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    const generated = await expectedChoiceQuestions(lecture.material, count, { faculty: profile?.faculty ?? "", year: profile?.year ?? "" });
     if (generated.questions.length < 4) {
       return res.status(422).json({
         message: "This lecture did not give enough grounded questions to build an exam. Upload a fuller lecture, or try again.",
@@ -124,8 +127,19 @@ router.post("/:fileId/generate", async (req, res) => {
       model: generated.model,
     });
   } catch (error) {
-    console.error("lecture exam generate failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(503).json({ message: "The lecture exam could not be built right now. Your lecture is untouched; try again in a minute." });
+    const reason = error instanceof Error ? error.message : "unknown error";
+    console.error("lecture exam generate failed", reason);
+    if (reason === "AI_QUOTA_EXHAUSTED") {
+      return res.status(429).json({
+        message: "The question writer has used up the free allowance for today, so it cannot build a new exam right now. Your lecture is saved and untouched. The allowance comes back at 10:00 in the morning, Cairo time.",
+        retryable: true,
+        quotaExhausted: true,
+      });
+    }
+    if (reason === "AI_NOT_CONFIGURED") {
+      return res.status(503).json({ message: "Building an exam from a lecture is not switched on for this site yet. Your lecture is saved and untouched.", retryable: false });
+    }
+    return res.status(502).json({ message: "The question writer did not answer in time, so the exam was not built. Your lecture is saved and untouched; try again in a minute.", retryable: true });
   }
 });
 

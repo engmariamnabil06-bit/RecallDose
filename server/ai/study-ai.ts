@@ -285,7 +285,12 @@ ${options.material.slice(0, 12000)}
   }
 
   console.error(`All study models failed for ${options.surface}.`, failures.join(" | "));
-  throw new Error("AI_ALL_MODELS_FAILED");
+  // "Every engine said 429 or 403" is a different situation from "the engines were
+  // unreachable", and the student is told which one it is.
+  const onlyAllowance = failures.length > 0 && failures.every((line) => /HTTP (429|403)|budget-exhausted|quota/i.test(line));
+  const error = new Error(onlyAllowance ? "AI_QUOTA_EXHAUSTED" : "AI_ALL_MODELS_FAILED") as Error & { failures?: string[] };
+  error.failures = failures;
+  throw error;
 }
 
 /** The rules every generated option set has to satisfy. */
@@ -295,6 +300,8 @@ const OPTION_RULES = `How the four options must be written:
 - A distractor must be something a student could plausibly confuse with the right answer for this subject, not a word borrowed from another topic.
 - Never reuse the same option list for two questions. Distractors are written for the stem in front of you.
 - Same grammatical form and roughly the same length across the four options. No "all of the above", "none of the above", "both A and B".
+- The stem must never contain the correct answer's wording. A student who knows nothing must not be able to pick the answer because the stem already said it.
+- Write at the level of the student's own faculty and year, and never offer an option from another faculty's syllabus.
 - Vary which position holds the correct answer.`;
 
 type GeneratedQuestion = { stem: string; options: string[]; correctIndex: number; explanation?: string; source?: string };

@@ -66,6 +66,26 @@ router.get("/mistakes", async (req, res) => {
     ownAnswers.push(...rows);
   }
 
+  // Exam answers are the same kind of evidence and were being left out: a student
+  // who had just sat a full exam saw "nothing to draw yet" above the mistakes it
+  // had written. Read them through this user's own attempts.
+  let attempts: Array<{ id: string }> = [];
+  try {
+    attempts = (await db.orm.public.ExamAttempt.select("id").where({ userId: user.id }).all()) as Array<{ id: string }>;
+  } catch { attempts = []; }
+  const attemptIds = attempts.map((attempt) => attempt.id);
+  for (let index = 0; index < attemptIds.length; index += 2000) {
+    const batch = attemptIds.slice(index, index + 2000);
+    let rows: AnswerRow[] = [];
+    try {
+      rows = (await db.orm.public.Answer
+        .select("questionId", "isCorrect")
+        .where((answer) => answer.attemptId.in(batch))
+        .all()) as AnswerRow[];
+    } catch { rows = []; }
+    ownAnswers.push(...rows.filter((row) => row.isCorrect !== null && row.isCorrect !== undefined));
+  }
+
   const questionIds = Array.from(new Set([
     ...mistakes.map((mistake) => mistake.questionId),
     ...ownAnswers.map((answer) => answer.questionId),

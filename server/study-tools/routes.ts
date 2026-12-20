@@ -644,35 +644,11 @@ router.post("/upload", async (req, res) => {
 
       await db.orm.public.FileAccess.create({ fileId: record.id, userId: user.id });
 
-      // Figures out of the student's own material. Each one keeps its page so a
-      // card can be built from the plate that belongs to that page, and the row
-      // carries its own credit, so a figure and its attribution cannot drift.
-      let figuresSaved = 0;
-      if (ext === ".pdf") {
-        try {
-          const figureList = await extractFigures(file.buffer, { maxPages: 25, maxFigures: 40 });
-          for (const figure of figureList) {
-            const storageKey = "recalldose/figures/" + user.id + "/" + record.id + "/p" + figure.page + "-" + figure.index + ".png";
-            const kept = await keepOriginal(storageKey, figure.png, "image/png");
-            if (!kept) continue;
-            await db.orm.public.Figure.create({
-              fileId: record.id,
-              userId: user.id,
-              page: figure.page,
-              indexOnPage: figure.index,
-              storageKey,
-              width: figure.width,
-              height: figure.height,
-              bytes: figure.png.length,
-              source: "OWN_MATERIAL",
-              attributionRequired: false,
-            });
-            figuresSaved += 1;
-          }
-        } catch (error) {
-          console.error("figure extraction failed", error instanceof Error ? error.message : "unknown error");
-        }
-      }
+      // Page images are read after this response, a few pages per request. A 27-slide
+      // lecture used to spend the whole serverless budget here, so the host killed the
+      // request after the text and the lecture were already saved, and the student saw
+      // a failure for an upload that had worked.
+      const figuresPending = ext === ".pdf" && blobConfigured();
 
       // The original bytes, so the student can get their own file back rather
       // than only the text that was pulled out of it.
@@ -694,7 +670,8 @@ router.post("/upload", async (req, res) => {
           extractedText: text,
           extractionMethod: extracted.method,
           hasText: Boolean(text),
-          figures: figuresSaved,
+          figures: 0,
+          figuresPending,
           originalKept,
           originalNote,
           note: text
@@ -708,9 +685,28 @@ router.post("/upload", async (req, res) => {
         errorName: error instanceof Error ? error.name : "UnknownError",
         detail: error instanceof Error ? error.message.slice(0, 400) : String(error).slice(0, 400),
       });
+      // If the record was already written, the upload worked: the student gets the
+      // material back with a plain note rather than a failure.
       if (recordId) {
-        await db.orm.public.FileAccess.where({ fileId: recordId, userId: user.id }).delete().catch(() => undefined);
-        await db.orm.public.File.where({ id: recordId }).delete().catch(() => undefined);
+        const kept = await db.orm.public.File.where({ id: recordId }).first().catch(() => null);
+        if (kept) {
+          return res.status(201).json({
+            upload: {
+              id: recordId,
+              originalName: (kept as any).originalName,
+              status: (kept as any).status,
+              sizeBytes: file.buffer.length,
+              extractedText: "",
+              extractionMethod: "partial",
+              hasText: Boolean(noteId),
+              figures: 0,
+              figuresPending: false,
+              originalKept: false,
+              originalNote: "Your lecture is saved. The original file and its page images could not be stored this time.",
+              note: "Your lecture was saved, but its page images could not be prepared. The text is available for questions and exams.",
+            },
+          });
+        }
       }
       if (noteId) {
         await db.orm.public.StudyNote.where({ id: noteId, userId: user.id }).delete().catch(() => undefined);
@@ -718,6 +714,62 @@ router.post("/upload", async (req, res) => {
       return res.status(503).json({ message: "The file was read, but RecallDose could not save it. Please try again in a moment." });
     }
   });
+});
+
+/**
+ * Page images for an uploaded PDF, a window of pages per request.
+ *
+ * The browser calls this in a loop after a successful upload, so a long lecture never
+ * has to be finished inside one serverless invocation. Each call answers with the next
+ * page to ask for, or done.
+ */
+router.post("/uploads/:id/figures", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const id = String(req.params.id || "");
+  if (!safeId(id)) return res.status(400).json({ message: "Invalid file reference." });
+  if (!blobConfigured()) return res.json({ saved: 0, done: true, reason: "storage-not-configured" });
+  try {
+    const access = await db.orm.public.FileAccess.where({ fileId: id, userId: user.id }).first();
+    if (!access) return res.status(404).json({ message: "Uploaded file not found." });
+    const record = await db.orm.public.File.where({ id }).first();
+    if (!record) return res.status(404).json({ message: "Uploaded file not found." });
+    const stored = await readOriginal(originalPathname(user.id, record.id, (record as any).extension || ""));
+    if (!stored) return res.json({ saved: 0, done: true, reason: "original-not-kept" });
+    const fromPage = Math.max(1, Math.floor(Number(req.body?.fromPage) || 1));
+    const windowSize = 6;
+    const bytes = Buffer.from(await new Response(stored.stream as any).arrayBuffer());
+    const list = await extractFigures(bytes, { fromPage, toPage: fromPage + windowSize - 1, maxFigures: 24 });
+    let saved = 0;
+    for (const figure of list) {
+      const storageKey = "recalldose/figures/" + user.id + "/" + record.id + "/p" + figure.page + "-" + figure.index + ".png";
+      const existing = await db.orm.public.Figure.where({ storageKey }).first().catch(() => null);
+      if (existing) continue;
+      const kept = await keepOriginal(storageKey, figure.png, "image/png");
+      if (!kept) continue;
+      await db.orm.public.Figure.create({
+        fileId: record.id,
+        userId: user.id,
+        page: figure.page,
+        indexOnPage: figure.index,
+        storageKey,
+        width: figure.width,
+        height: figure.height,
+        bytes: figure.png.length,
+        source: "OWN_MATERIAL",
+        attributionRequired: false,
+      });
+      saved += 1;
+    }
+    const meta = list as unknown as { lastPage?: number; totalPages?: number };
+    const lastPage = meta.lastPage ?? fromPage;
+    const totalPages = meta.totalPages ?? lastPage;
+    return res.json({ saved, done: lastPage >= totalPages, fromPage, lastPage, totalPages, nextPage: lastPage >= totalPages ? null : lastPage + 1 });
+  } catch (error) {
+    console.error("figure pass failed", error instanceof Error ? error.message : "unknown error");
+    // A page that will not render is not a reason to keep the student waiting.
+    return res.json({ saved: 0, done: false, retryable: true });
+  }
 });
 
 /** The figures this student has, newest first, with the credit that belongs to each. */

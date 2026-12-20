@@ -230,19 +230,49 @@ export type LectureChoiceQuestions = {
   model: string;
 };
 
+
+/**
+ * Reasons a set of options is not usable, checked here rather than trusted to the
+ * model that wrote it.
+ *
+ * - The stem gives the answer away by naming the correct option.
+ * - An option is not an answer at all ("all of the above", a single letter) while
+ *   the others are real terms.
+ * - Two or more wrong options are just words lifted from the stem, so the answer
+ *   can be spotted without knowing any medicine.
+ */
+export function optionSetIsWeak(stem: string, options: string[], correctIndex: number): boolean {
+  const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff ]+/g, " ").replace(/\s+/g, " ").trim();
+  const stemText = normalize(stem);
+  const words = (value: string) => normalize(value).split(" ").filter((word) => word.length > 3);
+  const correct = options[correctIndex] ?? "";
+  const correctWords = words(correct);
+  if (correctWords.length > 0 && correctWords.every((word) => stemText.includes(word))) return true;
+  const filler = /^(all|none) of the above$|^both a and b$|^[a-d]$|^\d+$|^true$|^false$/i;
+  const fillerCount = options.filter((option) => filler.test(option.trim())).length;
+  if (fillerCount > 0 && fillerCount < options.length) return true;
+  const restated = options.filter((option, index) => index !== correctIndex && words(option).length === 1 && stemText.includes(words(option)[0])).length;
+  if (restated >= 2) return true;
+  return false;
+}
 /**
  * Multiple-choice questions from one lecture, for a private exam. Same grounding
  * rule as the practice questions: a question survives only when its quote is
  * really in the material, and the stored quote is the verified span.
  */
-export async function expectedChoiceQuestions(material: string, count = 8): Promise<LectureChoiceQuestions> {
+export async function expectedChoiceQuestions(material: string, count = 8, profile: { faculty?: string; year?: string } = {}): Promise<LectureChoiceQuestions> {
+  const faculty = typeof profile?.faculty === "string" ? profile.faculty.trim() : "";
+  const year = typeof profile?.year === "string" ? profile.year.trim() : "";
+  const level = faculty || year
+    ? `The student is in ${[year, faculty].filter(Boolean).join(" of ")}. Write every question at that level and inside that field only: no question, option or example from another faculty (no nursing, pharmacy, dentistry, physiotherapy or veterinary content for a medicine student, and the reverse).`
+    : "";
   const result = await callGemini({
     surface: "question-generation",
     json: true,
     maxOutputTokens: 5000,
     instruction: `Write ${count} multiple-choice questions a professor would plausibly ask on this material.
 Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"why":"","quote":""}]}
-Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${SAME_LANGUAGE}`,
+Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${level} ${SAME_LANGUAGE}`,
     material,
   });
 
@@ -262,6 +292,7 @@ Rules: exactly four options; exactly one is defensibly correct; the other three 
     if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) { dropped += 1; continue; }
     const uniqueOptions = new Set(rawOptions.map((option) => option.trim().toLowerCase()));
     if (uniqueOptions.size !== 4) { dropped += 1; continue; }
+    if (optionSetIsWeak(stem, rawOptions, correctIndex)) { dropped += 1; continue; }
     const span = groundedSpan(quote, material);
     if (!span) { dropped += 1; continue; }
     kept.push({ stem, options: rawOptions.map((option) => option.trim()), correctIndex, why, quote: span });

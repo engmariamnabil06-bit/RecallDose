@@ -2,6 +2,7 @@ import { Building2, Eye, EyeOff, GraduationCap, Landmark, LockKeyhole, Mail, Shi
 import { FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import { egyptianMedicalFaculties, egyptianUniversities } from "../data/egyptianInstitutions";
 
 const universities = egyptianUniversities;
@@ -108,6 +109,7 @@ const specializations: Record<string, string[]> = {
 };
 
 const Register = () => {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -362,7 +364,7 @@ const Register = () => {
               WELCOME TO RECALLDOSE
             </span>
 
-            <h1 aria-label="Hey, future doctor." aria-live="off">
+            <h1 aria-label={t("Hey, future doctor.")} aria-live="off">
               <span className="auth-typed-title">{typedGreeting}</span>
               <span className="auth-greeting-icon"><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
             </h1>

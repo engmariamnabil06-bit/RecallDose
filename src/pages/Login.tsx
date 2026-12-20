@@ -2,8 +2,10 @@ import { CircleAlert, Eye, EyeOff, LockKeyhole, Mail, Stethoscope } from "lucide
 import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 
 const Login = () => {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const nextPath = (() => { const raw = searchParams.get("next") || ""; return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard"; })();
@@ -31,15 +33,15 @@ const Login = () => {
     const cleanEmail = email.trim();
 
     if (!cleanEmail) {
-      newErrors.email = "Email address is required.";
+      newErrors.email = t("Email address is required.");
     } else if (
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
     ) {
-      newErrors.email = "Please enter a valid email address.";
+      newErrors.email = t("Please enter a valid email address.");
     }
 
     if (!password) {
-      newErrors.password = "Password is required.";
+      newErrors.password = t("Password is required.");
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -69,7 +71,7 @@ const Login = () => {
 
       if (!response.ok) {
         throw new Error(
-          data.message || "Invalid email or password."
+          data.message || t("Invalid email or password.")
         );
       }
 
@@ -83,7 +85,7 @@ const Login = () => {
         general:
           error instanceof Error
             ? error.message
-            : "Something went wrong. Please try again.",
+            : t("Something went wrong. Please try again."),
       });
     } finally {
       setIsLoading(false);
@@ -111,33 +113,31 @@ const Login = () => {
 
           <div className="auth-welcome">
             <span className="auth-eyebrow">
-              WELCOME BACK
+              {t("WELCOME BACK")}
             </span>
 
-            <h1 aria-label="Hey, future doctor." aria-live="off">
-              <span className="auth-typed-title">Hey, future doctor.</span>
+            <h1 aria-label={t("Hey, future doctor.")} aria-live="off">
+              <span className="auth-typed-title">{t("Hey, future doctor.")}</span>
               <span className="auth-greeting-icon"><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
             </h1>
 
             <p>
-              Ready for your next recall?
+              {t("Ready for your next recall?")}
             </p>
           </div>
 
           <div className="auth-header">
             <h2>
-              Continue your{" "}
-              <span>medical journey.</span>
+              {t("Continue your")}{" "}
+              <span>{t("medical journey.")}</span>
             </h2>
 
             <p>
-              Log in to keep building stronger
-              memory, track your progress, and
-              master what you learn.
+              {t("Log in to keep building stronger memory, track your progress, and master what you learn.")}
             </p>
           </div>
 
-          {passwordReset && <p className="form-success" role="status">Your password was updated. Sign in with your new password.</p>}
+          {passwordReset && <p className="form-success" role="status">{t("Your password was updated. Sign in with your new password.")}</p>}
 
           <form
             className="auth-form"
@@ -147,7 +147,7 @@ const Login = () => {
 
             <div className="form-group">
               <label htmlFor="loginEmail">
-                Email address
+                {t("Email address")}
               </label>
 
               <div className="input-wrapper">
@@ -159,7 +159,7 @@ const Login = () => {
                   id="loginEmail"
                   name="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder={t("you@example.com")}
                   value={email}
                   onChange={(event) =>
                     setEmail(event.target.value)
@@ -171,7 +171,7 @@ const Login = () => {
 
               {cameFromSession && (
               <p className="auth-session-note" role="status">
-                Please sign in to open that page. You will go straight back to it.
+                {t("Please sign in to open that page. You will go straight back to it.")}
               </p>
             )}
             {errors.email && (
@@ -185,11 +185,11 @@ const Login = () => {
 
               <div className="password-label">
                 <label htmlFor="loginPassword">
-                  Password
+                  {t("Password")}
                 </label>
 
                 <Link to="/forgot-password">
-                  Forgot password?
+                  {t("Forgot password?")}
                 </Link>
               </div>
 
@@ -202,7 +202,7 @@ const Login = () => {
                   id="loginPassword"
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
+                  placeholder={t("Enter your password")}
                   value={password}
                   onChange={(event) =>
                     setPassword(event.target.value)
@@ -249,7 +249,7 @@ const Login = () => {
                 disabled={isLoading}
               />
 
-              <span>Remember me</span>
+              <span>{t("Remember me")}</span>
             </label>
 
             {errors.general && (
@@ -267,12 +267,12 @@ const Login = () => {
             >
               {isLoading ? (
                 <>
-                  Logging in...
+                  {t("Logging in...")}
                   <span className="auth-spinner"></span>
                 </>
               ) : (
                 <>
-                  Log in
+                  {t("Log in")}
                   <span>→</span>
                 </>
               )}
@@ -282,15 +282,15 @@ const Login = () => {
 
           <div className="auth-divider">
             <span></span>
-            <small>OR</small>
+            <small>{t("OR")}</small>
             <span></span>
           </div>
 
           <div className="auth-switch">
-            Don't have an account?
+            {t("Don't have an account?")}
 
             <Link to="/register">
-              Create one
+              {t("Create one")}
             </Link>
           </div>
 
@@ -298,7 +298,7 @@ const Login = () => {
 
         <div className="auth-creator">
           <span>
-            Created with curiosity by
+            {t("Created with curiosity by")}
           </span>
 
           <a
@@ -311,7 +311,7 @@ const Login = () => {
         </div>
 
         <p className="auth-footer">
-          Your daily dose of medical recall.
+          {t("Your daily dose of medical recall.")}
         </p>
 
       </div>

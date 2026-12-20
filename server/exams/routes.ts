@@ -87,12 +87,28 @@ async function activeApprovedQuestionPool() {
  * subjects in it. An exam with no questions of its own falls back to its
  * subject and topic filters, which is how the catalogue exams work.
  */
-async function eligibleForExam(exam: any) {
+async function eligibleForExam(exam: any, student: { faculty?: string; year?: string } | null = null) {
   const pool = await activeApprovedQuestionPool();
   const links = await db.orm.public.ExamQuestion.where({ examId: exam.id }).all();
   const ownIds = new Set(links.map((link: any) => link.questionId));
-  if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id));
-  return pool.filter(({ question }: any) => (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic) && (!(exam as any).block || question.block === (exam as any).block));
+  // A question that names a faculty only belongs in a paper for that faculty, and a
+  // question that names a year only belongs in a paper for that year. This is what
+  // stops one "comprehensive" paper mixing nursing, pharmacy and dentistry items in
+  // front of a medicine student.
+  const belongsToStudent = (question: any) => {
+    if (!student) return true;
+    const faculty = String(question.faculty ?? "").trim();
+    const year = String(question.year ?? "").trim();
+    const examFaculty = String(exam.faculty ?? "").trim();
+    const examYear = String(exam.year ?? "").trim();
+    if (faculty && examFaculty && faculty !== examFaculty) return false;
+    if (year && examYear && year !== examYear) return false;
+    if (faculty && student.faculty && faculty !== student.faculty) return false;
+    if (year && student.year && year !== student.year) return false;
+    return true;
+  };
+  if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id) && belongsToStudent(question));
+  return pool.filter(({ question }: any) => belongsToStudent(question) && (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic) && (!(exam as any).block || question.block === (exam as any).block));
 }
 router.get("/", async (req, res) => {
   const user = await userFor(req);
@@ -106,7 +122,7 @@ router.get("/", async (req, res) => {
       // Only the exams written for this student's faculty and year, plus the
       // general ones that name neither.
       if (!matchesStudent(exam, student)) continue;
-      const eligible = (await eligibleForExam(exam)).length;
+      const eligible = (await eligibleForExam(exam, student)).length;
       visible.push({ id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
     }
     visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
@@ -128,7 +144,9 @@ router.post("/:examId/start", async (req, res) => {
     }).first();
     if (active) return res.status(409).json({ message: "You have an unfinished attempt of this exam. Use Resume exam above to continue it, or finish it before starting a new one." });
 
-    const eligible = await eligibleForExam(exam);
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    const student = { faculty: profile?.faculty ?? "", year: profile?.year ?? "" };
+    const eligible = await eligibleForExam(exam, student);
     if (!eligible.length) {
       return res.status(409).json({ message: "No active, approved questions with a configured answer match this exam's subject/topic filters. Ask an administrator to review the question bank." });
     }
