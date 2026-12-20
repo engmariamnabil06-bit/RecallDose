@@ -28,6 +28,9 @@ const Footer = () => {
               <span className="footer-logo-mark">R</span>
               <span>RECALLDOSE</span>
             </Link>
+            <p className="footer-statement">{t("Egypt's First All-in-One AI-Powered Medical Learning Platform.")}<br />{t("Learn Smarter. Understand Deeper. Remember Longer.")}</p>
+            <h3 className="footer-created">{t("Created by")}</h3>
+            <a href="https://mariamnabilawad.vercel.app/" target="_blank" rel="noopener noreferrer" className="creator-name">Mariam Nabil Awad</a>
           </div>
 
           <nav className="footer-column" aria-label={t("Platform links")}>
@@ -59,12 +62,6 @@ const Footer = () => {
             <Link to="/terms">{t("Terms of use")}</Link>
             <Link to="/privacy">{t("Privacy policy")}</Link>
           </nav>
-
-          <div className="footer-column creator-column">
-            <p className="footer-statement">{t("Egypt's First All-in-One AI-Powered Medical Learning Platform.")}<br />{t("Learn Smarter. Understand Deeper. Remember Longer.")}</p>
-            <h3 className="footer-created">{t("Created by")}</h3>
-            <a href="https://mariamnabilawad.vercel.app/" target="_blank" rel="noopener noreferrer" className="creator-name">Mariam Nabil Awad</a>
-          </div>
         </div>
 
         <div className="footer-divider" />

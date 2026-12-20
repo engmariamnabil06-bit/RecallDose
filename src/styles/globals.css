@@ -13069,7 +13069,7 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
 @media(max-width:520px){.home-plans-section{padding:62px 15px}.home-plan-card{padding:20px 17px}.home-plans-payments{padding:15px}.home-payment-badges{display:grid;grid-template-columns:1fr 1fr}.home-payment-badges span{justify-content:space-between;gap:5px}}
 
 /* Full, consistent footer content */
-.footer-main{grid-template-columns:minmax(210px,1.45fr) repeat(4,minmax(130px,1fr));gap:clamp(18px,2.6vw,34px)}
+.footer-main{grid-template-columns:minmax(260px,1.7fr) repeat(3,minmax(140px,1fr));gap:clamp(20px,3vw,44px)}
 .footer-column{min-width:0}
 .footer-column h3{font-size:10px;letter-spacing:1.3px}
 .footer-column>a:not(.creator-name){font-size:11px;line-height:1.5;margin-bottom:11px}
