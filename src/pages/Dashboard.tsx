@@ -194,6 +194,38 @@ export default function Dashboard() {
             <div><strong>{stats.dayStreak}</strong><span>{t("DAY STREAK")}</span></div>
           </section>
 
+          {Array.isArray(plan?.days) && plan!.days.length > 0 && (
+            <section className="rd-home-week">
+              <div className="rd-home-keep-head">
+                <h2>{t("This week")}</h2>
+                <span className="rd-week-note">{plan!.examDate ? `${t("Exam")}: ${plan!.examDate}` : ""}</span>
+              </div>
+              <div className="rd-week">
+                {plan!.days.slice(0, 7).map((day: any, index: number) => {
+                  const blocks: Array<{ subject: string }> = day.blocks || [];
+                  const subjects: string[] = Array.from(new Set(blocks.map((b) => b.subject).filter(Boolean)));
+                  return (
+                    <article className={`rd-week-card ${index === 0 ? "is-today" : ""}`} key={day.date || index}>
+                      <span className="rd-week-day">{day.label}</span>
+                      <span className="rd-week-count">{day.reviewItems ?? blocks.length}<small>{t("items")}</small></span>
+                      {subjects.length > 0 ? (
+                        <div className="rd-week-subjects">
+                          {subjects.slice(0, 3).map((name) => {
+                            const Icon = subjectIcon(name);
+                            return <span className="rd-week-subject" key={name}><Icon size={11} />{name}</span>;
+                          })}
+                        </div>
+                      ) : (
+                        <span className="rd-week-empty">{t("Nothing scheduled")}</span>
+                      )}
+                      {day.minutes ? <span className="rd-week-empty">{day.minutes} {t("min")}</span> : null}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           <section className="rd-home-keep">
             <div className="rd-home-keep-head"><h2>{t("Keep going")}</h2><Link to="/ai-tutor">{t("All tools")} <ChevronRight size={15}/></Link></div>
             <Link className="rd-home-row" to="/mistakes"><span><strong>{t("Mistake bank")}</strong><small>{openMistakes > 0 ? `${openMistakes} wrong answer${openMistakes === 1 ? "" : "s"} waiting` : t("No wrong answers waiting. Missed questions land here.")}</small></span><ChevronRight size={17}/></Link>

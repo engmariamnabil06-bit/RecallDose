@@ -92,13 +92,13 @@ export default function AdvancedTutor() {
       <section className="at-shell">
         <div className="at-heading">
           <span><Sparkles size={14} /> {t("ADVANCED LEARNING MODES")}</span>
-          <h1>{mode === "oral-exam" ? t("AI Oral Exam") : t("Lecture-Grounded Answers")}</h1>
+          <h1>{mode === "oral-exam" ? t("Viva chat practice") : t("Lecture-Grounded Answers")}</h1>
           <p>{t("Practice your reasoning with an examiner, or ask questions using your own lecture as the source of truth.")}</p>
         </div>
 
         <div className="at-tabs">
           <button type="button" disabled={busy} className={mode === "oral-exam" ? "active" : ""} onClick={() => changeMode("oral-exam")}>
-            <Stethoscope size={17} /> {t("AI Oral Exam")}
+            <Stethoscope size={17} /> {t("Viva chat practice")}
           </button>
           <button type="button" disabled={busy} className={mode === "lecture-grounded" ? "active" : ""} onClick={() => changeMode("lecture-grounded")}>
             <BookOpenCheck size={17} /> {t("Lecture-Grounded Answers")}
@@ -106,7 +106,7 @@ export default function AdvancedTutor() {
         </div>
 
         {mode === "oral-exam" ? (
-          <div className="at-info"><GraduationCap size={19} /><div><strong>{t("One question at a time — just like a viva.")}</strong><p>{t("The examiner waits for your answer, evaluates how you think and asks one adaptive follow-up. Start by entering your faculty, subject and topic. You can type or use your device's voice typing.")}</p></div></div>
+          <div className="at-info"><GraduationCap size={19} /><div><strong>{t("One question at a time — just like a viva.")}</strong><p>{t("The examiner waits for your answer, evaluates how you think and asks one adaptive follow-up. Start by entering your faculty, subject and topic. You can type or use your device's voice typing.")}</p><p className="at-info-link">{t("Looking for the graded viva with a timed report?")} <Link to="/oral-exam">{t("Open the Oral exam")}</Link></p></div></div>
         ) : (
           <div className="at-info"><FileText size={19} /><div><strong>{t("Lecture first. Citations always.")}</strong><p>{t("Answers are limited to the source. PDF page markers are used only when extraction preserves page boundaries; text without reliable markers is labelled accordingly.")}</p></div></div>
         )}
