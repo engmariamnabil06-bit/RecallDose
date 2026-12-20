@@ -23,6 +23,7 @@ import { keepOriginal, readOriginalBytes } from "../study-tools/file-store.js";
 import { beatAudio, explainerVoice } from "./audio.js";
 import { ScriptError, writeScript } from "./script.js";
 import { clampToPlate, planVisuals, type Visual } from "./visuals.js";
+import { boardVoice, writeBoardVideo } from "./board.js";
 
 const router = Router();
 
@@ -37,6 +38,7 @@ async function userFor(req: Request) {
 }
 
 const imagePathname = (videoId: string, index: number) => `recalldose/explainers/${videoId}/figure-${index}.png`;
+const lineAudioPathname = (videoId: string, index: number) => `recalldose/explainers/${videoId}/line-${index}.mp3`;
 
 type StoredBeat = {
   kind: "teaching" | "provenance";
@@ -305,6 +307,100 @@ router.post("/", async (req, res) => {
   }
 });
 
+/**
+ * A board video: the blackboard shape, one lecture, one kind of board.
+ *
+ * Theory and clinical are separate videos on purpose: they answer different
+ * questions (what is true, and how do you read a case) and a student revising
+ * for a practical wants the second one on its own. The same lecture can produce
+ * both, each grounded in the same text.
+ */
+router.post("/board", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in to build a video." });
+  const fileId = typeof req.body?.fileId === "string" ? req.body.fileId : "";
+  const topicId = typeof req.body?.topicId === "string" ? req.body.topicId : "";
+  const kind = req.body?.kind === "clinical" ? "clinical" : "theory";
+  if (!fileId || !topicId) return res.status(400).json({ message: "Choose a lecture and a topic." });
+
+  try {
+    const access = await db.orm.public.FileAccess.where({ fileId, userId: user.id }).first();
+    if (!access) return res.status(404).json({ message: "That lecture is not in your material." });
+    const file = await db.orm.public.File.where({ id: fileId }).first();
+    if (!file) return res.status(404).json({ message: "That lecture is not in your material." });
+    const topic = await db.orm.public.Topic.where({ id: topicId }).first();
+    if (!topic) return res.status(404).json({ message: "That topic is not in the curriculum." });
+    const subject = await db.orm.public.Subject.where({ id: topic.subjectId }).first();
+    const faculty = subject ? await db.orm.public.Faculty.where({ id: subject.facultyId }).first() : null;
+    const note = file.storageKey ? await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first() : null;
+    const material = String(note?.content ?? "").trim();
+    if (material.length < 400) {
+      return res.status(400).json({ message: "There is not enough readable text in this lecture to build a board." });
+    }
+    if (refuse(res, await consumeAiUse(user.id))) return;
+
+    const videoId = crypto.randomUUID();
+    const board = await writeBoardVideo({
+      material,
+      topic: topic.name,
+      kind,
+      lectureName: file.originalName,
+      store: async (index, audio) => {
+        const kept = await keepOriginal(lineAudioPathname(videoId, index), audio, "audio/mpeg");
+        return kept ? `/api/explainers/${videoId}/line/${index}/audio` : null;
+      },
+    });
+
+    const created = await db.orm.public.ExplainerVideo.create({
+      id: videoId,
+      topicId: topic.id,
+      subjectId: subject?.id ?? null,
+      facultyId: faculty?.id ?? null,
+      title: `${board.title}${kind === "clinical" ? " — التطبيق الإكلينيكي" : ""}`.slice(0, 200),
+      language: "ar",
+      status: "READY",
+      scriptJson: JSON.stringify(board),
+      voice: boardVoice(),
+      sourceFileId: file.id,
+      sourceLectureName: file.originalName,
+      sourceCharacters: material.length,
+      model: board.model,
+      createdByUserId: user.id,
+      views: 0,
+    });
+
+    const lines = board.boards.reduce((total, item) => total + item.lines.length, 0);
+    return res.status(201).json({
+      video: { id: created.id, title: created.title, kind, boards: board.boards.length, lines, dropped: board.dropped },
+      note: board.dropped
+        ? `${board.dropped} line(s) were dropped because their quote was not found in the lecture.`
+        : "The board is built from the lecture, line by line.",
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "BOARD_TOO_SHORT") {
+      return res.status(422).json({ message: "Not enough grounded material for a board. A longer lecture works better." });
+    }
+    console.error("build board", message || "unknown error");
+    return res.status(503).json({ message: "The board could not be written right now. Your lecture is untouched; try again in a minute." });
+  }
+});
+
+/** The narration of one board line. */
+router.get("/:videoId/line/:index/audio", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const video = await db.orm.public.ExplainerVideo.where({ id: req.params.videoId }).first();
+  if (!video) return res.status(404).json({ message: "Video not found." });
+  const index = Number(req.params.index);
+  if (!Number.isInteger(index) || index < 0) return res.status(400).json({ message: "Invalid line." });
+  const bytes = await readOriginalBytes(lineAudioPathname(video.id, index));
+  if (!bytes) return res.status(404).json({ message: "That line has no voice." });
+  res.setHeader("Content-Type", "audio/mpeg");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  return res.send(bytes);
+});
+
 /** One video, with everything the player needs. */
 router.get("/:videoId", async (req, res) => {
   const user = await userFor(req);
@@ -316,6 +412,14 @@ router.get("/:videoId", async (req, res) => {
       return res.status(404).json({ message: "That video does not exist." });
     }
     const script = readScript(video);
+    // A board video keeps its script in the same column but in its own shape.
+    let board: unknown = null;
+    try {
+      const parsed = JSON.parse(video.scriptJson) as { format?: string };
+      if (parsed.format === "board") board = parsed;
+    } catch {
+      board = null;
+    }
     const name = await namesFor([video]);
     const labels = name(video);
     db.orm.public.ExplainerVideo.where({ id: video.id }).update({ views: Number(video.views ?? 0) + 1 }).catch(() => undefined);
@@ -334,6 +438,7 @@ router.get("/:videoId", async (req, res) => {
         views: Number(video.views ?? 0),
         mine: video.createdByUserId === user.id || user.role === "ADMIN",
         ...labels,
+        board,
         beats: script.beats.map((beat: StoredBeat, index: number) => ({
           index,
           kind: beat.kind,

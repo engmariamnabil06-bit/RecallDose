@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ListVideo, Pause, Play, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ListVideo, Music2, Pause, Play, Sparkles } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import "../styles/explainers.css";
+
+/** The bed's tempo, measured from the track, so a beat change lands on its pulse. */
+const MUSIC_BPM = 139;
 
 type Box = { x: number; y: number; w: number; h: number };
 type Visual =
@@ -16,6 +19,17 @@ type Visual =
     }
   | { kind: "steps"; steps: string[] }
   | { kind: "compare"; left: { title: string; items: string[] }; right: { title: string; items: string[] } };
+
+type BoardLine = {
+  write: string;
+  say: string;
+  quote: string;
+  sketch: { kind: "timeline" | "arrow" | "box" | "none"; labels: string[] };
+  audio: string;
+  words: { text: string; offsetMs: number; durationMs: number }[];
+  durationMs: number;
+};
+type BoardVideo = { format: "board"; title: string; kind: "theory" | "clinical"; boards: { lines: BoardLine[] }[] };
 
 type Beat = {
   index: number;
@@ -45,6 +59,7 @@ type Video = {
   subject: { id: string; name: string } | null;
   faculty: { id: string; name: string } | null;
   beats: Beat[];
+  board?: BoardVideo | null;
 };
 
 /**
@@ -57,6 +72,120 @@ type Video = {
  * Arabic voice either, the slide still advances on a timer, because a silent
  * video with the words on screen is still a revision aid.
  */
+/**
+ * The blackboard.
+ *
+ * A teacher writes one thing at a time, says it, then writes the next. So the
+ * board is not a slide: each line appears word by word in reading order, timed
+ * by the engine's own word boundaries in that line's audio, and stays on the
+ * board while the next line is written under it. A sketch beside a line draws
+ * itself when the line lands.
+ */
+function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine: number; revealAll?: boolean }) {
+  const flat = board.boards.flatMap((item, boardIndex) => item.lines.map((line, lineIndex) => ({ line, boardIndex, lineIndex })));
+  const start = Math.max(0, Math.min(atLine, flat.length - 1));
+  const [index, setIndex] = useState(start);
+  const [revealed, setRevealed] = useState(revealAll ? Number.MAX_SAFE_INTEGER : 0);
+  const [playing, setPlaying] = useState(false);
+  const lineAudioRef = useRef<HTMLAudioElement | null>(null);
+  const current = flat[index];
+
+  useEffect(() => {
+    if (!playing || !current) return;
+    const audio = lineAudioRef.current ?? new Audio();
+    lineAudioRef.current = audio;
+    let cancelled = false;
+    audio.src = apiUrl(current.line.audio || "");
+    const tick = () => {
+      if (cancelled) return;
+      const ms = audio.currentTime * 1000;
+      const spoken = current.line.words.filter((word) => word.offsetMs <= ms).length;
+      // Without word timings the line is revealed by proportion, never all at once.
+      setRevealed(current.line.words.length ? spoken : Math.round((ms / Math.max(1, current.line.durationMs)) * current.line.write.split(/\s+/).length));
+    };
+    const next = () => {
+      if (cancelled) return;
+      setRevealed(Number.MAX_SAFE_INTEGER);
+      window.setTimeout(() => {
+        if (cancelled) return;
+        setIndex((value) => (value + 1) % flat.length);
+        setRevealed(0);
+      }, 700);
+    };
+    audio.addEventListener("timeupdate", tick);
+    audio.addEventListener("ended", next);
+    if (current.line.audio) void audio.play().catch(() => next());
+    else window.setTimeout(next, Math.max(2500, current.line.durationMs));
+    return () => {
+      cancelled = true;
+      audio.removeEventListener("timeupdate", tick);
+      audio.removeEventListener("ended", next);
+      audio.pause();
+    };
+  }, [playing, index, current, flat.length]);
+
+  const words = current ? current.line.write.split(/\s+/).filter(Boolean) : [];
+  const shownLines = flat.filter((item, position) => item.boardIndex === current?.boardIndex && position <= index);
+
+  return (
+    <div className="ex-board-wrap">
+      <div className="ex-board">
+        <span className="ex-board-kind">{board.kind === "clinical" ? "بورد إكلينيكي" : "بورد نظري"}</span>
+        <div className="ex-board-lines">
+          {shownLines.map((item) => {
+            const isCurrent = item.lineIndex === current?.lineIndex;
+            const visible = isCurrent ? words.slice(0, revealed) : item.line.write.split(/\s+/);
+            return (
+              <div className={`ex-board-line${isCurrent ? " is-current" : ""}`} key={`${item.boardIndex}-${item.lineIndex}`}>
+                {/* dir="auto": a line written in English must not be laid out
+                    right to left, which would reverse its words. */}
+                <p className="ex-chalk" dir="auto">
+                  {visible.map((word, position) => <span key={position} className="ex-word">{word}</span>)}
+                </p>
+                {item.line.sketch.kind !== "none" && (
+                  <svg className="ex-sketch" viewBox="0 0 120 40" aria-hidden="true">
+                    {item.line.sketch.kind === "timeline" && (
+                      <>
+                        <line x1="6" y1="26" x2="114" y2="26" className="ex-stroke" />
+                        {item.line.sketch.labels.slice(0, 3).map((label, position, all) => (
+                          <g key={position}>
+                            <circle cx={12 + (position * 96) / Math.max(1, all.length - 1)} cy="26" r="3" className="ex-dot" />
+                            <text x={12 + (position * 96) / Math.max(1, all.length - 1)} y="14" textAnchor="middle">{label}</text>
+                          </g>
+                        ))}
+                      </>
+                    )}
+                    {item.line.sketch.kind === "arrow" && (
+                      <>
+                        <line x1="8" y1="26" x2="104" y2="26" className="ex-stroke" />
+                        <path d="M104 26 L96 21 L96 31 Z" className="ex-dot" />
+                        <text x="8" y="14" textAnchor="start">{item.line.sketch.labels[0]}</text>
+                        <text x="112" y="14" textAnchor="end">{item.line.sketch.labels[1]}</text>
+                      </>
+                    )}
+                    {item.line.sketch.kind === "box" && (
+                      <>
+                        <rect x="8" y="8" width="104" height="26" rx="4" className="ex-stroke" fill="none" />
+                        <text x="60" y="25" textAnchor="middle">{item.line.sketch.labels[0]}</text>
+                      </>
+                    )}
+                  </svg>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="ex-board-foot">
+          <button type="button" onClick={() => setPlaying((value) => !value)} aria-label={playing ? "إيقاف" : "تشغيل"}>
+            {playing ? <Pause size={18} /> : <Play size={18} />}
+          </button>
+          <span>{index + 1} / {flat.length}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * What a beat shows.
  *
@@ -182,6 +311,15 @@ export default function ExplainerPlayer() {
   const [voiceNote, setVoiceNote] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [redrawing, setRedrawing] = useState(false);
+  // The bed is its own track: its own element, its own gain, so it can be
+  // swapped for another file or turned off without touching the narration.
+  // "Trap Hamza" by Arulo, Mixkit Stock Music Free License — see MUSIC.md.
+  const [musicOn, setMusicOn] = useState(() => {
+    try { return localStorage.getItem("recalldose.explainer.music") !== "off"; } catch { return true; }
+  });
+  const bedRef = useRef<HTMLAudioElement | null>(null);
+  const bedGainRef = useRef<GainNode | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
   const [error, setError] = useState("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -233,6 +371,24 @@ export default function ExplainerPlayer() {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+  };
+
+  /** The bed's gain: up in the gaps, well under the voice while it speaks. */
+  const setBedLevel = (level: number) => {
+    const context = audioContextRef.current;
+    const gain = bedGainRef.current;
+    if (!context || !gain) return;
+    gain.gain.setTargetAtTime(level, context.currentTime, 0.12);
+  };
+
+  /** Milliseconds to wait before the next beat, rounded to the music's own pulse. */
+  const beatGapMs = () => {
+    const base = 750;
+    const bed = bedRef.current;
+    if (!musicOn || !bed || bed.paused) return base;
+    const beatSeconds = 60 / MUSIC_BPM;
+    const target = Math.ceil((bed.currentTime + base / 1000) / beatSeconds) * beatSeconds;
+    return Math.min(1600, Math.max(base, (target - bed.currentTime) * 1000));
   };
 
   const advance = () => {
@@ -288,11 +444,14 @@ export default function ExplainerPlayer() {
     const next = () => {
       if (cancelled) return;
       clearTimer();
-      timerRef.current = window.setTimeout(() => { if (!cancelled) advance(); }, 750);
+      timerRef.current = window.setTimeout(() => { if (!cancelled) advance(); }, beatGapMs());
     };
     const fallBack = () => { if (!cancelled) speak(beat, next); };
 
-    audio.onended = next;
+    // The voice leads: the bed drops the moment the narration starts and comes
+    // back in the gap after it.
+    setBedLevel(beat.kind === "provenance" ? 0 : 0.3);
+    audio.onended = () => { setBedLevel(0.85); next(); };
     audio.onerror = fallBack;
     audio.src = apiUrl(beat.audioUrl);
     setVoiceNote("بيحمّل الصوت…");
@@ -306,6 +465,7 @@ export default function ExplainerPlayer() {
       audio.onended = null;
       audio.onerror = null;
       audio.pause();
+      setBedLevel(beat.kind === "provenance" ? 0 : 0.85);
       window.speechSynthesis?.cancel();
       clearTimer();
     };
@@ -314,6 +474,40 @@ export default function ExplainerPlayer() {
   }, [playing, index, video]);
 
   useEffect(() => () => { clearTimer(); window.speechSynthesis?.cancel(); }, []);
+
+  // The bed starts with the first press of play and stops when the video stops.
+  // Browsers refuse audio before a gesture, and the play button is the gesture.
+  useEffect(() => {
+    const bed = bedRef.current;
+    if (!bed || !video) return;
+    if (!playing) {
+      bed.pause();
+      setBedLevel(0);
+      return;
+    }
+    if (!audioContextRef.current) {
+      const context = new AudioContext();
+      const source = context.createMediaElementSource(bed);
+      const gain = context.createGain();
+      gain.gain.value = 0;
+      source.connect(gain).connect(context.destination);
+      audioContextRef.current = context;
+      bedGainRef.current = gain;
+    }
+    void audioContextRef.current.resume();
+    if (bed.currentTime === 0) bed.currentTime = 0;
+    void bed.play().catch(() => undefined);
+    setBedLevel(beat?.kind === "provenance" ? 0 : 0.85);
+  }, [playing, video, beat?.kind]);
+
+  // The music button is remembered, so a student who turns it off keeps it off.
+  useEffect(() => {
+    try { localStorage.setItem("recalldose.explainer.music", musicOn ? "on" : "off"); } catch { /* private mode */ }
+    const bed = bedRef.current;
+    if (!bed) return;
+    if (!musicOn) { setBedLevel(0); bed.pause(); }
+    else if (playing) { void bed.play().catch(() => undefined); setBedLevel(0.85); }
+  }, [musicOn, playing]);
 
   const subjectLine = useMemo(() => {
     if (!video) return "";
@@ -334,6 +528,27 @@ export default function ExplainerPlayer() {
       <main className="ex-page">
         <header className="ex-top"><Link to="/videos"><ArrowLeft size={16} /> كل الفيديوهات</Link><span className="ex-brand"><bdi dir="ltr">RECALLDOSE</bdi></span></header>
         <p className="ex-empty">بنجهّز الفيديو…</p>
+      </main>
+    );
+  }
+
+  if (video.board) {
+    const params = new URLSearchParams(window.location.search);
+    const at = Number(params.get("at") ?? "0");
+    const revealAll = params.get("reveal") === "all";
+    return (
+      <main className="ex-page">
+        <header className="ex-top">
+          <Link to="/videos"><ArrowLeft size={16} /> كل الفيديوهات</Link>
+          <span className="ex-brand"><bdi dir="ltr">RECALLDOSE</bdi><span aria-hidden="true"> · </span><span>شروحات بالذكاء الاصطناعي</span></span>
+        </header>
+        <section className="ex-head">
+          <span className="ex-kicker"><Sparkles size={13} /> {video.board.kind === "clinical" ? "تطبيق إكلينيكي" : "شرح نظري"}</span>
+          <h1>{video.title}</h1>
+          <p>من محاضرة <bdi>{video.sourceLectureName}</bdi> · الشرح مكتوب على السبورة كلمة كلمة مع الصوت.</p>
+        </section>
+        <BoardSurface board={video.board} atLine={Number.isFinite(at) ? at : 0} revealAll={revealAll} />
+        <p className="ex-disclaimer">الفيديو اتولد بالذكاء الاصطناعي من محاضرة {video.sourceLectureName}. راجعه مع المحاضرة الأصلية.</p>
       </main>
     );
   }
@@ -367,7 +582,18 @@ export default function ExplainerPlayer() {
               </div>
             )}
 
+            <audio ref={bedRef} src="/audio/explainer-bed.mp3" loop preload="auto" aria-hidden="true" />
+
             <div className="ex-controls">
+              <button
+                type="button"
+                aria-label={musicOn ? "اقفل الموسيقى" : "شغّل الموسيقى"}
+                aria-pressed={musicOn}
+                className={musicOn ? "" : "ex-music-off"}
+                onClick={() => setMusicOn((current) => !current)}
+              >
+                <Music2 size={18} />
+              </button>
               <button type="button" aria-label="السابق" disabled={index === 0} onClick={() => { setPlaying(false); setIndex((current) => Math.max(0, current - 1)); }}>
                 <ArrowRight size={18} />
               </button>

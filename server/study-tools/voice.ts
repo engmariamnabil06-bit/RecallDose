@@ -63,6 +63,54 @@ export async function synthesise(text: string, voiceOverride?: string): Promise<
   return audio;
 }
 
+/**
+ * One MP3 plus the time each word starts in it.
+ *
+ * The board writes a word when it is spoken, so it needs the engine's own word
+ * boundaries rather than a guess from the text length. The engine reports them
+ * in 100-nanosecond units, which is why they are divided by 10,000 here.
+ */
+export async function synthesiseWithWords(
+  text: string,
+  voiceOverride?: string,
+): Promise<{ audio: Buffer; words: { text: string; offsetMs: number; durationMs: number }[]; durationMs: number }> {
+  const tts = new MsEdgeTTS();
+  const voice = voiceOverride || (isMostlyArabic(text) ? VOICE : VOICE_EN);
+  await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, { wordBoundaryEnabled: true });
+  const { audioStream, metadataStream } = tts.toStream(text.slice(0, 1800));
+  const chunks: Buffer[] = [];
+  let metadata = "";
+  const done = new Promise<void>((resolve, reject) => {
+    audioStream.on("data", (chunk: Buffer) => chunks.push(Buffer.from(chunk)));
+    audioStream.on("end", () => resolve());
+    audioStream.on("error", (error: Error) => reject(error));
+    metadataStream?.on("data", (chunk: Buffer) => { metadata += chunk.toString(); });
+  });
+  await done;
+  tts.close();
+  let audio = Buffer.concat(chunks);
+  // The boundary metadata and the audio share one socket, and now and then the
+  // socket closes before the audio arrives. A line with no audio is worse than a
+  // line without exact timings, so it is re-synthesised plainly and the words
+  // are placed by proportion instead.
+  if (audio.length < 1000) {
+    const plain = await synthesise(text, voice);
+    const words = text.split(/\s+/).filter(Boolean).map((word, index, all) => ({
+      text: word,
+      offsetMs: Math.round((index / Math.max(1, all.length)) * (plain.length / 6000) * 1000),
+      durationMs: 0,
+    }));
+    return { audio: plain, words, durationMs: Math.round((plain.length / 6000) * 1000) };
+  }
+  const words: { text: string; offsetMs: number; durationMs: number }[] = [];
+  for (const match of metadata.matchAll(/"Type"\s*:\s*"WordBoundary"[^}]*?"Offset"\s*:\s*(\d+)[^}]*?"Duration"\s*:\s*(\d+)[^}]*?"Text"\s*:\s*"([^"]*)"/g)) {
+    words.push({ text: match[3], offsetMs: Math.round(Number(match[1]) / 10_000), durationMs: Math.round(Number(match[2]) / 10_000) });
+  }
+  // 24 kHz 48 kbps mono: 6000 bytes per second.
+  const durationMs = Math.round((audio.length / 6000) * 1000);
+  return { audio, words, durationMs };
+}
+
 export type VoiceResult =
   | { available: true; url: string; cached: true; voice: string }
   | { available: false; reason: string };
