@@ -36,7 +36,7 @@
 .ae-panel,.aq-panel,.st-panel,.qr-panel,.curriculum-results,.pharma-workspace{background:linear-gradient(150deg,rgba(24,27,42,.96),rgba(15,18,29,.98));border:1px solid var(--rd-border);box-shadow:none;color:var(--rd-text)}
 .ae-panel h2,.aq-panel h2,.st-panel h2,.qr-panel h2,.curriculum-results h2,.pharma-workspace h2{color:var(--rd-text)}
 .ae-form label,.aq-form label,.st-form label{color:#d7daeb}
-.ae-form input,.ae-form textarea,.ae-question-search,.aq-form input,.aq-form textarea,.st-form input,.st-form textarea,.st-form select{background:#0b0e18;border-color:var(--rd-border);color:var(--rd-text)}
+.ae-form input,.ae-form textarea,.ae-form select,.ae-question-search,.aq-form input,.aq-form textarea,.aq-form select,.st-form input,.st-form textarea,.st-form select{background:#0b0e18;border-color:var(--rd-border);color:var(--rd-text)}
 .ae-question-picker,.ae-question-option,.ae-item,.aq-question-option,.st-note-item,.st-flashcard{background:#111521;border-color:var(--rd-border);color:var(--rd-text)}
 .ae-picker-head strong,.ae-question-option strong,.ae-item h3,.st-note-item h3{color:#eef0ff}
 .ae-picker-head span,.ae-question-option small,.ae-item p,.ae-meta,.st-note-item p{color:#a5aac0}
@@ -73,3 +73,31 @@
 .at-reset:hover{border-color:var(--rd-blue);color:#fff}
 .at-reset:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:560px){.pharma-page{padding-inline:14px}.at-compose-heading{align-items:flex-start;flex-wrap:wrap}}
+
+/* Selects read as the same field as the inputs beside them, not a native
+   white control. The chevron is drawn in CSS so no image is fetched. */
+.ae-form select,.aq-form select,.st-form select{
+  appearance:none;
+  -webkit-appearance:none;
+  width:100%;
+  padding:12px 34px 12px 12px;
+  border-radius:10px;
+  border:1px solid var(--rd-border);
+  background-color:#0b0e18;
+  color:var(--rd-text);
+  font:inherit;
+  cursor:pointer;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23a6a9bb' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+}
+.ae-form select:hover,.aq-form select:hover,.st-form select:hover{border-color:rgba(151,135,255,.5)}
+.ae-form select:focus-visible,.aq-form select:focus-visible,.st-form select:focus-visible{
+  outline:2px solid #8b8ff0;
+  outline-offset:1px;
+  border-color:#8b8ff0;
+}
+.ae-form select option,.aq-form select option,.st-form select option{background:#0b0e18;color:#f5f5fb}
+@media(max-width:650px){
+  .ae-form select,.aq-form select,.st-form select{font-size:16px;min-height:46px;padding:10px 34px 10px 12px}
+}

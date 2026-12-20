@@ -192,20 +192,31 @@ router.post("/:id/publish", async (req, res) => {
 
 export default router;
 
-/** Blocks that hold approved questions, for the exam builder's block filter. */
+/** Blocks that hold questions this exam could actually use, for the builder. */
 router.get("/blocks", async (req, res) => {
   const admin = await adminFor(req);
   if (!admin) return res.status(403).json({ message: "Administrator access is required." });
   try {
-    const questions: any[] = await db.orm.public.Question
-      .where({ isActive: true, reviewStatus: "APPROVED" })
-      .all();
+    const read = (value: unknown) =>
+      typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+
+    // The counts come from the same pool the exam draws on, so a block is only
+    // offered with the number of questions the chosen subject, topic, faculty
+    // and year can actually use. Nothing is counted that the exam cannot sit.
+    const pool = await matchingQuestionPool(
+      read(req.query?.subject),
+      read(req.query?.topic),
+      read(req.query?.faculty),
+      read(req.query?.year)
+    );
+
     const counts = new Map<string, number>();
-    for (const question of questions) {
+    for (const question of pool as any[]) {
       const block = String(question.block ?? "").trim();
       if (!block) continue;
       counts.set(block, (counts.get(block) ?? 0) + 1);
     }
+
     return res.json({
       blocks: [...counts.entries()]
         .map(([block, count]) => ({ block, count }))

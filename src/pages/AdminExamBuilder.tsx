@@ -71,13 +71,29 @@ export default function AdminExamBuilder() {
 
   useEffect(() => { void load(); }, []);
 
-  // Blocks that hold approved questions, for the block filter.
+  // Blocks that hold questions this exam can use, given the other filters.
+  // Reloaded when a constraint changes, so the count never promises more than
+  // the chosen subject, topic, faculty and year can deliver.
   useEffect(() => {
-    fetch(apiUrl("/api/admin/exams/blocks"), { credentials: "include" })
+    let alive = true;
+    const query = new URLSearchParams();
+    if (subject.trim()) query.set("subject", subject.trim());
+    if (topic.trim()) query.set("topic", topic.trim());
+    if (faculty.trim()) query.set("faculty", faculty.trim());
+    if (year.trim()) query.set("year", year.trim());
+    fetch(apiUrl(`/api/admin/exams/blocks${query.toString() ? `?${query.toString()}` : ""}`), { credentials: "include" })
       .then((response) => (response.ok ? response.json() : { blocks: [] }))
-      .then((data) => setBlocks(Array.isArray(data?.blocks) ? data.blocks : []))
+      .then((data) => {
+        if (!alive) return;
+        const list = Array.isArray(data?.blocks) ? data.blocks : [];
+        setBlocks(list);
+        setBlock((current) => (current && !list.some((entry: any) => entry.block === current) ? "" : current));
+      })
       .catch(() => {});
-  }, []);
+    return () => {
+      alive = false;
+    };
+  }, [subject, topic, faculty, year]);
 
   const visibleQuestions = useMemo(() => questions.filter((question) =>
     (!subject.trim() || question.subject === subject.trim()) &&
