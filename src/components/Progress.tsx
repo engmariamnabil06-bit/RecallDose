@@ -103,7 +103,7 @@ const Progress = () => {
 
         <div className="progress-heading">
           <span className="section-eyebrow">
-            {t("YOUR PROGRESS")}
+            {t("EXAMPLE PROGRESS")}
           </span>
 
           <h2>{t("Every recall")}<span>{t("moves you forward.")}</span>
@@ -266,6 +266,8 @@ const Progress = () => {
 
         </div>
 
+        <p className="progress-illustration-note">{t("This panel is an illustration of the progress page. Your own numbers start the first time you answer a question, and they are never borrowed from anyone else.")}</p>
+
         {/* Journey */}
 
         <div className="progress-journey">
@@ -274,7 +276,7 @@ const Progress = () => {
 
             <div>
               <span className="section-eyebrow">
-                {t("YOUR JOURNEY")}
+                {t("EXAMPLE JOURNEY")}
               </span>
 
               <h3>{t("Small milestones.")}<span>{t("Real progress.")}</span>

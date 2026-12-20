@@ -223,7 +223,7 @@ export function ProgressPage() {
           <section className="insight-stat-grid">
             <article className="insight-stat"><span>{t("Recall accuracy")}</span><strong>{data.stats.recallStrength}%</strong><small>{tn("{n} correct answers", { n: data.stats.correctAnswers })}</small></article>
             <article className="insight-stat"><span>{t("Questions answered")}</span><strong>{data.stats.questionsRecalled}</strong><small>{t("Across all recorded topics")}</small></article>
-            <article className="insight-stat"><span>{t("Sessions completed")}</span><strong>{data.sessions.completed}</strong><small>{tn("{n} total sessions", { n: data.sessions.total })}</small></article>
+            <article className="insight-stat"><span>{t("Recall sessions completed")}</span><strong>{data.sessions.completed}</strong><small>{tn("{n} recall sessions started", { n: data.sessions.total })}</small></article>
             <article className="insight-stat"><span>{t("Active weak spots")}</span><strong>{data.stats.weakSpots}</strong><small>{t("Topics to revisit")}</small></article>
             <article className="insight-stat"><span>{t("Current study streak")}</span><strong>{data.stats.dayStreak}</strong><small>{t("Consecutive active days")}</small></article>
           </section>
@@ -1023,7 +1023,7 @@ export function ExamsPage() {
       {success && <p className="insight-success" role="status">{success}</p>}
       {result ? <section className="insight-panel"><div className="insight-stat-grid">{choiceCount > 0 && <article className="insight-stat"><span>{writtenCount > 0 ? "Choice score" : "Score"}</span><strong>{result.score}%</strong></article>}{writtenCount > 0 && <article className="insight-stat"><span>Written</span><strong>{markedWritten.length ? `${writtenAwarded} / ${writtenMax} points` : "Marking…"}</strong></article>}<article className="insight-stat"><span>Correct</span><strong>{result.correctAnswers}</strong></article><article className="insight-stat"><span>Incorrect</span><strong>{result.wrongAnswers}</strong></article><article className="insight-stat"><span>Skipped</span><strong>{result.skippedAnswers}</strong></article></div><p>{writtenCount > 0 && choiceCount > 0 ? "The percentage covers the choice questions only; your written answers are marked on their points below. " : ""}Review every answer below. Incorrect and skipped questions are also added to your Smart Mistake Bank.</p>
       {result.review && <div className="insight-review-list">{result.review.map((item,index)=><article className="insight-panel" key={item.questionId}>
-        <div className="insight-panel-title"><span>{index+1}. {item.topic || item.subject || "Question"}</span><small>{item.reviewed ? "Reviewed source" : "Source review not recorded"}</small></div>
+        <div className="insight-panel-title"><span>{index+1}. {item.topic || item.subject || "Question"}</span>{item.reviewed ? <small>{t("Source reviewed")}</small> : null}</div>
         <h3>{item.text}</h3>
         <p><strong>Your answer:</strong> {item.selectedAnswer || (writtenMarks[item.questionId] ? "Written answer submitted" : "Skipped")}</p>
         {writtenMarks[item.questionId] ? (

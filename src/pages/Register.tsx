@@ -269,17 +269,12 @@ const Register = () => {
 
     if (!university) {
       newErrors.university =
-        "Please select your university.";
+        "Please type or choose your university.";
     }
 
     if (!year) {
       newErrors.year =
         "Please select your study year.";
-    }
-
-    if (!specialization) {
-      newErrors.specialization =
-        "Please select your specialization.";
     }
 
     if (!termsAccepted) {
@@ -672,31 +667,31 @@ const Register = () => {
                   <Landmark size={17} aria-hidden="true" />
                 </span>
 
-                <select
+                <input
                   id="university"
                   name="university"
+                  type="text"
+                  list="egyptian-universities"
+                  autoComplete="off"
+                  placeholder="Start typing, for example Sohag"
                   value={university}
                   onChange={(event) =>
                     setUniversity(
                       event.target.value
                     )
                   }
-                >
-                  <option value="" disabled>
-                    Select your university in Egypt
-                  </option>
+                />
 
+                <datalist id="egyptian-universities">
                   {universities.map(
                     (item) => (
                       <option
                         key={item}
                         value={item}
-                      >
-                        {item}
-                      </option>
+                      />
                     )
                   )}
-                </select>
+                </datalist>
               </div>
 
               {errors.university && (
@@ -754,7 +749,7 @@ const Register = () => {
             {/* Specialization */}
             <div className="form-group">
               <label htmlFor="specialization">
-                Specialty / department
+                Specialty / department <span className="field-optional">(optional)</span>
               </label>
 
               <div className="input-wrapper select-wrapper">

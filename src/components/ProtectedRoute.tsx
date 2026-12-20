@@ -22,6 +22,14 @@ const ProtectedRoute = ({
   const location = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [isChecking, setIsChecking] = useState(true);
+  // A session check usually finishes in a few milliseconds. Showing a full page of
+  // prose for that moment is what made every page look like it was loading; the
+  // quiet placeholder appears only when the check is actually slow.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 400);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -56,6 +64,10 @@ const ProtectedRoute = ({
 
     checkSession();
   }, []);
+
+  if (isChecking && !slow) {
+    return <div className="route-checking" aria-hidden="true" />;
+  }
 
   if (isChecking) {
     return (
