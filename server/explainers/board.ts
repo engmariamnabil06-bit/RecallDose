@@ -70,6 +70,21 @@ const SCHEMA = {
 
 const asText = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
 
+/**
+ * Is this chalked line Arabic?
+ *
+ * A written line is short and often half drug names: "أعراض تسمم الـ Digoxin"
+ * is Arabic even though a third of it is Latin. The narration keeps the stricter
+ * test, because a sentence written in Latin letters is not Arabic at all; a
+ * written line only has to be Arabic-led.
+ */
+function isArabicLine(text: string): boolean {
+  const arabic = (text.match(/[\u0600-\u06ff]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  if (arabic < 3) return false;
+  return arabic / Math.max(1, arabic + latin) >= 0.25;
+}
+
 function instruction(kind: "theory" | "clinical", topic: string) {
   const shape = kind === "theory"
     ? `This is the THEORY board: what the material says, and why it follows. Open with what it is, then the mechanism or the rule, then the one thing that trips students up.`
@@ -84,9 +99,10 @@ Rules:
 - 2 boards, each with 3 or 4 lines (never fewer than 3). A line is one thing a teacher writes and one sentence they say.
 - "write": what appears on the board, at most 6 Arabic words, the way it would be chalked. Not a sentence.
 - "say": one spoken sentence in Egyptian colloquial Arabic that explains the written line. Short enough to say in about 6 seconds. Write it in ARABIC SCRIPT, never in Latin letters: "الـ ACE inhibitors بيقللوا الـ mortality" and not "el-ACE inhibitors bey2allilo el-mortality". English medical terms stay in Latin letters inside the Arabic sentence.
+- Write the medical meaning in clear Arabic, not a literal hybrid: "أدوية بتقلل الوفاة في الـ heart failure" and not "أدوية تحسن الـ mortality". Use the English word only for a drug name, an abbreviation or a term she would really say in English (ACEIs, ARBs, Digoxin, CHF, heart failure). A sentence that is half English is wrong.
 - "write": Arabic script, the way she would chalk it, and the Arabic comes first: "الـ ACEIs بتعمل كحة ناشفة" and not "ACEIs side effect: dry cough"; "تشخيص الـ heart failure" and not "Heart Failure Diagnosis". Only the drug name or the medical term stays in Latin letters. A line written mostly in Latin letters is thrown away, so write every line in Arabic.
 - "quote": the exact phrase from the material this line is built on, copied word for word. A line whose quote is not in the material is thrown away.
-- "sketch": optionally a small drawing beside the line: "timeline" (2 or 3 short labels along a line), "arrow" (2 labels, from then to), "box" (1 or 2 labels in a box), or "none". Use it only where a drawing helps the idea.
+- "sketch": optionally a small drawing beside the line: "timeline" (2 or 3 short labels along a line), "arrow" (2 labels, from then to), "box" (1 or 2 labels in a box), or "none". Every sketch label is Arabic script, at most 3 words, like the written line. Use a sketch only where a drawing helps the idea.
 - Never invent a fact, a number, a dose or a guideline that the material does not contain.`;
 }
 
@@ -104,14 +120,14 @@ function parseJson(text: string): Record<string, unknown> | null {
 }
 
 /** The line's own audio, and the time each word starts in it. */
-async function speakLine(text: string): Promise<{ buffer: Buffer; words: BoardLine["words"]; durationMs: number }> {
+async function speakLine(text: string, voice?: string): Promise<{ buffer: Buffer; words: BoardLine["words"]; durationMs: number }> {
   const segments = splitForVoices(text);
   const words: BoardLine["words"] = [];
   const parts: Buffer[] = [];
   let elapsed = 0;
   for (const segment of segments) {
-    const voice = segment.lang === "en" ? explainerVoiceEnglish() : explainerVoice();
-    const result = await synthesiseWithWords(segment.text, voice);
+    const chosen = segment.lang === "en" ? explainerVoiceEnglish() : voice ?? explainerVoice();
+    const result = await synthesiseWithWords(segment.text, chosen);
     parts.push(result.audio);
     for (const word of result.words) words.push({ text: word.text, offsetMs: word.offsetMs + elapsed, durationMs: word.durationMs });
     elapsed += result.durationMs;
@@ -153,7 +169,7 @@ export async function writeBoardVideo(input: {
     let count = 0;
     for (const board of boards) for (const line of ((board as { lines?: unknown[] })?.lines ?? [])) {
       const row = line as Record<string, unknown>;
-      if (isMostlyArabic(String(row?.say ?? "")) && isMostlyArabic(String(row?.write ?? ""))) count += 1;
+      if (isMostlyArabic(String(row?.say ?? "")) && isArabicLine(String(row?.write ?? ""))) count += 1;
     }
     return count;
   };
@@ -182,7 +198,7 @@ export async function writeBoardVideo(input: {
       const say = asText(line.say, 220);
       const quote = asText(line.quote, 400);
       if (!write || !say) { dropped += 1; continue; }
-      if (!isMostlyArabic(write)) {
+      if (!isArabicLine(write)) {
         dropped += 1;
         console.warn("board: dropped a line written in Latin script:", write.slice(0, 60));
         continue;
@@ -199,7 +215,10 @@ export async function writeBoardVideo(input: {
       }
       const sketchRaw = (line.sketch ?? {}) as Record<string, unknown>;
       const kind = asText(sketchRaw.kind, 12);
-      const labels = (Array.isArray(sketchRaw.labels) ? sketchRaw.labels : []).map((label) => asText(label, 40)).filter(Boolean).slice(0, 3);
+      const labels = (Array.isArray(sketchRaw.labels) ? sketchRaw.labels : [])
+        .map((label) => asText(label, 40))
+        .filter((label) => label && isMostlyArabic(label))
+        .slice(0, 3);
       const sketch: Sketch = ["timeline", "arrow", "box"].includes(kind) && labels.length
         ? { kind: kind as Sketch["kind"], labels }
         : { kind: "none", labels: [] };
@@ -207,11 +226,13 @@ export async function writeBoardVideo(input: {
       let audio = "";
       let words: BoardLine["words"] = [];
       let durationMs = Math.max(3500, Math.round(say.length * 62));
-      // A silent line is a hole in the video, so a failed synthesis is retried
-      // once before the line is allowed to go out without a voice.
-      for (let attempt = 0; attempt < 2 && !audio; attempt += 1) {
+      // No line goes out silent. The engine is tried again, then with the other
+      // Egyptian voice, and a line that still cannot be spoken is dropped: a
+      // board with one fewer line is honest, a line that says nothing is not.
+      for (const voice of [undefined, FALLBACK_VOICE] as (string | undefined)[]) {
+        if (audio) break;
         try {
-          const spoken = await speakLine(say);
+          const spoken = await speakLine(say, voice);
           const stored = await input.store(lines.length, spoken.buffer);
           if (stored) {
             audio = stored;
@@ -219,9 +240,14 @@ export async function writeBoardVideo(input: {
             durationMs = spoken.durationMs;
           }
         } catch (error) {
-          console.warn("board: line audio failed", attempt === 0 ? "retrying" : "giving up", error instanceof Error ? error.message : "unknown error");
+          console.warn("board: line audio failed on", voice ?? "the default voice", error instanceof Error ? error.message : "unknown error");
           await new Promise((resolve) => setTimeout(resolve, 400));
         }
+      }
+      if (!audio) {
+        dropped += 1;
+        console.warn("board: dropped a line the voice could not speak:", write);
+        continue;
       }
       lines.push({ write, say, quote, sketch, audio, words, durationMs });
     }
@@ -240,3 +266,6 @@ export async function writeBoardVideo(input: {
 }
 
 export const boardVoice = () => ARABIC_VOICE;
+
+/** The second Egyptian voice, tried when the first will not speak a line. */
+const FALLBACK_VOICE = process.env.EXPLAINER_VOICE_FALLBACK?.trim() || "ar-EG-ShakirNeural";

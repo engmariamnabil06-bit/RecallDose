@@ -167,7 +167,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
     };
   }, [playing, index, current, flat.length]);
 
-  const words = current ? current.line.write.split(/\s+/).filter(Boolean) : [];
+  const words = current ? isolateLatin(current.line.write).split(/\s+/).filter(Boolean) : [];
   const shownLines = flat.filter((item, position) => item.boardIndex === current?.boardIndex && position <= index);
 
   return (
@@ -178,7 +178,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
         <div className="ex-board-lines">
           {shownLines.map((item) => {
             const isCurrent = item.lineIndex === current?.lineIndex;
-            const visible = isCurrent ? words.slice(0, revealed) : item.line.write.split(/\s+/);
+            const visible = isCurrent ? words.slice(0, revealed) : isolateLatin(item.line.write).split(/\s+/);
             return (
               <div className={`ex-board-line${isCurrent ? " is-current" : ""}`} key={`${item.boardIndex}-${item.lineIndex}`}>
                 {/* dir="auto": a line written in English must not be laid out
@@ -194,7 +194,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                         {item.line.sketch.labels.slice(0, 3).map((label, position, all) => (
                           <g key={position}>
                             <circle cx={12 + (position * 96) / Math.max(1, all.length - 1)} cy="26" r="3" className="ex-dot" />
-                            <text x={12 + (position * 96) / Math.max(1, all.length - 1)} y="14" textAnchor="middle">{label}</text>
+                            <text x={12 + (position * 96) / Math.max(1, all.length - 1)} y="14" textAnchor="middle">{isolateLatin(label)}</text>
                           </g>
                         ))}
                       </>
@@ -203,14 +203,14 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                       <>
                         <line x1="8" y1="26" x2="104" y2="26" className="ex-stroke" />
                         <path d="M104 26 L96 21 L96 31 Z" className="ex-dot" />
-                        <text x="8" y="14" textAnchor="start">{item.line.sketch.labels[0]}</text>
-                        <text x="112" y="14" textAnchor="end">{item.line.sketch.labels[1]}</text>
+                        <text x="8" y="14" textAnchor="start">{isolateLatin(item.line.sketch.labels[0] ?? "")}</text>
+                        <text x="112" y="14" textAnchor="end">{isolateLatin(item.line.sketch.labels[1] ?? "")}</text>
                       </>
                     )}
                     {item.line.sketch.kind === "box" && (
                       <>
                         <rect x="8" y="8" width="104" height="26" rx="4" className="ex-stroke" fill="none" />
-                        <text x="60" y="25" textAnchor="middle">{item.line.sketch.labels[0]}</text>
+                        <text x="60" y="25" textAnchor="middle">{isolateLatin(item.line.sketch.labels[0] ?? "")}</text>
                       </>
                     )}
                   </svg>
@@ -232,7 +232,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
           >
             <Music2 size={16} />
           </button>
-          <span>{index + 1} / {flat.length}</span>
+          <span dir="ltr">{index + 1} / {flat.length}</span>
         </div>
       </div>
     </div>
@@ -354,6 +354,18 @@ function figureCaption(beat: Beat): string {
   if (!beat.focus) return page;
   if (!page || beat.focus.includes("صفحة")) return beat.focus;
   return `${beat.focus} · ${page}`;
+}
+
+/**
+ * Keep a Latin phrase in reading order inside an Arabic line.
+ *
+ * "أشهر سبب للـ heart failure" is laid out right to left, and the two Latin
+ * words inside it are reordered to "failure heart" unless the run is isolated.
+ * U+2066/U+2069 wrap just the Latin words, so the Arabic around them keeps its
+ * own direction and the drug name or term reads the way it is written.
+ */
+function isolateLatin(text: string): string {
+  return text.replace(/[A-Za-z][A-Za-z0-9'.+\-/]*(?:\s+[A-Za-z0-9][A-Za-z0-9'.+\-/]*)*/g, (run) => `\u2066${run}\u2069`);
 }
 
 export default function ExplainerPlayer() {
