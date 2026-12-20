@@ -116,7 +116,7 @@ const Register = () => {
   const [typedGreeting, setTypedGreeting] = useState("");
 
   useEffect(() => {
-    const phrase = "Hey, future doctor.";
+    const phrase = t("Hey, future doctor.");
     let position = 0;
     let timeout = 0;
     const typeNext = () => {
@@ -361,7 +361,7 @@ const Register = () => {
           {/* Welcome */}
           <div className="auth-welcome">
             <span className="auth-eyebrow">
-              WELCOME TO RECALLDOSE
+              {t("WELCOME TO RECALLDOSE")}
             </span>
 
             <h1 aria-label={t("Hey, future doctor.")} aria-live="off">
@@ -370,22 +370,19 @@ const Register = () => {
             </h1>
 
             <p>
-              Your medical recall journey
-              starts here.
+              {t("Your medical recall journey starts here.")}
             </p>
           </div>
 
           {/* Header */}
           <div className="auth-header">
             <h2>
-              Create your{" "}
-              <span>recall account.</span>
+              {t("Create your")}{" "}
+              <span>{t("recall account.")}</span>
             </h2>
 
             <p>
-              Build stronger memory, track
-              your progress, and become harder
-              to forget.
+              {t("Build stronger memory, track your progress, and become harder to forget.")}
             </p>
           </div>
 
@@ -400,7 +397,7 @@ const Register = () => {
 
               <div className="form-group">
                 <label htmlFor="firstName">
-                  First name
+                  {t("First name")}
                 </label>
 
                 <div className="input-wrapper">
@@ -412,7 +409,7 @@ const Register = () => {
                     id="firstName"
                     name="firstName"
                     type="text"
-                    placeholder="Your first name"
+                    placeholder={t("Your first name")}
                   />
                 </div>
 
@@ -425,7 +422,7 @@ const Register = () => {
 
               <div className="form-group">
                 <label htmlFor="lastName">
-                  Last name
+                  {t("Last name")}
                 </label>
 
                 <div className="input-wrapper">
@@ -437,7 +434,7 @@ const Register = () => {
                     id="lastName"
                     name="lastName"
                     type="text"
-                    placeholder="Your last name"
+                    placeholder={t("Your last name")}
                   />
                 </div>
 
@@ -453,7 +450,7 @@ const Register = () => {
             {/* Email */}
             <div className="form-group">
               <label htmlFor="email">
-                Email address
+                {t("Email address")}
               </label>
 
               <div className="input-wrapper">
@@ -479,7 +476,7 @@ const Register = () => {
             {/* Password */}
             <div className="form-group">
               <label htmlFor="password">
-                Password
+                {t("Password")}
               </label>
 
               <div className="input-wrapper">
@@ -495,7 +492,7 @@ const Register = () => {
                       ? "text"
                       : "password"
                   }
-                  placeholder="Create a strong password"
+                  placeholder={t("Create a strong password")}
                   value={password}
                   onChange={(event) =>
                     setPassword(
@@ -527,7 +524,7 @@ const Register = () => {
 
                   <div className="strength-header">
                     <span>
-                      Password strength
+                      {t("Password strength")}
                     </span>
 
                     <strong
@@ -572,7 +569,7 @@ const Register = () => {
             {/* Confirm Password */}
             <div className="form-group">
               <label htmlFor="confirmPassword">
-                Confirm password
+                {t("Confirm password")}
               </label>
 
               <div className="input-wrapper">
@@ -588,7 +585,7 @@ const Register = () => {
                       ? "text"
                       : "password"
                   }
-                  placeholder="Repeat your password"
+                  placeholder={t("Repeat your password")}
                   value={confirmPassword}
                   onChange={(event) =>
                     setConfirmPassword(
@@ -625,7 +622,7 @@ const Register = () => {
             {/* Faculty */}
             <div className="form-group">
               <label htmlFor="faculty">
-                Medical faculty in Egypt
+                {t("Medical faculty in Egypt")}
               </label>
 
               <div className="input-wrapper select-wrapper">
@@ -640,7 +637,7 @@ const Register = () => {
                   onChange={handleFacultyChange}
                 >
                   <option value="" disabled>
-                    Select your faculty
+                    {t("Select your faculty")}
                   </option>
 
                   {faculties.map((item) => (
@@ -661,7 +658,7 @@ const Register = () => {
             {/* University */}
             <div className="form-group">
               <label htmlFor="university">
-                Egyptian university
+                {t("Egyptian university")}
               </label>
 
               <div className="input-wrapper select-wrapper">
@@ -706,7 +703,7 @@ const Register = () => {
             {/* Study Year */}
             <div className="form-group">
               <label htmlFor="year">
-                Study year
+                {t("Study year")}
               </label>
 
               <div className="input-wrapper select-wrapper">
@@ -725,7 +722,7 @@ const Register = () => {
                   }
                 >
                   <option value="" disabled>
-                    Select your year
+                    {t("Select your year")}
                   </option>
 
                   {years.map(
@@ -813,11 +810,11 @@ const Register = () => {
               <span>
                 I agree to the{" "}
                 <a href="/terms">
-                  Terms of Service
+                  {t("Terms of Service")}
                 </a>{" "}
                 and{" "}
                 <a href="/privacy">
-                  Privacy Policy
+                  {t("Privacy Policy")}
                 </a>
               </span>
             </label>
@@ -842,12 +839,12 @@ const Register = () => {
             >
               {isLoading ? (
                 <>
-                  Creating account...
+                  {t("Creating account...")}
                   <span className="auth-spinner"></span>
                 </>
               ) : (
                 <>
-                  Create Account
+                  {t("Create Account")}
                   <span>→</span>
                 </>
               )}
