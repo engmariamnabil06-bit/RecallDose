@@ -190,6 +190,11 @@ export async function writeBoardVideo(input: {
 
   let dropped = 0;
   const boards: Board[] = [];
+  // One counter for the whole video, not one per board. Board two's narration
+  // used to be stored over board one's (both started at line 0), so the player
+  // spoke board two's words over board one's writing and board two had no voice
+  // of its own. The index is the line's place in the video.
+  let spokenIndex = 0;
   for (const rawBoard of Array.isArray(parsed.boards) ? parsed.boards : []) {
     const lines: BoardLine[] = [];
     for (const rawLine of (rawBoard as { lines?: unknown[] })?.lines ?? []) {
@@ -233,9 +238,10 @@ export async function writeBoardVideo(input: {
         if (audio) break;
         try {
           const spoken = await speakLine(say, voice);
-          const stored = await input.store(lines.length, spoken.buffer);
+          const stored = await input.store(spokenIndex, spoken.buffer);
           if (stored) {
             audio = stored;
+            spokenIndex += 1;
             words = spoken.words;
             durationMs = spoken.durationMs;
           }

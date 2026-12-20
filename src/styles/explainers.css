@@ -519,7 +519,10 @@
   margin: 0;
   /* Fewer lines on the board, larger writing: a two-line board is not a page
      with two lines on it, it is a board with two things written on it. */
-  font-size: calc(34px - var(--lines, 3) * 3px);
+  /* A line that runs long shrinks to stay on one line: "أدوية الـ Mortality
+     والـ Survival" used to wrap and leave one English word stranded on a line
+     of its own, which reads like a different sentence. */
+  font-size: calc((34px - var(--lines, 3) * 3px) * var(--fit, 1));
   line-height: 1.7;
   color: #eef6f2;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 12px rgba(220, 245, 235, 0.25);

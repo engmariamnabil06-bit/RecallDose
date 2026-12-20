@@ -167,24 +167,40 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
     };
   }, [playing, index, current, flat.length]);
 
-  const words = current ? isolateLatin(current.line.write).split(/\s+/).filter(Boolean) : [];
+  const wordCount = current ? current.line.write.split(/\s+/).filter(Boolean).length : 0;
   const shownLines = flat.filter((item, position) => item.boardIndex === current?.boardIndex && position <= index);
 
   return (
     <div className="ex-board-wrap">
-      <div className="ex-board" style={{ ["--lines" as string]: Math.max(2, board.boards[current?.boardIndex ?? 0]?.lines.length ?? 3) } as React.CSSProperties}>
+      <div
+        className="ex-board"
+        style={{
+          ["--lines" as string]: Math.max(2, board.boards[current?.boardIndex ?? 0]?.lines.length ?? 3),
+          // The longest line sets the writing size, so no line has to wrap.
+          ["--fit" as string]: Math.max(
+            0.66,
+            Math.min(1, 26 / Math.max(20, ...board.boards.flatMap((item) => item.lines.map((line) => line.write.length)))),
+          ),
+        } as React.CSSProperties}
+      >
         <audio ref={bedRef} src="/audio/explainer-bed.mp3" loop preload="auto" aria-hidden="true" />
         <span className="ex-board-kind">{board.kind === "clinical" ? "بورد إكلينيكي" : "بورد نظري"}</span>
         <div className="ex-board-lines">
           {shownLines.map((item) => {
             const isCurrent = item.lineIndex === current?.lineIndex;
-            const visible = isCurrent ? words.slice(0, revealed) : isolateLatin(item.line.write).split(/\s+/);
+            const visible = isCurrent ? wordGroupsSlice(item.line.write, revealed) : wordGroups(item.line.write);
             return (
               <div className={`ex-board-line${isCurrent ? " is-current" : ""}`} key={`${item.boardIndex}-${item.lineIndex}`}>
                 {/* dir="auto": a line written in English must not be laid out
                     right to left, which would reverse its words. */}
                 <p className="ex-chalk" dir="auto">
-                  {visible.map((word, position) => <span key={position} className="ex-word">{word}</span>)}
+                  {visible.map((group, position) => (
+                    group.latin
+                      // dir="ltr": a phrase written in Latin letters reads left to
+                      // right even inside an Arabic line.
+                      ? <span key={position} className="ex-word" dir="ltr">{group.words.join(" ")} </span>
+                      : group.words.map((word, inner) => <span key={`${position}-${inner}`} className="ex-word">{word} </span>)
+                  ))}
                 </p>
                 {item.line.sketch.kind !== "none" && (
                   <svg className="ex-sketch" viewBox="0 0 120 40" aria-hidden="true">
@@ -194,7 +210,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                         {item.line.sketch.labels.slice(0, 3).map((label, position, all) => (
                           <g key={position}>
                             <circle cx={12 + (position * 96) / Math.max(1, all.length - 1)} cy="26" r="3" className="ex-dot" />
-                            <text x={12 + (position * 96) / Math.max(1, all.length - 1)} y="14" textAnchor="middle">{isolateLatin(label)}</text>
+                            <text x={12 + (position * 96) / Math.max(1, all.length - 1)} y="14" textAnchor="middle">{label}</text>
                           </g>
                         ))}
                       </>
@@ -203,14 +219,14 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                       <>
                         <line x1="8" y1="26" x2="104" y2="26" className="ex-stroke" />
                         <path d="M104 26 L96 21 L96 31 Z" className="ex-dot" />
-                        <text x="8" y="14" textAnchor="start">{isolateLatin(item.line.sketch.labels[0] ?? "")}</text>
-                        <text x="112" y="14" textAnchor="end">{isolateLatin(item.line.sketch.labels[1] ?? "")}</text>
+                        <text x="8" y="14" textAnchor="start">{item.line.sketch.labels[0] ?? ""}</text>
+                        <text x="112" y="14" textAnchor="end">{item.line.sketch.labels[1] ?? ""}</text>
                       </>
                     )}
                     {item.line.sketch.kind === "box" && (
                       <>
                         <rect x="8" y="8" width="104" height="26" rx="4" className="ex-stroke" fill="none" />
-                        <text x="60" y="25" textAnchor="middle">{isolateLatin(item.line.sketch.labels[0] ?? "")}</text>
+                        <text x="60" y="25" textAnchor="middle">{item.line.sketch.labels[0] ?? ""}</text>
                       </>
                     )}
                   </svg>
@@ -357,15 +373,29 @@ function figureCaption(beat: Beat): string {
 }
 
 /**
- * Keep a Latin phrase in reading order inside an Arabic line.
+ * Group a line's words so a Latin phrase keeps its reading order.
  *
- * "أشهر سبب للـ heart failure" is laid out right to left, and the two Latin
- * words inside it are reordered to "failure heart" unless the run is isolated.
- * U+2066/U+2069 wrap just the Latin words, so the Arabic around them keeps its
- * own direction and the drug name or term reads the way it is written.
+ * "أشهر سبب للـ heart failure" is laid out right to left, and the two English
+ * words inside it are reordered to "failure heart" unless they are held
+ * together in a left-to-right box of their own. Each run of Latin words becomes
+ * one such box, so the phrase reads the way it is written and the Arabic around
+ * it stays right to left. Grouping by run, not by word, also keeps the phrase
+ * correct while it is being written out one word at a time.
  */
-function isolateLatin(text: string): string {
-  return text.replace(/[A-Za-z][A-Za-z0-9'.+\-/]*(?:\s+[A-Za-z0-9][A-Za-z0-9'.+\-/]*)*/g, (run) => `\u2066${run}\u2069`);
+function wordGroups(text: string): { latin: boolean; words: string[] }[] {
+  const groups: { latin: boolean; words: string[] }[] = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const latin = /[A-Za-z]/.test(word);
+    const last = groups[groups.length - 1];
+    if (last && last.latin === latin) last.words.push(word);
+    else groups.push({ latin, words: [word] });
+  }
+  return groups;
+}
+
+/** The same grouping over the first `count` words, for the reveal. */
+function wordGroupsSlice(text: string, count: number): { latin: boolean; words: string[] }[] {
+  return wordGroups(text.split(/\s+/).filter(Boolean).slice(0, count).join(" "));
 }
 
 export default function ExplainerPlayer() {

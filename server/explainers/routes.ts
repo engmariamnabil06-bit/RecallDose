@@ -24,7 +24,7 @@ import { beatAudio, explainerVoice } from "./audio.js";
 import { ScriptError, writeScript } from "./script.js";
 import { clampToPlate, planVisuals, type Visual } from "./visuals.js";
 import { boardVoice, writeBoardVideo } from "./board.js";
-import { getAsset, putAsset } from "./assets.js";
+import { assetExists, getAsset, putAsset } from "./assets.js";
 
 const router = Router();
 
@@ -346,9 +346,19 @@ router.post("/board", async (req, res) => {
       topic: topic.name,
       kind,
       lectureName: file.originalName,
+      // Store, then read it back. A board is only finished when every line's
+      // voice can be served, so the write is not trusted until the read returns
+      // the same bytes; a line that cannot be read back is reported as unsaved
+      // and the writer speaks it again or drops it.
       store: async (index, audio) => {
-        const kept = await putAsset(lineAudioPathname(videoId, index), audio, "audio/mpeg");
-        return kept ? `/api/explainers/${videoId}/line/${index}/audio` : null;
+        const pathname = lineAudioPathname(videoId, index);
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          const kept = await putAsset(pathname, audio, "audio/mpeg");
+          const back = kept ? await getAsset(pathname) : null;
+          if (back && back.length === audio.length) return `/api/explainers/${videoId}/line/${index}/audio`;
+          console.warn("board: narration did not read back", index, "attempt", attempt + 1);
+        }
+        return null;
       },
     });
 
@@ -371,6 +381,16 @@ router.post("/board", async (req, res) => {
     });
 
     const lines = board.boards.reduce((total, item) => total + item.lines.length, 0);
+    // Last check before the video is offered: every line the player will ask
+    // for has bytes behind it. A board that cannot answer its own audio is not
+    // ready, so it is refused here rather than shipped half-voiced.
+    for (let index = 0; index < lines; index += 1) {
+      if (!(await assetExists(lineAudioPathname(videoId, index)))) {
+        console.error("board: missing narration for line", index, "of", videoId);
+        await db.orm.public.ExplainerVideo.where({ id: videoId }).delete();
+        return res.status(503).json({ message: "The voice did not finish this board. Nothing was saved; try again in a minute." });
+      }
+    }
     return res.status(201).json({
       video: { id: created.id, title: created.title, kind, boards: board.boards.length, lines, dropped: board.dropped },
       note: board.dropped
