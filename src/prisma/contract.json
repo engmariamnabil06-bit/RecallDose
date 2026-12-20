@@ -3458,6 +3458,13 @@
           },
           "Question": {
             "fields": {
+              "block": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -3720,6 +3727,9 @@
             },
             "storage": {
               "fields": {
+                "block": {
+                  "column": "block"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -8244,6 +8254,11 @@
                 }
               ],
               "columns": {
+                "block": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -10086,7 +10101,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1f4ea25a97cdcaecedc4c353c8c22dca044b5c07c9d9a8ed5cad9194934ced19"
+    "storageHash": "2bba4ae42cc898d5ef8326547c19970e7bda22238d40c35e3696acf06a883ac3"
   },
   "execution": {
     "executionHash": "30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3",

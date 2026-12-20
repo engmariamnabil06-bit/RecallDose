@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'1f4ea25a97cdcaecedc4c353c8c22dca044b5c07c9d9a8ed5cad9194934ced19'>;
+  StorageHashBase<'2bba4ae42cc898d5ef8326547c19970e7bda22238d40c35e3696acf06a883ac3'>;
 export type ExecutionHash =
   ExecutionHashBase<'30628a73324adb893cf973befb2c77840a0394a29b0ddaa098cf69cd34ba53a3'>;
 export type ProfileHash =
@@ -499,6 +499,7 @@ export type FieldOutputTypes = {
       readonly wrongAnswers: CodecTypes['pg/int4@1']['output'];
     };
     readonly Question: {
+      readonly block: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['output'] | null;
@@ -910,6 +911,7 @@ export type FieldInputTypes = {
       readonly wrongAnswers: CodecTypes['pg/int4@1']['input'];
     };
     readonly Question: {
+      readonly block: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['input'] | null;
@@ -1321,6 +1323,7 @@ export type StorageColumnTypes = {
       readonly wrongAnswers: CodecTypes['pg/int4@1']['output'];
     };
     readonly Question: {
+      readonly block: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['output'] | null;
@@ -1732,6 +1735,7 @@ export type StorageColumnInputTypes = {
       readonly wrongAnswers: CodecTypes['pg/int4@1']['input'];
     };
     readonly Question: {
+      readonly block: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly difficulty: 'EASY' | 'MEDIUM' | 'HARD';
       readonly explanation: CodecTypes['pg/text@1']['input'] | null;
@@ -2206,6 +2210,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_Question = {
+    block: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     difficulty: 'EASY' | 'MEDIUM' | 'HARD';
     explanation: CodecTypes['pg/text@1']['output'] | null;
@@ -4454,6 +4459,11 @@ type ContractBase = Omit<
             };
             readonly Question: {
               columns: {
+                readonly block: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -7795,6 +7805,10 @@ type ContractBase = Omit<
           };
           readonly Question: {
             readonly fields: {
+              readonly block: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -7963,6 +7977,7 @@ type ContractBase = Omit<
               readonly table: 'Question';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly block: { readonly column: 'block' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly difficulty: { readonly column: 'difficulty' };
                 readonly explanation: { readonly column: 'explanation' };

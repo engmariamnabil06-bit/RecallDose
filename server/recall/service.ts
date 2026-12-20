@@ -8,6 +8,8 @@ type CreateRecallSessionOptions = {
   dailyDoseId?: string | null;
   /** Faculty chosen for this session only; the saved profile is not touched. */
   facultyName?: string | null;
+  /** Optional curriculum block, so a student can practise a single block. */
+  block?: string | null;
 };
 
 async function buildSessionResponse(
@@ -261,6 +263,23 @@ export async function createRecallSession(
         (optionsByQuestion.get(String(question.id)) ?? 0) >= 2
     );
 
+  // 6b. Optional curriculum block filter. The block column is part of the
+  // runtime contract but not yet of the generated types, hence the cast.
+  const blockFilter =
+    typeof options.block === "string" && options.block.trim().length > 0
+      ? options.block.trim()
+      : null;
+
+  if (blockFilter) {
+    facultyQuestions = facultyQuestions.filter(
+      (question: any) => question.block === blockFilter
+    );
+
+    if (facultyQuestions.length === 0) {
+      throw new Error("No recall questions are available in that block yet");
+    }
+  }
+
   // 7. Restrict Daily Dose sessions to
   // their assigned subject/topic.
   if (dailyDose) {
@@ -487,4 +506,62 @@ export async function recallAvailability() {
     .sort((a, b) => b.questions - a.questions);
 
   return available;
+}
+
+
+/**
+ * The curriculum blocks that actually hold usable questions for one faculty.
+ *
+ * Defaults to the student's own faculty; a faculty name can be passed so the
+ * same list is right when a session was started for another faculty.
+ */
+export async function recallBlocks(facultyName: string | null, userId: string) {
+  const profile: any = await db.orm.public.Profile.where({ userId }).first();
+
+  let facultyId = profile?.facultyId ?? null;
+
+  if (facultyName) {
+    const chosen: any = await db.orm.public.Faculty.where({ name: facultyName }).first();
+    if (chosen?.id) facultyId = chosen.id;
+  }
+
+  if (!facultyId && profile?.faculty) {
+    const own: any = await db.orm.public.Faculty.where({ name: profile.faculty }).first();
+    facultyId = own?.id ?? null;
+  }
+
+  if (!facultyId) return { faculty: null, blocks: [] as { block: string; count: number }[] };
+
+  const faculty: any = (await db.orm.public.Faculty.all()).find(
+    (entry: any) => entry.id === facultyId
+  );
+
+  const subjects = await db.orm.public.Subject.where({ facultyId, isActive: true }).all();
+  const names = (subjects as any[]).map((subject) => String(subject.name));
+
+  const questions = await db.orm.public.Question.where({ isActive: true }).all();
+  const optionRows = await db.orm.public.QuestionOption.all();
+
+  const optionCount = new Map<string, number>();
+  for (const option of optionRows) {
+    const id = String(option.questionId);
+    optionCount.set(id, (optionCount.get(id) ?? 0) + 1);
+  }
+
+  const counts = new Map<string, number>();
+
+  for (const question of questions as any[]) {
+    if (!question.subject || !names.includes(String(question.subject))) continue;
+    if ((optionCount.get(String(question.id)) ?? 0) < 2) continue;
+    const block = String(question.block ?? "").trim();
+    if (!block) continue;
+    counts.set(block, (counts.get(block) ?? 0) + 1);
+  }
+
+  return {
+    faculty: faculty ? String(faculty.name) : null,
+    blocks: [...counts.entries()]
+      .map(([block, count]) => ({ block, count }))
+      .sort((a, b) => a.block.localeCompare(b.block)),
+  };
 }

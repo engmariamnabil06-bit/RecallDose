@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { getSessionUser } from "../auth/sessionUser.js";
-import { createRecallSession, recallAvailability } from "./service.js";
+import { createRecallSession, recallAvailability, recallBlocks } from "./service.js";
 import { submitRecallAnswer } from "./answer.js";
 
 function getSessionTokenFromCookie(
@@ -26,6 +26,26 @@ function getSessionTokenFromCookie(
 }
 
 const router = Router();
+
+/** Curriculum blocks that hold usable questions for this student's faculty. */
+router.get("/blocks", async (req, res) => {
+  try {
+    const token = getSessionTokenFromCookie(req.headers.cookie);
+    if (!token) return res.status(401).json({ message: "Not authenticated" });
+    const user = await getSessionUser(token);
+    if (!user) return res.status(401).json({ message: "Invalid or expired session" });
+
+    const facultyName =
+      typeof req.query?.faculty === "string" && req.query.faculty.trim().length > 0
+        ? req.query.faculty.trim()
+        : null;
+
+    res.json(await recallBlocks(facultyName, user.id));
+  } catch (error) {
+    console.error("GET /api/recall/blocks error:", error);
+    res.status(503).json({ message: "Could not read the blocks right now." });
+  }
+});
 
 /** Which faculties hold usable recall questions, computed from the bank. */
 router.get("/availability", async (_req, res) => {
@@ -82,6 +102,11 @@ router.post("/session", async (req, res) => {
             typeof req.body?.faculty === "string" &&
             req.body.faculty.trim().length > 0
               ? req.body.faculty.trim()
+              : null,
+          block:
+            typeof req.body?.block === "string" &&
+            req.body.block.trim().length > 0
+              ? req.body.block.trim()
               : null,
         }
       );

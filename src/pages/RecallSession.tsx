@@ -56,6 +56,7 @@ const RecallSession = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const dailyDoseId = searchParams.get("dailyDoseId");
+  const blockParam = searchParams.get("block");
 
   const [sessionData, setSessionData] =
     useState<RecallSessionData | null>(null);
@@ -131,6 +132,7 @@ const RecallSession = () => {
             body: JSON.stringify({
               count: 5,
               ...(dailyDoseId ? { dailyDoseId } : {}),
+              ...(blockParam ? { block: blockParam } : {}),
             }),
           }
         );
@@ -387,6 +389,7 @@ const RecallSession = () => {
                               count: 5,
                               faculty: entry.faculty,
                               ...(dailyDoseId ? { dailyDoseId } : {}),
+                              ...(blockParam ? { block: blockParam } : {}),
                             }),
                           });
                           const data = await response.json();

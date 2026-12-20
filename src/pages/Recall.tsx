@@ -9,6 +9,28 @@ const Recall = () => {
   // null = not known yet, "" = known to be empty, anything else = set
   const [faculty, setFaculty] = useState<string | null>(null);
 
+  // Blocks come from the questions this student's faculty actually holds, so
+  // the list never offers a block with nothing behind it.
+  const [blocks, setBlocks] = useState<{ block: string; count: number }[]>([]);
+  const [block, setBlock] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    fetch(apiUrl("/api/recall/blocks"), { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : { blocks: [] }))
+      .then((data) => {
+        if (alive && Array.isArray(data?.blocks)) setBlocks(data.blocks);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const sessionHref = block
+    ? `/recall/session?block=${encodeURIComponent(block)}`
+    : "/recall/session";
+
   useEffect(() => {
     let alive = true;
     fetch(apiUrl("/api/auth/me"), { credentials: "include" })
@@ -67,8 +89,22 @@ const Recall = () => {
                   {t("This session will contain questions selected based on your current learning progress.")}
                 </p>
 
+                {blocks.length > 1 && (
+                  <label className="recall-block-filter">
+                    <span>{t("Practise one block")}</span>
+                    <select value={block} onChange={(event) => setBlock(event.target.value)}>
+                      <option value="">{t("All blocks")}</option>
+                      {blocks.map((option) => (
+                        <option key={option.block} value={option.block}>
+                          {option.block} ({option.count})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
                 <Link
-                  to="/recall/session"
+                  to={sessionHref}
                   className="feature-primary-button"
                 >
                   {t("Start Session →")}

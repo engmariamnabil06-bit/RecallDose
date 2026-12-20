@@ -258,6 +258,8 @@ model Question {
   sourceTitle       String?
   sourceReference   String?
   sourcePage        String?
+  // Curriculum block the question belongs to, used by the recall block filter.
+  block             String?
   reviewStatus      QuestionReviewStatus @default(APPROVED)
   reviewedAt        DateTime?
   reviewedByUserId  String?
