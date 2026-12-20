@@ -87,8 +87,49 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
   const [index, setIndex] = useState(start);
   const [revealed, setRevealed] = useState(revealAll ? Number.MAX_SAFE_INTEGER : 0);
   const [playing, setPlaying] = useState(false);
+  const [musicOn, setMusicOn] = useState(() => {
+    try { return localStorage.getItem("recalldose.explainer.music") !== "off"; } catch { return true; }
+  });
   const lineAudioRef = useRef<HTMLAudioElement | null>(null);
+  // The bed on the board is the same track as on the beat player, on its own
+  // element and its own gain so it can be swapped or turned off.
+  const bedRef = useRef<HTMLAudioElement | null>(null);
+  const bedGainRef = useRef<GainNode | null>(null);
+  const contextRef = useRef<AudioContext | null>(null);
   const current = flat[index];
+
+  const bedLevel = (level: number) => {
+    const context = contextRef.current;
+    const gain = bedGainRef.current;
+    if (!context || !gain) return;
+    gain.gain.setTargetAtTime(level, context.currentTime, 0.12);
+  };
+
+  useEffect(() => {
+    const bed = bedRef.current;
+    if (!bed) return;
+    if (!playing || !musicOn) {
+      bed.pause();
+      bedLevel(0);
+      return;
+    }
+    if (!contextRef.current) {
+      const context = new AudioContext();
+      const source = context.createMediaElementSource(bed);
+      const gain = context.createGain();
+      gain.gain.value = 0;
+      source.connect(gain).connect(context.destination);
+      contextRef.current = context;
+      bedGainRef.current = gain;
+    }
+    void contextRef.current.resume();
+    void bed.play().catch(() => undefined);
+    bedLevel(0.8);
+  }, [playing, musicOn]);
+
+  useEffect(() => {
+    try { localStorage.setItem("recalldose.explainer.music", musicOn ? "on" : "off"); } catch { /* private mode */ }
+  }, [musicOn]);
 
   useEffect(() => {
     if (!playing || !current) return;
@@ -106,6 +147,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
     const next = () => {
       if (cancelled) return;
       setRevealed(Number.MAX_SAFE_INTEGER);
+      bedLevel(0.8);
       window.setTimeout(() => {
         if (cancelled) return;
         setIndex((value) => (value + 1) % flat.length);
@@ -114,6 +156,7 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
     };
     audio.addEventListener("timeupdate", tick);
     audio.addEventListener("ended", next);
+    bedLevel(0.22);
     if (current.line.audio) void audio.play().catch(() => next());
     else window.setTimeout(next, Math.max(2500, current.line.durationMs));
     return () => {
@@ -129,7 +172,8 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
 
   return (
     <div className="ex-board-wrap">
-      <div className="ex-board">
+      <div className="ex-board" style={{ ["--lines" as string]: Math.max(2, board.boards[current?.boardIndex ?? 0]?.lines.length ?? 3) } as React.CSSProperties}>
+        <audio ref={bedRef} src="/audio/explainer-bed.mp3" loop preload="auto" aria-hidden="true" />
         <span className="ex-board-kind">{board.kind === "clinical" ? "بورد إكلينيكي" : "بورد نظري"}</span>
         <div className="ex-board-lines">
           {shownLines.map((item) => {
@@ -178,6 +222,15 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
         <div className="ex-board-foot">
           <button type="button" onClick={() => setPlaying((value) => !value)} aria-label={playing ? "إيقاف" : "تشغيل"}>
             {playing ? <Pause size={18} /> : <Play size={18} />}
+          </button>
+          <button
+            type="button"
+            className={musicOn ? "" : "ex-music-off"}
+            aria-pressed={musicOn}
+            aria-label={musicOn ? "اقفل الموسيقى" : "شغّل الموسيقى"}
+            onClick={() => setMusicOn((value) => !value)}
+          >
+            <Music2 size={16} />
           </button>
           <span>{index + 1} / {flat.length}</span>
         </div>

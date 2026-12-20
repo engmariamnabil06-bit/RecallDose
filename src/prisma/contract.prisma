@@ -787,6 +787,20 @@ model LectureExamAnswer {
   @@index([attemptId])
 }
 
+/// One stored asset of a board video - a line of narration, a figure - for
+/// deployments that have no object store. The pathname is the same key the
+/// blob store would use.
+model ExplainerAsset {
+  id        String   @id @default(uuid())
+  pathname  String   @unique
+  mime      String
+  bytes     Bytes
+  byteSize  Int
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 enum ExplainerStatus {
   DRAFT
   READY

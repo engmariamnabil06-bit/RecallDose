@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'054617cc3064ae75a5a835dbb40436d1c620e7ae77fed6832e940fc10a3bc643'>;
+  StorageHashBase<'2f59cb636e8028385fa1591c9618dd1bb4d9bda0d5127598ec17b3ca1b888505'>;
 export type ExecutionHash =
-  ExecutionHashBase<'bcfa3ad06fd58393e4ca3462cbaa9cf152fbf4cbf1d298b28983f0ce9c867527'>;
+  ExecutionHashBase<'9218fb59b7f2918d26bc94a31331e5d2b6c19fd8e457c1e47a6994370dbe3051'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -340,6 +340,14 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly questionId: CodecTypes['pg/text@1']['output'];
       readonly questionOrder: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly ExplainerAsset: {
+      readonly byteSize: CodecTypes['pg/int4@1']['output'];
+      readonly bytes: CodecTypes['pg/bytea@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly mime: CodecTypes['pg/text@1']['output'];
+      readonly pathname: CodecTypes['pg/text@1']['output'];
     };
     readonly ExplainerVideo: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -765,6 +773,14 @@ export type FieldInputTypes = {
       readonly questionId: CodecTypes['pg/text@1']['input'];
       readonly questionOrder: CodecTypes['pg/int4@1']['input'];
     };
+    readonly ExplainerAsset: {
+      readonly byteSize: CodecTypes['pg/int4@1']['input'];
+      readonly bytes: CodecTypes['pg/bytea@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly mime: CodecTypes['pg/text@1']['input'];
+      readonly pathname: CodecTypes['pg/text@1']['input'];
+    };
     readonly ExplainerVideo: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly createdByUserId: CodecTypes['pg/text@1']['input'] | null;
@@ -1189,6 +1205,14 @@ export type StorageColumnTypes = {
       readonly questionId: CodecTypes['pg/text@1']['output'];
       readonly questionOrder: CodecTypes['pg/int4@1']['output'];
     };
+    readonly ExplainerAsset: {
+      readonly bytes: CodecTypes['pg/bytea@1']['output'];
+      readonly byteSize: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly mime: CodecTypes['pg/text@1']['output'];
+      readonly pathname: CodecTypes['pg/text@1']['output'];
+    };
     readonly ExplainerVideo: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly createdByUserId: CodecTypes['pg/text@1']['output'] | null;
@@ -1612,6 +1636,14 @@ export type StorageColumnInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly questionId: CodecTypes['pg/text@1']['input'];
       readonly questionOrder: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly ExplainerAsset: {
+      readonly bytes: CodecTypes['pg/bytea@1']['input'];
+      readonly byteSize: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly mime: CodecTypes['pg/text@1']['input'];
+      readonly pathname: CodecTypes['pg/text@1']['input'];
     };
     readonly ExplainerVideo: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -2058,6 +2090,15 @@ export namespace Models {
     exam: public_Exam;
     question: public_Question;
     readonly [RelationKeys]?: 'exam' | 'question';
+  };
+  export type public_ExplainerAsset = {
+    byteSize: CodecTypes['pg/int4@1']['output'];
+    bytes: CodecTypes['pg/bytea@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    mime: CodecTypes['pg/text@1']['output'];
+    pathname: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
   };
   export type public_ExplainerVideo = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -2521,6 +2562,7 @@ export declare const models: {
     ExamAttempt: Models.public_ExamAttempt;
     ExamDate: Models.public_ExamDate;
     ExamQuestion: Models.public_ExamQuestion;
+    ExplainerAsset: Models.public_ExplainerAsset;
     ExplainerVideo: Models.public_ExplainerVideo;
     Faculty: Models.public_Faculty;
     Figure: Models.public_Figure;
@@ -3268,6 +3310,52 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly ExplainerAsset: {
+              columns: {
+                readonly byteSize: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly bytes: {
+                  readonly nativeType: 'bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly mime: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly pathname: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['pathname'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ExplainerAsset_createdAt_idx_9575dbd7';
+                  readonly prefix: 'ExplainerAsset_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly ExplainerVideo: {
               columns: {
@@ -6065,6 +6153,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ExamQuestion';
     };
+    readonly ExplainerAsset: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ExplainerAsset';
+    };
     readonly ExplainerVideo: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ExplainerVideo';
@@ -6804,6 +6896,50 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly questionId: { readonly column: 'questionId' };
                 readonly questionOrder: { readonly column: 'questionOrder' };
+              };
+            };
+          };
+          readonly ExplainerAsset: {
+            readonly fields: {
+              readonly byteSize: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly bytes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly mime: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly pathname: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'ExplainerAsset';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly byteSize: { readonly column: 'byteSize' };
+                readonly bytes: { readonly column: 'bytes' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly mime: { readonly column: 'mime' };
+                readonly pathname: { readonly column: 'pathname' };
               };
             };
           };
@@ -9760,6 +9896,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'ExamQuestion';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ExplainerAsset';
             readonly field: 'id';
             readonly namespace: 'public';
           };

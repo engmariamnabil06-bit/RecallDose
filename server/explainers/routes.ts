@@ -24,6 +24,7 @@ import { beatAudio, explainerVoice } from "./audio.js";
 import { ScriptError, writeScript } from "./script.js";
 import { clampToPlate, planVisuals, type Visual } from "./visuals.js";
 import { boardVoice, writeBoardVideo } from "./board.js";
+import { getAsset, putAsset } from "./assets.js";
 
 const router = Router();
 
@@ -235,7 +236,7 @@ router.post("/", async (req, res) => {
       const bytes = await readOriginalBytes(figure.row.storageKey);
       if (!bytes) continue;
       const index = storedImages + 1;
-      const kept = await keepOriginal(imagePathname(videoId, index), bytes, "image/png");
+      const kept = await putAsset(imagePathname(videoId, index), bytes, "image/png");
       if (!kept) continue;
       storedImages = index;
       imageIndexByFigure.set(number, index);
@@ -346,7 +347,7 @@ router.post("/board", async (req, res) => {
       kind,
       lectureName: file.originalName,
       store: async (index, audio) => {
-        const kept = await keepOriginal(lineAudioPathname(videoId, index), audio, "audio/mpeg");
+        const kept = await putAsset(lineAudioPathname(videoId, index), audio, "audio/mpeg");
         return kept ? `/api/explainers/${videoId}/line/${index}/audio` : null;
       },
     });
@@ -394,7 +395,7 @@ router.get("/:videoId/line/:index/audio", async (req, res) => {
   if (!video) return res.status(404).json({ message: "Video not found." });
   const index = Number(req.params.index);
   if (!Number.isInteger(index) || index < 0) return res.status(400).json({ message: "Invalid line." });
-  const bytes = await readOriginalBytes(lineAudioPathname(video.id, index));
+  const bytes = await getAsset(lineAudioPathname(video.id, index));
   if (!bytes) return res.status(404).json({ message: "That line has no voice." });
   res.setHeader("Content-Type", "audio/mpeg");
   res.setHeader("Cache-Control", "private, max-age=86400");
@@ -476,7 +477,7 @@ router.get("/:videoId/image/:index", async (req, res) => {
   if (!video) return res.status(404).json({ message: "Video not found." });
   const index = Number(req.params.index);
   if (!Number.isInteger(index) || index < 1) return res.status(400).json({ message: "Invalid figure." });
-  const bytes = await readOriginalBytes(imagePathname(video.id, index));
+  const bytes = await getAsset(imagePathname(video.id, index));
   if (!bytes) return res.status(404).json({ message: "That figure is no longer stored." });
   res.setHeader("Content-Type", "image/png");
   res.setHeader("Cache-Control", "private, max-age=86400");

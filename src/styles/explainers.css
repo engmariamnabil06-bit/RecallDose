@@ -512,12 +512,14 @@
   letter-spacing: 0.06em;
   color: rgba(226, 240, 255, 0.55);
 }
-.ex-board-lines { display: flex; flex-direction: column; gap: 16px; flex: 1; min-height: 0; overflow: hidden; }
+.ex-board-lines { display: flex; flex-direction: column; justify-content: space-evenly; gap: 16px; flex: 1; min-height: 0; overflow: hidden; }
 .ex-board-line { display: flex; flex-direction: column; gap: 8px; opacity: 0.55; transition: opacity 300ms ease; }
 .ex-board-line.is-current { opacity: 1; }
 .ex-chalk {
   margin: 0;
-  font-size: 21px;
+  /* Fewer lines on the board, larger writing: a two-line board is not a page
+     with two lines on it, it is a board with two things written on it. */
+  font-size: calc(34px - var(--lines, 3) * 3px);
   line-height: 1.7;
   color: #eef6f2;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 12px rgba(220, 245, 235, 0.25);
@@ -536,7 +538,7 @@
 .ex-sketch .ex-stroke { stroke: rgba(226, 240, 255, 0.75); stroke-width: 1.4; stroke-dasharray: 160; stroke-dashoffset: 160; animation: ex-draw 900ms ease forwards; }
 .ex-sketch .ex-dot { fill: rgba(226, 240, 255, 0.85); }
 @keyframes ex-draw { to { stroke-dashoffset: 0; } }
-.ex-board-foot { display: flex; align-items: center; justify-content: space-between; color: rgba(226, 240, 255, 0.7); font-size: 12px; }
+.ex-board-foot { display: flex; align-items: center; gap: 10px; justify-content: space-between; color: rgba(226, 240, 255, 0.7); font-size: 12px; }
 .ex-board-foot button {
   width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.25);

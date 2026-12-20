@@ -81,10 +81,10 @@ Return JSON only:
 {"title":"","boards":[{"lines":[{"write":"","say":"","quote":"","sketch":{"kind":"timeline|arrow|box|none","labels":[""]}}]}]}
 
 Rules:
-- 2 boards, each with 3 to 4 lines. A line is one thing a teacher writes and one sentence they say.
+- 2 boards, each with 3 or 4 lines (never fewer than 3). A line is one thing a teacher writes and one sentence they say.
 - "write": what appears on the board, at most 6 Arabic words, the way it would be chalked. Not a sentence.
 - "say": one spoken sentence in Egyptian colloquial Arabic that explains the written line. Short enough to say in about 6 seconds. Write it in ARABIC SCRIPT, never in Latin letters: "الـ ACE inhibitors بيقللوا الـ mortality" and not "el-ACE inhibitors bey2allilo el-mortality". English medical terms stay in Latin letters inside the Arabic sentence.
-- "write": Arabic script too, with an English term where the term is English.
+- "write": Arabic script, the way she would chalk it, and the Arabic comes first: "الـ ACEIs بتعمل كحة ناشفة" and not "ACEIs side effect: dry cough"; "تشخيص الـ heart failure" and not "Heart Failure Diagnosis". Only the drug name or the medical term stays in Latin letters. A line written mostly in Latin letters is thrown away, so write every line in Arabic.
 - "quote": the exact phrase from the material this line is built on, copied word for word. A line whose quote is not in the material is thrown away.
 - "sketch": optionally a small drawing beside the line: "timeline" (2 or 3 short labels along a line), "arrow" (2 labels, from then to), "box" (1 or 2 labels in a box), or "none". Use it only where a drawing helps the idea.
 - Never invent a fact, a number, a dose or a guideline that the material does not contain.`;
@@ -152,7 +152,8 @@ export async function writeBoardVideo(input: {
     const boards = Array.isArray(value?.boards) ? (value?.boards as unknown[]) : [];
     let count = 0;
     for (const board of boards) for (const line of ((board as { lines?: unknown[] })?.lines ?? [])) {
-      if (isMostlyArabic(String((line as Record<string, unknown>)?.say ?? ""))) count += 1;
+      const row = line as Record<string, unknown>;
+      if (isMostlyArabic(String(row?.say ?? "")) && isMostlyArabic(String(row?.write ?? ""))) count += 1;
     }
     return count;
   };
@@ -164,7 +165,7 @@ export async function writeBoardVideo(input: {
       schema: SCHEMA,
       thinking: false,
       maxOutputTokens: 4096,
-      instruction: `${instruction(input.kind, input.topic)}\n\nIMPORTANT: every "say" and every "write" must be in Arabic script. Latin letters are only for a medical term inside the Arabic sentence.`,
+      instruction: `${instruction(input.kind, input.topic)}\n\nIMPORTANT: the previous answer was thrown away because its board lines were written in Latin letters. Write every "write" in Arabic script, with only the drug name or the medical term in Latin letters: "الـ Digoxin مش بيحسن الـ mortality" — not "Digoxin: no mortality benefit".`,
       material: input.material,
     });
     parsed = parseJson(result.text);
@@ -181,6 +182,11 @@ export async function writeBoardVideo(input: {
       const say = asText(line.say, 220);
       const quote = asText(line.quote, 400);
       if (!write || !say) { dropped += 1; continue; }
+      if (!isMostlyArabic(write)) {
+        dropped += 1;
+        console.warn("board: dropped a line written in Latin script:", write.slice(0, 60));
+        continue;
+      }
       if (!isMostlyArabic(say)) {
         dropped += 1;
         console.warn("board: dropped a line that is not in Arabic script:", say.slice(0, 60));
@@ -201,20 +207,25 @@ export async function writeBoardVideo(input: {
       let audio = "";
       let words: BoardLine["words"] = [];
       let durationMs = Math.max(3500, Math.round(say.length * 62));
-      try {
-        const spoken = await speakLine(say);
-        const stored = await input.store(lines.length, spoken.buffer);
-        if (stored) {
-          audio = stored;
-          words = spoken.words;
-          durationMs = spoken.durationMs;
+      // A silent line is a hole in the video, so a failed synthesis is retried
+      // once before the line is allowed to go out without a voice.
+      for (let attempt = 0; attempt < 2 && !audio; attempt += 1) {
+        try {
+          const spoken = await speakLine(say);
+          const stored = await input.store(lines.length, spoken.buffer);
+          if (stored) {
+            audio = stored;
+            words = spoken.words;
+            durationMs = spoken.durationMs;
+          }
+        } catch (error) {
+          console.warn("board: line audio failed", attempt === 0 ? "retrying" : "giving up", error instanceof Error ? error.message : "unknown error");
+          await new Promise((resolve) => setTimeout(resolve, 400));
         }
-      } catch (error) {
-        console.warn("board: line audio failed", error instanceof Error ? error.message : "unknown error");
       }
       lines.push({ write, say, quote, sketch, audio, words, durationMs });
     }
-    if (lines.length >= 2) boards.push({ lines });
+    if (lines.length >= 3) boards.push({ lines });
   }
 
   if (!boards.length) throw new Error("BOARD_TOO_SHORT");

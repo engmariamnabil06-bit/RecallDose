@@ -36,6 +36,10 @@
       "model": "ExamQuestion",
       "namespace": "public"
     },
+    "ExplainerAsset": {
+      "model": "ExplainerAsset",
+      "namespace": "public"
+    },
     "ExplainerVideo": {
       "model": "ExplainerVideo",
       "namespace": "public"
@@ -1548,6 +1552,77 @@
               },
               "namespaceId": "public",
               "table": "ExamQuestion"
+            }
+          },
+          "ExplainerAsset": {
+            "fields": {
+              "byteSize": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "bytes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pathname": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "byteSize": {
+                  "column": "byteSize"
+                },
+                "bytes": {
+                  "column": "bytes"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "mime": {
+                  "column": "mime"
+                },
+                "pathname": {
+                  "column": "pathname"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ExplainerAsset"
             }
           },
           "ExplainerVideo": {
@@ -6792,6 +6867,67 @@
                 }
               ]
             },
+            "ExplainerAsset": {
+              "columns": {
+                "byteSize": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "bytes": {
+                  "codecId": "pg/bytea@1",
+                  "nativeType": "bytea",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "mime": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "pathname": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "ExplainerAsset_createdAt_idx_9575dbd7",
+                  "prefix": "ExplainerAsset_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "pathname"
+                  ]
+                }
+              ]
+            },
             "ExplainerVideo": {
               "checks": [
                 {
@@ -10426,10 +10562,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "054617cc3064ae75a5a835dbb40436d1c620e7ae77fed6832e940fc10a3bc643"
+    "storageHash": "2f59cb636e8028385fa1591c9618dd1bb4d9bda0d5127598ec17b3ca1b888505"
   },
   "execution": {
-    "executionHash": "bcfa3ad06fd58393e4ca3462cbaa9cf152fbf4cbf1d298b28983f0ce9c867527",
+    "executionHash": "9218fb59b7f2918d26bc94a31331e5d2b6c19fd8e457c1e47a6994370dbe3051",
     "mutations": {
       "defaults": [
         {
@@ -10576,6 +10712,17 @@
           },
           "ref": {
             "entry": "ExamQuestion",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ExplainerAsset",
             "field": "id",
             "namespace": "public"
           }
