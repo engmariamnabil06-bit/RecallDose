@@ -103,3 +103,28 @@
 }
 .progress-illustration-note{max-width:620px;margin:14px auto 26px;font-size:11.5px;line-height:1.7;color:#8b8fa8;text-align:center}
 .field-optional{font-size:10.5px;font-weight:600;color:#8b8fa8}
+/* Design pass: one type scale and one accent system across the inner pages. */
+.insight-page[data-accent] { --page-accent: #8f7bff; }
+.insight-page[data-accent="rose"] { --page-accent: #ff7d97; }
+.insight-page[data-accent="teal"] { --page-accent: #46c8b0; }
+.insight-page[data-accent="amber"] { --page-accent: #f0b849; }
+.insight-page[data-accent="indigo"] { --page-accent: #7c8cff; }
+.insight-page[data-accent="sky"] { --page-accent: #5cb7f0; }
+.insight-page[data-accent="slate"] { --page-accent: #9aa3c0; }
+.insight-page[data-accent="lime"] { --page-accent: #9fd356; }
+.insight-page[data-accent]::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 320px; pointer-events: none; z-index: 0;
+  background: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--page-accent) 16%, transparent), transparent 70%);
+}
+.insight-page[data-accent] .feature-eyebrow { color: var(--page-accent); }
+.insight-page[data-accent] .feature-eyebrow::before { background: var(--page-accent); }
+.insight-page-heading h1 { font-size: clamp(25px, 2.6vw, 34px) !important; line-height: 1.25 !important; margin: 8px 0 10px !important; }
+.insight-page-heading p { font-size: 14px !important; line-height: 1.7 !important; max-width: 62ch; }
+.insight-page-heading { margin-bottom: 18px !important; }
+.st-page h1, .uo-page h1, .at-page h1, .ai-page h1, .plans-page h1, .pharma-page h1 { font-size: clamp(25px, 2.6vw, 34px) !important; line-height: 1.25 !important; }
+.st-page p, .uo-page p, .at-page p, .ai-page p { font-size: 13.5px; }
+section:empty, div:empty:not([class*="glow"]):not([class*="cursor"]) { display: none; }
+/* The name is a greeting, not a headline: it should not push the work down. */
+.rd-home-name { font-size: 21px !important; margin: 2px 0 2px !important; }
+.rd-home-context { font-size: 12px !important; margin-bottom: 12px !important; }
+.rd-next-card { margin-top: 4px !important; }

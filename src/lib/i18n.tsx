@@ -714,6 +714,8 @@ const ARABIC: Record<string, string> = {
   "Create your": "اعملي",
   "recall account.": "حساب المراجعة بتاعك.",
   "Build stronger memory, track your progress, and become harder to forget.": "قوّي ذاكرتك، تابعي تقدمك، وخلي المعلومة أصعب في النسيان.",
+  "Ask the tutor about {topic}": "اسأل المدرّس عن {topic}",
+  "{n} wrong answers waiting": "{n} إجابة غلط مستنية",
   "WELCOME BACK": "أهلًا بيك تاني",
   "Ready for your next recall?": "جاهز للمراجعة الجاية؟",
   "Continue your": "كمّل",

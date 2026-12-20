@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { apiUrl } from "./lib/api";
 import {
   BrowserRouter,
   Routes,
@@ -60,6 +63,17 @@ import "./styles/workspace-consistency.css";
 import CapsuleCursor from "./components/CapsuleCursor";
 
 const LandingPage = () => {
+  // A signed-in student who lands on the public page is sent to their work, not
+  // shown a welcome they have already read.
+  const navigate = useNavigate();
+  useEffect(() => {
+    let cancelled = false;
+    fetch(apiUrl("/api/auth/me"), { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => { if (!cancelled && data?.user) navigate("/dashboard", { replace: true }); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [navigate]);
   return (
     <div className="app">
       <Navbar />

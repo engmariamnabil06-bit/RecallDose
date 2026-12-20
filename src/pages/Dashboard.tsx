@@ -51,7 +51,7 @@ const navGroups = [
 ];
 
 export default function Dashboard() {
-  const { t } = useLanguage();
+  const { t, tn } = useLanguage();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
@@ -185,7 +185,7 @@ export default function Dashboard() {
             <h2>{nextUp ? `${nextUp.subject}${dueToday > 0 ? ` · ${dueToday} card${dueToday === 1 ? "" : "s"} due today` : ""}` : t("Start with one recall session")}</h2>
             <p>{nextUp ? `${t("Next up this week is")} ${nextUp.topic}. ${t("Ten minutes of recall now moves it up the schedule.")}` : t("Answer a few questions and this card will tell you exactly what to do next.")}</p>
             <Link className="rd-next-primary" to="/recall">{t("Start today’s recall")} <ArrowRight size={17}/></Link>
-            {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>Ask the tutor about {nextUp.topic}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
+            {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>{tn("Ask the tutor about {topic}", { topic: nextUp.topic })}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
           </section>
 
           <section className="rd-home-strip" aria-label={t("Your numbers")}>
@@ -228,7 +228,7 @@ export default function Dashboard() {
 
           <section className="rd-home-keep">
             <div className="rd-home-keep-head"><h2>{t("Keep going")}</h2><Link to="/ai-tutor">{t("All tools")} <ChevronRight size={15}/></Link></div>
-            <Link className="rd-home-row" to="/mistakes"><span><strong>{t("Mistake bank")}</strong><small>{openMistakes > 0 ? `${openMistakes} wrong answer${openMistakes === 1 ? "" : "s"} waiting` : t("No wrong answers waiting. Missed questions land here.")}</small></span><ChevronRight size={17}/></Link>
+            <Link className="rd-home-row" to="/mistakes"><span><strong>{t("Mistake bank")}</strong><small>{openMistakes > 0 ? tn("{n} wrong answers waiting", { n: openMistakes }) : t("No wrong answers waiting. Missed questions land here.")}</small></span><ChevronRight size={17}/></Link>
             <Link className="rd-home-row" to="/upload-ocr"><span><strong>{t("Upload a lecture")}</strong><small>{t("PDF, photo or text")}</small></span><ChevronRight size={17}/></Link>
           </section>
         </>}

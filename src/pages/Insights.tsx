@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -160,6 +160,21 @@ function useApiData<T>(path: string) {
   return { data, loading, error };
 }
 
+/** A stable accent per page, derived from the route rather than hand-picked. */
+function pageAccent(pathname: string) {
+  const known: Record<string, string> = {
+    "/weak-spots": "violet",
+    "/mistakes": "rose",
+    "/dr-recall": "teal",
+    "/progress": "amber",
+    "/exams": "indigo",
+    "/review-schedule": "sky",
+    "/profile": "slate",
+    "/daily-dose": "lime",
+  };
+  return known[pathname] ?? "violet";
+}
+
 function PageShell({
   eyebrow,
   title,
@@ -172,8 +187,12 @@ function PageShell({
   children: ReactNode;
 }) {
   const { t } = useLanguage();
+  // Each page gets its own accent from its own route, so two pages stop looking
+  // like the same page with different words in it.
+  const { pathname } = useLocation();
+  const accent = pageAccent(pathname);
   return (
-    <main className="insight-page">
+    <main className="insight-page" data-accent={accent}>
       <div className="insight-page-inner">
         <div className="insight-page-topbar">
           <Link to="/dashboard" className="feature-back">
