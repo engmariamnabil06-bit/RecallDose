@@ -32,7 +32,7 @@
 .rd-plan-empty { margin: 8px 0 0; font-size: 12px; color: var(--rd-text-muted, #8b95a7); }
 
 /* Simplified home: name, one next action, three numbers, two rows. */
-.rd-home{max-width:720px;margin:0 auto;padding:26px clamp(16px,2.4vw,38px) 44px}
+.rd-home{max-width:1040px;margin:0 auto;padding:26px clamp(16px,2.4vw,38px) 44px}
 .rd-home-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;margin-left:auto;background:linear-gradient(135deg,#7a46d6,#277bc0);border:1px solid #ffffff25;color:#fff;font-weight:700;font-size:12px;text-decoration:none}
 .rd-home-name{font-size:clamp(28px,7vw,36px);line-height:1.1;letter-spacing:-1.2px;margin:6px 0 6px;font-weight:800}
 .rd-home-context{margin:0 0 20px;color:#8f93ad;font-size:14px}
