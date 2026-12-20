@@ -470,6 +470,14 @@ const RecallSession = () => {
 
           <h1>{currentQuestion.text}</h1>
 
+          {currentQuestion.options.length === 0 && (
+            <div className="answer-submit-error" role="status">
+              <p>
+                {t("This question has no answer options yet, so it cannot be answered. Move on to the next question; it is recorded for the question bank to fix.")}
+              </p>
+            </div>
+          )}
+
           <div className="question-options">
             {currentQuestion.options.map(
               (option, index) => {
@@ -530,7 +538,15 @@ const RecallSession = () => {
             </div>
           )}
 
-          {!submitted ? (
+          {!submitted && currentQuestion.options.length === 0 ? (
+            <button
+              type="button"
+              className="submit-answer-button"
+              onClick={() => void handleNext()}
+            >
+              {t("Next question →")}
+            </button>
+          ) : !submitted ? (
             <button
               type="button"
               className="submit-answer-button"

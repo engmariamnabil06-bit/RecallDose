@@ -1171,6 +1171,8 @@ const ARABIC: Record<string, string> = {
   "Check the copyright and license on each title before adapting any text or figures.": "راجع حقوق النشر والترخيص لكل عنوان قبل ما تعدّل أي نص أو شكل.",
   "Only reuse articles whose individual license permits the intended use. Cite the article and its license.": "أعد استخدام المقالات اللي ترخيصها بيسمح بالاستخدام المقصود بس. واستشهد بالمقال وترخيصه.",
   "A citation or abstract is not a question bank. Use it to locate sources, then create original questions with traceable references.": "الاستشهاد أو الملخص مش بنك أسئلة. استخدمه تلاقي المصادر، وبعدين اكتب أسئلة أصلية بمراجع قابلة للتتبع.",
+  "This question has no answer options yet, so it cannot be answered. Move on to the next question; it is recorded for the question bank to fix.": "السؤال ده لسه مفيهوش اختيارات، فمينفعش يتجاوب. كمّل للسؤال اللي بعده؛ وهو متسجل عشان بنك الأسئلة يتصلح.",
+  "Next question →": "السؤال اللي بعده →",
 };
 
 function readStored(): Language {

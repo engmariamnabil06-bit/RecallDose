@@ -214,13 +214,34 @@ export async function createRecallSession(
       })
       .all();
 
+  // A recall question is only usable when it can actually be answered: a
+  // choice question with fewer than two options would reach the student as a
+  // card with nothing to pick and a Check Answer button that never enables.
+  // The option rows are read once and the usable ids kept, so a half-written
+  // question cannot be selected even though it is active.
+  const optionRows =
+    await db.orm.public.QuestionOption
+      .all();
+
+  const optionsByQuestion =
+    new Map<string, number>();
+
+  for (const option of optionRows) {
+    const questionId = String(option.questionId);
+    optionsByQuestion.set(
+      questionId,
+      (optionsByQuestion.get(questionId) ?? 0) + 1
+    );
+  }
+
   let facultyQuestions =
     allQuestions.filter(
       (question) =>
         question.subject &&
         subjectNames.includes(
           question.subject
-        )
+        ) &&
+        (optionsByQuestion.get(String(question.id)) ?? 0) >= 2
     );
 
   // 7. Restrict Daily Dose sessions to
