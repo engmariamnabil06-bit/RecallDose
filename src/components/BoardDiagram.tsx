@@ -19,6 +19,8 @@ export type DiagramId =
   | "mortality"
   | "heart-chambers";
 
+export type { Focus };
+
 type Chain = { drug: string; steps: string[]; note?: string };
 
 /** The lecture's mechanism chain, drug by drug. */
@@ -91,6 +93,7 @@ export function diagramFor(write: string, say: string): DiagramId | null {
 const stroke = { stroke: "rgba(226,240,255,.9)", strokeWidth: 2.4, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const faint = { stroke: "rgba(226,240,255,.5)", strokeWidth: 1.8, fill: "none", strokeLinecap: "round" as const };
 const accent = { fill: "#7fd1b9" };
+const label = { fill: "rgba(226,240,255,.9)", fontSize: 10, fontFamily: "inherit" } as const;
 
 function ConductionPath() {
   // A heart outline with its chambers divided, so the pathway sits where it
@@ -162,42 +165,68 @@ function MortalityPanel() {
   );
 }
 
-function HeartChambers() {
-  // Four chambers, the septum between them, and the two valve levels. Schematic
-  // on purpose: the teaching point is the arrangement and the one-way flow, not
-  // the shape of a specimen. Labels are text beside the drawing, never inside it,
-  // so nothing clips at phone width.
+type Focus = "atria" | "valves" | "semilunar" | "rv" | "lv" | "all";
+
+/**
+ * A front view of the heart that points at the thing being said.
+ *
+ * Patient's right on the viewer's left, the way an anatomy class draws it. Each
+ * line of the script names one structure, and the drawing answers by zooming to
+ * that structure and dimming the rest, so the picture is teaching the sentence
+ * rather than sitting beside it. Nothing is labelled by a leader line into empty
+ * space: the letters sit inside the chambers they name, and the Arabic caption
+ * under the drawing says what is lit.
+ */
+function HeartChambers({ focus }: { focus?: Focus }) {
+  const regions: Record<Focus, string> = {
+    all: "30 10 200 195",
+    atria: "52 30 150 80",
+    valves: "70 78 110 50",
+    semilunar: "70 14 110 60",
+    rv: "48 92 80 90",
+    lv: "112 92 90 95",
+  };
+  const lit = (name: string) => !focus || focus === "all" || name === focus;
+  const dim = (name: string) => (lit(name) ? undefined : { opacity: 0.22 });
+  const strong = (name: string) => (lit(name) ? { stroke: "#7fd1b9", strokeWidth: 3 } : {});
   return (
     <div className="ex-anatomy-drawn">
-      <div className="ex-diagram-caption top" dir="rtl"><span>أذين أيمن</span><span>أذين أيسر</span></div>
-      <svg viewBox="0 0 200 150" aria-hidden="true">
-        {/* the heart itself: atria across the top, tapering to the apex below */}
-        <path {...stroke} d="M100 10c32 0 58 16 58 40 0 8-3 15-8 22-9 12-24 30-50 62-26-32-41-50-50-62-5-7-8-14-8-22 0-24 26-40 58-40z" />
-        {/* the two atria sit above this line, the two ventricles below it */}
-        <path {...faint} d="M44 62h112" />
-        {/* the septum, running down to the apex */}
-        <path {...stroke} d="M100 62v62" />
-        {/* atrioventricular valves: a flap on each side of the septum */}
-        <path {...stroke} d="M88 62l-9 14M88 62l9 14" />
-        <path {...stroke} d="M112 62l-9 14M112 62l9 14" />
-        {/* semilunar valves at the two outflows, up in the atria */}
-        <path {...stroke} d="M70 24l10 10M70 24l-1 13" />
-        <path {...stroke} d="M130 24l-10 10M130 24l1 13" />
-        {/* the two atria, named by the two openings at the top */}
-        <circle cx="70" cy="46" r="2.5" {...accent} />
-        <circle cx="130" cy="46" r="2.5" {...accent} />
+      <svg viewBox={regions[focus ?? "all"]} aria-hidden="true" className="ex-heart-svg">
+        {/* body */}
+        <path {...stroke} d="M62 34c-16 4-26 16-26 32 0 12 4 20 12 30 10 12 26 30 46 48 16-14 30-28 40-42 10-14 14-24 14-36 0-18-12-30-30-32z" />
+        {/* chambers */}
+        <path {...faint} {...dim("atria")} d="M56 62h58V34c-22 0-38 10-46 28z" />
+        <path {...faint} {...dim("atria")} d="M126 62h58c-6-20-24-30-48-30h-10z" />
+        <path {...faint} {...dim("rv")} d="M60 66h54v104c-20-16-34-34-44-50-6-10-10-18-10-28z" />
+        <path {...faint} {...dim("lv")} d="M126 66h56v96c-14 16-30 28-46 38V70z" />
+        {/* the septum between the two sides */}
+        <path {...stroke} d="M120 62v74" />
+        {/* atrioventricular valves: one each side of the septum */}
+        <path {...stroke} {...strong("valves")} d="M110 66l-10 12M110 66l10 12" />
+        <path {...stroke} {...strong("valves")} d="M130 66l-10 12M130 66l10 12" />
+        {/* pulmonary trunk out of the right ventricle */}
+        <path {...stroke} {...dim("semilunar")} d="M92 66V30" />
+        <path {...faint} {...dim("semilunar")} d="M92 30l-12-10M92 30l12-8" />
+        {/* aortic outflow out of the left ventricle, arching over */}
+        <path {...stroke} {...dim("semilunar")} d="M150 66V26c0-8-6-12-14-12" />
+        {/* semilunar valves at the base of each outflow */}
+        <path {...stroke} {...strong("semilunar")} d="M84 58l8 8M84 58l-6 8" />
+        <path {...stroke} {...strong("semilunar")} d="M142 58l8 8M142 58l-6 8" />
+        {/* chamber letters, inside the chamber they name */}
+        <text x="72" y="52" {...label}>RA</text>
+        <text x="152" y="52" {...label}>LA</text>
+        <text x="76" y="128" {...label}>RV</text>
+        <text x="150" y="128" {...label}>LV</text>
       </svg>
-      <div className="ex-diagram-caption bottom" dir="rtl"><span>بطين أيمن</span><span>بطين أيسر</span></div>
-      <div className="ex-note">الصمامات: Tricuspid و Mitral بين الأذين والبطين · Aortic و Pulmonary على الخروج</div>
     </div>
   );
 }
 
-export default function BoardDiagram({ id, showNote }: { id: DiagramId; showNote?: boolean }) {
+export default function BoardDiagram({ id, showNote, focus }: { id: DiagramId; showNote?: boolean; focus?: Focus }) {
   if (id === "conduction") return <div className="ex-diagram-wrap"><ConductionPath /></div>;
   if (id === "myocardium") return <div className="ex-diagram-wrap"><Remodeling /></div>;
   if (id === "mortality") return <MortalityPanel />;
-  if (id === "heart-chambers") return <div className="ex-diagram-wrap"><HeartChambers /></div>;
+  if (id === "heart-chambers") return <div className="ex-diagram-wrap"><HeartChambers focus={focus} /></div>;
   const chain = chains[id];
   if (!chain) return null;
   return (

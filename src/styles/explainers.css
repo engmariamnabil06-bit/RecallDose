@@ -707,3 +707,23 @@
   display: block;
 }
 .ex-bare-board .ex-slide-img { max-height: 380px; }
+
+/* A licensed picture, cropped to the part the sentence is about. */
+.ex-slide-zoom {
+  width: 100%;
+  height: 300px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-repeat: no-repeat;
+  background-color: #0d1a17;
+}
+.ex-bare-board .ex-slide-zoom { height: 360px; }
+
+/* What the crop is showing, named above it in the student's own language. */
+.ex-slide-caption {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #b7f0de;
+  text-align: right;
+}

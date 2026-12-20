@@ -1,0 +1,10 @@
+import puppeteer from "puppeteer-core";
+const [file, out] = process.argv.slice(2);
+const browser = await puppeteer.launch({ executablePath: "/opt/google/chrome/chrome", headless: "new", args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1080, height: 1250, deviceScaleFactor: 2 });
+await page.goto(`file://${file}`, { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 500));
+await page.screenshot({ path: out });
+console.log("shot", out);
+await browser.close(); process.exit(0);

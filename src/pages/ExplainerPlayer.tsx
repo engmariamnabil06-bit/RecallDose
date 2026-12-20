@@ -25,9 +25,11 @@ type BoardLine = {
   write: string;
   say: string;
   /** A licensed photograph for a line whose teaching point is the picture. */
-  image?: { src: string; credit: string } | null;
+  image?: { src: string; credit: string; caption?: string; crop?: { x: number; y: number; w: number; h: number } } | null;
   /** A picture that belongs to every line of this board, named by the board. */
   diagram?: string | null;
+  /** Which part of that picture this line is about, so the drawing can point at it. */
+  focus?: string | null;
   quote: string;
   sketch: { kind: "timeline" | "arrow" | "box" | "none"; labels: string[] };
   audio: string;
@@ -213,7 +215,24 @@ export function BoardSurface({ board, atLine, revealAll, keepVisuals }: { board:
                     panels that pushes the newest line off the frame. */}
                 {(isCurrent || keepVisuals) && item.line.image ? (
                   <div className="ex-diagram-wrap ex-slide">
-                    <img className="ex-slide-img" src={item.line.image.src} alt="" />
+                    {item.line.image.caption ? <p className="ex-slide-caption">{item.line.image.caption}</p> : null}
+                    {item.line.image.crop ? (
+                      // The picture answers the sentence: the crop moves to the
+                      // chamber or valve being spoken about, so the drawing is
+                      // teaching this line instead of sitting beside it.
+                      <div
+                        className="ex-slide-zoom"
+                        style={{
+                          backgroundImage: `url(${item.line.image.src})`,
+                          backgroundSize: `${(100 / item.line.image.crop.w) * 100}% auto`,
+                          backgroundPosition: `${(item.line.image.crop.x / (100 - item.line.image.crop.w)) * 100}% ${(item.line.image.crop.y / (100 - item.line.image.crop.h)) * 100}%`,
+                        }}
+                        role="img"
+                        aria-label=""
+                      />
+                    ) : (
+                      <img className="ex-slide-img" src={item.line.image.src} alt="" />
+                    )}
                     <p className="ex-credit">{item.line.image.credit}</p>
                   </div>
                 ) : null}
@@ -222,7 +241,7 @@ export function BoardSurface({ board, atLine, revealAll, keepVisuals }: { board:
                   // A note that makes a choice claim only appears on the line that
                   // is about choosing, so it cannot ride along on an unrelated beat.
                   const showNote = /أول اختيار|first choice|الاختيار الأول/i.test(`${item.line.write} ${item.line.say}`);
-                  return d ? <BoardDiagram id={d} showNote={showNote} /> : null;
+                  return d ? <BoardDiagram id={d} showNote={showNote} focus={item.line.focus as never} /> : null;
                 })()}
                 {(isCurrent || keepVisuals) && item.line.sketch.kind === "arrow" && (
                   // Arabic reads right to left, so the cause sits on the right and

@@ -1,0 +1,11 @@
+import puppeteer from "puppeteer-core";
+const out = process.argv[2];
+const browser = await puppeteer.launch({ executablePath: "/opt/google/chrome/chrome", headless: "new", args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1080, height: 1250, deviceScaleFactor: 2 });
+await page.goto("file:///tmp/mindmap/map.html", { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 600));
+await page.screenshot({ path: out });
+console.log("shot", out);
+await browser.close();
+process.exit(0);
