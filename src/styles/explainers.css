@@ -615,3 +615,16 @@
 /* A chart's two categories are named under the bars, one under the other, so
    neither label is squeezed into the other's half of the width. */
 .ex-diagram-caption.stack { flex-direction: column; align-items: flex-start; gap: 2px; }
+
+/* A mechanism chain from the lecture's own table: the drug it names, then the
+   steps it gives, then the effect it attributes. Small, but readable on a phone
+   and specific to this lecture rather than a generic heart picture. */
+.ex-chain { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.ex-chip { border-radius: 8px; padding: 3px 8px; font-size: 12px; line-height: 1.35; }
+.ex-chip.drug { background: rgba(255, 255, 255, .1); color: #eef6f2; font-weight: 600; }
+.ex-chip.effect { background: rgba(127, 209, 185, .12); color: #d7f2e8; }
+.ex-step { display: flex; align-items: center; gap: 6px; }
+.ex-arrow { color: rgba(226, 240, 255, .6); font-size: 12px; }
+.ex-note { font-size: 11px; color: rgba(255, 233, 168, .85); margin-top: 2px; }
+.ex-anatomy { width: 100%; max-height: 118px; object-fit: contain; border-radius: 8px; background: #0d1a17; }
+.ex-credit { font-size: 9px; color: rgba(226, 240, 255, .5); margin: 2px 0 0; }
