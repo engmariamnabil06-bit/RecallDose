@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Layers3, RotateCcw, Sparkles, Target, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import StructuredText from "../components/StructuredText";
 
 type StudyCard = {
@@ -19,6 +20,7 @@ type StudyCard = {
 type Rating = "again" | "hard" | "easy";
 
 export default function PharmaMemoryLab() {
+  const { t } = useLanguage();
   const [cards, setCards] = useState<StudyCard[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -85,14 +87,14 @@ export default function PharmaMemoryLab() {
   return <main className="pharma-page">
     <div className="pharma-shell">
       <header className="pharma-topbar">
-        <Link to="/dashboard" className="pharma-back"><ArrowLeft size={17}/> Dashboard</Link>
+        <Link to="/dashboard" className="pharma-back"><ArrowLeft size={17}/> {t("Dashboard")}</Link>
         <Link to="/" className="pharma-brand"><span className="pharma-brand-mark">R</span> RECALLDOSE</Link>
-        <span className="pharma-preview-pill"><span/> Account-backed review</span>
+        <span className="pharma-preview-pill"><span/> {t("Account-backed review")}</span>
       </header>
       <section className="pharma-intro">
-        <div className="pharma-eyebrow"><Sparkles size={15}/> PHARMA MEMORY LAB</div>
-        <h1>Make the medicine <span>stick.</span></h1>
-        <p>Review your own saved flashcards. Each confidence rating updates its next review date in your account.</p>
+        <div className="pharma-eyebrow"><Sparkles size={15}/> {t("PHARMA MEMORY LAB")}</div>
+        <h1>{t("Make the medicine")} <span>{t("stick.")}</span></h1>
+        <p>{t("Review your own saved flashcards.")} {t("Each confidence rating updates its next review date in your account.")}</p>
         <div className="pharma-intro-meta"><span><Layers3 size={15}/> Saved cards</span><span><RotateCcw size={15}/> Spaced review</span><span><Target size={15}/> Active recall</span></div>
       </section>
       <section className="pharma-stats" aria-label="Study summary">

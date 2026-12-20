@@ -5,6 +5,7 @@ import {
   Stethoscope, Upload, RotateCcw,
 } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import FormattedMessage from "../components/FormattedMessage";
 import VoiceControls from "../components/VoiceControls";
 import "./advanced-tutor.css";
@@ -20,6 +21,7 @@ function markSource(raw: string): string {
 }
 
 export default function AdvancedTutor() {
+  const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>(location.state?.mode === "lecture-grounded" ? "lecture-grounded" : "oral-exam");
@@ -83,20 +85,20 @@ export default function AdvancedTutor() {
   return (
     <main className="at-page">
       <header className="at-top">
-        <Link to="/study-tools"><ArrowLeft size={16} /> Study workspace</Link>
+        <Link to="/study-tools"><ArrowLeft size={16} /> {t("Study workspace")}</Link>
         <span><b>R</b> RECALLDOSE AI</span>
       </header>
 
       <section className="at-shell">
         <div className="at-heading">
-          <span><Sparkles size={14} /> ADVANCED LEARNING MODES</span>
-          <h1>{mode === "oral-exam" ? "AI Oral Exam" : "Lecture-Grounded Answers"}</h1>
-          <p>Practice your reasoning with an examiner, or ask questions using your own lecture as the source of truth.</p>
+          <span><Sparkles size={14} /> {t("ADVANCED LEARNING MODES")}</span>
+          <h1>{mode === "oral-exam" ? t("AI Oral Exam") : t("Lecture-Grounded Answers")}</h1>
+          <p>{t("Practice your reasoning with an examiner, or ask questions using your own lecture as the source of truth.")}</p>
         </div>
 
         <div className="at-tabs">
           <button type="button" disabled={busy} className={mode === "oral-exam" ? "active" : ""} onClick={() => changeMode("oral-exam")}>
-            <Stethoscope size={17} /> AI Oral Exam
+            <Stethoscope size={17} /> {t("AI Oral Exam")}
           </button>
           <button type="button" disabled={busy} className={mode === "lecture-grounded" ? "active" : ""} onClick={() => changeMode("lecture-grounded")}>
             <BookOpenCheck size={17} /> Lecture-Grounded Answers
