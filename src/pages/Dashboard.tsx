@@ -207,7 +207,7 @@ export default function Dashboard() {
                   return (
                     <article className={`rd-week-card ${index === 0 ? "is-today" : ""}`} key={day.date || index}>
                       <span className="rd-week-day">{day.label}</span>
-                      <span className="rd-week-count">{day.reviewItems ?? blocks.length}<small>{t("items")}</small></span>
+                      <span className="rd-week-count">{day.reviewItems || blocks.length}<small>{t("items")}</small></span>
                       {subjects.length > 0 ? (
                         <div className="rd-week-subjects">
                           {subjects.slice(0, 3).map((name) => {

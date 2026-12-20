@@ -257,7 +257,7 @@ export function WeakSpotsPage() {
     >
       <LoadState loading={loading} error={error} />
       {data && (
-        <section className="insight-panel">
+        <section className="insight-panel ws-panel">
           <div className="insight-panel-title"><Target size={19} /><h2>{t("Active weak spots")}</h2></div>
           {data.weakSpots.length === 0 ? (
             <div className="insight-empty">
@@ -282,9 +282,9 @@ export function WeakSpotsPage() {
             );
           })}
           <div className="insight-tone-legend">
-            <span><i style={{ background: "#ff6b81" }} />{t("Below 50%")}</span>
-            <span><i style={{ background: "#f2b23c" }} />{t("50 to 74%")}</span>
-            <span><i style={{ background: "#31c48d" }} />{t("75% and above")}</span>
+            <span><i style={{ background: "#ff6b81" }} />{t("Under 50%")}</span>
+            <span><i style={{ background: "#f2b23c" }} />{t("50-74%")}</span>
+            <span><i style={{ background: "#31c48d" }} />{t("75%+")}</span>
           </div>
           <p className="insight-caveat">{t("Weak spots come from your recorded accuracy and repeated wrong answers. A topic with only a few answers can look worse than it is, and the figures steady as you answer more.")}</p>
           <Link to="/recall" className="feature-primary-button">{t("Practice recall")} <ArrowRight size={16} /></Link>
