@@ -536,10 +536,6 @@
   from { opacity: 0; filter: blur(2px); transform: translateX(6px); }
   to { opacity: 1; filter: none; transform: none; }
 }
-.ex-sketch { width: 60%; height: auto; align-self: flex-start; }
-.ex-sketch text { fill: rgba(226, 240, 255, 0.8); font-size: 9px; }
-.ex-sketch .ex-stroke { stroke: rgba(226, 240, 255, 0.75); stroke-width: 1.4; stroke-dasharray: 160; stroke-dashoffset: 160; animation: ex-draw 900ms ease forwards; }
-.ex-sketch .ex-dot { fill: rgba(226, 240, 255, 0.85); }
 @keyframes ex-draw { to { stroke-dashoffset: 0; } }
 .ex-board-foot { display: flex; align-items: center; gap: 10px; justify-content: space-between; color: rgba(226, 240, 255, 0.7); font-size: 12px; }
 .ex-board-foot button {
@@ -548,4 +544,49 @@
   background: rgba(255, 255, 255, 0.1);
   color: #eef6f2; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* A chalk drawing beside a line: the relationship as a picture, its words as
+   text so nothing is ever clipped by the drawing's own frame. */
+.ex-sketch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 92%;
+  margin-top: 10px;
+  font-size: 15px;
+  color: rgba(226, 240, 255, 0.85);
+}
+.ex-sketch-label { white-space: nowrap; }
+.ex-sketch-arrow { justify-content: space-between; }
+/* The arrow points left: cause on the right, result on the left. */
+.ex-sketch-line { position: relative; flex: 1; height: 2px; background: rgba(226, 240, 255, 0.75); }
+.ex-sketch-line::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: -5px;
+  border-right: 10px solid rgba(226, 240, 255, 0.8);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+.ex-sketch-timeline { justify-content: space-between; position: relative; }
+.ex-sketch-timeline::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 5px;
+  height: 2px;
+  background: rgba(226, 240, 255, 0.55);
+  z-index: 0;
+}
+.ex-sketch-stop { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; z-index: 1; }
+.ex-sketch-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(226, 240, 255, 0.9); }
+.ex-sketch-box {
+  justify-content: center;
+  border: 2px dashed rgba(226, 240, 255, 0.6);
+  border-radius: 8px;
+  padding: 10px 14px;
+  width: auto;
 }

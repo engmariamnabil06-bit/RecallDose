@@ -70,6 +70,26 @@ const SCHEMA = {
 
 const asText = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
 
+/** Arabic words of a line, without the article or the vowel marks. */
+function arabicWords(text: string): string[] {
+  return (text.match(/[\u0600-\u06ff]+/g) ?? [])
+    .map((word) => word.replace(/[\u064b-\u0652\u0640]/g, "").replace(/^ال/, ""))
+    .filter((word) => word.length >= 3);
+}
+
+/**
+ * A drawing only counts when the voice says what it draws.
+ *
+ * The sketch is there to carry a relationship the sentence explains: cause and
+ * result, or before and after. If the narration never mentions one of the
+ * labels, the student is looking at a diagram nobody talks about, so the line
+ * keeps its words and loses the drawing.
+ */
+function sketchIsExplained(labels: string[], say: string): boolean {
+  const spoken = new Set(arabicWords(say));
+  return labels.length > 0 && labels.every((label) => arabicWords(label).some((word) => spoken.has(word)));
+}
+
 /**
  * Is this chalked line Arabic?
  *
@@ -88,7 +108,9 @@ function isArabicLine(text: string): boolean {
 function instruction(kind: "theory" | "clinical", topic: string) {
   const shape = kind === "theory"
     ? `This is the THEORY board: what the material says, and why it follows. Open with what it is, then the mechanism or the rule, then the one thing that trips students up.`
-    : `This is the CLINICAL board: how to read a case from this material. The order is the order a doctor works in: what the patient has, what the test shows, what it means, what follows from it.`;
+    : `This is the CLINICAL board: how to read a case from this material. The order is the order a doctor works in: what the patient has, what the test shows, what it means, what follows from it.
+
+Draw exactly one sketch on this board, on the line where the material states a relationship rather than a list: an "arrow" when it says one thing causes or leads to another (the cause on one end, the result on the other), or a "timeline" when it says what happens before and after (first this, then that). The sketch must come from a relationship the material actually states, and the line's "say" must name those same two things in that same order, so the voice is explaining the drawing and not something else. Its labels are Arabic, two or three words each.`;
   return `Write a blackboard explanation for a medical student, from their own lecture material on "${topic}".
 ${shape}
 
@@ -96,13 +118,15 @@ Return JSON only:
 {"title":"","boards":[{"lines":[{"write":"","say":"","quote":"","sketch":{"kind":"timeline|arrow|box|none","labels":[""]}}]}]}
 
 Rules:
-- 2 boards, each with 3 or 4 lines (never fewer than 3). A line is one thing a teacher writes and one sentence they say.
+- 2 boards, each with 3 or 4 lines (never fewer than 3, and both boards must survive). A line is one thing a teacher writes and one sentence they say. The first board carries the cause and the numbers; the second carries what the doctor does about it.
+- "quote" must be a short phrase copied exactly from the material, four to twelve words, so it can be found again. A line whose quote cannot be found in the material is thrown away, which is how a board ends up with two lines instead of four.
 - "write": what appears on the board, at most 6 Arabic words, the way it would be chalked. Not a sentence.
 - "say": one spoken sentence in Egyptian colloquial Arabic that explains the written line. Short enough to say in about 6 seconds. Write it in ARABIC SCRIPT, never in Latin letters: "الـ ACE inhibitors بيقللوا الـ mortality" and not "el-ACE inhibitors bey2allilo el-mortality". English medical terms stay in Latin letters inside the Arabic sentence.
 - Write the medical meaning in clear Arabic, not a literal hybrid: "أدوية بتقلل الوفاة في الـ heart failure" and not "أدوية تحسن الـ mortality". Use the English word only for a drug name, an abbreviation or a term she would really say in English (ACEIs, ARBs, Digoxin, CHF, heart failure). A sentence that is half English is wrong.
 - "write": Arabic script, the way she would chalk it, and the Arabic comes first: "الـ ACEIs بتعمل كحة ناشفة" and not "ACEIs side effect: dry cough"; "تشخيص الـ heart failure" and not "Heart Failure Diagnosis". Only the drug name or the medical term stays in Latin letters. A line written mostly in Latin letters is thrown away, so write every line in Arabic.
 - "quote": the exact phrase from the material this line is built on, copied word for word. A line whose quote is not in the material is thrown away.
 - "sketch": optionally a small drawing beside the line: "timeline" (2 or 3 short labels along a line), "arrow" (2 labels, from then to), "box" (1 or 2 labels in a box), or "none". Every sketch label is Arabic script, at most 3 words, like the written line. Use a sketch only where a drawing helps the idea.
+- A line about treatment keeps the material's own condition: who it is for, when it is used, and what it is used for. "الـ Digoxin في الـ AF مع قصور القلب" and "الـ ACEIs في مرضى الـ heart failure اللي عندهم ضعف في الضخ", never a blanket "الـ Digoxin ممنوع" or "الـ ACEIs بتعالج". If the material limits a drug to symptoms, to a stage, or to a group of patients, the line says so; a rule stated for one situation is not a rule for every patient.
 - Never invent a fact, a number, a dose or a guideline that the material does not contain.`;
 }
 
@@ -224,9 +248,11 @@ export async function writeBoardVideo(input: {
         .map((label) => asText(label, 40))
         .filter((label) => label && isMostlyArabic(label))
         .slice(0, 3);
-      const sketch: Sketch = ["timeline", "arrow", "box"].includes(kind) && labels.length
-        ? { kind: kind as Sketch["kind"], labels }
-        : { kind: "none", labels: [] };
+      const drawn = ["timeline", "arrow", "box"].includes(kind) && labels.length && sketchIsExplained(labels, say);
+      if (["timeline", "arrow", "box"].includes(kind) && labels.length && !drawn) {
+        console.warn("board: dropped a drawing the narration does not mention:", labels.join(" / "));
+      }
+      const sketch: Sketch = drawn ? { kind: kind as Sketch["kind"], labels } : { kind: "none", labels: [] };
 
       let audio = "";
       let words: BoardLine["words"] = [];

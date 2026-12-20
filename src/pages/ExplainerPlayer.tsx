@@ -202,34 +202,30 @@ function BoardSurface({ board, atLine, revealAll }: { board: BoardVideo; atLine:
                       : group.words.map((word, inner) => <span key={`${position}-${inner}`} className="ex-word">{word} </span>)
                   ))}
                 </p>
-                {item.line.sketch.kind !== "none" && (
-                  <svg className="ex-sketch" viewBox="0 0 120 40" aria-hidden="true">
-                    {item.line.sketch.kind === "timeline" && (
-                      <>
-                        <line x1="6" y1="26" x2="114" y2="26" className="ex-stroke" />
-                        {item.line.sketch.labels.slice(0, 3).map((label, position, all) => (
-                          <g key={position}>
-                            <circle cx={12 + (position * 96) / Math.max(1, all.length - 1)} cy="26" r="3" className="ex-dot" />
-                            <text x={12 + (position * 96) / Math.max(1, all.length - 1)} y="14" textAnchor="middle">{label}</text>
-                          </g>
-                        ))}
-                      </>
-                    )}
-                    {item.line.sketch.kind === "arrow" && (
-                      <>
-                        <line x1="8" y1="26" x2="104" y2="26" className="ex-stroke" />
-                        <path d="M104 26 L96 21 L96 31 Z" className="ex-dot" />
-                        <text x="8" y="14" textAnchor="start">{item.line.sketch.labels[0] ?? ""}</text>
-                        <text x="112" y="14" textAnchor="end">{item.line.sketch.labels[1] ?? ""}</text>
-                      </>
-                    )}
-                    {item.line.sketch.kind === "box" && (
-                      <>
-                        <rect x="8" y="8" width="104" height="26" rx="4" className="ex-stroke" fill="none" />
-                        <text x="60" y="25" textAnchor="middle">{item.line.sketch.labels[0] ?? ""}</text>
-                      </>
-                    )}
-                  </svg>
+                {item.line.sketch.kind === "arrow" && (
+                  // Arabic reads right to left, so the cause sits on the right and
+                  // the arrow points left, the way the sentence runs. The labels are
+                  // text, not part of the drawing, so they never clip.
+                  <div className="ex-sketch ex-sketch-arrow">
+                    <span className="ex-sketch-label">{item.line.sketch.labels[0] ?? ""}</span>
+                    <span className="ex-sketch-line" aria-hidden="true" />
+                    <span className="ex-sketch-label">{item.line.sketch.labels[1] ?? ""}</span>
+                  </div>
+                )}
+                {item.line.sketch.kind === "timeline" && (
+                  <div className="ex-sketch ex-sketch-timeline">
+                    {item.line.sketch.labels.slice(0, 3).map((label, position) => (
+                      <span className="ex-sketch-stop" key={position}>
+                        <span className="ex-sketch-label">{label}</span>
+                        <span className="ex-sketch-dot" aria-hidden="true" />
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {item.line.sketch.kind === "box" && (
+                  <div className="ex-sketch ex-sketch-box">
+                    <span className="ex-sketch-label">{item.line.sketch.labels[0] ?? ""}</span>
+                  </div>
                 )}
               </div>
             );
