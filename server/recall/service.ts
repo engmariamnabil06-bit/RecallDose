@@ -6,6 +6,8 @@ const MAX_QUESTION_COUNT = 10;
 
 type CreateRecallSessionOptions = {
   dailyDoseId?: string | null;
+  /** Faculty chosen for this session only; the saved profile is not touched. */
+  facultyName?: string | null;
 };
 
 async function buildSessionResponse(
@@ -166,8 +168,23 @@ export async function createRecallSession(
     );
   }
 
-  // 4. Find the faculty connected to the profile.
+  // 4. Find the faculty connected to the profile, unless this session asked
+  // for another one. A student whose own faculty has no questions yet can sit
+  // a session from a faculty that does, without their profile being rewritten.
   let facultyId = profile.facultyId;
+
+  if (options.facultyName) {
+    const chosen =
+      await db.orm.public.Faculty
+        .where({
+          name: options.facultyName,
+        })
+        .first();
+
+    if (chosen?.id) {
+      facultyId = chosen.id;
+    }
+  }
 
   if (!facultyId && profile.faculty) {
     const faculty =
@@ -419,4 +436,55 @@ export async function createRecallSession(
     session,
     selectedQuestions
   );
+}
+
+
+/**
+ * Which faculties can actually start a recall session right now, and how many
+ * usable questions each one holds.
+ *
+ * A question is usable when it is active, its subject belongs to that faculty's
+ * active subjects, and it has at least two options. Computed from the data so
+ * the empty state never names a faculty that has nothing, and never promises a
+ * number the bank does not hold.
+ */
+export async function recallAvailability() {
+  const [faculties, subjects, questions, optionRows] =
+    await Promise.all([
+      db.orm.public.Faculty.all(),
+      db.orm.public.Subject.where({ isActive: true }).all(),
+      db.orm.public.Question.where({ isActive: true }).all(),
+      db.orm.public.QuestionOption.all(),
+    ]);
+
+  const optionsByQuestion = new Map<string, number>();
+
+  for (const option of optionRows) {
+    const id = String(option.questionId);
+    optionsByQuestion.set(id, (optionsByQuestion.get(id) ?? 0) + 1);
+  }
+
+  const available = (faculties as any[])
+    .map((faculty) => {
+      const names = (subjects as any[])
+        .filter((subject) => subject.facultyId === faculty.id)
+        .map((subject) => String(subject.name));
+
+      const usable = (questions as any[]).filter(
+        (question) =>
+          question.subject &&
+          names.includes(String(question.subject)) &&
+          (optionsByQuestion.get(String(question.id)) ?? 0) >= 2
+      );
+
+      return {
+        faculty: String(faculty.name),
+        subjects: names,
+        questions: usable.length,
+      };
+    })
+    .filter((entry) => entry.questions > 0)
+    .sort((a, b) => b.questions - a.questions);
+
+  return available;
 }

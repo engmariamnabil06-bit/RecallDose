@@ -13199,3 +13199,16 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
 .creator-column .footer-description{margin:0;max-width:260px;color:#8d91a0;font-size:12px;line-height:1.7}
 .creator-column .footer-socials{margin-top:16px}
 @media(max-width:700px){.footer-brand .footer-statement,.creator-column .footer-description{max-width:100%}}
+
+/* Empty bank: the faculties that do have questions, plus the upload route. */
+.session-choices{margin:18px 0 6px;padding:16px 16px 14px;border:1px solid rgba(151,135,255,.22);border-radius:14px;background:rgba(255,255,255,.03);text-align:left}
+.session-choices-title{margin:0 0 10px;font-size:12.5px;font-weight:700;color:#e6e5f2}
+.session-choices-list{display:flex;flex-wrap:wrap;gap:8px}
+.session-choice{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 13px;border-radius:11px;border:1px solid rgba(151,135,255,.35);background:rgba(151,135,255,.1);color:#f2f1fa;cursor:pointer;transition:border-color .15s,background .15s}
+.session-choice:hover:not(:disabled){border-color:rgba(151,135,255,.7);background:rgba(151,135,255,.18)}
+.session-choice:disabled{opacity:.6;cursor:default}
+.session-choice strong{font-size:12.5px;font-weight:800}
+.session-choice small{font-size:10px;color:#a9a7c4}
+.session-choices-upload{margin:12px 0 0;font-size:11.5px;line-height:1.6;color:#a9a7c4}
+.session-choices-upload a{color:#b9b6ff;font-weight:700}
+

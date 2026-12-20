@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { getSessionUser } from "../auth/sessionUser.js";
-import { createRecallSession } from "./service.js";
+import { createRecallSession, recallAvailability } from "./service.js";
 import { submitRecallAnswer } from "./answer.js";
 
 function getSessionTokenFromCookie(
@@ -26,6 +26,16 @@ function getSessionTokenFromCookie(
 }
 
 const router = Router();
+
+/** Which faculties hold usable recall questions, computed from the bank. */
+router.get("/availability", async (_req, res) => {
+  try {
+    res.json({ faculties: await recallAvailability() });
+  } catch (error) {
+    console.error("GET /api/recall/availability error:", error);
+    res.status(503).json({ message: "Could not check question availability." });
+  }
+});
 
 router.post("/session", async (req, res) => {
   try {
@@ -68,6 +78,11 @@ router.post("/session", async (req, res) => {
           : 5,
         {
           dailyDoseId,
+          facultyName:
+            typeof req.body?.faculty === "string" &&
+            req.body.faculty.trim().length > 0
+              ? req.body.faculty.trim()
+              : null,
         }
       );
 

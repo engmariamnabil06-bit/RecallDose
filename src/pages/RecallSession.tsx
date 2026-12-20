@@ -99,6 +99,14 @@ const RecallSession = () => {
 
   const [error, setError] = useState<string | null>(null);
 
+  // Faculties that do hold usable questions, fetched only when the student's
+  // own faculty has none. Computed server-side from the bank, never hardcoded.
+  const [otherFaculties, setOtherFaculties] = useState<
+    { faculty: string; subjects: string[]; questions: number }[] | null
+  >(null);
+
+  const [switchingFaculty, setSwitchingFaculty] = useState<string | null>(null);
+
   // One session per visit: React re-runs this effect on remount and a fast
   // double tap can fire it twice, which used to create two IN_PROGRESS
   // sessions for a single Start tap.
@@ -152,6 +160,27 @@ const RecallSession = () => {
           "START RECALL SESSION ERROR:",
           error
         );
+
+        const text =
+          error instanceof Error
+            ? error.message
+            : t("Something went wrong while starting your recall session.");
+
+        if (/no recall questions|no academic subjects|needs a faculty/i.test(text)) {
+          try {
+            const availability = await fetch(apiUrl("/api/recall/availability"), {
+              credentials: "include",
+            });
+            if (availability.ok) {
+              const payload = await availability.json();
+              if (Array.isArray(payload.faculties) && payload.faculties.length > 0) {
+                setOtherFaculties(payload.faculties);
+              }
+            }
+          } catch {
+            // The message still stands on its own if this check fails.
+          }
+        }
 
         if (error instanceof Error) {
           setError(error.message);
@@ -333,6 +362,67 @@ const RecallSession = () => {
                 Set <strong>{t(t("Faculty / program"))}</strong> in your profile, save
                 it, then start the session again.
               </p>
+            )}
+
+            {otherFaculties && (
+              <div className="session-choices">
+                <p className="session-choices-title">
+                  {t("Questions are ready for these faculties right now:")}
+                </p>
+                <div className="session-choices-list">
+                  {otherFaculties.map((entry) => (
+                    <button
+                      key={entry.faculty}
+                      type="button"
+                      className="session-choice"
+                      disabled={switchingFaculty !== null}
+                      onClick={async () => {
+                        setSwitchingFaculty(entry.faculty);
+                        try {
+                          const response = await fetch(apiUrl("/api/recall/session"), {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            credentials: "include",
+                            body: JSON.stringify({
+                              count: 5,
+                              faculty: entry.faculty,
+                              ...(dailyDoseId ? { dailyDoseId } : {}),
+                            }),
+                          });
+                          const data = await response.json();
+                          if (!response.ok) {
+                            throw new Error(data.message || t("Could not start recall session."));
+                          }
+                          setSessionData(data);
+                          const firstUnanswered = data.questions.findIndex(
+                            (question: RecallQuestion) => !question.answered
+                          );
+                          setCurrentQuestionIndex(firstUnanswered < 0 ? 0 : firstUnanswered);
+                          setError(null);
+                        } catch (cause) {
+                          setError(
+                            cause instanceof Error
+                              ? cause.message
+                              : t("Could not start recall session.")
+                          );
+                        } finally {
+                          setSwitchingFaculty(null);
+                        }
+                      }}
+                    >
+                      <strong>{entry.faculty}</strong>
+                      <small>
+                        {entry.questions} {t(entry.questions === 1 ? "question" : "questions")}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+                <p className="session-choices-upload">
+                  {t("Want questions for your own subject?")}{" "}
+                  <Link to="/upload-ocr">{t("Upload your lecture")}</Link>{" "}
+                  {t("and RecallDose writes questions from it.")}
+                </p>
+              </div>
             )}
 
             <Link
