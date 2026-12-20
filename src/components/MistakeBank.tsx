@@ -175,16 +175,16 @@ const MistakeBank = () => {
 
                     <div className="mistake-item-top">
                       <span>
-                        {mistake.topic}
+                        {t(mistake.topic)}
                       </span>
 
                       <small>
-                        {mistake.mistakes}x missed
+                        {mistake.mistakes}{t("x missed")}
                       </small>
                     </div>
 
                     <strong>
-                      {mistake.question}
+                      {t(mistake.question)}
                     </strong>
 
                   </div>
@@ -215,11 +215,11 @@ const MistakeBank = () => {
 
                 <div>
                   <span>
-                    {currentMistake.subject}
+                    {t(currentMistake.subject)}
                   </span>
 
                   <strong>
-                    {currentMistake.topic}
+                    {t(currentMistake.topic)}
                   </strong>
                 </div>
               </div>
@@ -227,7 +227,7 @@ const MistakeBank = () => {
               <span
                 className={`difficulty difficulty-${currentMistake.difficulty.toLowerCase()}`}
               >
-                {currentMistake.difficulty}
+                {t(currentMistake.difficulty)}
               </span>
 
             </div>
@@ -239,7 +239,7 @@ const MistakeBank = () => {
               </span>
 
               <h3>
-                {currentMistake.question}
+                {t(currentMistake.question)}
               </h3>
 
             </div>
@@ -258,7 +258,7 @@ const MistakeBank = () => {
                   </span>
 
                   <p>
-                    {currentMistake.yourAnswer}
+                    {t(currentMistake.yourAnswer)}
                   </p>
                 </div>
 
@@ -283,8 +283,8 @@ const MistakeBank = () => {
 
                   <p>
                     {showAnswer
-                      ? currentMistake.correctAnswer
-                      : "Reveal the correct answer"}
+                      ? t(currentMistake.correctAnswer)
+                      : t("Reveal the correct answer")}
                   </p>
                 </div>
 
@@ -305,7 +305,7 @@ const MistakeBank = () => {
                   </span>
 
                   <p>
-                    {currentMistake.explanation}
+                    {t(currentMistake.explanation)}
                   </p>
                 </div>
 
@@ -322,7 +322,7 @@ const MistakeBank = () => {
               >
                 {showAnswer
                   ? "Hide explanation"
-                  : "Reveal answer"}
+                  : t("Reveal answer")}
 
                 <span>
                   {showAnswer ? "↑" : "↓"}

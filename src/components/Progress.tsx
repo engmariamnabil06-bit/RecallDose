@@ -206,7 +206,7 @@ const Progress = () => {
 
               <div>
                 <span>
-                  {t("QUESTION")}S SOLVED
+                  {t("QUESTIONS SOLVED")}
                 </span>
 
                 <strong>
@@ -315,17 +315,17 @@ const Progress = () => {
                 </div>
 
                 <h4>
-                  {milestone.title}
+                  {t(milestone.title)}
                 </h4>
 
                 <p>
-                  {milestone.description}
+                  {t(milestone.description)}
                 </p>
 
                 <span className="milestone-status">
                   {milestone.unlocked
-                    ? "Unlocked"
-                    : "Locked"}
+                    ? t("Unlocked")
+                    : t("Locked")}
                 </span>
 
               </div>

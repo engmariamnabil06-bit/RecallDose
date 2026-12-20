@@ -49,9 +49,9 @@ const ExamSimulator = () => {
           </h2>
 
           <p>
-            Test your knowledge under pressure.
+            {t("Test your knowledge under pressure.")}
             <br />
-            Build confidence before the real exam.
+            {t("Build confidence before the real exam.")}
           </p>
         </div>
 
@@ -214,8 +214,7 @@ const ExamSimulator = () => {
               <h3>{t("Performance Analysis")}</h3>
 
               <p>
-                {t("Know exactly where you are")}
-                strong and where you need work.
+                {t("Know exactly where you are strong and where you need work.")}
               </p>
             </div>
           </div>
@@ -225,11 +224,11 @@ const ExamSimulator = () => {
         {/* Bottom */}
         <div className="exam-bottom">
           <span>
-            Don't wait for the exam to find your weak spots.
+            {t("Don't wait for the exam to find your weak spots.")}
           </span>
 
           <strong>
-            Find them here.
+            {t("Find them here.")}
           </strong>
         </div>
 

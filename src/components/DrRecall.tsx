@@ -206,16 +206,16 @@ const DrRecall = () => {
                   </div>
                 ) : (
                   <>
-                    <h4>{response.title}</h4>
+                    <h4>{t(response.title)}</h4>
 
-                    <p>{response.text}</p>
+                    <p>{t(response.text)}</p>
 
                     <div className="exam-tip">
                       <div className="tip-icon">✦</div>
 
                       <div>
                         <span>{t("EXAM TIP")}</span>
-                        <p>{response.tip}</p>
+                        <p>{t(response.tip)}</p>
                       </div>
                     </div>
                   </>
@@ -248,7 +248,7 @@ const DrRecall = () => {
                   }
                 >
                   <span>{mode.icon}</span>
-                  {mode.name}
+                  {t(mode.name)}
                 </button>
               ))}
             </div>
@@ -265,7 +265,7 @@ const DrRecall = () => {
             <div className="memory-content">
               <span>{t("MEMORY TRICK")}</span>
 
-              <h4>{response.mnemonic}</h4>
+              <h4>{t(response.mnemonic)}</h4>
 
               <p>{t("A quick recall hook generated to help you remember the concept.")}</p>
             </div>
@@ -333,7 +333,7 @@ const DrRecall = () => {
               <span>{t("ADAPT")}</span>
               <h3>{t("Learn from your patterns.")}</h3>
               <p>
-                Recalldose can spot repeated mistakes
+                {t("Recalldose can spot repeated mistakes and guide your next practice session.")}
                 and guide your next practice session.
               </p>
             </div>
@@ -347,8 +347,8 @@ const DrRecall = () => {
             </div>
 
             <div>
-              <span>PRACTICE</span>
-              <h3>Never stop at one question.</h3>
+              <span>{t("PRACTICE")}</span>
+              <h3>{t("Never stop at one question.")}</h3>
               <p>
                 Ask Dr. Recall for another question
                 whenever you're ready to test yourself.

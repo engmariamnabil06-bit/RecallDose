@@ -121,7 +121,7 @@ const WeakSpots = () => {
           <div className="analytics-header">
             <div>
               <span className="analytics-label">
-                LAST {t("MOCK EXAM")}
+                {t("LAST")} {t("MOCK EXAM")}
               </span>
 
               <h3>
@@ -131,7 +131,7 @@ const WeakSpots = () => {
 
             <div className="analytics-date">
               <span className="online-dot"></span>
-              Analysis {t("complete")}
+              {t("Analysis")} {t("complete")}
             </div>
           </div>
 
@@ -199,7 +199,7 @@ const WeakSpots = () => {
                 </div>
 
                 <span className="topic-count">
-                  4 topics
+                  {topics.length} {t("topics")}
                 </span>
               </div>
 
@@ -234,11 +234,11 @@ const WeakSpots = () => {
 
                       <div>
                         <strong>
-                          {topic.name}
+                          {t(topic.name)}
                         </strong>
 
                         <span>
-                          {topic.status}
+                          {t(topic.status)}
                         </span>
                       </div>
 
@@ -289,11 +289,11 @@ const WeakSpots = () => {
               </span>
 
               <h4>
-                {activeTopicData.name} needs more practice.
+                {t(activeTopicData.name)} {t("needs more practice.")}
               </h4>
 
               <p>
-                Your current accuracy is{" "}
+                {t("Your current accuracy is")}{" "}
                 <strong>
                   {activeTopicData.score}%
                 </strong>{t(". Focused recall sessions could help strengthen this topic.")}</p>

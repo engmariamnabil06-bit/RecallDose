@@ -77,19 +77,19 @@ export default function PlansPreview() {
                   <span className="home-plan-icon"><Icon size={20} /></span>
                   <span className={`home-plan-status ${plan.statusClass}`}>
                     {plan.status === "AVAILABLE" ? <Check size={12} /> : <Clock3 size={12} />}
-                    {plan.status}
+                    {t(plan.status)}
                   </span>
                 </div>
                 <h3>{plan.name}</h3>
-                <p className="home-plan-description">{plan.description}</p>
-                <div className="home-plan-price">{plan.price}</div>
+                <p className="home-plan-description">{t(plan.description)}</p>
+                <div className="home-plan-price">{t(plan.price)}</div>
                 <ul>
                   {plan.features.map((feature) => (
-                    <li key={feature}><Check size={15} /><span>{feature}</span></li>
+                    <li key={feature}><Check size={15} /><span>{t(feature)}</span></li>
                   ))}
                 </ul>
                 <Link className={`home-plan-action ${plan.id === "free" ? "primary" : "secondary"}`} to={plan.href}>
-                  {plan.action}<ArrowRight size={15} />
+                  {t(plan.action)}<ArrowRight size={15} />
                 </Link>
               </article>
             );
@@ -99,13 +99,13 @@ export default function PlansPreview() {
         <div className="home-plans-payments">
           <div>
             <strong>{t("Payment options planned for Egypt")}</strong>
-            <span>No payment is collected now. Checkout will open only after provider onboarding and security checks.</span>
+            <span>{t("No payment is collected now. Checkout will open only after provider onboarding and security checks.")}</span>
           </div>
           <div className="home-payment-badges">
             <span>Fawry Plus <b>{t("Coming soon")}</b></span>
             <span>Orange Wallet <b>Coming soon</b></span>
           </div>
-          <Link to="/plans">Compare all plan benefits <ArrowRight size={15} /></Link>
+          <Link to="/plans">{t("Compare all plan benefits")} <ArrowRight size={15} /></Link>
         </div>
       </div>
     </section>

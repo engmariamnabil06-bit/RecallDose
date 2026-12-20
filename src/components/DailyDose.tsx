@@ -43,14 +43,14 @@ const DailyDose = () => {
           </span>
 
           <h2>
-            Small dose.
+            {t("Small dose.")}
             <span>{t("Big difference.")}</span>
           </h2>
 
           <p>
-            You don't need hours every day.
+            {t("You don't need hours every day.")}
             <br />
-            You need the right questions at the right time.
+            {t("You need the right questions at the right time.")}
           </p>
         </div>
 

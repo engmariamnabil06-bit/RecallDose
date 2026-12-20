@@ -40,20 +40,18 @@ const FinalCTA = () => {
         </div>
 
         <span className="section-eyebrow">
-          YOUR NEXT RECALL STARTS HERE
+          {t("YOUR NEXT RECALL STARTS HERE")}
         </span>
 
         <h2>
-          Ready to become
-          <span>harder to forget?</span>
+          {t("Ready to become")}
+          <span>{t("harder to forget?")}</span>
         </h2>
 
         <p>
-          Learn it.
-          Recall it.
-          Practice it.
+          {t("Learn it. Recall it. Practice it.")}
           <br />
-          Master it.
+          {t("Master it.")}
         </p>
 
         <div className="final-cta-actions">
@@ -61,7 +59,7 @@ const FinalCTA = () => {
             href="/register"
             className="final-primary-button"
           >
-            Start Your Journey
+            {t("Start Your Journey")}
             <span>→</span>
           </a>
 
@@ -69,7 +67,7 @@ const FinalCTA = () => {
             href="/login"
             className="final-login-link"
           >
-            Already have an account?
+            {t("Already have an account?")}
             <span>{t("Log in")}</span>
           </a>
         </div>
