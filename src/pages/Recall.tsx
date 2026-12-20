@@ -64,15 +64,14 @@ const Recall = () => {
                 <h2>{t(t("Your personalized recall is ready."))}</h2>
 
                 <p>
-                  This session will contain questions selected based on your
-                  current learning progress.
+                  {t("This session will contain questions selected based on your current learning progress.")}
                 </p>
 
                 <Link
                   to="/recall/session"
                   className="feature-primary-button"
                 >
-                  Start Session →
+                  {t("Start Session →")}
                 </Link>
               </>
             )}

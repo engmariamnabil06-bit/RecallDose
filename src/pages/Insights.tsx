@@ -521,14 +521,14 @@ export function DailyDosePage() {
       <LoadState loading={loading} error={error} />
       {data?.dose && (
         <section className="insight-panel insight-dose">
-          <span className="feature-eyebrow">{data.dose.type.replaceAll("_", " ")}</span>
-          <h2>{data.dose.title}</h2>
-          <p>{data.dose.description || t("A short session to keep your recall active.")}</p>
+          <span className="feature-eyebrow">{t(data.dose.type.replaceAll("_", " "))}</span>
+          <h2>{t(data.dose.title)}</h2>
+          <p>{data.dose.description ? t(data.dose.description) : t("A short session to keep your recall active.")}</p>
           <div className="insight-dose-meta">
             <span><Target size={16} /> {tn("{n} questions", { n: data.dose.targetCount ?? 5 })}</span>
             {data.dose.subject && <span>{data.dose.subject}</span>}
             {data.dose.topic && <span>{data.dose.topic}</span>}
-            <span><Clock3 size={16} /> {data.dose.status.replaceAll("_", " ")}</span>
+            <span><Clock3 size={16} /> {t(data.dose.status.replaceAll("_", " "))}</span>
           </div>
           {actionError && <p className="insight-error" role="alert">{actionError}</p>}
           {data.dose.status === "COMPLETED" ? (
@@ -1054,7 +1054,7 @@ export function ExamsPage() {
 
 
 export function ReviewSchedulePage() {
-  const { t } = useLanguage();
+  const { t, tn } = useLanguage();
   type SchedulePayload = {
     generatedAt: string;
     dueCount: number;
@@ -1117,14 +1117,14 @@ export function ReviewSchedulePage() {
             </p>
           )}
           <section className="insight-stat-grid">
-            <article className="insight-stat"><span>Due now</span><strong>{data.dueCount}</strong><small>Unresolved mistakes ready to revisit</small></article>
-            <article className="insight-stat"><span>Coming up</span><strong>{data.upcomingCount}</strong><small>Scheduled for a later review</small></article>
+            <article className="insight-stat"><span>{t("Due now")}</span><strong>{data.dueCount}</strong><small>{t("Unresolved mistakes ready to revisit")}</small></article>
+            <article className="insight-stat"><span>{t("Coming up")}</span><strong>{data.upcomingCount}</strong><small>{t("Scheduled for a later review")}</small></article>
           </section>
           <section className="insight-panel">
-            <div className="insight-panel-title"><CalendarClock size={19} /><h2>Your review queue</h2></div>
+            <div className="insight-panel-title"><CalendarClock size={19} /><h2>{t("Your review queue")}</h2></div>
             {reviewActionError && <p className="insight-error" role="alert">{reviewActionError}</p>}
             {data.items.length === 0 ? (
-              <p className="insight-empty">No unresolved mistakes yet. Complete a recall session and your review queue will appear here.</p>
+              <p className="insight-empty">{t("No unresolved mistakes yet. Complete a recall session and your review queue will appear here.")}</p>
             ) : (
               <div className="insight-review-list">
                 {data.items.map((item) => (
@@ -1132,21 +1132,21 @@ export function ReviewSchedulePage() {
                     <div className="insight-review-copy">
                       <span className="feature-eyebrow">{item.subject} · {item.topic}</span>
                       <h3>{item.questionText}</h3>
-                      <p>Review interval: {item.intervalDays} day{item.intervalDays === 1 ? "" : "s"}{item.pulledForward && item.plannedIntervalDays ? ` (pulled forward from ${item.plannedIntervalDays} days to fit before your exam)` : ""} · Previous reviews: {item.reviewCount}</p>
+                      <p>{t("Review interval:")} {tn("{n} days", { n: item.intervalDays })}{item.pulledForward && item.plannedIntervalDays ? tn(" (pulled forward from {n} days to fit before your exam)", { n: item.plannedIntervalDays }) : ""} · {t("Previous reviews:")} {item.reviewCount}</p>
                     </div>
                     <div className="insight-review-actions">
                       <span className={item.status === "DUE" ? "insight-review-status is-due" : "insight-review-status"}>
-                        {item.status === "DUE" ? "Due now" : `Due in ${Math.max(1, Math.ceil(item.dueInHours / 24))}d`}
+                        {item.status === "DUE" ? t("Due now") : tn("Due in {n}d", { n: Math.max(1, Math.ceil(item.dueInHours / 24)) })}
                       </span>
                       <button type="button" className="feature-secondary-button" onClick={() => void markReviewed(item.mistakeId)} disabled={reviewingId === item.mistakeId}>
-                        {reviewingId === item.mistakeId ? t("Saving…") : "I reviewed this"}
+                        {reviewingId === item.mistakeId ? t("Saving…") : t("I reviewed this")}
                       </button>
                     </div>
                   </article>
                 ))}
               </div>
             )}
-            <Link to="/recall" className="feature-primary-button">Practice recall <ArrowRight size={16} /></Link>
+            <Link to="/recall" className="feature-primary-button">{t("Practice recall")} <ArrowRight size={16} /></Link>
           </section>
         </>
       )}

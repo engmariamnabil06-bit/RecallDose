@@ -142,7 +142,7 @@ export default function Dashboard() {
   const dueToday = plan?.days?.[0]?.reviewItems ?? 0;
   const openMistakes = stats.weakSpots || dashboard.mistakes.filter((item) => !item.resolved).length;
   const nextUp = weakness?.nextUp?.[0] ?? null;
-  const context = [profile.year && profile.year !== t("Year not selected") ? profile.year : "", profile.faculty].filter(Boolean).join(" · ");
+  const context = [profile.year && profile.year !== t("Year not selected") ? t(profile.year) : "", profile.faculty].filter(Boolean).join(" · ");
   const searchMatches = searchText.trim() ? filteredSubjects : [];
 
   return <div className="rd-app rd-glow-on">

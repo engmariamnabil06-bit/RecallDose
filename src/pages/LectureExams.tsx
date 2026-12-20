@@ -13,7 +13,7 @@ type Attempt = { attemptId: string; total: number; questions: Question[] };
 type Result = { correct: number; total: number; percent: number; breakdown: Array<{ position: number; stem: string; options: string[]; selectedIndex: number | null; correctIndex: number; isCorrect: boolean; why: string | null; quote: string | null }> };
 
 export default function LectureExams() {
-  const { t } = useLanguage();
+  const { t, tn } = useLanguage();
   const [sets, setSets] = useState<SetRow[]>([]);
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [fileId, setFileId] = useState("");
@@ -50,8 +50,8 @@ export default function LectureExams() {
         body: JSON.stringify({ count, fresh }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t("Could not build an exam from that lecture."));
-      setNotice(payload.reused ? "You already have an exam for this lecture, so the same questions were reused. Use \"Generate fresh questions\" for a new set." : `Built ${payload.questions?.length ?? 0} questions from ${payload.lectureName}.`);
+      if (!response.ok) throw new Error(payload.message || t(t("Could not build an exam from that lecture.")));
+      setNotice(payload.reused ? t("You already have an exam for this lecture, so the same questions were reused. Use \"Generate fresh questions\" for a new set.") : tn("Built {n} questions from {name}.", { n: payload.questions?.length ?? 0, name: payload.lectureName }));
       await loadSets();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("Could not build an exam from that lecture."));
@@ -63,7 +63,7 @@ export default function LectureExams() {
     try {
       const response = await fetch(apiUrl(`/api/lecture-exams/${setId}/start`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t("Could not start that exam."));
+      if (!response.ok) throw new Error(payload.message || t(t("Could not start that exam.")));
       setAttempt({ attemptId: payload.attemptId, total: payload.total, questions: payload.questions || [] });
       setCurrentQuestion(0);
     } catch (cause) {
@@ -81,7 +81,7 @@ export default function LectureExams() {
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.message || t("Could not save that answer."));
+        throw new Error(payload.message || t(t("Could not save that answer.")));
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("Could not save that answer."));
@@ -101,7 +101,7 @@ export default function LectureExams() {
     try {
       const response = await fetch(apiUrl(`/api/lecture-exams/attempts/${attempt.attemptId}/finish`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t("Could not finish that exam."));
+      if (!response.ok) throw new Error(payload.message || t(t("Could not finish that exam.")));
       setResult(payload as Result);
       setAttempt(null);
       await loadSets();
@@ -115,12 +115,12 @@ export default function LectureExams() {
 
   return (
     <main className="lx-page">
-      <header className="lx-top"><Link to="/exams"><ArrowLeft size={16}/> Exams</Link><span className="lx-brand"><span>R</span> RECALLDOSE</span></header>
+      <header className="lx-top"><Link to="/exams"><ArrowLeft size={16}/> {t("Exams")}</Link><span className="lx-brand"><span>R</span> RECALLDOSE</span></header>
       <section className="lx-shell">
         <div className="lx-heading">
-          <span className="lx-kicker"><ClipboardList size={15}/> YOUR OWN LECTURES</span>
-          <h1>An exam on <em>your</em> lecture.</h1>
-          <p>Built only from one of your uploaded lectures, and kept to your account. These questions never enter the shared question bank and never appear in a published exam.</p>
+          <span className="lx-kicker"><ClipboardList size={15}/> {t("YOUR OWN LECTURES")}</span>
+          <h1>{t("An exam on")} <em>{t("your")}</em> {t("lecture.")}</h1>
+          <p>{t("Built only from one of your uploaded lectures, and kept to your account. These questions never enter the shared question bank and never appear in a published exam.")}</p>
         </div>
 
         {error && <p className="lx-error" role="alert">{error}</p>}
@@ -129,7 +129,7 @@ export default function LectureExams() {
         {result ? (
           <section className="lx-panel">
             <div className="lx-result-head">
-              <div><h2>{t(t("Your mark"))}</h2><p>{result.correct} of {result.total} correct</p></div>
+              <div><h2>{t(t("Your mark"))}</h2><p>{tn("{c} of {n} correct", { c: result.correct, n: result.total })}</p></div>
               <span className="lx-score">{result.percent}%</span>
             </div>
             <ol className="lx-breakdown">
@@ -139,10 +139,10 @@ export default function LectureExams() {
                     <strong>{row.position}. {row.stem}</strong>
                     {row.isCorrect ? <Check size={16}/> : <X size={16}/>}
                   </div>
-                  <p className="lx-answer">Your answer: {row.selectedIndex === null ? "not answered" : row.options[row.selectedIndex]}</p>
-                  {!row.isCorrect && <p className="lx-answer">Correct answer: {row.options[row.correctIndex]}</p>}
+                  <p className="lx-answer">{t("Your answer:")} {row.selectedIndex === null ? t("not answered") : row.options[row.selectedIndex]}</p>
+                  {!row.isCorrect && <p className="lx-answer">{t("Correct answer:")} {row.options[row.correctIndex]}</p>}
                   {row.why && <p className="lx-why">{row.why}</p>}
-                  {row.quote && <p className="lx-quote">From your lecture: “{row.quote}”</p>}
+                  {row.quote && <p className="lx-quote">{t("From your lecture:")} “{row.quote}”</p>}
                 </li>
               ))}
             </ol>
@@ -151,7 +151,7 @@ export default function LectureExams() {
         ) : attempt ? (
           <section className="lx-panel">
             <div className="lx-result-head">
-              <div><h2>{t(t("Sitting this exam"))}</h2><p>{answered} of {attempt.total} answered</p></div>
+              <div><h2>{t(t("Sitting this exam"))}</h2><p>{tn("{a} of {n} answered", { a: answered, n: attempt.total })}</p></div>
               <span className="lx-score">{Math.round((answered / Math.max(1, attempt.total)) * 100)}%</span>
             </div>
             <ExamQuestionNav answered={attempt.questions.map((question) => question.answered)} current={currentQuestion} onJump={jumpToQuestion} />
@@ -169,22 +169,22 @@ export default function LectureExams() {
                 </li>
               ))}
             </ol>
-            <button className="lx-primary" onClick={() => void finish()} disabled={busy === "finish"}>{busy === "finish" ? t("Marking…") : unanswered ? `Finish and see my mark (${unanswered} unanswered)` : t("Finish and see my mark")}</button>
+            <button className="lx-primary" onClick={() => void finish()} disabled={busy === "finish"}>{busy === "finish" ? t("Marking…") : unanswered ? tn("Finish and see my mark ({n} unanswered)", { n: unanswered }) : t("Finish and see my mark")}</button>
           </section>
         ) : (
           <>
             <section className="lx-panel">
               <h2>{t(t("Build an exam from a lecture"))}</h2>
-              <p className="lx-note">Choose one of your uploaded lectures. Building spends one AI request; the questions are then kept, so a retake uses the same ones.</p>
+              <p className="lx-note">{t("Choose one of your uploaded lectures. Building spends one AI request; the questions are then kept, so a retake uses the same ones.")}</p>
               <div className="lx-build">
                 <select value={fileId} onChange={(event) => setFileId(event.target.value)}>
                   <option value="">{t(t("Choose a lecture…"))}</option>
                   {uploads.map((upload) => <option key={upload.id} value={upload.id}>{upload.originalName}</option>)}
                 </select>
                 <select value={count} onChange={(event) => setCount(Number(event.target.value))}>
-                  {[4, 6, 8, 10, 12].map((value) => <option key={value} value={value}>{value} questions</option>)}
+                  {[4, 6, 8, 10, 12].map((value) => <option key={value} value={value}>{tn("{n} questions", { n: value })}</option>)}
                 </select>
-                <button className="lx-primary" onClick={() => void build(false)} disabled={busy !== ""}>{busy === "build" ? <><LoaderCircle className="lx-spin" size={16}/> Building…</> : t("Build the exam")}</button>
+                <button className="lx-primary" onClick={() => void build(false)} disabled={busy !== ""}>{busy === "build" ? <><LoaderCircle className="lx-spin" size={16}/> {t("Building…")}</> : t("Build the exam")}</button>
               </div>
               <button className="lx-secondary" onClick={() => void build(true)} disabled={!fileId || busy !== ""}><RefreshCw size={15}/> {busy === "fresh" ? t("Generating fresh questions…") : t("Generate fresh questions (spends one AI request)")}</button>
             </section>
@@ -195,7 +195,7 @@ export default function LectureExams() {
                 <div className="lx-list">
                   {sets.map((set) => (
                     <article key={set.id}>
-                      <div><strong>{set.lectureName}</strong><small>{set.questionCount} questions · {set.attempts} sitting{set.attempts === 1 ? "" : "s"}{set.bestPercent !== null ? ` · best ${set.bestPercent}%` : ""}</small></div>
+                      <div><strong>{set.lectureName}</strong><small>{set.bestPercent !== null ? tn("{n} questions · {s} sittings · best {p}%", { n: set.questionCount, s: set.attempts, p: set.bestPercent }) : tn("{n} questions · {s} sittings", { n: set.questionCount, s: set.attempts })}</small></div>
                       <button className="lx-secondary" onClick={() => void start(set.id)} disabled={busy !== ""}><Play size={15}/> {busy === set.id ? t("Starting…") : set.attempts ? t("Sit it again") : t("Sit the exam")}</button>
                     </article>
                   ))}
