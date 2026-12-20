@@ -1,0 +1,58 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:390px;height:844px;overflow:hidden;background:#0f1720;font-family:"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;color:#eef4f2}
+.wrap{width:390px;height:844px;display:flex;flex-direction:column}
+.head{padding:14px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.head .lec{font-size:13px;color:#9fb3ae}
+.ai{font-size:11px;font-weight:700;letter-spacing:.4px;color:#0f1720;background:#7fd1b9;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.stage{position:relative;width:390px;background:#cbb79f}
+.stage img{width:390px;height:auto;display:block}
+.hot{position:absolute;border-radius:6px;border:0 solid rgba(255,255,255,0);background:transparent;transition:none}
+.hot .tag{position:absolute;top:-11px;inset-inline-start:6px;background:#0e6f5c;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;opacity:0}
+.hot .tag.en{background:#0e6f5c;font-size:10px;direction:ltr}
+.hot .corner{position:absolute;width:12px;height:12px;border:2px solid #7fd1b9;opacity:0}
+.hot .corner.tl{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.hot .corner.tr{top:-2px;right:-2px;border-left:0;border-bottom:0}
+.hot .corner.bl{bottom:-2px;left:-2px;border-right:0;border-top:0}
+.hot .corner.br{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.cap{flex:1;padding:16px 20px 0;display:flex;flex-direction:column;gap:8px}
+.cap .cap-ar{font-size:19px;line-height:1.55;font-weight:700;color:#eef4f2}
+.cap .cap-say{font-size:15px;line-height:1.7;color:#b9cbc6}
+.credit{margin-top:auto;padding:10px 20px 16px;font-size:10.5px;color:#7d918d;direction:ltr;text-align:left}
+</style></head><body><div class="wrap">
+<div class="head"><div class="lec" id="lec"></div><div class="ai">شرح بالـ AI</div></div>
+<div class="stage" id="stage"><img id="plate" src="file:///home/sandbox/rd/public/diagrams/heart-lynch-coronal.jpg" alt="">
+<div class="hot" id="h0"><div class="tag" id="t0"></div><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div></div>
+</div>
+<div class="cap"><div class="cap-ar" id="capAr"></div><div class="cap-say" id="capSay"></div></div>
+<div class="credit" id="credit"></div>
+</div>
+<script>
+const BEATS = [{"box": {"x": 30, "y": 45, "w": 40, "h": 13}, "label": "الصمامان بين الأذين والبطين", "latin": false, "caption": "الصمامان بين الأذين والبطين", "say": "بين كل أذين وبطين صمام: التريكاسبيد على اليمين، والميترالي على الشمال."}, {"box": {"x": 43, "y": 30, "w": 20, "h": 14}, "label": "الصمام الأورطي", "latin": false, "caption": "الصمام الهلالي الأورطي: الشرفات جوه جذر الأورطي", "say": "وصمامات الهلال، الأورطي والرئوي، بتفتح في اتجاه واحد وتمنع رجوع الدم."}, {"box": {"x": 44, "y": 50, "w": 40, "h": 38}, "label": "البطين الأيسر", "latin": false, "caption": "البطين الأيسر: الجدار السميك والعضلات الحلمية", "say": "الدم بيمشي في اتجاه واحد: أذين ثم بطين ثم شريان، والبطين الأيسر بيضخ للجسم كله."}];
+const h=document.getElementById('h0'), tag=document.getElementById('t0'), corners=[...document.querySelectorAll('.hot .corner')];
+document.getElementById('lec').textContent = "\u0645\u062d\u0627\u0636\u0631\u0629 CVS-L22";
+document.getElementById('credit').textContent = "Patrick J. Lynch, Yale University \u00b7 CC BY 2.5 \u00b7 Wikimedia Commons";
+window.setBeat = (i) => {
+  const b = BEATS[i];
+  h.style.left = b.box.x+'%'; h.style.top = b.box.y+'%'; h.style.width = b.box.w+'%'; h.style.height = b.box.h+'%';
+  tag.textContent = b.label; tag.classList.toggle('en', !!b.latin);
+  document.getElementById('capAr').textContent = b.caption;
+  document.getElementById('capSay').textContent = b.say;
+};
+window.setT = (t) => {
+  // 0.15s -> 1.05s: the box is drawn on the structure; then a slow steady pulse
+  const d = Math.min(1, Math.max(0, (t - 0.15) / 0.9));
+  const e = 1 - Math.pow(1 - d, 3);
+  h.style.borderWidth = (2.6*e).toFixed(2)+'px';
+  h.style.borderStyle='solid';
+  h.style.borderColor = 'rgba(127,209,185,'+(0.95*e).toFixed(3)+')';
+  h.style.background = 'rgba(127,209,185,'+(0.16*e).toFixed(3)+')';
+  const s = 0.94 + 0.06*e; h.style.transform = 'scale('+s.toFixed(3)+')';
+  h.style.transformOrigin='center';
+  const pulse = t > 1.05 ? 0.75 + 0.25*Math.cos((t-1.05)*2.2) : 1;
+  h.style.boxShadow = '0 0 0 '+(2*e*pulse).toFixed(2)+'px rgba(127,209,185,'+(0.35*e*pulse).toFixed(2)+')';
+  tag.style.opacity = e.toFixed(2);
+  tag.style.transform = 'translateY('+((1-e)*-6).toFixed(2)+'px)';
+  corners.forEach(c=>{c.style.opacity=(e*0.9).toFixed(2)});
+};
+</script></body></html>
