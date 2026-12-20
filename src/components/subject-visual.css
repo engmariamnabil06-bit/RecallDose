@@ -1,0 +1,28 @@
+/* Subject chips and accuracy bars: colour separates weak from strong, and the
+   bar is the reading, not a sentence next to it. */
+.rd-subject-chip,.insight-subject-chip{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:9px;flex:0 0 30px;
+  background:rgba(151,135,255,.14);border:1px solid rgba(151,135,255,.24);color:#c3c0f5;
+}
+.rd-home-row .rd-subject-chip{margin-inline-end:2px}
+.insight-weakspot{gap:10px}
+.insight-bar{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:10px 0 8px}
+.insight-bar>span{display:block;height:100%;border-radius:99px;transition:width .4s ease}
+.tone-weak .insight-bar>span{background:linear-gradient(90deg,#ff6b81,#ff9d7a)}
+.tone-mid .insight-bar>span{background:linear-gradient(90deg,#f2b23c,#f7d06b)}
+.tone-strong .insight-bar>span{background:linear-gradient(90deg,#31c48d,#7ce0b4)}
+.tone-none .insight-bar>span{background:#4a4d63}
+.insight-tone-legend{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 16px;font-size:11px;color:#8b8fa8}
+.insight-tone-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+.insight-caveat{font-size:11px;color:#7c8098;line-height:1.6;margin:12px 0 0}
+.rd-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin:6px 0 18px}
+.rd-week-card{border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 12px 11px;background:linear-gradient(160deg,rgba(146,87,255,.12),rgba(12,13,27,.9));display:flex;flex-direction:column;gap:7px;min-height:112px}
+.rd-week-card.is-today{border-color:rgba(151,135,255,.55);box-shadow:0 10px 26px rgba(89,60,180,.22)}
+.rd-week-day{font-size:10px;letter-spacing:1.1px;font-weight:800;color:#a9a4d6;text-transform:uppercase}
+.rd-week-count{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.rd-week-count small{font-size:10px;font-weight:700;color:#8b8fa8;margin-inline-start:4px;letter-spacing:0}
+.rd-week-subjects{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.rd-week-subject{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#d6d4ee;background:rgba(255,255,255,.06);border-radius:99px;padding:3px 7px}
+.rd-week-empty{font-size:10.5px;color:#7c8098}
+@media(max-width:600px){.rd-week{grid-template-columns:repeat(2,minmax(0,1fr))}}

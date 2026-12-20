@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
 type User = {
@@ -19,6 +19,7 @@ type ProtectedRouteProps = {
 const ProtectedRoute = ({
   children,
 }: ProtectedRouteProps) => {
+  const location = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [isChecking, setIsChecking] = useState(true);
 
@@ -85,7 +86,10 @@ const ProtectedRoute = ({
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    // Say why, and remember where the student was going. A silent bounce to the
+    // login screen is what makes a working page look broken.
+    const next = `${location.pathname}${location.search}`;
+    return <Navigate to={`/login?next=${encodeURIComponent(next)}&reason=session`} replace />;
   }
 
   return <>{children}</>;

@@ -1,10 +1,13 @@
 import { CircleAlert, Eye, EyeOff, LockKeyhole, Mail, Stethoscope } from "lucide-react";
 import { FormEvent, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
 const Login = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextPath = (() => { const raw = searchParams.get("next") || ""; return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard"; })();
+  const cameFromSession = searchParams.get("reason") === "session";
   const location = useLocation();
   const passwordReset = Boolean((location.state as { passwordReset?: boolean } | null)?.passwordReset);
 
@@ -70,7 +73,7 @@ const Login = () => {
         );
       }
 
-      navigate("/dashboard", {
+      navigate(nextPath, {
         replace: true,
       });
     } catch (error) {
@@ -166,7 +169,12 @@ const Login = () => {
                 />
               </div>
 
-              {errors.email && (
+              {cameFromSession && (
+              <p className="auth-session-note" role="status">
+                Please sign in to open that page. You will go straight back to it.
+              </p>
+            )}
+            {errors.email && (
                 <small className="form-error">
                   {errors.email}
                 </small>

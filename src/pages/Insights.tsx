@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
+import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
+import "../components/subject-visual.css";
 import ExamQuestionNav from "../components/ExamQuestionNav";
 
 type SubjectSummary = {
@@ -262,17 +264,29 @@ export function WeakSpotsPage() {
               <CheckCircle2 size={24} />
               <p>{t("No active weak spots yet. Answer more questions and this list will build from your results.")}</p>
             </div>
-          ) : data.weakSpots.map((spot) => (
-            <article className="insight-weakspot" key={spot.id}>
-              <div className="insight-weakspot-top">
-                <div><strong>{spot.topic}</strong><span>{spot.subject}</span></div>
-                <span className="insight-priority">{tn("Priority {n}/100", { n: spot.priority })}</span>
-              </div>
-              <div className="insight-subject-top"><span>{t("Accuracy")}</span><strong>{spot.accuracy}%</strong></div>
-              <div className="insight-meter"><span style={{ width: `${Math.max(0, Math.min(100, spot.accuracy))}%` }} /></div>
-              <small>{tn("{n} recorded wrong answers", { n: spot.mistakeCount })}</small>
-            </article>
-          ))}
+          ) : data.weakSpots.map((spot) => {
+            const Icon = subjectIcon(spot.subject);
+            const tone = accuracyTone(spot.accuracy, Math.max(1, spot.mistakeCount));
+            return (
+              <article className={`insight-weakspot tone-${tone}`} key={spot.id}>
+                <div className="insight-weakspot-top">
+                  <div className="insight-weakspot-name">
+                    <span className="insight-subject-chip"><Icon size={16} /></span>
+                    <div><strong>{spot.topic}</strong><span>{spot.subject}</span></div>
+                  </div>
+                  <span className="insight-priority">{tn("Priority {n}/100", { n: spot.priority })}</span>
+                </div>
+                <div className="insight-bar"><span style={{ width: `${Math.max(0, Math.min(100, spot.accuracy))}%` }} /></div>
+                <div className="insight-weakspot-foot"><strong>{spot.accuracy}%</strong><small>{tn("{n} recorded wrong answers", { n: spot.mistakeCount })}</small></div>
+              </article>
+            );
+          })}
+          <div className="insight-tone-legend">
+            <span><i style={{ background: "#ff6b81" }} />{t("Below 50%")}</span>
+            <span><i style={{ background: "#f2b23c" }} />{t("50 to 74%")}</span>
+            <span><i style={{ background: "#31c48d" }} />{t("75% and above")}</span>
+          </div>
+          <p className="insight-caveat">{t("Weak spots come from your recorded accuracy and repeated wrong answers. A topic with only a few answers can look worse than it is, and the figures steady as you answer more.")}</p>
           <Link to="/recall" className="feature-primary-button">{t("Practice recall")} <ArrowRight size={16} /></Link>
         </section>
       )}

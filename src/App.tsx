@@ -16,7 +16,6 @@ import Progress from "./components/Progress";
 import DrRecall from "./components/DrRecall";
 import FinalCTA from "./components/FinalCTA";
 import Footer from "./components/Footer";
-import PlansPreview from "./components/PlansPreview";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -75,7 +74,6 @@ const LandingPage = () => {
         <MistakeBank />
         <Progress />
         <DrRecall />
-        <PlansPreview />
         <FinalCTA />
       </main>
 

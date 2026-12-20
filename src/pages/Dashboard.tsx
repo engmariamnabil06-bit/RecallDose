@@ -5,9 +5,11 @@ import { useLanguage, LanguageToggle } from "../lib/i18n";
 import {
   Activity, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight,
   ClipboardList, CloudUpload, CreditCard, FileText, GraduationCap, Home, LayoutDashboard,
-  LogOut, Pill, Search, ShieldCheck, Sparkles, X, Zap, ArrowRight, CircleHelp,
+  LogOut, Pill, Search, ShieldCheck, Sparkles, X, Zap, ArrowRight, CircleHelp, Microscope, Library,
 } from "lucide-react";
 import "./dashboard-refresh.css";
+import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
+import "../components/subject-visual.css";
 
 type User = { id: string; email: string; firstName: string; lastName: string; role: string; emailVerified: boolean };
 type Weakness = {
@@ -38,7 +40,6 @@ const navGroups = [
     { label: "Exams", to: "/exams", icon: ClipboardList },
     { label: "Subjects & Curriculum", to: "/curriculum", icon: GraduationCap },
     { label: "Pharma Memory Lab", to: "/pharma-memory", icon: Pill },
-    { label: "Anatomy Lab", to: "/curriculum", icon: Activity },
   ]},
   { label: "YOUR PROGRESS", items: [
     { label: "Recall Twin", to: "/dr-recall", icon: Brain },
@@ -155,9 +156,10 @@ export default function Dashboard() {
           {group.items.map(({ label, to, icon: Icon, tag }) => <Link onClick={() => setMobileNav(false)} key={label} to={to} className={`rd-nav-item ${label === "Home" ? "rd-nav-active" : ""}`}><Icon size={18}/><span>{t(label)}</span>{tag && <small>{tag}</small>}</Link>)}
         </div>)}
         <div className="rd-nav-group"><div className="rd-nav-caption">{t("WORKSPACE")}</div>
-          <Link className="rd-nav-item" to="/plans"><CreditCard size={18}/><span>{t("Plans & Membership")}</span><small>NEW</small></Link>
-          <Link className="rd-nav-item" to="/study-tools"><FileText size={18}/><span>{t("Notes & Flashcards")}</span></Link>
           <Link className="rd-nav-item" to="/upload-ocr"><CloudUpload size={18}/><span>{t("Upload & OCR")}</span><small>NEW</small></Link>
+          <Link className="rd-nav-item" to="/oral-exam"><Microscope size={18}/><span>{t("Oral exam")}</span></Link>
+          <Link className="rd-nav-item" to="/question-resources"><Library size={18}/><span>{t("Question resources")}</span></Link>
+          <Link className="rd-nav-item" to="/plans"><CreditCard size={18}/><span>{t("Plans & Membership")}</span><small>NEW</small></Link>
           {user.role === "ADMIN" && <><Link className="rd-nav-item" to="/admin/questions"><ClipboardList size={18}/><span>{t("Question Bank Admin")}</span></Link><Link className="rd-nav-item" to="/admin/exams"><ClipboardList size={18}/><span>{t("Exam Builder")}</span></Link></>}
         </div>
       </nav>
@@ -176,7 +178,7 @@ export default function Dashboard() {
 
         {searchText.trim() ? <section className="rd-home-search">
           <h2>{t("Search results")}</h2>
-          {searchMatches.length === 0 ? <p className="rd-home-empty">No tracked subject matches “{searchText.trim()}”.</p> : searchMatches.map((item)=><Link key={item.subject} to="/curriculum" className="rd-home-row"><span><strong>{item.subject}</strong><small>{item.questionsSolved} answered · {item.accuracy}% accuracy</small></span><ChevronRight size={17}/></Link>)}
+          {searchMatches.length === 0 ? <p className="rd-home-empty">No tracked subject matches “{searchText.trim()}”.</p> : searchMatches.map((item)=>{const Icon=subjectIcon(item.subject);const tone=accuracyTone(item.accuracy,item.questionsSolved);return <Link key={item.subject} to="/curriculum" className="rd-home-row"><span className={`rd-subject-chip tone-${tone}`}><Icon size={16}/></span><span><strong>{item.subject}</strong><small>{item.questionsSolved} answered · {item.accuracy}% accuracy</small></span><ChevronRight size={17}/></Link>;})}
         </section> : <>
           <section className="rd-next-card">
             <span className="rd-next-kicker">{t("PICK UP WHERE YOU LEFT OFF")}</span>

@@ -46,12 +46,8 @@ const Footer = () => {
 
           <nav className="footer-column" aria-label={t("Membership and payment links")}>
             <h3>{t("Plans & payments")}</h3>
-            <Link to="/plans#plan-free">{t("Free plan")}</Link>
-            <Link to="/plans#plan-plus">Student Plus <small className="footer-status">{t("Coming soon")}</small></Link>
-            <Link to="/plans#plan-pro">Pro <small className="footer-status">{t("Coming soon")}</small></Link>
-            <span>Fawry Plus <small className="footer-status">{t("Coming soon")}</small></span>
-            <span>Orange Wallet <small className="footer-status">{t("Coming soon")}</small></span>
-            <small className="footer-payments-note">{t("Paid checkout is not active. No payments are collected yet.")}</small>
+            <Link to="/plans">{t("Plans & membership")}</Link>
+            <small className="footer-payments-note">{t("Paid plans are not open yet. No payments are collected.")}</small>
           </nav>
 
           <nav className="footer-column" aria-label={t("Account and policies")}>
