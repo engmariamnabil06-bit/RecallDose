@@ -44,7 +44,7 @@ const ExamSimulator = () => {
           </span>
 
           <h2>
-            Practice like
+            {t("Practice like")}
             <span>{t("it's the real thing.")}</span>
           </h2>
 
@@ -79,7 +79,7 @@ const ExamSimulator = () => {
 
             <div className="exam-live">
               <span></span>
-              Ready
+              {t("Ready")}
             </div>
 
           </div>
@@ -99,9 +99,7 @@ const ExamSimulator = () => {
               </h4>
 
               <p>
-                {t("Questions")} designed to challenge
-                your recall, reasoning, and
-                clinical thinking.
+                {t("designed to challenge your recall, reasoning, and clinical thinking.")}
               </p>
 
               <div className="exam-tags">
@@ -122,7 +120,7 @@ const ExamSimulator = () => {
 
                 <div>
                   <strong>20</strong>
-                  <span>Questions</span>
+                  <span>{t("Questions")}</span>
                 </div>
               </div>
 
@@ -161,14 +159,14 @@ const ExamSimulator = () => {
               </div>
 
               <p>
-                Simulate the pressure.
+                {t("Simulate the pressure.")}
                 <strong> {t("Master the recall.")}</strong>
               </p>
             </div>
 
             {/* This was a button with no handler, so on the live site it did nothing. */}
             <Link to="/exams" className="exam-button">
-              Start Exam
+              {t("Start Exam")}
               <span>→</span>
             </Link>
 

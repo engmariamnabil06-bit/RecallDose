@@ -20,11 +20,11 @@ const Navbar = () => {
         <div className="nav-actions">
           <LanguageToggle />
           <a href="/login" className="login-link">
-            Log in
+            {t("Log in")}
           </a>
 
           <a href="/register" className="nav-button">
-            Start your journey
+            {t("Start your journey")}
           </a>
         </div>
 

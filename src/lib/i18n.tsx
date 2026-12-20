@@ -25,6 +25,19 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 /** Arabic for the strings that are translated so far, keyed by the English text. */
 const ARABIC: Record<string, string> = {
+  "You study it once. Then twice. Then somehow forget it right before the exam.": "بتذاكره مرة. وبعدين مرتين. وبعدين بتنساه قبل الامتحان بشوية.",
+  "Drugs to remember": "أدوية لازم تفتكرها",
+  "Names, mechanisms, indications, side effects...": "أسماء، طرق عمل، استخدامات، أعراض جانبية...",
+  "Facts to connect": "معلومات لازم تربطها",
+  "Concepts that only make sense when they connect.": "مفاهيم مش بتفهمها غير لما تترابط مع بعض.",
+  "Daily": "يومي",
+  "Start Today's Dose": "ابدأ جرعة النهاردة",
+  "0 of 10 questions completed": "0 من 10 أسئلة اتحلّت",
+  "Practice like": "اتمرّن كأنك",
+  "Ready": "جاهز",
+  "designed to challenge your recall, reasoning, and clinical thinking.": "معمولة عشان تحدّي مراجعتك واستنتاجك وتفكيرك الإكلينيكي.",
+  "Simulate the pressure.": "حاكي ضغط الامتحان.",
+  "Start Exam": "ابدأ الامتحان",
   "Last updated: 13 December 2026": "آخر تحديث: ١٣ ديسمبر ٢٠٢٦",
   "Terms": "الشروط",
   "Privacy": "الخصوصية",

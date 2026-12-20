@@ -74,17 +74,16 @@ const Method = () => {
         <div className="method-heading">
 
           <span className="section-eyebrow">
-            THE RECALLDOSE METHOD
+            {t("THE RECALLDOSE METHOD")}
           </span>
 
           <h2>
-            A smarter way
+            {t("A smarter way")}
             <span>{t("to remember medicine.")}</span>
           </h2>
 
           <p>
-            Don't just study more.
-            Study in a way that makes information stick.
+            {t("Don't just study more. Study in a way that makes information stick.")}
           </p>
 
         </div>
@@ -153,11 +152,11 @@ const Method = () => {
         <div className="method-bottom">
 
           <span>
-            Less passive studying.
+            {t("Less passive studying.")}
           </span>
 
           <strong>
-            More active recall.
+            {t("More active recall.")}
           </strong>
 
         </div>

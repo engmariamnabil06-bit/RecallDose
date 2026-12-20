@@ -75,7 +75,7 @@ const DailyDose = () => {
 
               <div className="dose-status">
                 <span className="status-dot"></span>
-                Daily
+                {t("Daily")}
               </div>
             </div>
 
@@ -145,7 +145,7 @@ const DailyDose = () => {
 
             {/* Was a button with no handler; a link cannot fail. */}
             <Link to="/recall" className="dose-button">
-              Start Today's Dose
+              {t("Start Today's Dose")}
               <span>→</span>
             </Link>
 
@@ -190,7 +190,7 @@ const DailyDose = () => {
                 </div>
 
                 <p>
-                  0 of 10 questions completed
+                  {t("0 of 10 questions completed")}
                 </p>
               </div>
 

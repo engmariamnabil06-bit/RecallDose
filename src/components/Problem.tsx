@@ -152,18 +152,16 @@ const Problem = () => {
         <div className="problem-heading">
 
           <span className="section-eyebrow">
-            THE PROBLEM
+            {t("THE PROBLEM")}
           </span>
 
           <h2>
-            Medicine is a lot
+            {t("Medicine is a lot")}
             <span>{t("to remember.")}</span>
           </h2>
 
           <p>
-            You study it once.
-            Then twice.
-            Then somehow forget it right before the exam.
+            {t("You study it once. Then twice. Then somehow forget it right before the exam.")}
           </p>
 
         </div>
@@ -178,8 +176,8 @@ const Problem = () => {
           <StatCard
             value={100}
             suffix="+"
-            label="Drugs to remember"
-            description="Names, mechanisms, indications, side effects..."
+            label={t("Drugs to remember")}
+            description={t("Names, mechanisms, indications, side effects...")}
             icon={Pill}
             delay={0}
           />
@@ -188,8 +186,8 @@ const Problem = () => {
           <StatCard
             value={1000}
             suffix="+"
-            label="Facts to connect"
-            description="Concepts that only make sense when they connect."
+            label={t("Facts to connect")}
+            description={t("Concepts that only make sense when they connect.")}
             icon={BrainCircuit}
             delay={150}
           />
@@ -214,12 +212,11 @@ const Problem = () => {
             </strong>
 
             <span className="stat-label">
-              Questions to practice
+              {t("Questions to practice")}
             </span>
 
             <p>
-              Because knowing something isn't
-              the same as recalling it.
+              {t("Because knowing something isn't the same as recalling it.")}
             </p>
 
             <div className="infinity-orbit orbit-small"></div>
@@ -242,11 +239,11 @@ const Problem = () => {
         <div className="problem-transition">
 
           <span>
-            So we built
+            {t("So we built")}
           </span>
 
           <strong>
-            a better way to remember.
+            {t("a better way to remember.")}
           </strong>
 
         </div>
