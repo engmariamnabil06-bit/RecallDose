@@ -123,16 +123,10 @@ const MistakeBank = () => {
             {t("YOUR MISTAKE BANK")}
           </span>
 
-          <h2>
-            Every mistake
-            <span>{t("becomes a lesson.")}</span>
+          <h2>{t("Every mistake")}<span>{t("becomes a lesson.")}</span>
           </h2>
 
-          <p>
-            Don't let wrong answers disappear.
-            <br />
-            Recalldose keeps them where you can turn them into progress.
-          </p>
+          <p>{t("Don't let wrong answers disappear.")}<br />{t("Recalldose keeps them where you can turn them into progress.")}</p>
         </div>
 
         {/* Main Area */}
@@ -341,9 +335,7 @@ const MistakeBank = () => {
                   setShowAnswer(false);
                   handleNext();
                 }}
-              >
-                Practice Again
-                <span>→</span>
+              >{t("Practice Again")}<span>→</span>
               </button>
 
             </div>
@@ -406,9 +398,7 @@ const MistakeBank = () => {
           </div>
 
           {/* This was a button with no handler, so on the live site it did nothing. */}
-          <Link to="/mistakes" className="mistake-cta-button">
-            Practice My Mistakes
-            <span>→</span>
+          <Link to="/mistakes" className="mistake-cta-button">{t("Practice My Mistakes")}<span>→</span>
           </Link>
 
         </div>

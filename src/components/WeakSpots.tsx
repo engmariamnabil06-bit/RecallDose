@@ -106,16 +106,10 @@ const WeakSpots = () => {
             {t("PERFORMANCE ANALYSIS")}
           </span>
 
-          <h2>
-            Don't just see your score.
-            <span>{t("Understand it.")}</span>
+          <h2>{t("Don't just see your score.")}<span>{t("Understand it.")}</span>
           </h2>
 
-          <p>
-            Every exam tells you more than a number.
-            <br />
-            Recalldose shows you exactly where your knowledge stands.
-          </p>
+          <p>{t("Every exam tells you more than a number.")}<br />{t("Recalldose shows you exactly where your knowledge stands.")}</p>
         </div>
 
         {/* Main Analytics Dashboard */}
@@ -189,9 +183,7 @@ const WeakSpots = () => {
               </div>
 
               <div className="accuracy-message">
-                <span>✦</span>
-                You're getting stronger.
-              </div>
+                <span>✦</span>{t("You're getting stronger.")}</div>
 
             </div>
 
@@ -304,17 +296,12 @@ const WeakSpots = () => {
                 Your current accuracy is{" "}
                 <strong>
                   {activeTopicData.score}%
-                </strong>
-                . Focused recall sessions could
-                help strengthen this topic.
-              </p>
+                </strong>{t(". Focused recall sessions could help strengthen this topic.")}</p>
 
             </div>
 
             {/* Was a button with no handler; a link cannot fail. */}
-            <Link to="/recall" className="insight-button">
-              Practice this topic
-              <span>→</span>
+            <Link to="/recall" className="insight-button">{t("Practice this topic")}<span>→</span>
             </Link>
 
           </div>
@@ -348,9 +335,7 @@ const WeakSpots = () => {
               {t("This is where your next recall session should start.")}
             </p>
 
-            <div className="card-action">
-              Strengthen it
-              <span>→</span>
+            <div className="card-action">{t("Strengthen it")}<span>→</span>
             </div>
 
           </div>
@@ -367,22 +352,15 @@ const WeakSpots = () => {
               </span>
             </div>
 
-            <span className="performance-label">
-              STRONGEST AREA
-            </span>
+            <span className="performance-label">{t("STRONGEST AREA")}</span>
 
             <h3>
               Cardiovascular
             </h3>
 
-            <p>
-              Great recall. Keep it fresh with
-              occasional practice.
-            </p>
+            <p>{t("Great recall. Keep it fresh with occasional practice.")}</p>
 
-            <div className="card-action">
-              Keep practicing
-              <span>→</span>
+            <div className="card-action">{t("Keep practicing")}<span>→</span>
             </div>
 
           </div>
@@ -399,18 +377,11 @@ const WeakSpots = () => {
               </span>
             </div>
 
-            <span className="performance-label">
-              SINCE LAST EXAM
-            </span>
+            <span className="performance-label">{t("SINCE LAST EXAM")}</span>
 
-            <h3>
-              You're improving.
-            </h3>
+            <h3>{t("You're improving.")}</h3>
 
-            <p>
-              Your accuracy increased compared
-              with your previous attempt.
-            </p>
+            <p>{t("Your accuracy increased compared with your previous attempt.")}</p>
 
             <div className="improvement-line">
               <span></span>
@@ -427,13 +398,9 @@ const WeakSpots = () => {
 
         {/* Bottom Statement */}
         <div className="weak-spots-bottom">
-          <span>
-            Your mistakes are data.
-          </span>
+          <span>{t("Your mistakes are data.")}</span>
 
-          <strong>
-            Use them to get better.
-          </strong>
+          <strong>{t("Use them to get better.")}</strong>
         </div>
 
       </div>

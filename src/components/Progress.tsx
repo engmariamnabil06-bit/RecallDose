@@ -106,16 +106,10 @@ const Progress = () => {
             {t("YOUR PROGRESS")}
           </span>
 
-          <h2>
-            Every recall
-            <span>{t("moves you forward.")}</span>
+          <h2>{t("Every recall")}<span>{t("moves you forward.")}</span>
           </h2>
 
-          <p>
-            Progress isn't about studying longer.
-            <br />
-            It's about becoming better at remembering.
-          </p>
+          <p>{t("Progress isn't about studying longer.")}<br />{t("It's about becoming better at remembering.")}</p>
         </div>
 
         {/* Main Progress Dashboard */}
@@ -140,9 +134,7 @@ const Progress = () => {
                   {t("CURRENT RECALL LEVEL")}
                 </span>
 
-                <h3>
-                  Memory Builder
-                </h3>
+                <h3>{t("Memory Builder")}</h3>
 
                 <p>
                   {t("Keep recalling. You're building stronger memory every day.")}
@@ -174,9 +166,7 @@ const Progress = () => {
                 ></div>
               </div>
 
-              <span className="xp-next">
-                320 XP to next level
-              </span>
+              <span className="xp-next">{t("320 XP to next level")}</span>
 
             </div>
 
@@ -245,9 +235,7 @@ const Progress = () => {
                   78<small>%</small>
                 </strong>
 
-                <p>
-                  +8.4% this month.
-                </p>
+                <p>{t("+8.4% this month.")}</p>
               </div>
 
             </div>
@@ -289,15 +277,11 @@ const Progress = () => {
                 {t("YOUR JOURNEY")}
               </span>
 
-              <h3>
-                Small milestones.
-                <span>{t("Real progress.")}</span>
+              <h3>{t("Small milestones.")}<span>{t("Real progress.")}</span>
               </h3>
             </div>
 
-            <span className="journey-complete">
-              2 / 4 unlocked
-            </span>
+            <span className="journey-complete">{t("2 / 4 unlocked")}</span>
 
           </div>
 
@@ -392,9 +376,7 @@ const Progress = () => {
                 {t("STUDY SMARTER")}
               </span>
 
-              <h3>
-                12 min / day
-              </h3>
+              <h3>{t("12 min / day")}</h3>
 
               <p>
                 {t("Your average daily recall time.")}
