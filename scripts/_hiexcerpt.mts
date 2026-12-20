@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import puppeteer from "puppeteer-core";
 
 const FPS = 25;
-const dur = [6859, 6627, 7965];           // a-2, a-3, a-4
+const dur = [7965];           // a-4 only: left ventricle
 const framesDir = "/tmp/hi/frames";
 const ONLY = process.env.ONLY ? Number(process.env.ONLY) : null;
 if (ONLY === null) { fs.rmSync(framesDir, { recursive: true, force: true }); }
@@ -29,8 +29,7 @@ await browser.close();
 if (ONLY !== null) { console.log("rendered only", ONLY); process.exit(0); }
 
 // narration: the three stored takes, joined, then the same bed as the delivered clips
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", "/tmp/pa/a-2.wav", "-i", "/tmp/pa/a-3.wav", "-i", "/tmp/pa/a-4.wav",
-  "-filter_complex", "[0:a][1:a][2:a]concat=n=3:v=0:a=1[a]", "-map", "[a]", "/tmp/hi/vo.wav"]);
+fs.copyFileSync("/tmp/pa/a-4.wav", "/tmp/hi/vo.wav");
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", `${framesDir}/f%05d.png`, "-i", "/tmp/hi/vo.wav",
   "-stream_loop", "-1", "-i", "/home/sandbox/rd/public/audio/explainer-bed.mp3",
   "-filter_complex", "[2:a]volume=0.22,afade=t=in:st=0:d=1.5[bed];[1:a][bed]amix=inputs=2:duration=first:dropout_transition=0[a]",
