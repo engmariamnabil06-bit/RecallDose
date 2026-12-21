@@ -667,7 +667,7 @@ const RecallSession = () => {
                 {!isCorrect && correctOption && (
                   <p className="correct-answer-reveal">
                     <strong>{t(t("Correct answer:"))}</strong>{" "}
-                    {correctOption.text}
+                    <span dir="auto">{correctOption.text}</span>
                   </p>
                 )}
 
@@ -676,7 +676,7 @@ const RecallSession = () => {
                     <span className="answer-ai-label">
                       {t("Dr. Subject explains")}
                     </span>
-                    <p>{aiExplanation.text}</p>
+                    <p dir="auto">{aiExplanation.text}</p>
                     {aiExplanation.citations.length > 0 && (
                       <ul className="lesson-citations">
                         {aiExplanation.citations.map((citation) => (
@@ -701,7 +701,7 @@ const RecallSession = () => {
                     </small>
                   </div>
                 ) : (
-                  <p>
+                  <p dir="auto">
                     {answerResult?.question
                       .explanation ||
                       (isCorrect
