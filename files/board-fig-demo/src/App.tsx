@@ -39,6 +39,7 @@ function BoardStep({ step, elapsed, visible }: { step: Step; elapsed: number; vi
     </div>;
     if (step.kind === 'figure' && (step as any).image) return <div className={`step step-figure ${done ? 'done' : ''}`}>
         <div className="figure-wrap">
+            {(step as any).line && <div className="figure-line">{(step as any).line}</div>}
             <img src={(step as any).image} alt={(step as any).caption || ''} />
             {(step as any).caption && <div className="figure-cap">{(step as any).caption}</div>}
             {(step as any).source && <div className="figure-src">{(step as any).source}</div>}

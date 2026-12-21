@@ -49,18 +49,28 @@ ${FIG ? `- The page carries a figure: "${FIG.caption}". Phase 2's narration must
 PAGE TEXT:
 ${lecture}`;
 
-const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${key}`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts: [{ text: ask }] }], generationConfig: { responseMimeType: 'application/json' } }),
-});
-if (!res.ok) throw new Error(`model ${res.status} ${(await res.text()).slice(0, 200)}`);
-const spec = JSON.parse((await res.json()).candidates[0].content.parts[0].text);
+// SPEC_JSON replays a stored spec instead of asking the model, so a guard can be tested on its own
+const specPath = process.env.SPEC_JSON;
+let spec: any;
+if (specPath) {
+    spec = JSON.parse(readFileSync(specPath, 'utf8'));
+    console.log('spec replayed from', specPath);
+} else {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${key}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: ask }] }], generationConfig: { responseMimeType: 'application/json' } }),
+    });
+    if (!res.ok) throw new Error(`model ${res.status} ${(await res.text()).slice(0, 200)}`);
+    spec = JSON.parse((await res.json()).candidates[0].content.parts[0].text);
+}
 
 // the figure only goes in if a spoken sentence points at it - a silent picture teaches nothing
-const pointsAtFigure = /الرسم|الرسمة|الشكل|الصورة|الدياجرام|figure/i.test(spec?.phases?.[1]?.narration || '');
-const FIG_GOES = !!FIG && pointsAtFigure;
-if (FIG && !pointsAtFigure) console.error('figure dropped: phase 2 narration does not point at it');
-spec.figureLink = FIG ? { present: true, narrated: pointsAtFigure } : { present: false };
+const figWord = /الرسم|الرسمة|الشكل|الصورة|الدياجرام|figure/i;
+const p2 = spec?.phases?.[1]?.narration || '';
+const FIG_LINE = (p2.split(/(?<=[.!؟?])\s+/).find((x: string) => figWord.test(x)) || '').trim();
+const FIG_GOES = !!FIG && !!FIG_LINE;
+if (FIG && !FIG_LINE) console.error('figure dropped: no sentence points at it');
+spec.figureLink = FIG ? { present: true, line: FIG_LINE } : { present: false };
 
 // guards
 const norm = (s: string) => s.replace(/[\u2018\u2019\u201c\u201d]/g, "'").replace(/\s+/g, ' ').trim();
@@ -81,17 +91,39 @@ function wav(pcm: Buffer) {
     h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
     return Buffer.concat([h, pcm]);
 }
-if (existsSync(outDir + '/src')) cpSync(outDir + '/src/assets', outDir + '/src/assets', { recursive: true });
 mkdirSync(outDir + '/src/assets', { recursive: true });
 // The narration voice. Edge (msedge-tts) needs no key and has no daily cap, so it is the
 // default; it also hands every Latin run to an English voice, which is what keeps drug
 // names from being read as Arabic sounds. Gemini TTS stays available with VOICE=gemini.
+const SKIP_TTS = process.env.SKIP_TTS === '1'; // test aid only: fixed durations, no voice
 const VOICE = (process.env.VOICE || 'edge').trim();
 const EDGE_RATE = Number(process.env.EDGE_RATE ?? '1.3');
 const durations: number[] = [];
-if (VOICE === 'edge') {
-    const { synthesise } = await import('../server/study-tools/voice.ts');
-    const { splitForVoices, explainerVoice, explainerVoiceEnglish } = await import('../server/explainers/audio.ts');
+if (SKIP_TTS) {
+    for (const _p of spec.phases) durations.push(9000);
+    console.log('tts skipped (SKIP_TTS=1)');
+} else if (VOICE === 'edge') {
+    // inlined: audio.ts pulls a .js path that plain node ESM cannot resolve
+    const AR = process.env.EXPLAINER_VOICE_AR?.trim() || 'ar-EG-SalmaNeural';
+    const EN = process.env.EXPLAINER_VOICE_EN?.trim() || 'en-GB-RyanNeural';
+    const explainerVoice = () => AR, explainerVoiceEnglish = () => EN;
+    const splitForVoices = (text: string) => {
+        const out: { text: string; lang: string }[] = [];
+        const pattern = /[A-Za-z0-9][A-Za-z0-9%+\-/.]*(?:\s+[A-Za-z0-9][A-Za-z0-9%+\-/]*)*/g;
+        let last = 0;
+        for (const m of text.matchAll(pattern)) {
+            const start = m.index ?? 0;
+            const term = m[0].trim();
+            if (term.replace(/[^A-Za-z0-9]/g, '').length < 2) continue;
+            const before = text.slice(last, start).trim();
+            if (before) out.push({ text: before, lang: 'ar' });
+            out.push({ text: term, lang: 'en' });
+            last = start + m[0].length;
+        }
+        const rest = text.slice(last).trim();
+        if (rest) out.push({ text: rest, lang: 'ar' });
+        return out.length ? out : [{ text: text.trim(), lang: 'ar' }];
+    };
     const say = async (text: string, voice: string) => {
         for (let a = 0; a < 3; a++) {
             try {
@@ -149,7 +181,7 @@ const scene = {
         durationMs: durations[pi],
         steps: [
             ...p.steps.map((s: any, si: number) => ({ id: `s${pi}-${si}`, start: Math.round((durations[pi] * 0.85) * (si / 3)), kind: s.kind, text: s.text, note: s.note || undefined, draw: s.draw || undefined })),
-            ...(FIG_GOES && pi === 1 ? [{ id: 'figure', start: 0, kind: 'figure', text: '', image: FIG.dataUri, caption: FIG.caption, source: FIG.source }] : []),
+            ...(FIG_GOES && pi === 1 ? [{ id: 'figure', start: 0, kind: 'figure', text: '', line: FIG_LINE, image: FIG.dataUri, caption: FIG.caption, source: FIG.source }] : []),
         ],
     })),
 };

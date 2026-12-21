@@ -39,7 +39,7 @@ function stepHtml(step, e, vis){
   const done = e > step.text.length*22;
   const caret = '<span class="caret"></span>';
   if(step.kind==='title') return '<div class="step step-title '+(done?'done':'')+'"><div class="step-title"><span class="tx"><span class="t">'+typed(step.text,e)+caret+'</span></span>'+(step.note&&done?'<span class="note">'+step.note+'</span>':'')+'</div></div>';
-  if(step.kind==='figure') return '<div class="step step-figure '+(done?'done':'')+'"><div class="figure-wrap"><img src="'+step.image+'" alt=""><div class="figure-cap">'+(step.caption||'')+'</div><div class="figure-src">'+(step.source||'')+'</div></div></div>';
+  if(step.kind==='figure') return '<div class="step step-figure '+(done?'done':'')+'"><div class="figure-wrap">'+(step.line?'<div class="figure-line">'+step.line+'</div>':'')+'<img src="'+step.image+'" alt=""><div class="figure-cap">'+(step.caption||'')+'</div><div class="figure-src">'+(step.source||'')+'</div></div></div>';
   if(step.kind==='diagram') return '<div class="step step-diagram '+(done?'done':'')+'">'+diagramHtml(e)+'</div>';
   let ink='';
   if(step.draw==='arrow') ink='<svg class="ink arrow '+(done?'in':'')+'" viewBox="0 0 24 20"><path d="M21 3 C 16 9, 10 13, 5 16"/><path d="M11 18 L 5 16 L 9 10"/></svg>';

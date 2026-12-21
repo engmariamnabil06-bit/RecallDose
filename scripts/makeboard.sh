@@ -1,0 +1,15 @@
+#!/bin/bash
+# usage: scripts/makeboard.sh <projectDir> <out.mp4> [--noaudio]
+set -e
+dir=$1; out=$2; mode=$3
+cd "$dir"
+python3 mkrender.py
+rm -rf /tmp/frames; mkdir -p /tmp/frames
+node /home/sandbox/rd/scripts/boardvideo-capture.mjs "$dir"
+if [ "$mode" = "--noaudio" ]; then
+  ffmpeg -y -loglevel error -framerate 20 -i /tmp/frames/f%05d.png -c:v libx264 -pix_fmt yuv420p -crf 20 "$out"
+else
+  ffmpeg -y -loglevel error -framerate 20 -i /tmp/frames/f%05d.png -i src/assets/narration-1.mp3 -i src/assets/narration-2.mp3 \
+    -filter_complex "[1:a][2:a]concat=n=2:v=0:a=1[a]" -map 0:v -map "[a]" -c:v libx264 -pix_fmt yuv420p -crf 20 -c:a aac -shortest "$out"
+fi
+ls -l "$out"
