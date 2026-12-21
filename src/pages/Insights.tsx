@@ -48,6 +48,7 @@ type Mistake = {
   reviewCount: number;
   resolved: boolean;
   createdAt: string;
+  explanationSource?: string | null;
 };
 
 type DashboardPayload = {
@@ -318,7 +319,7 @@ type MistakePicture = {
   totals: { answered: number; correct: number; wrong: number; distinctQuestionsWrong: number; topicsWrong: number; repeatedQuestions: number; unresolved: number };
   byTopic: { subject: string; topic: string; wrong: number; questions: number; share: number; daysSince: number | null }[];
   repeated: { questionId: string; text: string; topic: string; times: number; selectedAnswer: string; correctAnswer: string }[];
-  next: { subject: string; topic: string; wrong: number; questions: number; why: string }[];
+  next: { subject: string; topic: string; wrong: number; questions: number; why: string; daysSince?: number | null }[];
 };
 
 function MistakesPicturePanel() {
@@ -355,7 +356,13 @@ function MistakesPicturePanel() {
                 <div><strong>{item.topic || item.subject}</strong><span>{item.subject}</span></div>
                 <b>{item.wrong}</b>
               </div>
-              <small>{item.why}</small>
+              <small>
+                {item.daysSince === null || item.daysSince === undefined
+                  ? tn("Wrong answers on {n} questions.", { n: item.questions })
+                  : item.daysSince === 0
+                    ? tn("Wrong answers on {n} questions, the last one today.", { n: item.questions })
+                    : tn("Wrong answers on {n} questions, the last one {d} days ago.", { n: item.questions, d: item.daysSince })}
+              </small>
             </article>
           ))}
         </div>
@@ -476,7 +483,20 @@ export function MistakesPage() {
               <h2>{mistake.questionText}</h2>
               {mistake.selectedAnswer && <p><strong>{t("Your answer:")}</strong> {mistake.selectedAnswer}</p>}
               {mistake.correctAnswer && <p><strong>{t("Correct answer:")}</strong> {mistake.correctAnswer}</p>}
-              {mistake.explanation && <p className="insight-explanation">{mistake.explanation}</p>}
+              {mistake.explanation && (
+                <>
+                  <p className="insight-explanation">{mistake.explanation}</p>
+                  {mistake.explanationSource && (
+                    <small className="insight-explanation-source">
+                      {mistake.explanationSource === "YOUR_MATERIAL"
+                        ? t("From your own lecture.")
+                        : mistake.explanationSource === "GENERAL"
+                          ? t("General medicine, not from your lecture.")
+                          : t("From the question's own note.")}
+                    </small>
+                  )}
+                </>
+              )}
               <div className="insight-ai-lesson">
                 {aiLessons[mistake.questionId]?.text ? (
                   <>

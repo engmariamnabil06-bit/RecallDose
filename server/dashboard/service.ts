@@ -91,23 +91,39 @@ export async function getDashboardData(userId: string) {
       createdAt: mistake.createdAt,
     }));
 
+  // The bank explains itself: the written explanation stored for each mistake is
+  // shown on the page, and the question's own course note is only the fallback.
+  const storedExplanation = new Map<string, { text: string; source: string }>();
+  for (const mistake of mistakes) {
+    if (mistake.resolved) continue;
+    const row = await db.orm.public.MistakeExplanation
+      .where({ mistakeId: mistake.id })
+      .first()
+      .catch(() => null);
+    if (row && row.text) storedExplanation.set(mistake.id, { text: String(row.text), source: String(row.source || "GENERAL") });
+  }
+
   const allMistakes = mistakes
     .filter((mistake) => !mistake.resolved)
     .sort((a, b) =>
       String(b.createdAt).localeCompare(String(a.createdAt))
     )
-    .map((mistake) => ({
-      id: mistake.id,
-      questionId: mistake.questionId,
-      questionText: questionById.get(mistake.questionId)?.text ?? "Question no longer available",
-      explanation: questionById.get(mistake.questionId)?.explanation ?? null,
-      type: mistake.type,
-      selectedAnswer: mistake.selectedAnswer,
-      correctAnswer: mistake.correctAnswer,
-      reviewCount: mistake.reviewCount,
-      resolved: mistake.resolved,
-      createdAt: mistake.createdAt,
-    }));
+    .map((mistake) => {
+      const stored = storedExplanation.get(mistake.id);
+      return {
+        id: mistake.id,
+        questionId: mistake.questionId,
+        questionText: questionById.get(mistake.questionId)?.text ?? "Question no longer available",
+        explanation: stored?.text ?? questionById.get(mistake.questionId)?.explanation ?? null,
+        explanationSource: stored ? (stored.source === "OWN_MATERIAL" ? "YOUR_MATERIAL" : "GENERAL") : (questionById.get(mistake.questionId)?.explanation ? "COURSE" : null),
+        type: mistake.type,
+        selectedAnswer: mistake.selectedAnswer,
+        correctAnswer: mistake.correctAnswer,
+        reviewCount: mistake.reviewCount,
+        resolved: mistake.resolved,
+        createdAt: mistake.createdAt,
+      };
+    });
 
   // =========================
   // SUBJECT PERFORMANCE

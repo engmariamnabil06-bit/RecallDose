@@ -191,6 +191,7 @@ router.get("/mistakes", async (req, res) => {
     questions: topic.questions,
     // The count is already the big number above this line, so the sentence
     // does not repeat it.
+    daysSince: topic.daysSince,
     why: topic.daysSince === null
       ? `Wrong answers on ${topic.questions} question${topic.questions === 1 ? "" : "s"}.`
       : `Wrong answers on ${topic.questions} question${topic.questions === 1 ? "" : "s"}, last one ${topic.daysSince === 0 ? "today" : `${topic.daysSince} day${topic.daysSince === 1 ? "" : "s"} ago`}.`,
