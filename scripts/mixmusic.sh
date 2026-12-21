@@ -5,7 +5,14 @@
 set -e
 in=$1; out=$2; override=$3
 C=/home/sandbox/rd/config/music.json
+enabled=$(jq -r '.enabled // true' "$C")
 track=${override:-$(jq -r .track "$C")}
+if [ "$enabled" != "true" ] || [ -z "$track" ] || [ "$track" = "none" ]; then
+  # no bed: keep the narration exactly as it is, only the encode is normalised
+  ffmpeg -y -loglevel error -i "$in" -map 0:v -map 0:a -c:v copy -c:a aac -b:a 192k -ar 44100 -ac 2 "$out"
+  echo "no music bed: passed through with narration only"
+  exit 0
+fi
 dir=$(jq -r .trackDir "$C")
 I=$(jq -r .loudnessLufs "$C"); TP=$(jq -r .truePeakDb "$C"); trim=$(jq -r .trim "$C")
 fin=$(jq -r .fadeInMs "$C"); fout=$(jq -r .fadeOutMs "$C")
