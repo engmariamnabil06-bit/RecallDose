@@ -105,9 +105,14 @@ export async function summariseLecture(material: string): Promise<LectureSummary
   const result = await callGemini({
     surface: "lecture-summary",
     json: true,
-    instruction: `Summarise this lecture for one phone screen of revision.
+    instruction: `Explain this lecture to a student, in simple Egyptian Arabic, for one phone screen of revision. You are not transcribing it: you are teaching what it means.
 Return JSON: {"title":"","structure":[{"text":"","quote":""}],"definitions":[{"term":"","meaning":"","quote":""}],"numbers":[{"fact":"","value":"","quote":""}],"traps":[{"text":"","quote":""}]}
-Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. Every item needs "quote": the exact phrase from the material it comes from, copied word for word. If the material has no numbers, return an empty list rather than inventing one. Do not add anything the material does not say. ${SAME_LANGUAGE}`,
+How to write each field:
+- "text" and "meaning" are YOUR explanation, in plain Egyptian Arabic, the way a friend who understood the lecture would say it. Short sentences. Say what the thing does, why it matters, and how it connects to the next point. Never paste the lecture's wording here.
+- Keep a medical term in English only when that is the term itself (for example "beta-blockers", "ACE inhibitors"); everything around it is Arabic.
+- "quote" is the original phrase from the lecture, copied word for word, used only as the reference under your explanation. It is allowed to be in the lecture's own language.
+- "title" is a short Arabic title for the lecture.
+Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. If the material has no numbers, return an empty list rather than inventing one. Do not add facts the material does not contain, but do explain the ones it does: an item that only repeats a sentence from the lecture is not acceptable.`,
     material,
   });
 

@@ -849,8 +849,16 @@ router.post("/lectures/:fileId/summary", async (req, res) => {
     const summary = await summariseLecture(lecture.material);
     return res.json({ ...summary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
   } catch (error) {
-    console.error("lecture summary", error instanceof Error ? error.message : "unknown error");
-    return res.status(503).json({ message: "The summary is briefly unavailable. Your lecture is untouched; try again in a minute.", retryable: true });
+    const reason = error instanceof Error ? error.message : "unknown error";
+    console.error("lecture summary", reason);
+    // Say which failure it was: out of allowance, not switched on, or slow.
+    if (reason === "AI_QUOTA_EXHAUSTED") {
+      return res.status(429).json({ message: "The free AI allowance for today is used up, so the summary cannot be written right now. Your lecture is saved and untouched. It comes back at 10:00 in the morning, Cairo time.", retryable: true, quotaExhausted: true });
+    }
+    if (reason === "AI_NOT_CONFIGURED") {
+      return res.status(503).json({ message: "Writing a summary is not switched on for this site yet. Your lecture is saved and untouched.", retryable: false });
+    }
+    return res.status(502).json({ message: "The summary did not come back in time. Your lecture is saved and untouched; try again in a minute.", retryable: true });
   }
 });
 
@@ -868,8 +876,15 @@ router.post("/lectures/:fileId/questions", async (req, res) => {
     const result = await expectedQuestions(lecture.material, count);
     return res.json({ ...result, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
   } catch (error) {
-    console.error("lecture questions", error instanceof Error ? error.message : "unknown error");
-    return res.status(503).json({ message: "Practice questions are briefly unavailable. Your lecture is untouched; try again in a minute.", retryable: true });
+    const reason = error instanceof Error ? error.message : "unknown error";
+    console.error("lecture questions", reason);
+    if (reason === "AI_QUOTA_EXHAUSTED") {
+      return res.status(429).json({ message: "The free AI allowance for today is used up, so new practice questions cannot be written right now. Your lecture is saved and untouched. It comes back at 10:00 in the morning, Cairo time.", retryable: true, quotaExhausted: true });
+    }
+    if (reason === "AI_NOT_CONFIGURED") {
+      return res.status(503).json({ message: "Writing practice questions is not switched on for this site yet. Your lecture is saved and untouched.", retryable: false });
+    }
+    return res.status(502).json({ message: "The question writer did not answer in time. Your lecture is saved and untouched; try again in a minute.", retryable: true });
   }
 });
 
