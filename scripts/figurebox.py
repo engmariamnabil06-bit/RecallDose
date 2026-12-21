@@ -117,7 +117,12 @@ for (y0, y1) in bands:
     if ratio >= 0.02 and spread >= 0.45:
         cands.append((y0, y1, round(ratio, 3), round(spread, 2), ink))
 
-# the largest block wins; any other figure on the page is left alone on purpose
+# the largest block wins; any other figure on the page is left alone on purpose.
+# KNOWN LIMIT, not a bug: figures that sit side by side in one band come out together
+# (ECG handout page 3: the 12-lead illustration plus the small body beside it). Nothing is
+# clipped and the pair reads as one picture, so this is accepted. Splitting on the white
+# space between figures would be a separate piece of work; do not treat the combined crop
+# as a defect until that exists.
 best = max(cands, key=lambda c: (c[1] - c[0]) * c[4]) if cands else None
 if len(cands) > 1:
     print("figures on page:", len(cands), "| chosen:", best[0], best[1], "| others left:", [ (c[0], c[1]) for c in cands if c is not best ], file=sys.stderr)
