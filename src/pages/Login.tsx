@@ -2,7 +2,7 @@ import { CircleAlert, Eye, EyeOff, LockKeyhole, Mail, Stethoscope } from "lucide
 import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
-import { useLanguage } from "../lib/i18n";
+import { useLanguage, LanguageToggle } from "../lib/i18n";
 
 const Login = () => {
   const { t } = useLanguage();
@@ -101,6 +101,10 @@ const Login = () => {
 
       <div className="auth-glow auth-glow-purple"></div>
       <div className="auth-glow auth-glow-blue"></div>
+
+      {/* The switch belongs on every screen, not only inside the app: a student
+          who cannot read English has to be able to change it before signing in. */}
+      <div className="auth-lang"><LanguageToggle /></div>
 
       <div className="auth-container">
 

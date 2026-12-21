@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { useLanguage } from "../lib/i18n";
+import { useLanguage, LanguageToggle } from "../lib/i18n";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
@@ -56,6 +56,10 @@ export default function ResetPassword() {
     <div className="auth-page">
       <div className="auth-glow auth-glow-purple"></div>
       <div className="auth-glow auth-glow-blue"></div>
+
+      {/* The switch belongs on every screen, not only inside the app: a student
+          who cannot read English has to be able to change it before signing in. */}
+      <div className="auth-lang"><LanguageToggle /></div>
       <div className="auth-container">
         <Link to="/" className="auth-logo">
           <span className="auth-logo-mark">R</span>

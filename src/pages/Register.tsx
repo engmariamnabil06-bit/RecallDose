@@ -2,7 +2,7 @@ import { Building2, Eye, EyeOff, GraduationCap, Landmark, LockKeyhole, Mail, Shi
 import { FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../lib/api";
-import { useLanguage } from "../lib/i18n";
+import { useLanguage, LanguageToggle } from "../lib/i18n";
 import { egyptianMedicalFaculties, egyptianUniversities } from "../data/egyptianInstitutions";
 
 const universities = egyptianUniversities;
@@ -341,6 +341,10 @@ const Register = () => {
       {/* Glow */}
       <div className="auth-glow auth-glow-purple"></div>
       <div className="auth-glow auth-glow-blue"></div>
+
+      {/* The switch belongs on every screen, not only inside the app: a student
+          who cannot read English has to be able to change it before signing in. */}
+      <div className="auth-lang"><LanguageToggle /></div>
 
       <div className="auth-container">
 
