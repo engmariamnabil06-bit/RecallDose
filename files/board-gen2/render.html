@@ -1,0 +1,297 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>* { box-sizing: border-box; }
+
+.board-wrap { margin: 14px 0 0; }
+
+.board {
+    position: relative;
+    border-radius: 14px;
+    padding: 16px 14px;
+    min-height: 190px;
+    display: grid;
+    align-content: center;
+    background:
+        radial-gradient(120% 120% at 100% 0%, #ffffff 0%, #f7f7f2 60%, #eef0e8 100%);
+    border: 1px solid rgba(0, 0, 0, .08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6), inset 0 10px 30px rgba(0, 0, 0, .04);
+    overflow: hidden;
+}
+
+.board-inner { display: flex; flex-direction: column; gap: 14px; }
+
+.board-idle {
+    text-align: center;
+    font-size: 13px;
+    color: #7b8b85;
+    padding: 26px 8px;
+}
+
+.phase-badge {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-start: 12px;
+    font-size: 10.5px;
+    color: #0e6f5c;
+    background: #e6f4f0;
+    border-radius: 999px;
+    padding: 2px 9px;
+}
+
+.step { position: relative; }
+
+.step-title .t {
+    display: block;
+    line-height: 1.45;
+    font-size: 21px;
+    font-weight: 800;
+    color: #14332c;
+    letter-spacing: .2px;
+}
+
+.step-title .note {
+    display: block;
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: #6c6c66;
+}
+
+.step-line { position: relative; padding-block: 2px; }
+
+.step-line .t { font-size: 17px; color: #24352f; line-height: 1.55; }
+
+.caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-inline-start: 2px;
+    background: #0e6f5c;
+    vertical-align: -2px;
+    animation: blink 900ms steps(1) infinite;
+}
+
+.step.done .caret { display: none; }
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.ink { position: absolute; inset-inline-start: 0; pointer-events: none; }
+
+.ink.underline {
+    inset-block-end: -4px;
+    width: min(240px, 90%);
+    height: 12px;
+}
+
+.ink.underline path {
+    fill: none;
+    stroke: #0e6f5c;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+}
+
+.ink.underline.in path { animation: draw 620ms ease forwards; }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.ink.arrow {
+    inset-inline-end: 2px;
+    inset-block-end: -18px;
+    width: 46px;
+    height: 34px;
+    opacity: 0;
+}
+
+.ink.arrow.in { animation: fadein 380ms ease forwards; }
+
+.ink.arrow path { fill: none; stroke: #0e6f5c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@keyframes fadein { to { opacity: 1; } }
+
+.ink.box {
+    inset-block-start: -3px;
+    inset-inline-start: -6px;
+    width: calc(100% + 12px);
+    height: calc(100% + 6px);
+    border: 2px solid #0e6f5c;
+    border-radius: 8px;
+    opacity: 0;
+    transform: scale(.96);
+    transition: opacity 320ms ease, transform 320ms ease;
+}
+
+.ink.box.in { opacity: .5; transform: scale(1); }
+
+.step-image .t { font-size: 17px; color: #24352f; display: block; }
+
+.heart {
+    margin-top: 10px;
+    width: 150px;
+    overflow: hidden;
+    border-radius: 10px;
+    opacity: 0;
+    transform: translateY(6px) scale(.97);
+    transition: opacity 420ms ease, transform 420ms ease;
+    direction: ltr;
+}
+
+.heart.in { opacity: 1; transform: none; }
+
+.heart img {
+    display: block;
+    width: 2100%;
+    max-width: none;
+    animation: beat 966ms steps(21) infinite;
+}
+
+@keyframes beat {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+
+.bar {
+    height: 3px;
+    background: rgba(0, 0, 0, .08);
+    border-radius: 999px;
+    margin: 10px 2px 8px;
+    overflow: hidden;
+}
+
+.bar span { display: block; height: 100%; background: #0e6f5c; }
+
+.controls { display: flex; align-items: center; gap: 8px; }
+
+.controls button {
+    font: inherit;
+    font-size: 12.5px;
+    border-radius: 999px;
+    border: 0;
+    background: #0e6f5c;
+    color: #fff;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.controls button.ghost { background: #eef2f0; color: #2b3a35; }
+
+.time { margin-inline-start: auto; font-size: 11.5px; color: #6c6c66; }
+
+.gate {
+    margin-top: 16px;
+    border: 1px solid rgba(14, 111, 92, .18);
+    background: #f4faf8;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.gate h2 { font-size: 14.5px; margin: 0 0 4px; }
+.gate .hint { font-size: 11.5px; color: #6c6c66; margin: 0 0 10px; }
+
+.opt {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    text-align: start;
+    font: inherit;
+    font-size: 13px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, .1);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 7px;
+    cursor: pointer;
+}
+
+.opt b {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e6f4f0;
+    color: #0e6f5c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex: 0 0 auto;
+}
+
+.feedback { margin-top: 12px; border-radius: 10px; padding: 11px 12px; font-size: 12.5px; line-height: 1.7; }
+.feedback.ok { background: #e9f6f1; border: 1px solid rgba(14, 111, 92, .25); }
+.feedback.no { background: #fdeeec; border: 1px solid rgba(180, 67, 58, .25); }
+
+.src-card { margin-top: 16px; border: 1px solid rgba(0, 0, 0, .08); border-radius: 10px; padding: 10px 11px; background: #fbfbf9; }
+.src-label { font-size: 10.5px; color: #6c6c66; margin-bottom: 5px; }
+.src-card blockquote { margin: 0; font-size: 11px; line-height: 1.6; color: #2b2b28; }
+.src-meta { margin-top: 6px; font-size: 10.5px; color: #6c6c66; }
+
+@media (min-width: 760px) {
+    .board { min-height: 300px; padding: 22px 20px; }
+    .step-title .t { font-size: 26px; }
+    .step-line .t, .step-image .t { font-size: 19px; }
+    .heart { width: 190px; }
+}
+</style>
+<style>
+html,body{margin:0;padding:0;background:#fff;font-family:"Tahoma","Segoe UI",Arial,sans-serif;}
+#stage{width:390px;padding:10px 12px;}
+.bar{height:4px;border-radius:4px;background:#e7ecea;margin:12px 0 0;overflow:hidden}
+.bar span{display:block;height:100%;background:#0e6f5c}
+.gate h2{font-size:16px;line-height:1.5;color:#14332c;margin:14px 0 6px}
+.gate .hint{font-size:12.5px;color:#6c6c66;margin:0 0 10px}
+.opt{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:right;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:9px 11px;margin-bottom:8px;font:inherit;font-size:13.5px;color:#24352f}
+.opt b{color:#0e6f5c}
+.feedback{font-size:13px;padding:9px 11px;border-radius:10px;margin-top:6px}
+.feedback.ok{background:#e6f4f0;color:#0e6f5c}
+
+#stage{min-height:693px;display:flex;flex-direction:column;}
+.board{flex:1 1 auto;min-height:330px;grid-template-columns:minmax(0,1fr);}
+.board-inner{gap:16px;width:100%;min-width:0;}
+.step,.step-line{width:100%;min-width:0;}
+.step-title .t,.step-line .t,.step-image .t{display:block;overflow-wrap:anywhere;word-break:break-word;}
+.opt span{min-width:0;overflow-wrap:anywhere;}
+.step-title .t{font-size:23px;}
+.step-line .t{font-size:18px;}
+.ink.arrow{position:absolute;width:46px;height:34px;opacity:1;}
+.ink.arrow path{fill:none;stroke:#0e6f5c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ink.underline{position:absolute;width:min(240px,90%);height:12px;}
+.ink.underline path{fill:none;stroke:#0e6f5c;stroke-width:2.5;stroke-linecap:round;}
+.ink.box{position:absolute;border:2px solid #0e6f5c;border-radius:8px;opacity:.5;inset-block-start:-3px;inset-inline-start:-6px;width:calc(100% + 12px);height:calc(100% + 6px);}
+.gate{flex:0 0 auto;}
+</style></head><body>
+<div id="stage">
+  <div class="board-wrap"><div class="board"><div class="board-inner" id="inner"></div></div>
+  <div class="bar"><span id="bar"></span></div></div>
+  <div id="gate"></div><div id="fb"></div>
+</div>
+<script>
+const scene = {"title": "موانع مستقبلات Angiotensin II وأدوية تثبيط الرينين", "factLine": "استخدام الأدوية التي تعيق مسار RAAS لعلاج ارتفاع ضغط الدم المزمن.", "source": {"quote": "Blockade of angiotensin II receptors, producing similar downstream effects as ACE inhibitors", "label": "محاضرة CVS-L22، صفحة 7"}, "gate": {"question": "إيه الميزة الأساسية لاستخدام ARBs بدلاً من ACE inhibitors في المرضى؟", "hint": "فكر في الآثار الجانبية اللي بيشتكي منها مريض ACE inhibitors.", "options": [{"id": "a", "text": "مش بتسبب زيادة في نسبة البوتاسيوم في الدم.", "correct": false}, {"id": "b", "text": "مش بتسبب كحة ناشفة أو تورم وعائي.", "correct": true}, {"id": "c", "text": "بتشتغل بآلية أسرع بكتير من ACE inhibitors.", "correct": false}], "feedbackRight": "برافو، ARBs البديل الأفضل لما المريض مش بيتحمل الكحة الناتجة عن ACE inhibitors.", "feedbackWrong": "للأسف الإجابة غلط، حاول تفتكر الآثار الجانبية الخاصة بالجهاز التنفسي."}, "credits": {"author": "DrJanaOfficial", "licence": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:CG_heart_2.gif", "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"}, "phases": [{"audio": "narration-1.mp3", "durationMs": 11131, "steps": [{"id": "s0-0", "start": 0, "kind": "title", "text": "موانع مستقبلات Angiotensin II - ARBs", "note": "أدوية زي Losartan و Valsartan"}, {"id": "s0-1", "start": 3154, "kind": "line", "text": "الأدوية دي بتقفل مستقبلات Angiotensin II بشكل مباشر.", "note": "الميكانزم الأساسي", "draw": "box"}, {"id": "s0-2", "start": 6308, "kind": "line", "text": "بتقلل تأثيرات الهرمون وتدي نتيجة مشابهة لـ ACE inhibitors.", "note": "النتيجة النهائية", "draw": "underline"}]}, {"audio": "narration-2.mp3", "durationMs": 11131, "steps": [{"id": "s1-0", "start": 0, "kind": "title", "text": "مثبطات الرينين المباشرة - Aliskiren", "note": "منع الخطوة الأولي في مسار الرينين"}, {"id": "s1-1", "start": 3154, "kind": "line", "text": "الدواء بيرتبط بإنزيم الرينين ويمنع عمله تماماً.", "note": "طريقة العمل", "draw": "box"}, {"id": "s1-2", "start": 6308, "kind": "line", "text": "النتيجة هي تقليل كمية Angiotensin II في الدم ونزول الضغط.", "note": "النتيجة العلاجية", "draw": "arrow"}]}]};
+const P1 = scene.phases[0].durationMs, TOTAL = P1 + scene.phases[1].durationMs;
+const GATE = scene.gate;
+function typed(text, elapsed){ if (elapsed<=0) return ''; return text.slice(0, Math.min(text.length, Math.floor(elapsed/22))); }
+function stepHtml(step, elapsed, visible){
+  if(!visible) return '';
+  const tx = typed(step.text, elapsed);
+  const done = elapsed > step.text.length*22;
+  const caret = '<span class="caret"></span>';
+  if(step.kind==='title') return '<div class="step step-title '+(done?'done':'')+'"><div class="step-title"><span class="t">'+tx+caret+'</span>'+(step.note&&done?'<span class="note">'+step.note+'</span>':'')+'</div></div>';
+  if(step.kind==='image') return '<div class="step step-image '+(done?'done':'')+'"><div class="step-image"><span class="t">'+tx+caret+'</span><div class="heart '+(done?'in':'')+'"><img src="assets/heart-strip.png" alt=""></div></div></div>';
+  let ink='';
+  if(step.draw==='underline') ink='<svg class="ink underline '+(done?'in':'')+'" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 8 C 40 3, 120 3, 198 7" /></svg>';
+  if(step.draw==='arrow') ink='<svg class="ink arrow '+(done?'in':'')+'" viewBox="0 0 60 40"><path d="M6 6 C 18 26, 34 30, 52 30" /><path d="M44 24 L 54 30 L 44 36" /></svg>';
+  if(step.draw==='box') ink='<div class="ink box '+(done?'in':'')+'"></div>';
+  return '<div class="step step-line '+(done?'done':'')+'"><div class="step-line"><span class="t">'+tx+caret+'</span>'+ink+'</div></div>';
+}
+window.__render = function(t, answer){
+  const showGate = t>=P1 && !answer;
+  const idx = showGate?0:(t>=P1?1:0);
+  const localT = idx===0? Math.min(t,P1-1) : t-P1;
+  const steps = scene.phases[idx].steps;
+  document.getElementById('inner').innerHTML = steps.map(s=>stepHtml(s, localT-s.start, localT>=s.start)).join('')
+    + (idx===1 && !showGate ? '<div class="phase-badge">بعد الإجابة</div>' : '');
+  document.getElementById('bar').style.width = Math.round(t/TOTAL*100)+'%';
+  document.getElementById('gate').innerHTML = showGate ? ('<div class="gate"><h2>'+GATE.question+'</h2><p class="hint">'+GATE.hint+'</p>'+GATE.options.map(o=>'<button class="opt"><b>'+(o.id==='a'?'أ':o.id==='b'?'ب':'ج')+'</b><span>'+o.text+'</span></button>').join('')+'</div>') : '';
+  document.getElementById('fb').innerHTML = answer ? ('<div class="feedback ok"><b>صح.</b> '+GATE.feedbackRight+'</div>') : '';
+};
+window.__render(1, null);
+</script></body></html>

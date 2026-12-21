@@ -9,7 +9,17 @@ const env = readFileSync('/home/sandbox/rd/.env', 'utf8');
 const key = env.match(/^GEMINI_API_KEY=(.*)$/m)?.[1].trim();
 if (!key) throw new Error('no GEMINI_API_KEY');
 
-const full = readFileSync(txtPath, 'utf8');
+// accepts a .txt with "--- page N ---" markers, or a raw .pdf (text extracted here, no manual step)
+let full: string;
+if (txtPath.toLowerCase().endsWith('.pdf')) {
+    const txt = execSync(`pdftotext -layout "${txtPath}" -`, { maxBuffer: 64 * 1024 * 1024 }).toString();
+    const raw = txt.split('\f');
+    if (raw.length > 1 && !raw[raw.length - 1].trim()) raw.pop();
+    full = raw.map((p, i) => `--- page ${i + 1} ---\n${p}`).join('');
+    console.log('extracted text from pdf:', full.length, 'chars');
+} else {
+    full = readFileSync(txtPath, 'utf8');
+}
 const pages = full.split(/--- page /).slice(1).map((p) => p.replace(/^\d+\s*---/, ''));
 const page = pages[Number(pageArg) - 1];
 if (!page) throw new Error('no such page');
