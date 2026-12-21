@@ -55,7 +55,7 @@ if best is None:
     sys.exit(0)
 
 y0, y1, ratio, spread = best[0], best[1], best[2], best[3]
-pad = 6
+pad = 12
 y0 = max(0, y0 - pad); y1 = min(H, y1 + pad)
 
 # a figure is usually the only coloured thing on a text page; use colour first and
@@ -131,7 +131,37 @@ else:
     # the span of every run that carries ink; a text column beside it is kept too,
     # which is a blemish, while cutting the figure would be a defect
     if use_colour and coloured_cols:
-        x0, x1 = max(0, min(coloured_cols) - pad), min(W, max(coloured_cols) + pad)
+        # start from the coloured art, then take in the black label layer that
+        # belongs to it: ink columns that overlap or sit close to the art, and the
+        # ink rows just above and below it. A paragraph of body text is a separate
+        # block of columns and stays out.
+        cx0, cx1 = min(coloured_cols), max(coloured_cols)
+        colink = [0] * W
+        for y in range(max(0, y0), min(H, y1), 2):
+            base = y * W
+            for x in range(W):
+                if px[base + x] < 160:
+                    colink[x] += 1
+        runs2, r2 = [], None
+        for x in range(W):
+            if colink[x] > 0:
+                r2 = [x, x] if r2 is None else [r2[0], x]
+            elif r2 is not None:
+                runs2.append(tuple(r2)); r2 = None
+        if r2 is not None:
+            runs2.append(tuple(r2))
+        keep = [r for r in runs2 if not (r[1] < cx0 - 45 or r[0] > cx1 + 45)]
+        x0 = max(0, (min(r[0] for r in keep) if keep else cx0) - pad)
+        x1 = min(W, (max(r[1] for r in keep) if keep else cx1) + pad)
+        # rows: extend up and down while the columns carry label ink
+        def rowink(y):
+            base = y * W
+            return sum(1 for x in range(x0, x1, 2) if px[base + x] < 160)
+        while y0 > 0 and y0 > best[0] - 90 and rowink(y0 - 1) > 0:
+            y0 -= 1
+        while y1 < H and y1 < best[1] + 90 and rowink(y1) > 0:
+            y1 += 1
+        y0 = max(0, y0 - pad); y1 = min(H, y1 + pad)
     elif runs:
         x0, x1 = max(0, min(r[0] for r in runs) - pad), min(W, max(r[1] for r in runs) + pad)
     else:
