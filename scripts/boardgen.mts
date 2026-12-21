@@ -227,6 +227,18 @@ writeFileSync(outDir + '/src/spec.json', JSON.stringify(spec, null, 1));
         g.feedbackRight = d(g.feedbackRight); g.feedbackWrong = d(g.feedbackWrong);
         for (const o of g.options || []) o.text = d(o.text);
     }
+    // a board is Arabic-first even when the page's headings are English: headings keep the
+    // Arabic and drop the Latin word, and a title with no Arabic at all is taken from the
+    // first Arabic heading the model wrote
+    const dropLatin = (t: string) => t.replace(/[A-Za-z][A-Za-z0-9%+\-/]*(?:\s+[A-Za-z0-9][A-Za-z0-9%+\-/]*)*/g, ' ').replace(/[\u2066\u2069]/g, '').replace(/\s{2,}/g, ' ').trim();
+    for (const p of spec.phases) for (const st of p.steps) {
+        if (st.kind === 'title' && /[A-Za-z]/.test(st.text) && /[\u0600-\u06FF]/.test(st.text)) st.text = dropLatin(st.text) || st.text;
+    }
+    if (!/[\u0600-\u06FF]/.test(spec.title)) {
+        const arabicHeading = spec.phases.map((p: any) => p.steps.find((x: any) => x.kind === 'title' && /[\u0600-\u06FF]/.test(x.text))?.text).find(Boolean);
+        if (arabicHeading) { spec.titleEn = spec.title; spec.title = dropLatin(arabicHeading); }
+    }
+
     if (spec.diagram) {
         spec.diagram.caption = d(spec.diagram.caption);
         for (const n of spec.diagram.nodes || []) n.label = d(n.label);

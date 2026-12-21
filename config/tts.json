@@ -2,5 +2,11 @@
   "provider": "edge",
   "voiceAr": "ar-EG-SalmaNeural",
   "voiceEn": "en-GB-RyanNeural",
-  "rate": 1.3
+  "rate": 1.3,
+  "clone": {
+    "enabled": false,
+    "command": "",
+    "voiceRef": "/workspace/references/mariam-ref-2026-12-21.ogg",
+    "notes": "A cloned-voice run calls: <command> --ref <voiceRef> --text <file.txt> --out <file.wav>. Arabic runs only; Latin runs still go to the English voice. Leave enabled false until the voice is approved."
+  }
 }
