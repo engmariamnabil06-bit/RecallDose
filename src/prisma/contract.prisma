@@ -155,6 +155,11 @@ model StudyCard {
   nextReviewAt   DateTime?
   figureId       String?
   mnemonic       String?
+  // The full card shape the student sees: drug and class, the core idea, the exam
+  // point, the memory hook, one exam question with its answer, and the sentence
+  // from the lecture it all rests on. JSON text so the shape can grow without a
+  // migration for every block.
+  detail         String?
 
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   figure    Figure?  @relation(fields: [figureId], references: [id], onDelete: SetNull)

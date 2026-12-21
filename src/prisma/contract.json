@@ -4607,6 +4607,13 @@
                   "kind": "scalar"
                 }
               },
+              "detail": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "easeFactor": {
                 "nullable": false,
                 "type": {
@@ -4740,6 +4747,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "detail": {
+                  "column": "detail"
                 },
                 "easeFactor": {
                   "column": "easeFactor"
@@ -9371,6 +9381,11 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
+                "detail": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "easeFactor": {
                   "codecId": "pg/float8@1",
                   "default": {
@@ -10406,7 +10421,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e1218afbe5c47bbf94d9d7ea3bd78401833be9012f2a7ef531b60d2913ca543a"
+    "storageHash": "70b5068003259d9c083397709af2bdc5783de74219351ecb94ba670406af4be5"
   },
   "execution": {
     "executionHash": "f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Layers3, RotateCcw, Sparkles, Target, X } from "lucide-react";
+import FlashDeck from "../components/FlashDeck";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
@@ -113,11 +114,19 @@ export default function PharmaMemoryLab() {
         <div className="pharma-study-area">
           {loading ? <div className="pharma-empty-state">{t("Loading your saved cards…")}</div> : error && cards.length === 0 ? <div className="pharma-empty-state">{error}</div> : card ? <>
             <div className="pharma-card-heading"><div><span className="pharma-section-label">CARD {String(safeIndex+1).padStart(2,"0")} OF {String(filtered.length).padStart(2,"0")}</span><h2>{card.subject || "General"}</h2></div><span className="pharma-topic-chip">{tn("{n} reviews", { n: card.reviewCount })}</span></div>
-            <article className={`pharma-flashcard ${revealed ? "is-revealed" : ""}`}>
-              <div className="pharma-card-topline"><span>{revealed ? t("ANSWER") : t("RECALL PROMPT")}</span></div>
-              {!revealed ? <div className="pharma-question-face"><span className="pharma-question-icon"><Target size={24}/></span><h3><StructuredText text={card.front} /></h3><p>{t("Think of your answer before revealing the back of the card.")}</p><button className="pharma-primary-btn" onClick={()=>setRevealed(true)}>Reveal answer <ArrowRight size={16}/></button></div> : <div className="pharma-answer-face"><h3><StructuredText text={card.back} /></h3><div className="pharma-key-point"><strong>Next review</strong><p>{card.nextReviewAt ? new Date(card.nextReviewAt).toLocaleString() : "Not scheduled yet. Rate your recall below."}</p></div><div className="pharma-mnemonic"><div><Clock3 size={17}/><strong>Review interval</strong></div><p>{card.intervalDays ? `${card.intervalDays} day(s)` : "First review"}</p></div></div>}
-              <div className="pharma-card-footer"><span>{t("Stored in your account · educational aid")}</span><button onClick={()=>setRevealed(false)} aria-label={t("Hide answer")}><RotateCcw size={16}/></button></div>
-            </article>
+            <FlashDeck
+              cards={cards.map((item) => {
+                const [head, ...rest] = String(item.front || "").split(/\s+[—-]\s+/);
+                return {
+                  id: item.id,
+                  name: (head || item.front || "").trim(),
+                  className: rest.join(" — ").trim() || undefined,
+                  uses: String(item.back || "").trim() || undefined,
+                  memoryLine: (item as any).mnemonic ? String((item as any).mnemonic) : undefined,
+                };
+              })}
+              label={t("Saved flashcards")}
+            />
             {revealed && <div className="pharma-rating-block"><div><h3>{t("How well did you remember it?")}</h3><p>{t("Your rating sets the next review interval.")}</p></div><div className="pharma-rating-actions"><button disabled={busy} className="rating-again" onClick={()=>void rate("again")}><X size={16}/> Forgot</button><button disabled={busy} className="rating-hard" onClick={()=>void rate("hard")}><RotateCcw size={16}/> With effort</button><button disabled={busy} className="rating-easy" onClick={()=>void rate("easy")}><Check size={16}/> Got it</button></div></div>}
             <div className="pharma-card-navigation"><button className="pharma-outline-btn" onClick={()=>move(-1)}><ArrowLeft size={16}/> {t("Previous")}</button><div className="pharma-progress-dots">{filtered.map((item,index)=><button key={item.id} aria-label={`Go to card ${index+1}`} className={index===safeIndex?"is-current":""} onClick={()=>{setActiveIndex(index);setRevealed(false);}}/>)}</div><button className="pharma-outline-btn" onClick={()=>move(1)}>Next <ArrowRight size={16}/></button></div>
           </> : <div className="pharma-empty-state"><h3>{t("No saved flashcards yet")}</h3><p>{t("Create your first card in Study Tools. It will appear here automatically and its review history will be saved to your account.")}</p><Link to="/study-tools" className="pharma-primary-btn">{t("Create flashcards")} <ArrowRight size={16}/></Link></div>}

@@ -351,7 +351,8 @@ export function questionSetProblem(set: GeneratedSet): string | null {
 export async function generateQuestionsFromNotes(material: string, count = 5) {
   const instruction = `Write ${count} single-best-answer questions from the material, and for each one a flashcard (front and back).
 ${OPTION_RULES}
-Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"explanation":"","source":"the phrase in the material it comes from"}],"flashcards":[{"front":"","back":""}]}`;
+Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"explanation":"","source":"the phrase in the material it comes from"}],"flashcards":[{"name":"","className":"","uses":"","sideEffects":"","memoryLine":"","memoryNote":"","front":"","back":""}]}
+How each flashcard is written: "name" is the drug, structure or concept, in Arabic; "className" is its class or category, in English as the term is taught; "uses" says what it is for; "sideEffects" says what it costs, in Arabic with the English terms kept; "memoryLine" is one short hook that makes it stick, written by you as a memory aid; "memoryNote" is one line saying plainly that the hook is a memory aid and not a fact from the lecture; "front" and "back" are the plain fallback, the name and the answer.`;
   const first = await callGemini({ surface: "question-generation", json: true, instruction, material });
   const firstSet = parseGeneratedSet(first.text);
   const problem = firstSet ? questionSetProblem(firstSet) : "unreadable JSON";

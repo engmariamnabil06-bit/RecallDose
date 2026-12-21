@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'e1218afbe5c47bbf94d9d7ea3bd78401833be9012f2a7ef531b60d2913ca543a'>;
+  StorageHashBase<'70b5068003259d9c083397709af2bdc5783de74219351ecb94ba670406af4be5'>;
 export type ExecutionHash =
   ExecutionHashBase<'f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1'>;
 export type ProfileHash =
@@ -593,6 +593,7 @@ export type FieldOutputTypes = {
     readonly StudyCard: {
       readonly back: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly detail: CodecTypes['pg/text@1']['output'] | null;
       readonly easeFactor: CodecTypes['pg/float8@1']['output'];
       readonly figureId: CodecTypes['pg/text@1']['output'] | null;
       readonly front: CodecTypes['pg/text@1']['output'];
@@ -1024,6 +1025,7 @@ export type FieldInputTypes = {
     readonly StudyCard: {
       readonly back: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly detail: CodecTypes['pg/text@1']['input'] | null;
       readonly easeFactor: CodecTypes['pg/float8@1']['input'];
       readonly figureId: CodecTypes['pg/text@1']['input'] | null;
       readonly front: CodecTypes['pg/text@1']['input'];
@@ -1455,6 +1457,7 @@ export type StorageColumnTypes = {
     readonly StudyCard: {
       readonly back: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly detail: CodecTypes['pg/text@1']['output'] | null;
       readonly easeFactor: CodecTypes['pg/float8@1']['output'];
       readonly figureId: CodecTypes['pg/text@1']['output'] | null;
       readonly front: CodecTypes['pg/text@1']['output'];
@@ -1886,6 +1889,7 @@ export type StorageColumnInputTypes = {
     readonly StudyCard: {
       readonly back: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly detail: CodecTypes['pg/text@1']['input'] | null;
       readonly easeFactor: CodecTypes['pg/float8@1']['input'];
       readonly figureId: CodecTypes['pg/text@1']['input'] | null;
       readonly front: CodecTypes['pg/text@1']['input'];
@@ -2405,6 +2409,7 @@ export namespace Models {
   export type public_StudyCard = {
     back: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    detail: CodecTypes['pg/text@1']['output'] | null;
     easeFactor: CodecTypes['pg/float8@1']['output'];
     figureId: CodecTypes['pg/text@1']['output'] | null;
     front: CodecTypes['pg/text@1']['output'];
@@ -5293,6 +5298,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly detail: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly easeFactor: {
                   readonly nativeType: 'float8';
@@ -8735,6 +8745,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
+              readonly detail: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly easeFactor: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
@@ -8826,6 +8840,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly back: { readonly column: 'back' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly detail: { readonly column: 'detail' };
                 readonly easeFactor: { readonly column: 'easeFactor' };
                 readonly figureId: { readonly column: 'figureId' };
                 readonly front: { readonly column: 'front' };
