@@ -145,7 +145,6 @@ export default function AdvancedTutor() {
           {error && <p className="at-error" role="alert">{error}</p>}
         </form>
 
-        <p className="at-disclaimer">{t("Educational simulation only, not an official examination or medical advice. Verify medical facts against current course references.")}</p>
       </section>
     </main>
   );

@@ -163,7 +163,12 @@ export default function Dashboard() {
           {user.role === "ADMIN" && <><Link className="rd-nav-item" to="/admin/questions"><ClipboardList size={18}/><span>{t("Question Bank Admin")}</span></Link><Link className="rd-nav-item" to="/admin/exams"><ClipboardList size={18}/><span>{t("Exam Builder")}</span></Link></>}
         </div>
       </nav>
-      <div className="rd-sidebar-bottom"><Link to="/profile" className="rd-profile-mini"><span className="rd-avatar">{initials}</span><span className="rd-profile-copy"><strong>{user.firstName} {user.lastName}</strong><small>{t("Medical Student")}</small></span><ChevronDown size={16}/></Link><button className="rd-signout" onClick={signOut} disabled={signingOut}><LogOut size={16}/>{signingOut ? t("Signing out…") : t("Sign out")}</button><Link to="/plans" className="rd-plan-card"><small className="rd-plan-caption">{t("YOUR PLAN")}</small><strong>{t("Free plan")}</strong><span>{t("Trial active. Everything is open.")}</span><em>{t("See plans")} <ArrowRight size={13}/></em></Link></div>
+      <div className="rd-sidebar-bottom"><Link to="/profile" className="rd-profile-mini"><span className="rd-avatar">{initials}</span><span className="rd-profile-copy"><strong>{user.firstName} {user.lastName}</strong><small>{t("Medical Student")}</small></span><ChevronDown size={16}/></Link><button className="rd-signout" onClick={signOut} disabled={signingOut}><LogOut size={16}/>{signingOut ? t("Signing out…") : t("Sign out")}</button><Link to="/plans" className="rd-plan-card"><small className="rd-plan-caption">{t("YOUR PLAN")}</small><strong>{t("Free plan")}</strong><span>{t("Trial active. Everything is open.")}</span><em>{t("See plans")} <ArrowRight size={13}/></em></Link>
+        <Link to={nextUp ? "/recall" : "/curriculum"} className="rd-sidebar-next">
+          <small>{t("NEXT REVIEW")}</small>
+          <strong>{nextUp ? nextUp.topic : t("Nothing due right now")}</strong>
+          <span>{nextUp ? `${nextUp.subject} · ${dueToday} ${t("due today")}` : t("Pick a subject to start the schedule")}</span>
+        </Link></div>
     </aside>
     {mobileNav && <button className="rd-nav-backdrop" aria-label={t("Close navigation")} onClick={() => setMobileNav(false)} />}
 

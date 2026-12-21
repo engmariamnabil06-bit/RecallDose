@@ -641,8 +641,8 @@ export default function OralExam() {
         {error && <p className="oe-error" role="alert">{error}</p>}
         <p className="oe-disclaimer">
           {language === "ar"
-            ? "امتحان تدريبي بس، مش امتحان رسمي ولا نصيحة طبية. راجعي الحقائق من مصادر المادة."
-            : "Practice only, not an official examination and not medical advice. Verify facts against your course material."}
+            ? "امتحان تدريبي، مش امتحان رسمي."
+            : "Practice, not an official examination."}
         </p>
       </section>
     </main>

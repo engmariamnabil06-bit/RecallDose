@@ -697,10 +697,10 @@ const RecallSession = () => {
                     )}
                     <small>
                       {aiExplanation.usedFallback
-                        ? "Your own material does not cover this point. This comes from the question's own course explanation. Not medical advice."
+                        ? "Your own material does not cover this point. This comes from the question's own course explanation."
                         : aiExplanation.citations.length > 0
-                          ? t("Study aid only, quoted from your own material. It is not medical advice.")
-                          : t("Study aid only. It is not medical advice.")}
+                          ? t("Quoted from your own material.")
+                          : t("Explanation of the question above.")}
                     </small>
                   </div>
                 ) : (
