@@ -10,7 +10,7 @@
  */
 import { readFileSync } from "node:fs";
 
-export type TermMap = { terms: Record<string, string>; numerals?: Record<string, string>; numerals_after?: string[] };
+export type TermMap = { terms: Record<string, string>; display?: Record<string, string>; numerals?: Record<string, string>; numerals_after?: string[] };
 
 const FILE = new URL("../../config/medical_terms.json", import.meta.url);
 let cached: TermMap | null = null;
@@ -73,8 +73,14 @@ export function unmappedTerms(text: string, mapping?: TermMap): string[] {
  */
 const LRI = "\u2066", PDI = "\u2069";
 
-export function displayTerms(text: string): string {
+export function displayTerms(text: string, mapping?: TermMap): string {
+    const m = mapping || (cached ??= loadTerms());
     let out = text;
+    // long names a student never says in full: the screen takes the short form, the voice keeps the long one
+    for (const long of Object.keys(m.display || {}).sort((a, b) => b.length - a.length)) {
+        const short = (m.display || {})[long];
+        out = out.replace(new RegExp(`(?:الـ?\\s*)?${escapeRe(long)}(?![A-Za-z])`, "gi"), short);
+    }
     // article glued to a Latin word, with or without tatweel and space
     out = out.replace(/الـ?\s*(?=[A-Za-z])/g, "");
     // a one-letter Arabic preposition does not glue straight onto a Latin word

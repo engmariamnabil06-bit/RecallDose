@@ -56,5 +56,17 @@
     "angiotensin receptor blockers",
     "ACE inhibitors",
     "ARBs"
-  ]
+  ],
+  "display": {
+    "angiotensin converting enzyme inhibitors": "ACE inhibitors",
+    "angiotensin converting enzyme inhibitor": "ACE inhibitor",
+    "angiotensin converting enzyme": "ACE",
+    "angiotensin receptor blockers": "ARBs",
+    "angiotensin receptor blocker": "ARB",
+    "calcium channel blockers": "CCBs",
+    "calcium channel blocker": "CCB",
+    "direct renin inhibitors": "DRIs",
+    "direct renin inhibitor": "DRI"
+  },
+  "_display_how": "Long names a student never says in full. The screen shows the short form; the voice keeps the full term from 'terms'."
 }
