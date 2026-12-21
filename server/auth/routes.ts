@@ -5,7 +5,7 @@ import { getSessionUser } from "./sessionUser.js";
 import { registerUser } from "./register.js";
 import { loginUser } from "./login.js";
 import { createSession } from "./session.js";
-import { RESET_EMAIL_UNAVAILABLE, emailDeliveryIsDown, isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
+import { emailDeliveryIsDown, isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
 import { verifyPassword } from "./auth.js";
 
 function getSessionTokenFromCookie(cookieHeader?: string) {
@@ -65,10 +65,10 @@ const resetRequestMessage =
   "If an account exists for that email, a password reset link will be sent shortly.";
 
 /**
- * Said when the email provider is refusing mail. Deliberately the same for every
- * address, so it cannot be used to find out which emails have accounts.
+ * Said on the page when the provider is refusing mail. Service-wide, never tied
+ * to an address, so it cannot be used to find out which emails have accounts.
  */
-const resetEmailUnavailableMessage =
+export const resetEmailUnavailableMessage =
   "Password reset emails cannot be sent right now. Nothing on your account changed. Please try again in a few minutes.";
 
 
@@ -151,37 +151,43 @@ router.post("/forgot-password", async (req, res) => {
     });
   }
 
-  // Said to every request while the provider is refusing mail, so the wording
-  // says nothing about whether this address has an account. A student who is
-  // told to check their inbox when nothing was sent is worse than being told
-  // plainly that sending is down.
-  if (emailDeliveryIsDown()) {
-    return res.status(503).json({
-      message: resetEmailUnavailableMessage,
-      retryable: true,
-    });
-  }
-
+  // The answer here is the same for every address, whether or not an account
+  // exists and whether or not the email provider just refused: one status, one
+  // sentence, and one duration. The body alone is not enough - a registered
+  // address returns as soon as the provider answers while an unknown one never
+  // talks to it at all, so the clock would still say which is which. The floor
+  // below holds every request to roughly the same length, and the provider's
+  // real error stays in the log. The outage is published separately, and
+  // service-wide, by /api/auth/email-status.
+  const startedAt = Date.now();
+  let payload: Record<string, unknown> = { message: resetRequestMessage };
   try {
     const developmentResetUrl = await requestPasswordReset(email);
-    return res.json({
+    payload = {
       message: resetRequestMessage,
       ...(developmentResetUrl && process.env.NODE_ENV !== "production"
         ? { developmentResetUrl }
         : {}),
-    });
+    };
   } catch (error) {
-    if (error instanceof Error && error.message === RESET_EMAIL_UNAVAILABLE) {
-      return res.status(503).json({
-        message: resetEmailUnavailableMessage,
-        retryable: true,
-      });
-    }
     console.error("POST /api/auth/forgot-password failed:", error instanceof Error ? error.message : "Unknown error");
-    return res.status(500).json({
-      message: "Could not process the request right now. Please try again later.",
-    });
   }
+  const floor = 900 + Math.random() * 400;
+  const remaining = floor - (Date.now() - startedAt);
+  if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+  return res.json(payload);
+});
+
+/**
+ * Whether password-reset email can be sent at all, with no address involved.
+ *
+ * The reset endpoint itself answers the same thing for every address, so this is
+ * where the app finds out that mail is down and can say so on the page before a
+ * student types anything.
+ */
+router.get("/email-status", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  return res.json({ passwordResetEmail: emailDeliveryIsDown() ? "unavailable" : "available" });
 });
 
 router.post("/reset-password", async (req, res) => {

@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
@@ -10,6 +10,18 @@ export default function ForgotPassword() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [developmentResetUrl, setDevelopmentResetUrl] = useState("");
+  // Whether password mail can be sent at all. Service-wide and address-free, so
+  // showing it tells a student nothing about whether their own account exists.
+  const [mailDown, setMailDown] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(apiUrl("/api/auth/email-status"), { credentials: "include" })
+      .then(async (response) => (response.ok ? response.json() : null))
+      .then((data) => { if (alive && data?.passwordResetEmail === "unavailable") setMailDown(true); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,6 +88,12 @@ export default function ForgotPassword() {
                 disabled={busy}
               />
             </div>
+
+            {mailDown && (
+              <p className="form-error" role="status">
+                {t("Password reset emails cannot be sent right now. Nothing on your account changed. Please try again in a few minutes.")}
+              </p>
+            )}
 
             {error && <p className="form-error" role="alert">{error}</p>}
             {message && <p className="form-success" role="status">{message}</p>}

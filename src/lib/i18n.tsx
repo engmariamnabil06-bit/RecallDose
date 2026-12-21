@@ -168,6 +168,7 @@ const ARABIC: Record<string, string> = {
   "0 of 10 questions completed": "0 من 10 أسئلة اتحلّت",
   "Practice like": "اتمرّن كأنك",
   "Ready": "جاهز",
+  "Password reset emails cannot be sent right now. Nothing on your account changed. Please try again in a few minutes.": "إيميلات استرجاع الباسورد مش بتتبعت دلوقتي. مفيش حاجة اتغيرت في حسابك. جرّب تاني بعد كام دقيقة.",
   "You have used today's uploads on your plan. It resets tomorrow, and your saved material stays where it is.": "خلصت عدد الرفع المسموح النهاردة على خطتك. بيتجدد بكرة، ومادتك المحفوظة زي ما هي.",
   "This file is larger than your plan allows.": "الملف ده أكبر من المسموح في خطتك.",
   "designed to challenge your recall, reasoning, and clinical thinking.": "معمولة عشان تحدّي مراجعتك واستنتاجك وتفكيرك الإكلينيكي.",
