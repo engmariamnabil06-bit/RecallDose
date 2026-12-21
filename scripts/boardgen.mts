@@ -1,6 +1,6 @@
 // Board lesson generator: lecture page -> board scene + narration.
 // usage: npx tsx scripts/boardgen.mts <lecture.txt> <page> <outProjectDir>
-import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, appendFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 const [txtPath, pageArg, outDir] = process.argv.slice(2);
@@ -32,13 +32,15 @@ const FIG = process.env.FIGURE_PNG ? {
     // inlined so the figure travels inside the scene: the built page has no asset folder
     dataUri: 'data:image/png;base64,' + readFileSync(process.env.FIGURE_PNG).toString('base64'),
 } : null;
-const ask = `You build a teaching board script from a pharmacology lecture page.
+const ask = `You build a teaching board script from one page of a medical lecture.
 Return JSON only:
-{"title":"","factLine":"","source":{"quote":"","label":""},
+{"refuse":false,"refuseReason":"","chain":[],"chainCaption":"","title":"","factLine":"","source":{"quote":"","label":""},
  "phases":[{"narration":"","steps":[{"kind":"title|line|image","text":"","note":"","draw":"underline|arrow|box|"}]},
            {"narration":"","steps":[{"kind":"title|line|image","text":"","note":"","draw":"underline|arrow|box|"}]}],
  "gate":{"question":"","hint":"","options":[{"id":"a","text":"","correct":false},{"id":"b","text":"","correct":true},{"id":"c","text":"","correct":false}],"feedbackRight":"","feedbackWrong":""}}
 Rules:
+- If this page has no teachable structure for a board - pure prose with no claims, a table of numbers the page never explains, or text too broken to read - set "refuse": true and put the reason in "refuseReason" in English, under 12 words. Refusing is correct; a tidy board about the wrong thing is not.
+- chain: when the page describes a process or a mechanism, give 3 to 5 steps in order, each a short Arabic label (2 to 4 words) with an optional one-word note. Each step becomes a box with an arrow to the next. Leave it empty when the page is not a process. Never invent a step the page does not state.
 ${FIG ? `- The page carries a figure: "${FIG.caption}". Phase 2's narration must include ONE sentence that explains what the figure shows and why it matters for the student. Do not read the caption aloud and do not add a claim the figure does not support.` : ''}
 - Arabic (Egyptian, spoken) for every text field except drug and receptor names, which stay Latin. Never mix Arabic-Indic and Latin digits in one number.
 - Each phase: 3 steps, first is kind "title" (a short Arabic heading) with a one-line note; the rest are kind "line" with one short sentence each, max 14 words, plus "draw" when an ink mark helps (underline for the key claim, arrow for a consequence, box for the mechanism).
@@ -56,12 +58,24 @@ if (specPath) {
     spec = JSON.parse(readFileSync(specPath, 'utf8'));
     console.log('spec replayed from', specPath);
 } else {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${key}`, {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: ask }] }], generationConfig: { responseMimeType: 'application/json' } }),
-    });
-    if (!res.ok) throw new Error(`model ${res.status} ${(await res.text()).slice(0, 200)}`);
-    spec = JSON.parse((await res.json()).candidates[0].content.parts[0].text);
+    // the model is occasionally busy or answers with something unreadable: try three times
+    // before failing a page, and never hand a student a transient error on the first spike
+    let lastError = '';
+    for (let attempt = 0; attempt < 3 && !spec; attempt++) {
+        try {
+            const MODEL = process.env.BOARD_MODEL || ['gemini-3.1-flash-lite', 'gemini-3-flash-preview'][attempt] || 'gemini-3-flash-preview';
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
+                method: 'POST', headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: ask }] }], generationConfig: { responseMimeType: 'application/json' } }),
+            });
+            if (!res.ok) { lastError = `model ${res.status}`; await new Promise((r) => setTimeout(r, 1500 * (attempt + 1))); continue; }
+            spec = JSON.parse((await res.json()).candidates[0].content.parts[0].text);
+        } catch (error) {
+            lastError = String((error as Error).message).slice(0, 120);
+            await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        }
+    }
+    if (!spec) throw new Error(`model gave nothing usable after 3 attempts: ${lastError}`);
 }
 
 // the figure only goes in if a spoken sentence points at it - a silent picture teaches nothing
@@ -72,10 +86,26 @@ const FIG_GOES = !!FIG && !!FIG_LINE;
 if (FIG && !FIG_LINE) console.error('figure dropped: no sentence points at it');
 spec.figureLink = FIG ? { present: true, line: FIG_LINE } : { present: false };
 
+if (spec.refuse) {
+    const line = `${new Date().toISOString()}\tpage ${pageArg}\t${txtPath}\t${spec.refuseReason || "no reason given"}\n`;
+    appendFileSync('/home/sandbox/rd/var/board-refusals.log', line);
+    console.error(`REFUSED page ${pageArg}: ${spec.refuseReason}`);
+    console.error('the student still has the one-page summary and the practice questions for this page');
+    process.exit(3);
+}
+
 // guards
 const norm = (s: string) => s.replace(/[\u2018\u2019\u201c\u201d]/g, "'").replace(/\s+/g, ' ').trim();
-if (!norm(full).includes(norm(spec.source.quote))) throw new Error('source quote is not verbatim: ' + spec.source.quote.slice(0, 80));
-spec.source.label = `محاضرة CVS-L22، صفحة ${pageArg}`;
+// a quote that is not character-for-character from the page is dropped, not fatal:
+// the page still teaches, it just loses its verbatim line
+if (!norm(full).includes(norm(spec.source.quote || ''))) {
+    console.error('quote dropped, not verbatim:', (spec.source.quote || '').slice(0, 80));
+    spec.source.quoteDropped = spec.source.quote;
+    spec.source.quote = '';
+}
+// the label names the lecture the page actually came from, not a hardcoded one
+const lectureName = String(txtPath).split('/').pop()!.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+spec.source.label = `${lectureName}، صفحة ${pageArg}`;
 const trunc = (t: string) => /(?:^|\s)(?:الـ|و|ب|ل|في|من|عن)$/.test(t.trim()) || t.trim().length < 8;
 for (const p of spec.phases) for (const s of p.steps) if (trunc(s.text)) throw new Error('step text is truncated: ' + s.text);
 for (const p of spec.phases) if (p.steps.length !== 3) throw new Error('phase needs 3 steps');
@@ -205,15 +235,28 @@ writeFileSync(outDir + '/src/spec.json', JSON.stringify(spec, null, 1));
     }
 }
 
+// a generated chain becomes the schematic: boxes stacked, arrows between them, revealed in order
+if (Array.isArray(spec.chain) && spec.chain.length >= 2) {
+    const nodes = spec.chain.map((step: any, i: number) => ({
+        id: `n${i}`, label: step.label, x: 80, y: 6 + i * 70, w: 160, h: 32, reveal: i * 350,
+    }));
+    const edges = nodes.slice(1).map((n: any, i: number) => ({
+        id: `e${i}`, x1: 160, y1: nodes[i].y + 32, x2: 160, y2: n.y, label: spec.chain[i + 1]?.note || '', reveal: i * 350 + 175,
+    }));
+    spec.diagram = { caption: spec.chainCaption || '', viewBox: `0 0 320 ${nodes[nodes.length - 1].y + 44}`, nodes, edges, blocks: [] };
+}
+
 // timings: first step at 0, rest spread across 85% of the phase
 const scene = {
     title: spec.title, factLine: spec.factLine, source: spec.source, gate: spec.gate,
+    ...(spec.diagram ? { diagram: spec.diagram } : {}),
     credits: { author: 'DrJanaOfficial', licence: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:CG_heart_2.gif', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
     phases: spec.phases.map((p: any, pi: number) => ({
         audio: `narration-${pi + 1}.mp3`,
         durationMs: durations[pi],
         steps: [
             ...p.steps.map((s: any, si: number) => ({ id: `s${pi}-${si}`, start: Math.round((durations[pi] * 0.85) * (si / 3)), kind: s.kind, text: s.text, note: s.note || undefined, draw: s.draw || undefined })),
+            ...(spec.diagram && pi === 1 ? [{ id: 'p2d', start: 300, kind: 'diagram' }] : []),
             ...(FIG_GOES && pi === 1 ? [{ id: 'figure', start: 0, kind: 'figure', text: '', line: FIG_LINE, image: FIG.dataUri, caption: FIG.caption, source: FIG.source }] : []),
         ],
     })),

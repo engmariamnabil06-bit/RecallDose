@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const dir = process.argv[2] || '/downloads/board-gen3';
 const scene = JSON.parse(readFileSync(`${dir}/src/scene.json`, 'utf8'));
 const P1 = scene.phases[0].durationMs, TOTAL = P1 + scene.phases[1].durationMs;
-const FPS = 20, HOLD = 3500;
+const FPS = 20, HOLD = Number(process.env.HOLD_MS ?? 9000); // the question stays up long enough to answer it
 const browser = await puppeteer.launch({ executablePath: '/opt/google/chrome/chrome', headless: 'new',
   args: ['--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=2', '--allow-file-access-from-files'] });
 const page = await browser.newPage();
