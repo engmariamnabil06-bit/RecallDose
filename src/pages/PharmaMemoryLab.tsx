@@ -133,7 +133,7 @@ export default function PharmaMemoryLab() {
         </aside>
         <div className="pharma-study-area">
           {loading ? <div className="pharma-empty-state">{t("Loading your saved cards…")}</div> : error && cards.length === 0 ? <div className="pharma-empty-state">{error}</div> : card ? <>
-            <div className="pharma-card-heading"><div><span className="pharma-section-label" dir="ltr">{tn("{a} of {n} cards", { a: safeIndex + 1, n: filtered.length })}</span><h2 dir="auto">{card.subject || "General"}</h2></div><span className="pharma-topic-chip">{tn("{n} reviews", { n: card.reviewCount })}</span></div>
+            <div className="pharma-card-heading"><div style={{ flex: "1 1 100%", minWidth: 0 }}><span className="pharma-section-label" dir="ltr">{tn("{a} of {n} cards", { a: safeIndex + 1, n: filtered.length })}</span><h2 dir="auto" style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>{card.subject || "General"}</h2></div><span className="pharma-topic-chip">{tn("{n} reviews", { n: card.reviewCount })}</span></div>
             <FlashDeck
               cards={cards.map(deckCardFrom)}
               label={t("Saved flashcards")}
