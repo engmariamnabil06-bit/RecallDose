@@ -24,7 +24,13 @@ html,body{margin:0;padding:0;background:#fff;font-family:"Tahoma","Segoe UI",Ari
 const scene = __SCENE__;
 const P1 = scene.phases[0].durationMs, TOTAL = P1 + scene.phases[1].durationMs;
 const GATE = scene.gate, D = scene.diagram;
-function typed(t, e){ return e<=0 ? '' : t.slice(0, Math.min(t.length, Math.floor(e/22))); }
+function typed(t, e){
+  // direction marks are not characters the student reads: they must not slow the typing
+  const n = e<=0 ? 0 : Math.floor(e/22);
+  let out='', seen=0;
+  for (const ch of t){ if (ch==='\u2066'||ch==='\u2069'){ out+=ch; continue; } if (seen>=n) break; out+=ch; seen++; }
+  return out;
+}
 function diagramHtml(e){
   const on = t => e > t;
   let s = '<div class="diagram-wrap"><svg class="diagram" viewBox="'+D.viewBox+'"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#0e6f5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';

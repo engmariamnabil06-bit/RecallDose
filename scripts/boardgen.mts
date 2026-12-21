@@ -181,6 +181,27 @@ for (const [i, p] of spec.phases.entries()) {
 
 writeFileSync(outDir + '/src/spec.json', JSON.stringify(spec, null, 1));
 
+// every string the board writes goes through the display pass: Arabic first, Latin isolated,
+// no article glued to a Latin word, numerals after the word they count
+{
+    const { displayTerms } = await import('../server/explainers/terms.ts');
+    const d = (t: any) => (typeof t === 'string' ? displayTerms(t) : t);
+    spec.title = d(spec.title); spec.factLine = d(spec.factLine);
+    for (const p of spec.phases) for (const s of p.steps) { s.text = d(s.text); if (s.note) s.note = d(s.note); }
+    const g = spec.gate;
+    if (g) {
+        g.question = d(g.question); g.hint = d(g.hint);
+        g.feedbackRight = d(g.feedbackRight); g.feedbackWrong = d(g.feedbackWrong);
+        for (const o of g.options || []) o.text = d(o.text);
+    }
+    if (spec.diagram) {
+        spec.diagram.caption = d(spec.diagram.caption);
+        for (const n of spec.diagram.nodes || []) n.label = d(n.label);
+        for (const e of spec.diagram.edges || []) if (e.label) e.label = d(e.label);
+        for (const b of spec.diagram.blocks || []) b.label = d(b.label);
+    }
+}
+
 // timings: first step at 0, rest spread across 85% of the phase
 const scene = {
     title: spec.title, factLine: spec.factLine, source: spec.source, gate: spec.gate,

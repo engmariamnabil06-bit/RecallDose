@@ -58,3 +58,28 @@ export function unmappedTerms(text: string, mapping?: TermMap): string[] {
     }
     return [...out];
 }
+
+/**
+ * On-screen form of a mixed Arabic/Latin line.
+ *
+ * Applied to every string the board writes, never to one string by hand:
+ *  - "ال" is never put in front of a Latin word; the article is dropped;
+ *  - each Latin run, with the punctuation that follows it, is wrapped in a Unicode
+ *    isolate (LRI ... PDI), so a full stop cannot jump to the front of an Arabic line
+ *    and a numeral stays on the side of the word it counts.
+ *
+ * The term table is not used here: its values are phonetic spellings for the voice
+ * ("إيه آر بيز"), not names a student should read on screen.
+ */
+const LRI = "\u2066", PDI = "\u2069";
+
+export function displayTerms(text: string): string {
+    let out = text;
+    // article glued to a Latin word, with or without tatweel and space
+    out = out.replace(/الـ?\s*(?=[A-Za-z])/g, "");
+    // a one-letter Arabic preposition does not glue straight onto a Latin word
+    out = out.replace(/(?<![\u0621-\u064A])([بل])\s*(?=[A-Za-z])/g, "$1\u0640 ");
+    // isolate every Latin run together with its own trailing punctuation
+    out = out.replace(/([A-Za-z][A-Za-z0-9%+\-/]*(?:\s+[A-Za-z0-9][A-Za-z0-9%+\-/]*)*)([.,;:!?]?)/g, (_m, run: string, punct: string) => `${LRI}${run}${punct}${PDI}`);
+    return out.replace(/[ \t]{2,}/g, " ").trim();
+}
