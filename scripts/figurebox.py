@@ -35,11 +35,17 @@ def verify_caption(crop_path, caption, key):
         data=json.dumps({"contents": [{"parts": [{"text": pv}, {"inlineData": {"mimeType": "image/png", "data": b64v}}]}],
                          "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}).encode(),
         headers={"content-type": "application/json"})
-    try:
-        bodyv = json.load(urllib.request.urlopen(reqv, timeout=60))
-        specv = json.loads(bodyv["candidates"][0]["content"]["parts"][0]["text"])
-    except Exception as e:
-        return {"caption_ok": False, "reason": "verifier failed: " + str(e)[:80]}
+    specv = None
+    last = ""
+    for attempt in range(2):
+        try:
+            bodyv = json.load(urllib.request.urlopen(reqv, timeout=60))
+            specv = json.loads(bodyv["candidates"][0]["content"]["parts"][0]["text"])
+            break
+        except Exception as e:
+            last = str(e)[:80]
+    if specv is None:
+        return {"caption_ok": False, "reason": "verifier failed: " + last}
     elements = specv.get("elements") or []
     hidden = [e for e in elements if not e.get("visible", True)]
     ok = specv.get("verdict") == "ok" and not hidden and not specv.get("adds_unsupported_claim")
@@ -76,7 +82,20 @@ while y < H:
     else:
         y += 1
 
-best = None
+# where the page's text sits, so a paragraph is never mistaken for a picture
+text_rows = set()
+try:
+    bb = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page), "-bbox", pdf, "-"], capture_output=True, text=True).stdout
+    import re as _re
+    scale = W / (float(_re.search(r'width="([0-9.]+)"', bb).group(1)) if _re.search(r'width="([0-9.]+)"', bb) else W)
+    for m in _re.finditer(r'<word xMin="([0-9.]+)" yMin="([0-9.]+)" xMax="([0-9.]+)" yMax="([0-9.]+)"', bb):
+        y_a, y_b = float(m.group(2)) * scale, float(m.group(4)) * scale
+        for yy in range(int(y_a), int(y_b) + 1):
+            text_rows.add(yy)
+except Exception:
+    pass
+
+cands = []
 for (y0, y1) in bands:
     h = y1 - y0
     if h < 70:
@@ -90,9 +109,18 @@ for (y0, y1) in bands:
             if px[base + x] < 160:
                 cols.add(x)
     spread = len(cols) / (W / 2)
-    if ratio >= 0.035 and spread >= 0.45:
-        if best is None or h > best[1] - best[0]:
-            best = (y0, y1, round(ratio, 3), round(spread, 2))
+    # a paragraph is a stack of text lines; a picture is not
+    rows = list(range(y0, y1))
+    text_share = sum(1 for yy in rows if yy in text_rows) / max(1, len(rows))
+    if text_share > 0.7:
+        continue
+    if ratio >= 0.02 and spread >= 0.45:
+        cands.append((y0, y1, round(ratio, 3), round(spread, 2), ink))
+
+# the largest block wins; any other figure on the page is left alone on purpose
+best = max(cands, key=lambda c: (c[1] - c[0]) * c[4]) if cands else None
+if len(cands) > 1:
+    print("figures on page:", len(cands), "| chosen:", best[0], best[1], "| others left:", [ (c[0], c[1]) for c in cands if c is not best ], file=sys.stderr)
 
 if best is None:
     print(json.dumps({"page": page, "hasFigure": False}))
@@ -243,6 +271,8 @@ except Exception as e:
     spec["caption_check_error"] = str(e)[:80]
 
 check = verify_caption(crop, spec.get("caption_ar") or "", key)
+if not check.get("caption_ok") and str(check.get("reason", "")).startswith("verifier failed"):
+    print("caption dropped: verifier unavailable (network), not a content verdict", file=sys.stderr)
 if not check.get("caption_ok"):
     spec["caption_rejected_paraphrase"] = spec.get("caption_ar")
     spec["caption_ar"] = ""
