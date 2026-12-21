@@ -252,10 +252,6 @@ export default function Plans() {
         families and the safety rules are actually enforced. What a medical
         student does need in front of them is the one line below.
       */}
-      <p className="plans-study-aid">
-        <span lang="en">{t(t("A study aid, not a substitute for a doctor's judgement."))}</span>
-        <span lang="ar" dir="rtl">أداة مساعدة للدراسة، وليست بديلاً عن حكم الطبيب.</span>
-      </p>
 
       <section className="plans-payments">
         <div className="plans-payment-copy">

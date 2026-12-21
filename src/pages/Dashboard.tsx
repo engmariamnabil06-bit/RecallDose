@@ -234,7 +234,7 @@ export default function Dashboard() {
         </>}
 
         <p className="rd-home-foot">{t("Everything else is in the menu: exams, progress, review schedule, plans.")}</p>
-        <div className="rd-footer-line"><span>{t("RECALLDOSE · Your knowledge, connected.")}</span><span>{t("Educational support, not a substitute for clinical guidance.")}</span></div>
+        <div className="rd-footer-line"><span>{t("RECALLDOSE · Your knowledge, connected.")}</span></div>
       </div>
     </main>
   </div>;
