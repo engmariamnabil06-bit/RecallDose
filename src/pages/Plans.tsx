@@ -193,24 +193,6 @@ export default function Plans() {
         )}
       </section>
 
-      <section className="plans-features" aria-label={t("What you can do on RecallDose today")}>
-        <span className="plans-eyebrow"><Sparkles size={15} /> {t("WHAT YOU CAN DO TODAY")}</span>
-        <h2>{t(t("Everything below is built and working."))}</h2>
-        <p>{t("These are the parts of RecallDose a student can use right now. Which plan you need for each is spelled out in the tiers underneath.")}</p>
-        <div className="plans-feature-grid">
-          {platformFeatures(t).map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <article key={feature.title} className="plans-feature">
-                <span className="plans-feature-icon"><Icon size={18} /></span>
-                <h3>{feature.title}</h3>
-                <p>{feature.body}</p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
       <section className="plans-grid" aria-label={t("RecallDose membership plans")}>
         {plans.map((plan) => {
           const Icon = plan.icon;
@@ -252,6 +234,24 @@ export default function Plans() {
         families and the safety rules are actually enforced. What a medical
         student does need in front of them is the one line below.
       */}
+
+      <section className="plans-features" aria-label={t("What you can do on RecallDose today")}>
+        <span className="plans-eyebrow"><Sparkles size={15} /> {t("WHAT YOU CAN DO TODAY")}</span>
+        <h2>{t(t("Everything below is built and working."))}</h2>
+        <p>{t("These are the parts of RecallDose a student can use right now. Which plan you need for each is spelled out in the tiers underneath.")}</p>
+        <div className="plans-feature-grid">
+          {platformFeatures(t).map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <article key={feature.title} className="plans-feature">
+                <span className="plans-feature-icon"><Icon size={18} /></span>
+                <h3>{feature.title}</h3>
+                <p>{feature.body}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="plans-payments">
         <div className="plans-payment-copy">
