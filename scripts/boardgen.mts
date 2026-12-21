@@ -71,6 +71,7 @@ if (existsSync(outDir + '/src')) cpSync(outDir + '/src/assets', outDir + '/src/a
 mkdirSync(outDir + '/src/assets', { recursive: true });
 const durations: number[] = [];
 for (const [i, p] of spec.phases.entries()) {
+    if (process.env.SKIP_TTS) { durations.push(8000); continue; }
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${key}`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: p.narration }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } } }),
