@@ -173,6 +173,8 @@ const ARABIC: Record<string, string> = {
   "No numbers yet. Your first recall session fills them in.": "لسه مفيش أرقام. أول جلسة مراجعة هتملاها.",
   "Teacher voice": "صوت المدرس",
   "Talk to us on WhatsApp": "كلّمنا على واتساب",
+  "1 answer so far": "إجابة واحدة لحد دلوقتي",
+  "{n} answers so far": "{n} إجابة لحد دلوقتي",
   "Send an email": "ابعت إيميل",
   "Reach us": "تواصل معانا",
   "Plans & membership": "الخطط والعضوية",

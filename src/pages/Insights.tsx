@@ -20,6 +20,7 @@ import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
 import "../components/subject-visual.css";
 import ExamQuestionNav from "../components/ExamQuestionNav";
 import { TeacherVoicePicker } from "../components/TeacherVoicePicker";
+import { hasEnoughForPercent } from "../lib/accuracy";
 
 type SubjectSummary = {
   subject: string;
@@ -254,8 +255,9 @@ export function ProgressPage() {
               <p className="insight-empty">{t("Your subject report will appear after you answer your first recall question.")}</p>
             ) : data.subjects.map((subject) => (
               <div className="insight-subject" key={subject.subject}>
-                <div className="insight-subject-top"><strong>{t(subject.subject)}</strong><span>{tn("{a}% accuracy · {n} answered", { a: subject.accuracy, n: subject.questionsSolved })}</span></div>
-                <div className="insight-meter"><span style={{ width: `${subject.accuracy}%` }} /></div>
+                <div className="insight-subject-top"><strong>{t(subject.subject)}</strong><span>{hasEnoughForPercent(subject.questionsSolved) ? tn("{a}% accuracy · {n} answered", { a: subject.accuracy, n: subject.questionsSolved }) : subject.questionsSolved === 1 ? t("1 answer so far") : tn("{n} answers so far", { n: subject.questionsSolved })}</span></div>
+                {/* No meter either: a bar filled to 0% is a verdict, not information. */}
+                {hasEnoughForPercent(subject.questionsSolved) && <div className="insight-meter"><span style={{ width: `${subject.accuracy}%` }} /></div>}
               </div>
             ))}
           </section>

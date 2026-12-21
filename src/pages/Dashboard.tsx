@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import "./dashboard-refresh.css";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
+import { hasEnoughForPercent } from "../lib/accuracy";
 import "../components/subject-visual.css";
 
 type User = { id: string; email: string; firstName: string; lastName: string; role: string; emailVerified: boolean };
@@ -186,7 +187,7 @@ export default function Dashboard() {
 
         {searchText.trim() ? <section className="rd-home-search">
           <h2>{t("Search results")}</h2>
-          {searchMatches.length === 0 ? <p className="rd-home-empty">{tn("No tracked subject matches “{q}”.", { q: searchText.trim() })}</p> : searchMatches.map((item)=>{const Icon=subjectIcon(item.subject);const tone=accuracyTone(item.accuracy,item.questionsSolved);return <Link key={item.subject} to="/curriculum" className="rd-home-row"><span className={`rd-subject-chip tone-${tone}`}><Icon size={16}/></span><span><strong>{t(item.subject)}</strong><small>{tn("{n} answered · {a}% accuracy", { n: item.questionsSolved, a: item.accuracy })}</small></span><ChevronRight size={17}/></Link>;})}
+          {searchMatches.length === 0 ? <p className="rd-home-empty">{tn("No tracked subject matches “{q}”.", { q: searchText.trim() })}</p> : searchMatches.map((item)=>{const Icon=subjectIcon(item.subject);const tone=accuracyTone(item.accuracy,item.questionsSolved);return <Link key={item.subject} to="/curriculum" className="rd-home-row"><span className={`rd-subject-chip tone-${tone}`}><Icon size={16}/></span><span><strong>{t(item.subject)}</strong><small>{hasEnoughForPercent(item.questionsSolved) ? tn("{n} answered · {a}% accuracy", { n: item.questionsSolved, a: item.accuracy }) : item.questionsSolved === 1 ? t("1 answer so far") : tn("{n} answers so far", { n: item.questionsSolved })}</small></span><ChevronRight size={17}/></Link>;})}
         </section> : <>
           <section className="rd-next-card">
             <span className="rd-next-kicker">{t("PICK UP WHERE YOU LEFT OFF")}</span>
