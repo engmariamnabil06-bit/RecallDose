@@ -190,6 +190,9 @@ writeFileSync(outDir + '/src/spec.json', JSON.stringify(spec, null, 1));
     for (const p of spec.phases) for (const s of p.steps) { s.text = d(s.text); if (s.note) s.note = d(s.note); }
     const g = spec.gate;
     if (g) {
+        // the badge already says the verdict; the sentence must not repeat it
+        const stripVerdict = (t: string) => (t || '').replace(/^\s*(صح جداً|صح جدا|صح|لأ|للأسف|إجابة خاطئة|اجابة خاطئة)[\s،,:.]*/u, '');
+        g.feedbackRight = stripVerdict(g.feedbackRight); g.feedbackWrong = stripVerdict(g.feedbackWrong);
         g.question = d(g.question); g.hint = d(g.hint);
         g.feedbackRight = d(g.feedbackRight); g.feedbackWrong = d(g.feedbackWrong);
         for (const o of g.options || []) o.text = d(o.text);
