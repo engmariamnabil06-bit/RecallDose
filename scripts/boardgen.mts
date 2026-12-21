@@ -1,0 +1,90 @@
+// Board lesson generator: lecture page -> board scene + narration.
+// usage: npx tsx scripts/boardgen.mts <lecture.txt> <page> <outProjectDir>
+import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+
+const [txtPath, pageArg, outDir] = process.argv.slice(2);
+if (!txtPath || !pageArg || !outDir) throw new Error('usage: boardgen <lecture.txt> <page> <outDir>');
+const env = readFileSync('/home/sandbox/rd/.env', 'utf8');
+const key = env.match(/^GEMINI_API_KEY=(.*)$/m)?.[1].trim();
+if (!key) throw new Error('no GEMINI_API_KEY');
+
+const full = readFileSync(txtPath, 'utf8');
+const pages = full.split(/--- page /).slice(1).map((p) => p.replace(/^\d+\s*---/, ''));
+const page = pages[Number(pageArg) - 1];
+if (!page) throw new Error('no such page');
+const lecture = page.replace(/\s+/g, ' ').slice(0, 5000);
+
+const ask = `You build a teaching board script from a pharmacology lecture page.
+Return JSON only:
+{"title":"","factLine":"","source":{"quote":"","label":""},
+ "phases":[{"narration":"","steps":[{"kind":"title|line|image","text":"","note":"","draw":"underline|arrow|box|"}]},
+           {"narration":"","steps":[{"kind":"title|line|image","text":"","note":"","draw":"underline|arrow|box|"}]}],
+ "gate":{"question":"","hint":"","options":[{"id":"a","text":"","correct":false},{"id":"b","text":"","correct":true},{"id":"c","text":"","correct":false}],"feedbackRight":"","feedbackWrong":""}}
+Rules:
+- Arabic (Egyptian, spoken) for every text field except drug and receptor names, which stay Latin. Never mix Arabic-Indic and Latin digits in one number.
+- Each phase: 3 steps, first is kind "title" (a short Arabic heading) with a one-line note; the rest are kind "line" with one short sentence each, max 14 words, plus "draw" when an ink mark helps (underline for the key claim, arrow for a consequence, box for the mechanism).
+- Phase 2 ends with kind "image" only if the page is about the heart's mechanical effect; otherwise a line.
+- narration: one or two spoken Arabic sentences per phase, 12-24 words, saying exactly what the board writes.
+- source.quote: copy one verbatim English sentence from the page, character for character. source.label: "محاضرة CVS-L22، صفحة N".
+- gate: one question testing the main point, three options, exactly one correct.
+PAGE TEXT:
+${lecture}`;
+
+const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${key}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: ask }] }], generationConfig: { responseMimeType: 'application/json' } }),
+});
+if (!res.ok) throw new Error(`model ${res.status} ${(await res.text()).slice(0, 200)}`);
+const spec = JSON.parse((await res.json()).candidates[0].content.parts[0].text);
+
+// guards
+const norm = (s: string) => s.replace(/[\u2018\u2019\u201c\u201d]/g, "'").replace(/\s+/g, ' ').trim();
+if (!norm(full).includes(norm(spec.source.quote))) throw new Error('source quote is not verbatim: ' + spec.source.quote.slice(0, 80));
+spec.source.label = `محاضرة CVS-L22، صفحة ${pageArg}`;
+const trunc = (t: string) => /(?:^|\s)(?:الـ|و|ب|ل|في|من|عن)$/.test(t.trim()) || t.trim().length < 8;
+for (const p of spec.phases) for (const s of p.steps) if (trunc(s.text)) throw new Error('step text is truncated: ' + s.text);
+for (const p of spec.phases) if (p.steps.length !== 3) throw new Error('phase needs 3 steps');
+const latin = (s: string) => /[A-Za-z]/.test(s.replace(/[A-Za-z]+[- ][A-Za-z]+/g, ''));
+for (const p of spec.phases) for (const s of p.steps) if (latin(s.text) && !/[A-Za-z]{3,}/.test(s.text.replace(/[ء-ي]/g, ''))) throw new Error('step is not Arabic-led: ' + s.text);
+
+// narration
+function wav(pcm: Buffer) {
+    const h = Buffer.alloc(44);
+    h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8);
+    h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+    h.writeUInt32LE(24000, 24); h.writeUInt32LE(48000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+    h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+    return Buffer.concat([h, pcm]);
+}
+if (existsSync(outDir + '/src')) cpSync(outDir + '/src/assets', outDir + '/src/assets', { recursive: true });
+mkdirSync(outDir + '/src/assets', { recursive: true });
+const durations: number[] = [];
+for (const [i, p] of spec.phases.entries()) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${key}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: p.narration }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } } }),
+    });
+    if (!r.ok) { console.error('tts failed', r.status, (await r.text()).slice(0, 120)); durations.push(8000); continue; }
+    const b64 = (await r.json()).candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+    if (!b64) { durations.push(8000); continue; }
+    const raw = Buffer.from(b64, 'base64');
+    const bytes = raw.subarray(0, 4).toString() === 'RIFF' ? raw : wav(raw);
+    writeFileSync(`${outDir}/src/assets/narration-${i + 1}.mp3`, bytes);
+    let d = 8000;
+    try { d = Math.round(Number(execSync(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${outDir}/src/assets/narration-${i + 1}.mp3`).toString().trim()) * 1000); } catch {}
+    durations.push(d);
+}
+
+// timings: first step at 0, rest spread across 85% of the phase
+const scene = {
+    title: spec.title, factLine: spec.factLine, source: spec.source, gate: spec.gate,
+    credits: { author: 'DrJanaOfficial', licence: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/wiki/File:CG_heart_2.gif', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+    phases: spec.phases.map((p: any, pi: number) => ({
+        audio: `narration-${pi + 1}.mp3`,
+        durationMs: durations[pi],
+        steps: p.steps.map((s: any, si: number) => ({ id: `s${pi}-${si}`, start: Math.round((durations[pi] * 0.85) * (si / 3)), kind: s.kind, text: s.text, note: s.note || undefined, draw: s.draw || undefined })),
+    })),
+};
+writeFileSync(`${outDir}/src/scene.json`, JSON.stringify(scene, null, 2));
+console.log('ok', spec.title, '| phases', scene.phases.map((p: any) => p.durationMs + 'ms').join(','), '| quote verbatim', true);

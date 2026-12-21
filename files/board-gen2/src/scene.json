@@ -1,0 +1,99 @@
+{
+  "title": "مجموعات دوائية بتأثر على نظام RAAS",
+  "factLine": "الـ ARBs بديل مهم للـ ACE inhibitors لما المريض بيشتكي من كحة ناشفة.",
+  "source": {
+    "quote": "Blockade of angiotensin II receptors, producing similar downstream effects as ACE inhibitors",
+    "label": "محاضرة CVS-L22، صفحة 7"
+  },
+  "gate": {
+    "question": "ليه المريض ممكن يفضل الـ ARBs على الـ ACE inhibitors؟",
+    "hint": "فكر في الأعراض الجانبية اللي بتخلي المريض يوقف الـ ACE inhibitors.",
+    "options": [
+      {
+        "id": "a",
+        "text": "عشان الـ ARBs بتزود الكحة.",
+        "correct": false
+      },
+      {
+        "id": "b",
+        "text": "عشان الـ ARBs مش بتسبب كحة ناشفة.",
+        "correct": true
+      },
+      {
+        "id": "c",
+        "text": "عشان الـ ARBs بتزود الـ Bradykinin أكتر.",
+        "correct": false
+      }
+    ],
+    "feedbackRight": "صح، الـ ARBs بديل ممتاز لما المريض يعاني من كحة.",
+    "feedbackWrong": "خطأ، حاول تفتكر الفرق في الآثار الجانبية بين المجموعتين."
+  },
+  "credits": {
+    "author": "DrJanaOfficial",
+    "licence": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CG_heart_2.gif",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "phases": [
+    {
+      "audio": "narration-1.mp3",
+      "durationMs": 8251,
+      "steps": [
+        {
+          "id": "s0-0",
+          "start": 0,
+          "kind": "title",
+          "text": "عيلة الـ ARBs",
+          "note": "بدائل الـ ACE inhibitors",
+          "draw": "underline"
+        },
+        {
+          "id": "s0-1",
+          "start": 2338,
+          "kind": "line",
+          "text": "الـ Losartan بيقفل مستقبلات الـ Angiotensin II مباشرة.",
+          "note": "آلية العمل",
+          "draw": "box"
+        },
+        {
+          "id": "s0-2",
+          "start": 4676,
+          "kind": "line",
+          "text": "الميزة الكبيرة إن مفيش كحة ولا تورم في الجلد.",
+          "note": "بدون الآثار الجانبية المزعجة",
+          "draw": "arrow"
+        }
+      ]
+    },
+    {
+      "audio": "narration-2.mp3",
+      "durationMs": 8331,
+      "steps": [
+        {
+          "id": "s1-0",
+          "start": 0,
+          "kind": "title",
+          "text": "مُثبطات الـ Renin",
+          "note": "علاج ضغط الدم الأساسي",
+          "draw": "underline"
+        },
+        {
+          "id": "s1-1",
+          "start": 2360,
+          "kind": "line",
+          "text": "دواء Aliskiren بيرتبط مباشرة بإنزيم الـ Renin وبيوقفه.",
+          "note": "طريقة عمل مباشرة",
+          "draw": "box"
+        },
+        {
+          "id": "s1-2",
+          "start": 4721,
+          "kind": "line",
+          "text": "من أهم آثارها الجانبية زيادة البوتاسيوم وانخفاض ضغط الدم.",
+          "note": "خطر التداخلات",
+          "draw": "arrow"
+        }
+      ]
+    }
+  ]
+}
