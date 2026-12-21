@@ -101,20 +101,20 @@ export function filterGrounded<T extends { quote: string }>(items: T[], material
   return { kept, dropped: items.length - kept.length };
 }
 
-export async function summariseLecture(material: string, profile: { faculty?: string; year?: string } = {}): Promise<LectureSummary> {
+export async function summariseLecture(material: string, profile: { faculty?: string; year?: string } = {}, language: "ar" | "en" = "ar"): Promise<LectureSummary> {
   const scopeLine = profile?.faculty || profile?.year
     ? `The student is in ${[profile.year, profile.faculty].filter(Boolean).join(" of ")}. Explain at that level and inside that field. If the material belongs to another faculty or year, say so in one line at the top instead of teaching it as if it were theirs.`
     : "";
   const result = await callGemini({
     surface: "lecture-summary",
     json: true,
-    instruction: `Explain this lecture to a student, in simple Egyptian Arabic, for one phone screen of revision. You are not transcribing it: you are teaching what it means.
+    instruction: `Explain this lecture to a student, in ${language === "ar" ? "simple Egyptian Arabic" : "plain English"}, for one phone screen of revision. You are not transcribing it: you are teaching what it means.
 Return JSON: {"title":"","structure":[{"text":"","quote":""}],"definitions":[{"term":"","meaning":"","quote":""}],"numbers":[{"fact":"","value":"","quote":""}],"traps":[{"text":"","quote":""}]}
 How to write each field:
-- "text" and "meaning" are YOUR explanation, in plain Egyptian Arabic, the way a friend who understood the lecture would say it. Short sentences. Say what the thing does, why it matters, and how it connects to the next point. Never paste the lecture's wording here.
-- Keep a medical term in English only when that is the term itself (for example "beta-blockers", "ACE inhibitors"); everything around it is Arabic.
+- "text" and "meaning" are YOUR explanation, in ${language === "ar" ? "plain Egyptian Arabic" : "plain English"}, the way a friend who understood the lecture would say it. Short sentences. Say what the thing does, why it matters, and how it connects to the next point. Never paste the lecture's wording here.
+- ${language === "ar" ? 'Keep a medical term in English only when that is the term itself (for example "beta-blockers", "ACE inhibitors"); everything around it is Arabic.' : "Use the standard English medical terms."}
 - "quote" is the original phrase from the lecture, copied word for word, used only as the reference under your explanation. It is allowed to be in the lecture's own language.
-- "title" is a short Arabic title for the lecture.
+- "title" is a short ${language === "ar" ? "Arabic" : "English"} title for the lecture.
 Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. If the material has no numbers, return an empty list rather than inventing one. Do not add facts the material does not contain, but do explain the ones it does: an item that only repeats a sentence from the lecture is not acceptable. ${scopeLine}`,
     material,
   });

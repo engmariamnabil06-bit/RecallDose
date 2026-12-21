@@ -259,7 +259,7 @@ export default function StudyTools() {
     setLectureBusy(fileId); setLectureError(null); setQuestions(null); setSummary(null);
     try {
       if (!force && !(await checkScope(fileId))) { setLectureBusy(null); return; }
-      const response = await fetch(apiUrl(`/api/study-tools/lectures/${fileId}/summary`), { method: "POST", credentials: "include" });
+      const response = await fetch(apiUrl(`/api/study-tools/lectures/${fileId}/summary`), { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(typeof data.message === "string" ? data.message : t("Could not summarise this lecture."));
       setSummary(data as LectureSummary);

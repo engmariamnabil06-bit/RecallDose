@@ -35,13 +35,14 @@ function deckCardFrom(item: StudyCard) {
     sideEffects: detail.sideEffects || undefined,
     memoryLine: detail.memoryLine || item.mnemonic || undefined,
     memoryNote: detail.memoryNote || undefined,
+    language: (detail as { language?: "ar" | "en" }).language,
   };
 }
 
 type Rating = "again" | "hard" | "easy";
 
 export default function PharmaMemoryLab() {
-  const { t, tn } = useLanguage();
+  const { t, tn, language, setLanguage } = useLanguage();
   const [cards, setCards] = useState<StudyCard[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -78,6 +79,21 @@ export default function PharmaMemoryLab() {
   const safeIndex = Math.min(activeIndex, Math.max(0, filtered.length - 1));
   const card = filtered[safeIndex];
   const dueCount = cards.filter((item) => !item.nextReviewAt || Date.parse(item.nextReviewAt) <= Date.now()).length;
+  // Cards are written in one language; the page says so rather than showing
+  // English chrome around Arabic content and leaving the reader to work it out.
+  const deckLanguage: "ar" | "en" | null = (() => {
+    for (const item of cards) {
+      if (item.detail) {
+        try {
+          const parsed = JSON.parse(item.detail) as { language?: string };
+          if (parsed.language === "ar" || parsed.language === "en") return parsed.language;
+        } catch { /* older row */ }
+      }
+    }
+    const first = cards[0];
+    if (first) return /[\u0600-\u06FF]/.test(`${first.front} ${first.back}`) ? "ar" : "en";
+    return null;
+  })();
 
   function move(direction: -1 | 1) {
     if (!filtered.length) return;
@@ -134,6 +150,17 @@ export default function PharmaMemoryLab() {
         <div className="pharma-study-area">
           {loading ? <div className="pharma-empty-state">{t("Loading your saved cards…")}</div> : error && cards.length === 0 ? <div className="pharma-empty-state">{error}</div> : card ? <>
             <div className="pharma-card-heading"><div style={{ flex: "1 1 100%", minWidth: 0 }}><span className="pharma-section-label" dir="ltr">{tn("{a} of {n} cards", { a: safeIndex + 1, n: filtered.length })}</span><h2 dir="auto" style={{ overflowWrap: "anywhere", maxWidth: "100%" }}>{card.subject || "General"}</h2></div><span className="pharma-topic-chip">{tn("{n} reviews", { n: card.reviewCount })}</span></div>
+            {deckLanguage && deckLanguage !== language && (
+              <p className="pharma-language-note">
+                {deckLanguage === "ar"
+                  ? t("These cards are written in Arabic.")
+                  : t("These cards are written in English.")}
+                {" "}
+                <button type="button" onClick={() => setLanguage(deckLanguage)}>
+                  {deckLanguage === "ar" ? t("Show the page in Arabic") : t("Show the page in English")}
+                </button>
+              </p>
+            )}
             <FlashDeck
               cards={cards.map(deckCardFrom)}
               label={t("Saved flashcards")}

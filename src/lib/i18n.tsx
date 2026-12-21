@@ -456,7 +456,7 @@ const ARABIC: Record<string, string> = {
   "WHAT IT DOES": "بتعمل إيه",
   "Tap to turn over": "دوس تقلب البطاقة",
   "Tap to go back": "دوس ترجع للأمام",
-  "What it costs": "تكلفتها",
+  "What it costs": "الأعراض الجانبية",
   "Card turned over": "البطاقة اتقلبت على الخلف",
   "Card back to the front": "البطاقة رجعت للأمام",
   "Previous card": "البطاقة اللي فاتت",

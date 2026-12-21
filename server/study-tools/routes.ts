@@ -548,6 +548,9 @@ router.post("/cards/generate", async (req, res) => {
           sideEffects: card?.sideEffects || undefined,
           memoryLine: card?.memoryLine || undefined,
           memoryNote: card?.memoryNote || undefined,
+          // The deck labels the card in the language its content was written in,
+          // so a label never sits in one language over content in another.
+          language,
         },
       });
       saved += 1;
@@ -1017,14 +1020,15 @@ router.post("/lectures/:fileId/summary", async (req, res) => {
   if (lecture.material.length < 200) {
     return res.status(400).json({ message: "There is not enough readable text in this lecture to summarise. If it is a scan, upload clearer page images." });
   }
-  const summaryKey = lectureKey(user.id, "lecture-summary", lecture.material);
+  const summaryLanguage: "ar" | "en" = req.body?.language === "en" ? "en" : "ar";
+  const summaryKey = lectureKey(user.id, "lecture-summary", lecture.material, "", summaryLanguage);
   const storedSummary = await readGenerated<Record<string, unknown>>(summaryKey, user.id);
   if (storedSummary) {
     return res.json({ ...storedSummary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: true });
   }
   if (refuse(res, await consumeAiUse(user.id))) return;
   try {
-    const summary = await summariseLecture(lecture.material, await studentScope(user.id));
+    const summary = await summariseLecture(lecture.material, await studentScope(user.id), summaryLanguage);
     await writeGenerated(summaryKey, user.id, "lecture-summary", summary);
     return res.json({ ...summary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: false });
   } catch (error) {
