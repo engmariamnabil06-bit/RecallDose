@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4c785be5be8e2129aacf6e13872c2cf2513e5d2ebd3b06651df75434f86bb119'>;
+  StorageHashBase<'9795a151463270601555e11eac5a8a03eed31cf369139c4e8302cbb8feb47237'>;
 export type ExecutionHash =
   ExecutionHashBase<'f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1'>;
 export type ProfileHash =
@@ -394,6 +394,13 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly lastAccessedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly GeneratedSet: {
+      readonly cacheKey: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly kind: CodecTypes['pg/text@1']['output'];
+      readonly model: CodecTypes['pg/text@1']['output'] | null;
+      readonly payload: CodecTypes['pg/text@1']['output'];
     };
     readonly LectureExamAnswer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -834,6 +841,13 @@ export type FieldInputTypes = {
       readonly lastAccessedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
+    readonly GeneratedSet: {
+      readonly cacheKey: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly kind: CodecTypes['pg/text@1']['input'];
+      readonly model: CodecTypes['pg/text@1']['input'] | null;
+      readonly payload: CodecTypes['pg/text@1']['input'];
+    };
     readonly LectureExamAnswer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly attemptId: CodecTypes['pg/text@1']['input'];
@@ -1273,6 +1287,13 @@ export type StorageColumnTypes = {
       readonly lastAccessedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
+    readonly GeneratedSet: {
+      readonly cacheKey: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly kind: CodecTypes['pg/text@1']['output'];
+      readonly model: CodecTypes['pg/text@1']['output'] | null;
+      readonly payload: CodecTypes['pg/text@1']['output'];
+    };
     readonly LectureExamAnswer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly attemptId: CodecTypes['pg/text@1']['output'];
@@ -1711,6 +1732,13 @@ export type StorageColumnInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly lastAccessedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly GeneratedSet: {
+      readonly cacheKey: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly kind: CodecTypes['pg/text@1']['input'];
+      readonly model: CodecTypes['pg/text@1']['input'] | null;
+      readonly payload: CodecTypes['pg/text@1']['input'];
     };
     readonly LectureExamAnswer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -2185,6 +2213,14 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'file' | 'user';
   };
+  export type public_GeneratedSet = {
+    cacheKey: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    kind: CodecTypes['pg/text@1']['output'];
+    model: CodecTypes['pg/text@1']['output'] | null;
+    payload: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_LectureExamAnswer = {
     answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     attemptId: CodecTypes['pg/text@1']['output'];
@@ -2600,6 +2636,7 @@ export declare const models: {
     Figure: Models.public_Figure;
     File: Models.public_File;
     FileAccess: Models.public_FileAccess;
+    GeneratedSet: Models.public_GeneratedSet;
     LectureExamAnswer: Models.public_LectureExamAnswer;
     LectureExamAttempt: Models.public_LectureExamAttempt;
     LectureExamQuestion: Models.public_LectureExamQuestion;
@@ -3741,6 +3778,40 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly GeneratedSet: {
+              columns: {
+                readonly cacheKey: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly kind: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly model: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly payload: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['cacheKey'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
             };
             readonly LectureExamAnswer: {
               columns: {
@@ -6173,6 +6244,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FileAccess';
     };
+    readonly GeneratedSet: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'GeneratedSet';
+    };
     readonly LectureExamAnswer: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LectureExamAnswer';
@@ -7301,6 +7376,45 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly lastAccessedAt: { readonly column: 'lastAccessedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly GeneratedSet: {
+            readonly fields: {
+              readonly cacheKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly model: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly payload: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'GeneratedSet';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly cacheKey: { readonly column: 'cacheKey' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly kind: { readonly column: 'kind' };
+                readonly model: { readonly column: 'model' };
+                readonly payload: { readonly column: 'payload' };
               };
             };
           };

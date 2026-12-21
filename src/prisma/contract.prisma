@@ -843,3 +843,14 @@ model StoredFile {
   bytes       Bytes
   createdAt   DateTime @default(now())
 }
+
+/// A generated artifact for one lecture, kept so the second student who opens
+/// the same lecture costs no model call. The key is a hash of the lecture text,
+/// the artifact kind and the prompt version, so an edited lecture regenerates.
+model GeneratedSet {
+  cacheKey  String   @id
+  kind      String
+  payload   String
+  model     String?
+  createdAt DateTime @default(now())
+}

@@ -13216,4 +13216,4 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
 /* Why a student was sent to sign in, so a working page never looks broken. */
 .auth-session-note{margin:0 0 14px;padding:10px 12px;border-radius:12px;border:1px solid rgba(151,135,255,.35);background:rgba(151,135,255,.12);color:#dcdaf3;font-size:12.5px;line-height:1.6}
 .pharma-card-heading>div{min-width:0}.pharma-card-heading h2{overflow-wrap:anywhere;max-width:100%}
-.pharma-card-heading{flex-wrap:wrap;align-items:stretch}.pharma-card-heading>div{min-width:0;width:100%}.pharma-card-heading h2{overflow-wrap:anywhere}
+.pharma-card-heading{flex-wrap:wrap;align-items:stretch}.pharma-card-heading .pharma-topic-chip{align-self:flex-start;width:auto}.pharma-card-heading>div{min-width:0;width:100%}.pharma-card-heading h2{overflow-wrap:anywhere}

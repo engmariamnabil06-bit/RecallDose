@@ -111,6 +111,46 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
   });
 }
 
+/**
+ * One generation per lecture.
+ *
+ * The key is the lecture text itself plus the artifact kind and a prompt version,
+ * so a second student opening the same lecture costs no model call, a re-upload
+ * of the same material is a hit, and an edited lecture regenerates. Bump the
+ * version when the prompt changes shape, or old cards would be served forever.
+ */
+const CARD_PROMPT_VERSION = "drug-cards-v1";
+
+function lectureKey(kind: string, material: string, extra = ""): string {
+  const normalised = material.replace(/\s+/g, " ").trim().toLowerCase();
+  return crypto.createHash("sha256").update(`${kind}|${CARD_PROMPT_VERSION}|${extra}|${normalised}`).digest("hex");
+}
+
+async function readGenerated<T>(cacheKey: string): Promise<T | null> {
+  try {
+    const row = await db.orm.public.GeneratedSet.where({ cacheKey }).first();
+    if (!row || !row.payload) return null;
+    return JSON.parse(row.payload) as T;
+  } catch { return null; }
+}
+
+async function writeGenerated(cacheKey: string, kind: string, payload: unknown, model?: string) {
+  try {
+    const body = JSON.stringify(payload);
+    const existing = await db.orm.public.GeneratedSet.where({ cacheKey }).first();
+    if (existing) return;
+    await db.orm.public.GeneratedSet.create({ cacheKey, kind, payload: body, model: model ?? null });
+  } catch (error) {
+    console.error("store generated set failed", error instanceof Error ? error.message : "unknown error");
+  }
+}
+
+/** A stable id for one card of one lecture, so re-opening it never duplicates. */
+function cardIdFor(userId: string, cacheKey: string, index: number): string {
+  const hex = crypto.createHash("sha256").update(`${userId}|${cacheKey}|${index}`).digest("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
 type CardInput = { id?: unknown; front: string; back: string; subject: string; figureId?: unknown; mnemonic?: unknown; detail?: unknown };
 
 /** The six blocks of a generated drug card, kept as one JSON string on the row. */
@@ -448,39 +488,66 @@ router.post("/cards/generate", async (req, res) => {
   const count = Math.min(8, Math.max(1, Number(req.body?.count) || 4));
   if (material.length < 200) return res.status(400).json({ message: "Give the AI at least a paragraph of your lecture." });
   if (material.length > 12000) return res.status(400).json({ message: "Keep the material under 12,000 characters." });
-  if (refuse(res, await consumeAiUse(user.id))) return;
-  try {
-    const generated = await generateDrugCards(material, count);
+
+  const cacheKey = lectureKey("drug-cards", material, String(count));
+  const cached = await readGenerated<{ cards: any[]; generatedAt?: string }>(cacheKey);
+  const reuse = Boolean(cached && Array.isArray(cached.cards) && cached.cards.length);
+
+  let generated: any[] = reuse ? (cached as any).cards : [];
+  if (!reuse) {
+    if (refuse(res, await consumeAiUse(user.id))) return;
+    try {
+      generated = await generateDrugCards(material, count);
+    } catch (error) {
+      console.error("generate study flashcards", error);
+      const message = error instanceof Error && /quota|429/i.test(error.message)
+        ? "The AI has used today's free requests. Your saved cards still work; try again after midnight."
+        : "Could not build cards from that material right now.";
+      return res.status(502).json({ message });
+    }
     if (!generated.length) return res.status(502).json({ message: "The AI did not return cards this time. Try again." });
+  }
+
+  try {
     await migrateLegacyStudyData(user.id);
+    let saved = 0;
+    let position = 0;
     for (const card of generated.slice(0, count)) {
-      const name = String((card as any).name || "").trim();
-      const back = String((card as any).back || (card as any).uses || "").trim();
-      const front = String((card as any).front || name).trim();
+      const cardId = cardIdFor(user.id, cacheKey, position);
+      position += 1;
+      const name = String(card?.name || "").trim();
+      const back = String(card?.back || card?.uses || "").trim();
+      const front = String(card?.front || name).trim();
       if (!front || !back) continue;
       await upsertCard(user.id, {
+        id: cardId,
         front: front.slice(0, 500),
         back: back.slice(0, 3000),
         subject,
-        mnemonic: (card as any).memoryLine ? String((card as any).memoryLine).slice(0, 400) : undefined,
+        mnemonic: card?.memoryLine ? String(card.memoryLine).slice(0, 400) : undefined,
         detail: {
           name: name || front,
-          className: (card as any).className || undefined,
-          uses: (card as any).uses || undefined,
-          sideEffects: (card as any).sideEffects || undefined,
-          memoryLine: (card as any).memoryLine || undefined,
-          memoryNote: (card as any).memoryNote || undefined,
+          className: card?.className || undefined,
+          uses: card?.uses || undefined,
+          sideEffects: card?.sideEffects || undefined,
+          memoryLine: card?.memoryLine || undefined,
+          memoryNote: card?.memoryNote || undefined,
         },
       });
+      saved += 1;
     }
+    const generatedAt = reuse ? (cached?.generatedAt ?? null) : new Date().toISOString();
+    if (!reuse) await writeGenerated(cacheKey, "drug-cards", { cards: generated, generatedAt });
     const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
-    return res.status(201).json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))), created: generated.length });
+    return res.status(reuse ? 200 : 201).json({
+      cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
+      created: saved,
+      cached: reuse,
+      generatedAt,
+    });
   } catch (error) {
-    console.error("generate study flashcards", error);
-    const message = error instanceof Error && /quota|429/i.test(error.message)
-      ? "The AI has used today's free requests. Your saved cards still work; try again after midnight."
-      : "Could not build cards from that material right now.";
-    return res.status(502).json({ message });
+    console.error("save generated study flashcards", error);
+    return res.status(500).json({ message: "The cards were built but could not be saved to your deck." });
   }
 });
 

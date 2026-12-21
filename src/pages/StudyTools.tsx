@@ -186,7 +186,9 @@ export default function StudyTools() {
       if (!response.ok) throw new Error(data.message || "Could not build cards from that note.");
       if (Array.isArray(data.cards)) { setCards(data.cards); localStorage.setItem(CARDS_KEY, JSON.stringify(data.cards)); }
       setTab("cards");
-      setNotice(tn("The AI added {n} cards from this note. Check every card before you trust it.", { n: Number(data.created) || 0 }));
+      setNotice(data.cached === true
+        ? tn("These {n} cards were already generated from this lecture, so they opened instantly.", { n: Number(data.created) || 0 })
+        : tn("The AI added {n} cards from this note. Check every card before you trust it.", { n: Number(data.created) || 0 }));
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : "Could not build cards from that note.");
     } finally { setGeneratingFor(""); }
