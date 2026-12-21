@@ -440,7 +440,7 @@ const ARABIC: Record<string, string> = {
   "Add a few cards, then test yourself without looking at the answer.": "ضيف كام بطاقة، وبعدين اختبر نفسك من غير ما تبص على الإجابة.",
   "Forgot": "نسيته",
   "Next": "التالي",
-  "These {n} cards were already generated from this lecture, so they opened instantly.": "الـ{n} بطاقات دول متولدين قبل كده من نفس المحاضرة، ففتحوا على طول."
+  "These {n} cards were already generated from this lecture, so they opened instantly.": "الـ{n} بطاقات دول متولدين قبل كده من نفس المحاضرة، ففتحوا على طول.",
   "With effort": "بمجهود",
   "Got it": "فاكره",
   "NAME": "الاسم",
