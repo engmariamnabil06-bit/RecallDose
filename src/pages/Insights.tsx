@@ -253,7 +253,7 @@ export function ProgressPage() {
               <p className="insight-empty">{t("Your subject report will appear after you answer your first recall question.")}</p>
             ) : data.subjects.map((subject) => (
               <div className="insight-subject" key={subject.subject}>
-                <div className="insight-subject-top"><strong>{subject.subject}</strong><span>{tn("{a}% accuracy · {n} answered", { a: subject.accuracy, n: subject.questionsSolved })}</span></div>
+                <div className="insight-subject-top"><strong>{t(subject.subject)}</strong><span>{tn("{a}% accuracy · {n} answered", { a: subject.accuracy, n: subject.questionsSolved })}</span></div>
                 <div className="insight-meter"><span style={{ width: `${subject.accuracy}%` }} /></div>
               </div>
             ))}
@@ -292,7 +292,7 @@ export function WeakSpotsPage() {
                 <div className="insight-weakspot-top">
                   <div className="insight-weakspot-name">
                     <span className="insight-subject-chip"><Icon size={16} /></span>
-                    <div><strong>{spot.topic}</strong><span>{spot.subject}</span></div>
+                    <div><strong>{t(spot.topic)}</strong><span>{t(spot.subject)}</span></div>
                   </div>
                   <span className="insight-priority">{tn("Priority {n}/100", { n: spot.priority })}</span>
                 </div>
@@ -353,7 +353,7 @@ function MistakesPicturePanel() {
           {data.next.map((item) => (
             <article className="insight-weakspot" key={`${item.subject}-${item.topic}`}>
               <div className="insight-weakspot-top">
-                <div><strong>{item.topic || item.subject}</strong><span>{item.subject}</span></div>
+                <div><strong>{t(item.topic || item.subject)}</strong><span>{t(item.subject)}</span></div>
                 <b>{item.wrong}</b>
               </div>
               <small>
@@ -374,7 +374,7 @@ function MistakesPicturePanel() {
           {(showAllTopics ? data.byTopic : data.byTopic.slice(0, 5)).map((item) => (
             <div className="insight-subject" key={`${item.subject}-${item.topic}`}>
               <div className="insight-subject-top">
-                <strong>{item.topic || item.subject}</strong>
+                <strong>{t(item.topic || item.subject)}</strong>
                 <span>{tn("{wrong} wrong · {questions} questions · {share}% of your misses", { wrong: item.wrong, questions: item.questions, share: item.share })}</span>
               </div>
               <div className="insight-meter"><span style={{ width: `${Math.max(4, item.share)}%` }} /></div>
@@ -1198,7 +1198,7 @@ export function ReviewSchedulePage() {
                 {(showAllReview ? data.items : data.items.slice(0, 4)).map((item) => (
                   <article className="insight-review-item" key={item.mistakeId}>
                     <div className="insight-review-copy">
-                      <span className="feature-eyebrow">{item.subject} · {item.topic}</span>
+                      <span className="feature-eyebrow">{t(item.subject)} · {t(item.topic)}</span>
                       <h3 dir="auto">{item.questionText}</h3>
                       <p>{t("Review interval:")} {tn("{n} days", { n: item.intervalDays })}{item.pulledForward && item.plannedIntervalDays ? tn(" (pulled forward from {n} days to fit before your exam)", { n: item.plannedIntervalDays }) : ""} · {t("Previous reviews:")} {item.reviewCount}</p>
                     </div>

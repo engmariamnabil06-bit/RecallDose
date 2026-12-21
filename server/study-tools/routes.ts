@@ -811,9 +811,12 @@ router.post("/upload", async (req, res) => {
         file.buffer,
         file.mimetype || "application/octet-stream",
       );
+      // What happened to the student's file, said plainly. The code lets the page
+      // say it in the student's own language instead of printing English at them.
+      const originalNoteCode = originalKept ? "SAVED" : "NOT_KEPT";
       const originalNote = originalKept
-        ? "The original file is saved and can be downloaded again from this page."
-        : "The original file could not be saved in this deployment, so only the extracted text was kept. Keep your own copy if you need the file itself.";
+        ? "Your file is saved with your notes, and you can download it again from this page."
+        : "We read the text from your file, and that text is what your studying uses. The file itself is not stored, so keep your own copy if you need it.";
 
       return res.status(201).json({
         upload: {
@@ -827,6 +830,7 @@ router.post("/upload", async (req, res) => {
           figures: 0,
           figuresPending,
           originalKept,
+          originalNoteCode,
           originalNote,
           note: text
             ? "Extracted text is for study support; verify it against the original lecture."
@@ -1018,7 +1022,7 @@ router.post("/lectures/:fileId/summary", async (req, res) => {
   const lecture = await lectureFor(user.id, req.params.fileId);
   if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
   if (lecture.material.length < 200) {
-    return res.status(400).json({ message: "There is not enough readable text in this lecture to summarise. If it is a scan, upload clearer page images." });
+    return res.status(400).json({ code: "SHORT_TEXT", message: "There is not enough readable text in this lecture to summarise. If it is a scan, upload clearer page images." });
   }
   const summaryLanguage: "ar" | "en" = req.body?.language === "en" ? "en" : "ar";
   const summaryKey = lectureKey(user.id, "lecture-summary", lecture.material, "", summaryLanguage);
@@ -1051,7 +1055,7 @@ router.post("/lectures/:fileId/questions", async (req, res) => {
   const lecture = await lectureFor(user.id, req.params.fileId);
   if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
   if (lecture.material.length < 200) {
-    return res.status(400).json({ message: "There is not enough readable text in this lecture to build questions from." });
+    return res.status(400).json({ code: "SHORT_TEXT", message: "There is not enough readable text in this lecture to build questions from." });
   }
   const count = Math.min(15, Math.max(4, Number(req.body?.count ?? 8)));
   const questionKey = lectureKey(user.id, "lecture-questions", lecture.material, String(count));

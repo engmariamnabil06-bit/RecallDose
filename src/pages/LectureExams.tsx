@@ -50,7 +50,7 @@ export default function LectureExams() {
         body: JSON.stringify({ count, fresh }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t(t("Could not build an exam from that lecture.")));
+      if (!response.ok) throw new Error(payload.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to build an exam.") : (payload.message || t("Could not build an exam from that lecture.")));
       setNotice(payload.reused ? t("You already have an exam for this lecture, so the same questions were reused. Use \"Generate fresh questions\" for a new set.") : tn("Built {n} questions from {name}.", { n: payload.questions?.length ?? 0, name: payload.lectureName }));
       await loadSets();
     } catch (cause) {

@@ -72,7 +72,7 @@ router.post("/:fileId/generate", async (req, res) => {
   const lecture = await lectureFor(user.id, req.params.fileId);
   if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
   if (lecture.material.length < 200) {
-    return res.status(400).json({ message: "There is not enough readable text in this lecture to build an exam from." });
+    return res.status(400).json({ code: "SHORT_TEXT", message: "There is not enough readable text in this lecture to build an exam from." });
   }
   const fresh = req.body?.fresh === true;
   const count = Math.min(12, Math.max(4, Number(req.body?.count ?? 8)));

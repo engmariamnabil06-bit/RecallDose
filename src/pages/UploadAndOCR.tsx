@@ -81,9 +81,9 @@ export default function UploadAndOCR() {
         body: JSON.stringify({ count: 8 }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || t("Practice questions could not be built from this file."));
+      if (!response.ok) throw new Error(data.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to build practice questions.") : (data.message || t("Practice questions could not be built from this file.")));
       setQuestions(Array.isArray(data.questions) ? data.questions.slice(0, 8) : []);
-      setQuestionsNote(data.questions?.length ? "" : (data.message || t("No question could be built from this file without inventing material.")));
+      setQuestionsNote(data.questions?.length ? "" : (data.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to build practice questions.") : (data.message || t("No question could be built from this file without inventing material."))));
     } catch (cause) {
       setQuestionsNote(cause instanceof Error ? cause.message : t("Practice questions could not be built from this file."));
     } finally {
@@ -132,7 +132,7 @@ export default function UploadAndOCR() {
     const ceiling = isPhoto ? MAX_PHOTO_BYTES : MAX_UPLOAD_BYTES;
     if (file.size > ceiling) {
       setError(isPhoto
-        ? "This photo is larger than 20 MB. Choose a smaller one."
+        ? t("This photo is larger than 20 MB. Choose a smaller one.")
         : t("This file is larger than the 4 MB limit for documents. Choose a smaller file, or export it as a photo."));
       return;
     }
@@ -167,7 +167,11 @@ export default function UploadAndOCR() {
       }
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Upload or text extraction failed.");
-      setExtracted(data.upload?.extractedText || ""); setMethod(data.upload?.extractionMethod || ""); setNotice((shrunk ? `Photo prepared in the browser (${formatBytes(outgoing.size)}). ` : "") + (data.upload?.hasText ? t("File uploaded and text extracted. Review the extracted text before using it.") : t("File uploaded, but no readable text was found. Try a clearer scan or a text-based PDF.")) + (typeof data.upload?.originalNote === "string" ? ` ${data.upload.originalNote}` : ""));
+      setExtracted(data.upload?.extractedText || ""); setMethod(data.upload?.extractionMethod || ""); setNotice((shrunk ? `Photo prepared in the browser (${formatBytes(outgoing.size)}). ` : "") + (data.upload?.hasText ? t("File uploaded and text extracted. Review the extracted text before using it.") : t("File uploaded, but no readable text was found. Try a clearer scan or a text-based PDF.")) + (data.upload?.originalNoteCode === "SAVED"
+        ? ` ${t("Your file is saved with your notes, and you can download it again from this page.")}`
+        : data.upload?.originalNoteCode === "NOT_KEPT"
+          ? ` ${t("We read the text from your file, and that text is what your studying uses. The file itself is not stored, so keep your own copy if you need it.")}`
+          : typeof data.upload?.originalNote === "string" ? ` ${data.upload.originalNote}` : ""));
       setUploads(old => [{ id: data.upload.id, originalName: data.upload.originalName, status: data.upload.status, hasOriginal: Boolean(data.upload.originalKept) }, ...old.filter(item => item.id !== data.upload.id)]); setFile(null); if (data.upload?.figuresPending) void pullPageImages(data.upload.id); if (data.upload?.hasText) void buildPracticeQuestions(data.upload.id, data.upload.originalName);
     } catch (cause) {
       const saved = file ? await findSavedUpload(file.name) : null;

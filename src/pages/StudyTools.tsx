@@ -261,7 +261,7 @@ export default function StudyTools() {
       if (!force && !(await checkScope(fileId))) { setLectureBusy(null); return; }
       const response = await fetch(apiUrl(`/api/study-tools/lectures/${fileId}/summary`), { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language }) });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof data.message === "string" ? data.message : t("Could not summarise this lecture."));
+      if (!response.ok) throw new Error(data.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to summarise. If it is a scan, upload clearer page images.") : (typeof data.message === "string" ? data.message : t("Could not summarise this lecture.")));
       setSummary(data as LectureSummary);
     } catch (error) {
       setLectureError(error instanceof Error ? error.message : "Could not summarise this lecture.");
@@ -276,7 +276,7 @@ export default function StudyTools() {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count: 8 }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof data.message === "string" ? data.message : t("Could not build practice questions."));
+      if (!response.ok) throw new Error(data.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to build practice questions.") : (typeof data.message === "string" ? data.message : t("Could not build practice questions.")));
       setQuestions(data as LectureQuestions);
     } catch (error) {
       setLectureError(error instanceof Error ? error.message : "Could not build practice questions.");
