@@ -747,7 +747,9 @@ router.post("/upload", async (req, res) => {
       await db.orm.public.File.create({
         id: recordId,
         originalName: path.basename(file.originalname).slice(0, 255),
-        storageKey: "",
+        // Unique per row: the column is unique, and a shared empty placeholder
+        // collided as soon as a second file was waiting to be read.
+        storageKey: `upload-${recordId}`,
         mimeType: file.mimetype || "application/octet-stream",
         extension: ext,
         sizeBytes: BigInt(file.buffer.length),
@@ -890,7 +892,7 @@ router.post("/uploads/:id/extract", async (req, res) => {
       noteId = note.id;
     }
     await db.orm.public.File.where({ id }).update({
-      storageKey: noteId ?? "",
+      storageKey: noteId ?? `upload-${record.id}`,
       status: "READY",
       processedAt: Temporal.Now.instant(),
       processingError: text ? null : "No text could be read from this file. If it is a scan, upload clearer page images.",
