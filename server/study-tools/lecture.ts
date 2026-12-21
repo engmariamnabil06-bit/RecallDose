@@ -102,6 +102,43 @@ export function filterGrounded<T extends { quote: string }>(items: T[], material
   return { kept, dropped: items.length - kept.length };
 }
 
+/**
+ * Asks the lecture for the sentence that states each point the guard rejected.
+ *
+ * One call for the whole batch rather than one per point: the same question
+ * asked once is cheaper and answers the same. A point with no answer in the
+ * lecture comes back empty and is dropped by the caller.
+ */
+async function repairQuotes(claims: string[], material: string): Promise<Map<string, string>> {
+  const answers = new Map<string, string>();
+  const unique = [...new Set(claims.map((claim) => claim.trim()).filter(Boolean))];
+  if (unique.length === 0) return answers;
+  try {
+    const result = await callGemini({
+      surface: "lecture-summary",
+      json: true,
+      instruction: `For each numbered point below, copy from the lecture the ONE sentence that states that exact point. Copy it word for word from the lecture. If the lecture has no sentence that states the point, return an empty string for it. Do not write a new sentence and do not summarise.
+Return JSON: {"quotes":[{"point":1,"quote":""}]}
+Points:
+${unique.map((claim, index) => `${index + 1}. ${claim}`).join("\n")}`,
+      material,
+    });
+    const parsed = parseJson(result.text) ?? {};
+    const rows = Array.isArray((parsed as { quotes?: unknown }).quotes) ? (parsed as { quotes: unknown[] }).quotes : [];
+    for (const row of rows) {
+      if (!row || typeof row !== "object") continue;
+      const index = Number((row as { point?: unknown }).point);
+      const quote = asString((row as { quote?: unknown }).quote);
+      if (!Number.isFinite(index) || !quote) continue;
+      const claim = unique[index - 1];
+      if (claim) answers.set(claim, quote);
+    }
+  } catch (error) {
+    console.warn("summary quote repair failed", error instanceof Error ? error.message : "unknown error");
+  }
+  return answers;
+}
+
 export async function summariseLecture(material: string, profile: { faculty?: string; year?: string } = {}, language: "ar" | "en" = "ar"): Promise<LectureSummary> {
   const scopeLine = profile?.faculty || profile?.year
     ? `The student is in ${[profile.year, profile.faculty].filter(Boolean).join(" of ")}. Explain at that level and inside that field. If the material belongs to another faculty or year, say so in one line at the top instead of teaching it as if it were theirs.`
@@ -133,7 +170,7 @@ One fact per point: if a point needs two facts, split it into two points, and th
     raw: unknown,
     build: (row: Record<string, unknown>) => T | null,
     keyText?: (item: T) => string,
-  ): { kept: T[]; dropped: number } => {
+  ): { kept: T[]; failed: { item: T; claim: string }[] } => {
     const rows = Array.isArray(raw) ? raw : [];
     const items: T[] = [];
     for (const row of rows) {
@@ -142,18 +179,19 @@ One fact per point: if a point needs two facts, split it into two points, and th
       if (built) items.push(built);
     }
     const grounded = filterGrounded(items, material);
+    const claimOf = (item: T) =>
+      keyText ? `${keyText(item)} ${(item as unknown as { text?: string }).text ?? ""}`.trim() : (item as unknown as { text?: string }).text ?? "";
+    const groundedFirst = keyText
+      ? items.filter((item) => grounded.kept.includes(item) || presentInMaterial(keyText(item)))
+      : grounded.kept;
     // A kept line must also carry a quote that backs it, not just a quote that
-    // exists somewhere in the lecture.
-    const supports = (item: T) => {
-      const claim = keyText ? `${keyText(item)} ${(item as unknown as { text?: string }).text ?? ""}` : (item as unknown as { text?: string }).text ?? "";
-      return quoteSupportsClaim(claim, item.quote);
-    };
-    if (!keyText) {
-      const kept = grounded.kept.filter(supports);
-      return { kept, dropped: items.length - kept.length };
-    }
-    const kept = items.filter((item) => (grounded.kept.includes(item) || presentInMaterial(keyText(item))) && supports(item));
-    return { kept, dropped: items.length - kept.length };
+    // exists somewhere in the lecture. A line that fails is not dropped yet: it
+    // goes to one repair pass that asks for the sentence stating that point.
+    const kept = groundedFirst.filter((item) => quoteSupportsClaim(claimOf(item), item.quote));
+    const failed = groundedFirst
+      .filter((item) => !kept.includes(item))
+      .map((item) => ({ item, claim: claimOf(item) }));
+    return { kept, failed };
   };
 
   const structure = pick(parsed.structure, (row) => {
@@ -175,13 +213,42 @@ One fact per point: if a point needs two facts, split it into two points, and th
     return text ? { text, quote: asString(row.quote) } : null;
   }, (item) => item.text.slice(0, 40));
 
+  // One repair call for every point the guard rejected: ask for the sentence in
+  // the lecture that states that exact point, then test the answer with the same
+  // guard. Only a point whose repair also fails is dropped, so a defensible line
+  // is not lost to a blunt rule, and what is dropped is still counted.
+  const repairedQuotes = await repairQuotes(
+    [...structure.failed, ...definitions.failed, ...numbers.failed, ...traps.failed].map((entry) => entry.claim),
+    material,
+  );
+  const repaired = (entries: { item: { quote: string }; claim: string }[], kept: unknown[]) => {
+    let recovered = 0;
+    for (const entry of entries) {
+      const quote = repairedQuotes.get(entry.claim);
+      if (!quote) continue;
+      if (!presentInMaterial(quote)) continue;
+      if (!quoteSupportsClaim(entry.claim, quote)) continue;
+      (entry.item as { quote: string }).quote = quote;
+      kept.push(entry.item);
+      recovered += 1;
+    }
+    return recovered;
+  };
+  const recoveredStructure = repaired(structure.failed, structure.kept);
+  const recoveredDefinitions = repaired(definitions.failed, definitions.kept);
+  const recoveredNumbers = repaired(numbers.failed, numbers.kept);
+  const recoveredTraps = repaired(traps.failed, traps.kept);
+  const droppedTotal =
+    structure.failed.length + definitions.failed.length + numbers.failed.length + traps.failed.length
+    - (recoveredStructure + recoveredDefinitions + recoveredNumbers + recoveredTraps);
+
   return {
     title: asString(parsed.title) || "Lecture summary",
     structure: structure.kept,
     definitions: definitions.kept,
     numbers: numbers.kept,
     traps: traps.kept,
-    droppedLines: structure.dropped + definitions.dropped + numbers.dropped + traps.dropped,
+    droppedLines: droppedTotal,
     model: result.model,
   };
 }
