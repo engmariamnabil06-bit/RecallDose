@@ -29,18 +29,22 @@ export const STUDY_DISCLAIMER = "";
 
 /** Cheap and fast for short, frequent calls; the deeper model for generation. */
 export const STUDY_MODELS: Record<StudySurface, string> = {
-  "question-generation": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
-  "wrong-answer-explanation": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
-  "review-planner": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
-  "case-exam": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
-  "oral-exam": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
-  "oral-exam-questions": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
-  // A summary is a rewrite of one lecture, not generation: the fast model is
-  // enough and it keeps the call cheap for a student on a monthly allowance.
-  "lecture-summary": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
-  // Cards are short but there are several of them, and each carries six fields,
-  // so the deeper model writes them and the output budget below is real.
-  "flashcards": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
+  // One model for every surface, and it is a Flash-Lite on purpose: the free
+  // tier counts requests per model per project, and a Flash model allows about
+  // twenty a day while a Flash-Lite allows about five hundred. One student's
+  // lecture spends three calls, so the model string is what decides whether the
+  // app carries one student a day or a class.
+  "question-generation": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
+  "wrong-answer-explanation": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
+  "review-planner": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
+  "case-exam": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
+  "oral-exam": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
+  "oral-exam-questions": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
+  // A summary is a rewrite of one lecture, not generation: the same model is
+  // enough and it keeps the call on the same free counter as the rest.
+  "lecture-summary": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
+  // Cards are short but there are several of them, and each carries six fields.
+  "flashcards": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
 };
 
 const SHARED_RULES = `You are a medical study assistant inside RecallDose, used by medical students revising their own lecture notes.
@@ -101,6 +105,11 @@ export function modelChain(surface: StudySurface): string[] {
     process.env.GEMINI_MODEL?.trim(),
     process.env.GEMINI_MODEL_DEEP?.trim(),
     process.env.GEMINI_MODEL_FAST?.trim(),
+    // The last two are a deliberate step down, not a repeat: if the model above
+    // is not on this key at all, an older Flash-Lite still answers with the same
+    // free allowance, and only then does a full Flash model, which allows about
+    // twenty requests a day, get used.
+    "gemini-3.1-flash-lite",
     "gemini-3-flash-preview",
   ].filter((model): model is string => Boolean(model && model.trim()));
   const chain = Array.from(new Set(configured));
