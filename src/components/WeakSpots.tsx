@@ -219,6 +219,9 @@ const WeakSpots = () => {
                     onFocus={() =>
                       setActiveTopic(topic.name)
                     }
+                    onClick={() =>
+                      setActiveTopic(topic.name)
+                    }
                     style={{
                       transitionDelay: `${0.15 + index * 0.1}s`,
                     }}
