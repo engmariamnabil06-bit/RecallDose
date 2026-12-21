@@ -849,6 +849,7 @@ model StoredFile {
 /// the artifact kind and the prompt version, so an edited lecture regenerates.
 model GeneratedSet {
   cacheKey  String   @id
+  userId    String
   kind      String
   payload   String
   model     String?

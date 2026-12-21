@@ -112,34 +112,42 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
 }
 
 /**
- * One generation per lecture.
+ * One generation per lecture, for one student.
  *
- * The key is the lecture text itself plus the artifact kind and a prompt version,
- * so a second student opening the same lecture costs no model call, a re-upload
- * of the same material is a hit, and an edited lecture regenerates. Bump the
- * version when the prompt changes shape, or old cards would be served forever.
+ * The key is the student's own id, the lecture text, the artifact kind, the
+ * language and a generator version. The owner is in the key on purpose: two
+ * accounts that upload identical text must never see each other's artifact, so
+ * matching text is not permission to share, and a student's lecture material is
+ * the most private thing in the product. A re-upload of the same material by the
+ * same student is a hit, an edited lecture regenerates, and Arabic never reuses
+ * an English artifact. Bump the version when a prompt changes shape.
  */
-const CARD_PROMPT_VERSION = "drug-cards-v1";
+const CARD_PROMPT_VERSION = "drug-cards-v2";
 
-function lectureKey(kind: string, material: string, extra = ""): string {
+function lectureKey(userId: string, kind: string, material: string, extra = "", language = "ar"): string {
   const normalised = material.replace(/\s+/g, " ").trim().toLowerCase();
-  return crypto.createHash("sha256").update(`${kind}|${CARD_PROMPT_VERSION}|${extra}|${normalised}`).digest("hex");
+  return crypto
+    .createHash("sha256")
+    .update(`${userId}|${kind}|${CARD_PROMPT_VERSION}|${language}|${extra}|${normalised}`)
+    .digest("hex");
 }
 
-async function readGenerated<T>(cacheKey: string): Promise<T | null> {
+async function readGenerated<T>(cacheKey: string, userId: string): Promise<T | null> {
   try {
     const row = await db.orm.public.GeneratedSet.where({ cacheKey }).first();
-    if (!row || !row.payload) return null;
+    // Belt and braces: the key already names the owner, and the row is checked
+    // against it again so a key built wrong somewhere can never cross accounts.
+    if (!row || !row.payload || row.userId !== userId) return null;
     return JSON.parse(row.payload) as T;
   } catch { return null; }
 }
 
-async function writeGenerated(cacheKey: string, kind: string, payload: unknown, model?: string) {
+async function writeGenerated(cacheKey: string, userId: string, kind: string, payload: unknown, model?: string) {
   try {
     const body = JSON.stringify(payload);
     const existing = await db.orm.public.GeneratedSet.where({ cacheKey }).first();
     if (existing) return;
-    await db.orm.public.GeneratedSet.create({ cacheKey, kind, payload: body, model: model ?? null });
+    await db.orm.public.GeneratedSet.create({ cacheKey, userId, kind, payload: body, model: model ?? null });
   } catch (error) {
     console.error("store generated set failed", error instanceof Error ? error.message : "unknown error");
   }
@@ -489,8 +497,8 @@ router.post("/cards/generate", async (req, res) => {
   if (material.length < 200) return res.status(400).json({ message: "Give the AI at least a paragraph of your lecture." });
   if (material.length > 12000) return res.status(400).json({ message: "Keep the material under 12,000 characters." });
 
-  const cacheKey = lectureKey("drug-cards", material, String(count));
-  const cached = await readGenerated<{ cards: any[]; generatedAt?: string }>(cacheKey);
+  const cacheKey = lectureKey(user.id, "drug-cards", material, String(count));
+  const cached = await readGenerated<{ cards: any[]; generatedAt?: string }>(cacheKey, user.id);
   const reuse = Boolean(cached && Array.isArray(cached.cards) && cached.cards.length);
 
   let generated: any[] = reuse ? (cached as any).cards : [];
@@ -537,7 +545,7 @@ router.post("/cards/generate", async (req, res) => {
       saved += 1;
     }
     const generatedAt = reuse ? (cached?.generatedAt ?? null) : new Date().toISOString();
-    if (!reuse) await writeGenerated(cacheKey, "drug-cards", { cards: generated, generatedAt });
+    if (!reuse) await writeGenerated(cacheKey, user.id, "drug-cards", { cards: generated, generatedAt });
     const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
     return res.status(reuse ? 200 : 201).json({
       cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
@@ -1001,15 +1009,15 @@ router.post("/lectures/:fileId/summary", async (req, res) => {
   if (lecture.material.length < 200) {
     return res.status(400).json({ message: "There is not enough readable text in this lecture to summarise. If it is a scan, upload clearer page images." });
   }
-  const summaryKey = lectureKey("lecture-summary", lecture.material);
-  const storedSummary = await readGenerated<Record<string, unknown>>(summaryKey);
+  const summaryKey = lectureKey(user.id, "lecture-summary", lecture.material);
+  const storedSummary = await readGenerated<Record<string, unknown>>(summaryKey, user.id);
   if (storedSummary) {
     return res.json({ ...storedSummary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: true });
   }
   if (refuse(res, await consumeAiUse(user.id))) return;
   try {
     const summary = await summariseLecture(lecture.material, await studentScope(user.id));
-    await writeGenerated(summaryKey, "lecture-summary", summary);
+    await writeGenerated(summaryKey, user.id, "lecture-summary", summary);
     return res.json({ ...summary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: false });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown error";
@@ -1034,15 +1042,15 @@ router.post("/lectures/:fileId/questions", async (req, res) => {
     return res.status(400).json({ message: "There is not enough readable text in this lecture to build questions from." });
   }
   const count = Math.min(15, Math.max(4, Number(req.body?.count ?? 8)));
-  const questionKey = lectureKey("lecture-questions", lecture.material, String(count));
-  const storedQuestions = await readGenerated<Record<string, unknown>>(questionKey);
+  const questionKey = lectureKey(user.id, "lecture-questions", lecture.material, String(count));
+  const storedQuestions = await readGenerated<Record<string, unknown>>(questionKey, user.id);
   if (storedQuestions) {
     return res.json({ ...storedQuestions, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: true });
   }
   if (refuse(res, await consumeAiUse(user.id))) return;
   try {
     const result = await expectedQuestions(lecture.material, count, await studentScope(user.id));
-    await writeGenerated(questionKey, "lecture-questions", result);
+    await writeGenerated(questionKey, user.id, "lecture-questions", result);
     return res.json({ ...result, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: false });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown error";

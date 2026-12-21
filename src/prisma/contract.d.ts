@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'9795a151463270601555e11eac5a8a03eed31cf369139c4e8302cbb8feb47237'>;
+  StorageHashBase<'07a6856babb8d08b6a4474b846011fb91f661f6e88f8ba3910aadc2bf23229ae'>;
 export type ExecutionHash =
   ExecutionHashBase<'f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1'>;
 export type ProfileHash =
@@ -401,6 +401,7 @@ export type FieldOutputTypes = {
       readonly kind: CodecTypes['pg/text@1']['output'];
       readonly model: CodecTypes['pg/text@1']['output'] | null;
       readonly payload: CodecTypes['pg/text@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
     };
     readonly LectureExamAnswer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -847,6 +848,7 @@ export type FieldInputTypes = {
       readonly kind: CodecTypes['pg/text@1']['input'];
       readonly model: CodecTypes['pg/text@1']['input'] | null;
       readonly payload: CodecTypes['pg/text@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
     };
     readonly LectureExamAnswer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1293,6 +1295,7 @@ export type StorageColumnTypes = {
       readonly kind: CodecTypes['pg/text@1']['output'];
       readonly model: CodecTypes['pg/text@1']['output'] | null;
       readonly payload: CodecTypes['pg/text@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
     };
     readonly LectureExamAnswer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1739,6 +1742,7 @@ export type StorageColumnInputTypes = {
       readonly kind: CodecTypes['pg/text@1']['input'];
       readonly model: CodecTypes['pg/text@1']['input'] | null;
       readonly payload: CodecTypes['pg/text@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
     };
     readonly LectureExamAnswer: {
       readonly answeredAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -2219,6 +2223,7 @@ export namespace Models {
     kind: CodecTypes['pg/text@1']['output'];
     model: CodecTypes['pg/text@1']['output'] | null;
     payload: CodecTypes['pg/text@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'];
     readonly [RelationKeys]?: never;
   };
   export type public_LectureExamAnswer = {
@@ -3803,6 +3808,11 @@ type ContractBase = Omit<
                   readonly nullable: true;
                 };
                 readonly payload: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -7404,6 +7414,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
@@ -7415,6 +7429,7 @@ type ContractBase = Omit<
                 readonly kind: { readonly column: 'kind' };
                 readonly model: { readonly column: 'model' };
                 readonly payload: { readonly column: 'payload' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
