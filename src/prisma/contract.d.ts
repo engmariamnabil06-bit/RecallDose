@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'07a6856babb8d08b6a4474b846011fb91f661f6e88f8ba3910aadc2bf23229ae'>;
+  StorageHashBase<'1a584f5e6f7c10982395aaef59687aa31db7397ee61faa0e511c93a805eb5ded'>;
 export type ExecutionHash =
   ExecutionHashBase<'f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1'>;
 export type ProfileHash =
@@ -498,6 +498,7 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly language: CodecTypes['pg/text@1']['output'] | null;
       readonly specialization: CodecTypes['pg/text@1']['output'] | null;
+      readonly teacherVoice: CodecTypes['pg/text@1']['output'] | null;
       readonly university: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
@@ -945,6 +946,7 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly language: CodecTypes['pg/text@1']['input'] | null;
       readonly specialization: CodecTypes['pg/text@1']['input'] | null;
+      readonly teacherVoice: CodecTypes['pg/text@1']['input'] | null;
       readonly university: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
@@ -1392,6 +1394,7 @@ export type StorageColumnTypes = {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly language: CodecTypes['pg/text@1']['output'] | null;
       readonly specialization: CodecTypes['pg/text@1']['output'] | null;
+      readonly teacherVoice: CodecTypes['pg/text@1']['output'] | null;
       readonly university: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
@@ -1839,6 +1842,7 @@ export type StorageColumnInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly language: CodecTypes['pg/text@1']['input'] | null;
       readonly specialization: CodecTypes['pg/text@1']['input'] | null;
+      readonly teacherVoice: CodecTypes['pg/text@1']['input'] | null;
       readonly university: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
@@ -2346,6 +2350,7 @@ export namespace Models {
     id: CodecTypes['pg/text@1']['output'];
     language: CodecTypes['pg/text@1']['output'] | null;
     specialization: CodecTypes['pg/text@1']['output'] | null;
+    teacherVoice: CodecTypes['pg/text@1']['output'] | null;
     university: CodecTypes['pg/text@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     userId: CodecTypes['pg/text@1']['output'];
@@ -4561,6 +4566,11 @@ type ContractBase = Omit<
                   readonly nullable: true;
                 };
                 readonly specialization: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly teacherVoice: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -8141,6 +8151,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly teacherVoice: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly university: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -8194,6 +8208,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly language: { readonly column: 'language' };
                 readonly specialization: { readonly column: 'specialization' };
+                readonly teacherVoice: { readonly column: 'teacherVoice' };
                 readonly university: { readonly column: 'university' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };

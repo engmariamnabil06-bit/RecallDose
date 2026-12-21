@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Check, Ear, GraduationCap, Mic, MicOff, RotateCc
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import "./oral-exam.css";
+import { deviceVoiceFor } from "../lib/device-voice";
+import { teacherNameEn } from "../lib/teacher-voice";
 
 type Language = "ar" | "en";
 type Phase = "setup" | "asking" | "marked" | "summary";
@@ -270,9 +272,12 @@ export default function OralExam() {
     // The examiner speaks the student's own language. An Arabic question read by an
     // English voice is worse than no voice at all, so the device's Arabic voice is
     // required and the student is told when it is missing.
+    // The examiner is the student's own teacher where the device has that voice.
+    const teacherVoice = deviceVoiceFor(text, teacherNameEn());
     const voices = window.speechSynthesis.getVoices();
     if (language === "ar") {
-      const arabic = voices.find((voice) => voice.lang.toLowerCase() === "ar-eg")
+      const arabic = (teacherVoice && teacherVoice.lang.toLowerCase().startsWith("ar") ? teacherVoice : undefined)
+        ?? voices.find((voice) => voice.lang.toLowerCase() === "ar-eg")
         ?? voices.find((voice) => voice.lang.toLowerCase().startsWith("ar"));
       if (!arabic) {
         setNotice(COPY.ar.noArabicVoice);
@@ -282,7 +287,8 @@ export default function OralExam() {
       utterance.voice = arabic;
       utterance.lang = arabic.lang;
     } else {
-      const english = voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
+      const english = (teacherVoice && teacherVoice.lang.toLowerCase().startsWith("en") ? teacherVoice : undefined)
+        ?? voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
       if (english) utterance.voice = english;
       utterance.lang = "en-US";
     }

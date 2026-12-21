@@ -180,6 +180,10 @@ model Profile {
   // "en" or "ar". The site reads English unless the student switches it, and the
   // choice follows them to another device.
   language       String?
+  // The teacher voice this student hears, from the ready-made set in
+  // config/tts.json. Picked once at sign-up and kept, so the same student always
+  // hears the same tutor. Null means "use the one their account id maps to".
+  teacherVoice   String?
   createdAt      DateTime             @default(now())
   updatedAt      temporal.updatedAt()
 

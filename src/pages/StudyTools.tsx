@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { apiUrl, extractUpload } from "../lib/api";
 import { deviceVoiceFor } from "../lib/device-voice";
+import { teacherNameEn } from "../lib/teacher-voice";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import StructuredText from "../components/StructuredText";
 import { ArrowLeft, BookOpen, Brain, Check, ChevronLeft, ChevronRight, FileText, Layers, Plus, Send, Trash2, Upload, X } from "lucide-react";
@@ -257,7 +258,7 @@ export default function StudyTools() {
     const parts = [card.front, card.mnemonic ? card.mnemonic : "", card.back];
     const spoken = parts.filter(Boolean).join(". ");
     const utterance = new SpeechSynthesisUtterance(spoken);
-    const voice = deviceVoiceFor(spoken);
+    const voice = deviceVoiceFor(spoken, teacherNameEn());
     if (voice) utterance.voice = voice;
     utterance.rate = 0.95;
     utterance.pitch = 1;
@@ -359,7 +360,7 @@ export default function StudyTools() {
       const speakNext = (index: number) => {
         if (index >= queue.length) { setListening(false); return; }
         const utterance = new SpeechSynthesisUtterance(queue[index]);
-        const voice = deviceVoiceFor(queue[index]);
+        const voice = deviceVoiceFor(queue[index], teacherNameEn());
         if (voice) utterance.voice = voice;
         utterance.rate = 0.98;
         utterance.onend = () => speakNext(index + 1);

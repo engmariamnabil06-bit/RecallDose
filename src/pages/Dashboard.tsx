@@ -142,8 +142,11 @@ export default function Dashboard() {
   const accuracy = answered > 0 ? Math.round((stats.correctAnswers / answered) * 100) : 0;
   const dueToday = plan?.days?.[0]?.reviewItems ?? 0;
   const openMistakes = stats.weakSpots || dashboard.mistakes.filter((item) => !item.resolved).length;
+  // Nothing has happened on this account yet: show the one thing worth doing
+  // rather than a row of zeros that reads as a broken page.
+  const hasActivity = answered > 0 || openMistakes > 0 || dueToday > 0 || (stats.dayStreak ?? 0) > 0;
   const nextUp = weakness?.nextUp?.[0] ?? null;
-  const context = [profile.year && profile.year !== t("Year not selected") ? t(profile.year) : "", profile.faculty].filter(Boolean).join(" · ");
+  const context = [profile.year && profile.year !== t("Year not selected") ? t(profile.year) : "", profile.faculty ? t(profile.faculty) : ""].filter(Boolean).join(" · ");
   const searchMatches = searchText.trim() ? filteredSubjects : [];
 
   return <div className="rd-app rd-glow-on">
@@ -193,13 +196,17 @@ export default function Dashboard() {
             {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>{tn("Ask the tutor about {topic}", { topic: nextUp.topic })}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
           </section>
 
-          <section className="rd-home-strip" aria-label={t("Your numbers")}>
-            <div><strong>{accuracy}%</strong><span>{t("ACCURACY")}</span></div>
-            <div><strong>{dueToday}</strong><span>{t("DUE TODAY")}</span></div>
-            <div><strong>{stats.dayStreak}</strong><span>{t("DAY STREAK")}</span></div>
-          </section>
+          {hasActivity ? (
+            <section className="rd-home-strip" aria-label={t("Your numbers")}>
+              <div><strong>{accuracy}%</strong><span>{t("ACCURACY")}</span></div>
+              <div><strong>{dueToday}</strong><span>{t("DUE TODAY")}</span></div>
+              <div><strong>{stats.dayStreak}</strong><span>{t("DAY STREAK")}</span></div>
+            </section>
+          ) : (
+            <p className="rd-home-first">{t("No numbers yet. Your first recall session fills them in.")}</p>
+          )}
 
-          {Array.isArray(plan?.days) && plan!.days.length > 0 && (
+          {Array.isArray(plan?.days) && plan!.days.length > 0 && plan!.days.some((day: any) => (day.blocks?.length ?? 0) > 0 || (day.reviewItems ?? 0) > 0) && (
             <section className="rd-home-week">
               <div className="rd-home-keep-head">
                 <h2>{t("This week")}</h2>

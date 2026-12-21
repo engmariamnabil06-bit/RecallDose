@@ -160,7 +160,7 @@ const Register = () => {
 
     if (score <= 1) {
       return {
-        label: "Weak",
+        label: t("Weak"),
         score: 1,
         className: "weak",
       };
@@ -168,7 +168,7 @@ const Register = () => {
 
     if (score === 2) {
       return {
-        label: "Fair",
+        label: t("Fair"),
         score: 2,
         className: "fair",
       };
@@ -176,14 +176,14 @@ const Register = () => {
 
     if (score === 3) {
       return {
-        label: "Good",
+        label: t("Good"),
         score: 3,
         className: "good",
       };
     }
 
     return {
-      label: "Strong",
+      label: t("Strong"),
       score: 4,
       className: "strong",
     };
@@ -555,9 +555,7 @@ const Register = () => {
                   </div>
 
                   <p>
-                    Use 8+ characters with
-                    numbers, uppercase letters,
-                    and symbols.
+                    {t("Use 8+ characters with numbers, uppercase letters, and symbols.")}
                   </p>
 
                 </div>

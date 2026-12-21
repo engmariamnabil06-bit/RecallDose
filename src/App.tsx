@@ -61,6 +61,7 @@ import "./styles/globals.css";
 import "./styles/insights.css";
 import "./styles/workspace-consistency.css";
 import CapsuleCursor from "./components/CapsuleCursor";
+import { loadTeacherVoice } from "./lib/teacher-voice";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not
@@ -97,6 +98,9 @@ const LandingPage = () => {
 };
 
 function App() {
+  // The student's teacher is fetched once, before anything speaks, so the first
+  // card or answer already uses their own voice instead of the default one.
+  useEffect(() => { void loadTeacherVoice(); }, []);
   return (
     <BrowserRouter>
       <CapsuleCursor />

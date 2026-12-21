@@ -1,10 +1,44 @@
 {
-  "_comment": "One place for every voice. card.ar and card.en are the Edge TTS voices that make a card's MP3; explainer.voice is the Gemini voice that narrates the explainer video. CARD_VOICE, CARD_VOICE_EN and GEMINI_TTS_VOICE still override these without editing the file.",
+  "_comment": "One place for every voice. teachers is the ready-made set a student's account is assigned from at sign-up (each teacher is one Arabic voice and one English voice, so a student hears the same person in both languages). card.* stay as the fallback when an account has no teacher. explainer.voice is the Gemini voice used when the config cannot be read. CARD_VOICE, CARD_VOICE_EN and GEMINI_TTS_VOICE still override the fallbacks without editing the file.",
   "card": {
     "ar": "ar-EG-SalmaNeural",
     "en": "en-GB-RyanNeural"
   },
   "explainer": {
     "voice": "Kore"
-  }
+  },
+  "teachers": [
+    {
+      "id": "salma",
+      "name": "سلمى",
+      "nameEn": "Salma",
+      "ar": "ar-EG-SalmaNeural",
+      "en": "en-GB-HollieNeural",
+      "gemini": "Kore"
+    },
+    {
+      "id": "shakir",
+      "name": "شاكر",
+      "nameEn": "Shakir",
+      "ar": "ar-EG-ShakirNeural",
+      "en": "en-GB-OliverNeural",
+      "gemini": "Puck"
+    },
+    {
+      "id": "amany",
+      "name": "أماني",
+      "nameEn": "Amany",
+      "ar": "ar-SY-AmanyNeural",
+      "en": "en-US-AvaNeural",
+      "gemini": "Leda"
+    },
+    {
+      "id": "laith",
+      "name": "ليث",
+      "nameEn": "Laith",
+      "ar": "ar-SY-LaithNeural",
+      "en": "en-US-AndrewNeural",
+      "gemini": "Charon"
+    }
+  ]
 }

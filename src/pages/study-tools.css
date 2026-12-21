@@ -75,3 +75,16 @@
 .st-drug-memory { margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 196, 92, 0.1); border: 1px dashed rgba(255, 196, 92, 0.4); }
 .st-drug-memory b { display: block; font-size: 12px; color: #ffc45c; margin-bottom: 3px; }
 .st-drug-memory small { display: block; margin-top: 4px; color: #a9b0c8; }
+
+/* The teacher voice chooser: one row per voice, the current one marked. */
+.teacher-voice .insight-panel-title{align-items:flex-start}
+.teacher-voice-list{display:grid;gap:8px;margin:14px 0 10px}
+.teacher-voice-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #ffffff12;border-radius:14px;background:#0e101c}
+.teacher-voice-row.is-current{border-color:#7c5cff66;background:#151327}
+.teacher-voice-pick{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.teacher-voice-pick strong{font-size:15px;font-weight:600}
+.teacher-voice-pick small{color:#9aa3b8;font-size:12px}
+.teacher-voice-dot{width:14px;height:14px;border-radius:50%;border:1px solid #ffffff33;flex:0 0 auto}
+.teacher-voice-row.is-current .teacher-voice-dot{border-color:#7c5cff;background:#7c5cff;box-shadow:inset 0 0 0 3px #151327}
+.teacher-voice-hear{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #ffffff1f;border-radius:12px;background:#12141f;color:#d6d9e4;font-size:13px;cursor:pointer}
+.teacher-voice-hear:hover{border-color:#7c5cff66}

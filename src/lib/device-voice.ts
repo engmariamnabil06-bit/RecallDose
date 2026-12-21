@@ -17,14 +17,29 @@ export function isMostlyArabic(text: string): boolean {
   return letters > 0 && arabic / letters > 0.4;
 }
 
-/** The best device voice for this text: Egyptian Arabic first, then any Arabic, then English. */
-export function deviceVoiceFor(text: string): SpeechSynthesisVoice | null {
+/**
+ * The best device voice for this text: the student's own teacher when the phone
+ * has a voice with their name, then Egyptian Arabic (or English), then any voice
+ * in that language.
+ *
+ * The teacher is the same person the server-side recordings use, so a student
+ * who hears Salma in a card video hears Salma in listen too. Phones install
+ * different voices, so the name match is best-effort: when the phone has no
+ * voice by that name, the language still decides, which is what matters most.
+ */
+export function deviceVoiceFor(text: string, teacherName?: string | null): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null;
   const lang = (voice: SpeechSynthesisVoice) => (voice.lang ?? "").toLowerCase().replace("_", "-");
   const arabic = isMostlyArabic(text);
   const order = arabic ? ["ar-eg", "ar"] : ["en-gb", "en-us", "en"];
+  if (teacherName) {
+    const wanted = teacherName.toLowerCase();
+    const named = voices.find((voice) =>
+      `${voice.name ?? ""} ${voice.voiceURI ?? ""}`.toLowerCase().includes(wanted));
+    if (named) return named;
+  }
   for (const prefix of order) {
     const match = voices.find(voice => lang(voice).startsWith(prefix));
     if (match) return match;

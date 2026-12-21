@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
+import { defaultTeacherId } from "../study-tools/teacher.js";
 
 type RegisterInput = {
   email: string;
@@ -57,6 +58,8 @@ export async function registerUser(input: RegisterInput) {
 
     await db.orm.public.Profile.create({
       userId: user.id,
+      // Their teacher, fixed at sign-up and stored, so it never changes under them.
+      teacherVoice: defaultTeacherId(user.id),
       university: input.university?.trim() || null,
       faculty: input.faculty?.trim() || null,
       year: input.year?.trim() || null,

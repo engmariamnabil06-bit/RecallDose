@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import "./voice-controls.css";
+import { deviceVoiceFor } from "../lib/device-voice";
+import { teacherNameEn } from "../lib/teacher-voice";
 
 type SpeechAlternativeLike = { transcript?: string };
 type SpeechResultLike = { 0?: SpeechAlternativeLike; length?: number };
@@ -135,9 +137,8 @@ export default function VoiceControls({ text = "", onTranscript, disabled = fals
     // language wins over the selector.
     const speakLanguage = isArabicText(cleanText) ? "ar-EG" : language;
     utterance.lang = speakLanguage;
-    const voices = window.speechSynthesis.getVoices();
-    const match = voices.find((voice) => voice.lang.replace("_", "-").toLowerCase() === speakLanguage.toLowerCase())
-      || voices.find((voice) => voice.lang.toLowerCase().startsWith(speakLanguage.slice(0, 2)));
+    // The student's own teacher reads it, when the device has a voice by that name.
+    const match = deviceVoiceFor(cleanText, teacherNameEn());
     if (match) utterance.voice = match;
     utterance.rate = 0.96;
     utterance.onend = () => setSpeaking(false);

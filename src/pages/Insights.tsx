@@ -19,6 +19,7 @@ import { useLanguage, LanguageToggle } from "../lib/i18n";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
 import "../components/subject-visual.css";
 import ExamQuestionNav from "../components/ExamQuestionNav";
+import { TeacherVoicePicker } from "../components/TeacherVoicePicker";
 
 type SubjectSummary = {
   subject: string;
@@ -797,6 +798,7 @@ export function ProfilePage() {
           <div className="insight-profile-actions"><button type="submit" className="feature-primary-button" disabled={saving}>{saving ? t("Saving…") : t("Save profile")}</button><button type="button" className="feature-secondary-button" onClick={() => void signOut()} disabled={signingOut}><LogOut size={16}/>{signingOut ? t("Signing out…") : t("Sign out")}</button></div>
         </form>
         <p className="insight-note">{t("Your login email is read-only here. Email verification and changing the account email need a separate verified-email workflow.")}</p>
+        <TeacherVoicePicker />
         <section className="insight-panel">
           <h2>{t("Your oral exam reports")}</h2>
           {reportsError && <p className="insight-error" role="alert">{reportsError}</p>}

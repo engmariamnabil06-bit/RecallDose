@@ -3396,6 +3396,13 @@
                   "kind": "scalar"
                 }
               },
+              "teacherVoice": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "university": {
                 "nullable": true,
                 "type": {
@@ -3478,6 +3485,9 @@
                 },
                 "specialization": {
                   "column": "specialization"
+                },
+                "teacherVoice": {
+                  "column": "teacherVoice"
                 },
                 "university": {
                   "column": "university"
@@ -8461,6 +8471,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "teacherVoice": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "university": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -10648,7 +10663,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "07a6856babb8d08b6a4474b846011fb91f661f6e88f8ba3910aadc2bf23229ae"
+    "storageHash": "1a584f5e6f7c10982395aaef59687aa31db7397ee61faa0e511c93a805eb5ded"
   },
   "execution": {
     "executionHash": "f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1",

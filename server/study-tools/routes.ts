@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { extractFigures, pdfPageCount, pdfjs, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
 import { readCardVoice, voiceForCard } from "./voice.js";
+import { setTeacherForUser, teacherForUser, teachers } from "./teacher.js";
 import { createWorker } from "tesseract.js";
 import { looksArabic, rebuildPage, tidyArabicWords } from "./arabic-text.js";
 import { readPdfWithModel, readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
@@ -1273,12 +1274,39 @@ router.post("/cards/:cardId/voice", async (req, res) => {
   const card = await db.orm.public.StudyCard.where({ id: req.params.cardId, userId: user.id }).first();
   if (!card) return res.status(404).json({ message: "Card not found." });
   try {
-    const result = await voiceForCard(user.id, card.id, { front: card.front, mnemonic: card.mnemonic, back: card.back });
+    const teacher = await teacherForUser(user.id);
+    const result = await voiceForCard(user.id, card.id, { front: card.front, mnemonic: card.mnemonic, back: card.back }, teacher);
     return res.json(result);
   } catch (error) {
     console.error("card voice", error instanceof Error ? error.message : "unknown error");
     return res.json({ available: false, reason: "The voice is unavailable right now. The card still makes a silent video." });
   }
+});
+
+/**
+ * The student's teacher voice, and the set they can choose from.
+ *
+ * Nothing here synthesises anything: the list is a config file and the choice is
+ * one column. The preview a student hears before choosing is their own device
+ * speaking, so picking a voice costs no AI request.
+ */
+router.get("/teacher-voice", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const current = await teacherForUser(user.id);
+  return res.json({
+    current: current.id,
+    teachers: teachers().map((entry) => ({ id: entry.id, name: entry.name, nameEn: entry.nameEn })),
+  });
+});
+
+/** Changes the teacher. Their next spoken word uses the new voice. */
+router.put("/teacher-voice", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const teacher = await setTeacherForUser(user.id, String(req.body?.teacherId ?? ""));
+  if (!teacher) return res.status(400).json({ message: "That voice is not one of the available teachers." });
+  return res.json({ current: teacher.id, teachers: teachers().map((entry) => ({ id: entry.id, name: entry.name, nameEn: entry.nameEn })) });
 });
 
 /** The cached voice, served only to the card's owner. */
@@ -1287,7 +1315,7 @@ router.get("/cards/:cardId/voice", async (req, res) => {
   if (!user) return res.status(401).json({ message: "Please sign in." });
   const card = await db.orm.public.StudyCard.where({ id: req.params.cardId, userId: user.id }).first();
   if (!card) return res.status(404).json({ message: "Card not found." });
-  const stored = await readCardVoice(user.id, card.id);
+  const stored = await readCardVoice(user.id, card.id, await teacherForUser(user.id));
   if (!stored) return res.status(404).json({ message: "This card has no voice yet." });
   const bytes = Buffer.from(await new Response(stored.stream as ReadableStream).arrayBuffer());
   res.setHeader("Content-Type", "audio/mpeg");
