@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUp, GraduationCap, HeartPulse, ShieldCheck } from "lucide-react";
+import { ArrowUp, ArrowUpRight, GraduationCap, HeartPulse, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
 const Footer = () => {
@@ -28,9 +28,24 @@ const Footer = () => {
               <span className="footer-logo-mark">R</span>
               <span>RECALLDOSE</span>
             </Link>
+            {/* Her layout and her words, 22 Dec: the statement, the tagline, then
+                CREATED BY and the name, all in this column under the logo instead of
+                standing alone on the far side of the footer. The old description
+                paragraph is gone because she replaced it with these four lines. */}
             <p className="footer-statement">{t("Egypt's First All-in-One AI-Powered Medical Learning Platform.")}<br />{t("Learn Smarter. Understand Deeper. Remember Longer.")}</p>
             <h3 className="footer-created">{t("Created by")}</h3>
-            <a href="https://mariamnabilawad.vercel.app/" target="_blank" rel="noopener noreferrer" className="creator-name">Mariam Nabil Awad</a>
+            {/* Her name is a link to her portfolio, and it has to look like one: the
+                whole name is the hit area, the arrow rides on the same line, and it
+                opens in a new tab so a visitor never leaves the product by accident. */}
+            <a
+              href="https://mariamnabilawad.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="creator-name"
+            >
+              <span>Mariam Nabil Awad</span>
+              <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+            </a>
           </div>
 
           <nav className="footer-column" aria-label={t("Platform links")}>
