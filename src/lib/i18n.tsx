@@ -174,6 +174,7 @@ const ARABIC: Record<string, string> = {
   "{n} cards removed because the lecture did not back them up.": "اتشال {n} كارت لأن المحاضرة مش سانداهم.",
   "Nothing in this lecture could be backed by a direct quote, so no cards are shown.": "مفيش حاجة في المحاضرة دي ليها جملة مباشرة تسندها، فمفيش بطاقات.",
   "What it is for:": "بيتعمل إيه:",
+  "Watch out for:": "خد بالك من:",
   "What it costs:": "بيقابله إيه:",
   "Memory hook (an aid, not from the lecture):": "خطّاف ذاكرة (مساعد، مش من المحاضرة):",
   "The cards did not come back this time.": "البطاقات مجتش المرة دي.",

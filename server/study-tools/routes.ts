@@ -524,7 +524,7 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
   try {
     const generated = await generateDrugCards(lecture.material, count, "ar");
     const inMaterial = (phrase: string) => quoteAppearsIn(lecture.material, phrase);
-    const cards = generated
+    const prepared = generated
       .map((card) => ({
         name: String(card.name ?? card.front ?? "").trim(),
         className: String(card.className ?? "").trim(),
@@ -534,11 +534,45 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
         memoryNote: String(card.memoryNote ?? "").trim() || "الجملة دي للتذكير بس، مش معلومة من المحاضرة.",
         quote: String(card.quote ?? "").trim(),
       }))
-      // The two refusals that matter: no lecture sentence, or a sentence that is
-      // not in this lecture. Either way the card is not shown.
-      .filter((card) => card.name && card.quote && inMaterial(card.quote))
-      .map((card) => ({ ...card, memoryIsAid: true as const }));
-    const dropped = generated.length - cards.length;
+      // The refusal that matters: no lecture sentence, or a sentence that is not
+      // in this lecture. Either way the card is not shown.
+      .filter((card) => card.name && card.quote && inMaterial(card.quote));
+
+    // One card per drug. A student scrolling the panel should not meet the same
+    // drug twice: the facts are merged into one card, and every claim keeps its
+    // own sentence underneath.
+    const byName = new Map<string, { name: string; className: string; uses: string[]; sideEffects: string[]; memoryLine: string; memoryNote: string; quotes: string[] }>();
+    for (const card of prepared) {
+      const key = card.name.toLowerCase();
+      const existing = byName.get(key);
+      if (!existing) {
+        byName.set(key, {
+          name: card.name,
+          className: card.className,
+          uses: card.uses ? [card.uses] : [],
+          sideEffects: card.sideEffects ? [card.sideEffects] : [],
+          memoryLine: card.memoryLine,
+          memoryNote: card.memoryNote,
+          quotes: [card.quote],
+        });
+        continue;
+      }
+      if (card.uses && !existing.uses.includes(card.uses)) existing.uses.push(card.uses);
+      if (card.sideEffects && !existing.sideEffects.includes(card.sideEffects)) existing.sideEffects.push(card.sideEffects);
+      if (!existing.memoryLine && card.memoryLine) { existing.memoryLine = card.memoryLine; existing.memoryNote = card.memoryNote; }
+      if (!existing.quotes.includes(card.quote)) existing.quotes.push(card.quote);
+    }
+    const cards = [...byName.values()].map((card) => ({
+      name: card.name,
+      className: card.className,
+      uses: card.uses.join(" · "),
+      sideEffects: card.sideEffects.join(" · "),
+      memoryLine: card.memoryLine,
+      memoryNote: card.memoryNote,
+      quotes: card.quotes,
+      memoryIsAid: true as const,
+    }));
+    const dropped = generated.length - prepared.length;
     await writeGenerated(cacheKey, user.id, "drug-cards", { cards, dropped });
     return res.status(201).json({
       cards,
