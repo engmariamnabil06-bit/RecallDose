@@ -10,6 +10,22 @@ import { consumeAiUse, refuse, refundAiUse } from "../plans/entitlements.js";
 import { startQuiz, gradeAnswer } from "./quiz.js";
 
 const router = Router();
+/**
+ * Material the student actually gave us, as opposed to the header block the page
+ * sends with every request ("Subject: ...", "Topic: ...", "Course level: ...").
+ * A header block is longer than eighty characters, so the old length test called it
+ * material and the model was told to answer from an empty lecture.
+ */
+function hasRealMaterial(context: string): boolean {
+  const stripped = String(context ?? "")
+    .split("\n")
+    .filter((line) => !/^\s*(subject|topic|course level|block|year|faculty|source)\s*:/i.test(line))
+    .join(" ")
+    .trim();
+  return stripped.replace(/\s+/g, " ").length >= 80;
+}
+
+
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = Number(process.env.AI_USER_RATE_LIMIT || 12);
 const requestWindows = new Map<string, number[]>();
@@ -327,7 +343,7 @@ async function generate(
   // first, so it is tried last rather than first. Every engine gets the student's
   // own material and the same instruction to answer in its language.
   const generalInstruction = `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`;
-  const grounded = context.trim().length >= 80;
+  const grounded = hasRealMaterial(context);
   if (studyAiEnabled()) {
     try {
       const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: generalInstruction, maxOutputTokens: 1600 });
@@ -415,7 +431,7 @@ router.post("/chat/stream", async (req, res) => {
 
   try {
     const streamInstruction = `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`;
-    const grounded = context.trim().length >= 80;
+    const grounded = hasRealMaterial(context);
     if (studyAiEnabled()) {
       try {
         const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: streamInstruction, maxOutputTokens: 1600 });
@@ -571,7 +587,7 @@ router.post("/chat", async (req, res) => {
   const examDifficulty = rawDifficulty === "medium" || rawDifficulty === "hard" ? rawDifficulty : "university";
   if (mode === "exam-coach" || mode === "quiz") {
     if (looksLikePatientAdvice(prompt) || looksLikePatientAdvice(context)) return res.status(422).json({ message: "This study tool cannot advise on a real patient. Ask your supervising clinician.", disclaimer: STUDY_DISCLAIMER });
-    if (context.length < 80) return res.status(400).json({ message: "Paste a section of your study notes so the questions can be grounded in your material (at least 80 characters)." });
+    if (!hasRealMaterial(context)) return res.status(400).json({ message: "Attach or paste a section of your own notes first. A quiz or an exam is built from your material, not from general medicine." });
     if (!studyAiEnabled()) return res.status(503).json({ message: "Study AI is not available right now." });
     try {
       const result = await callGemini({ surface: mode === "exam-coach" ? "case-exam" : "question-generation", material: context,

@@ -235,8 +235,15 @@ export async function extractText(buffer: Buffer, ext: string, language: "eng" |
         text = "";
       }
     }
-    if (text.length >= 20) {
+    // A slide deck often yields a few headings and nothing else. Handing the model
+    // that list is what produced "the material contains only the subject and topic
+    // headers", so anything this thin goes down the page-image path instead.
+    const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+    if (text.length >= 400 && wordCount >= 60) {
       return { text: text.slice(0, 200_000), method };
+    }
+    if (text.length >= 20) {
+      console.error("pdf text too thin, reading pages as images", { characters: text.length, words: wordCount });
     }
     if (visionOcrAvailable()) {
       try {
