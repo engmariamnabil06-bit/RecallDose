@@ -307,7 +307,7 @@ const OPTION_RULES = `How the four options must be written:
 - Vary which position holds the correct answer.`;
 
 type GeneratedQuestion = { stem: string; options: string[]; correctIndex: number; explanation?: string; source?: string };
-type GeneratedSet = { questions?: GeneratedQuestion[]; flashcards?: { front: string; back: string }[] };
+type GeneratedSet = { questions?: GeneratedQuestion[]; flashcards?: { front: string; back: string; name?: string; className?: string; uses?: string; sideEffects?: string; memoryLine?: string; memoryNote?: string }[] };
 
 export function parseGeneratedSet(text: string): GeneratedSet | null {
   const cleaned = String(text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();

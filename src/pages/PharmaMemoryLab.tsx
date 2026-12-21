@@ -16,7 +16,27 @@ type StudyCard = {
   intervalDays: number;
   lastRating: string | null;
   nextReviewAt: string | null;
+  mnemonic?: string | null;
+  detail?: string | null;
 };
+
+type CardDetail = { name?: string; className?: string; uses?: string; sideEffects?: string; memoryLine?: string; memoryNote?: string };
+
+/** A generated card keeps its six blocks on the row; older cards fall back to front/back. */
+function deckCardFrom(item: StudyCard) {
+  let detail: CardDetail = {};
+  if (item.detail) { try { detail = JSON.parse(item.detail) as CardDetail; } catch { detail = {}; } }
+  const [head, ...rest] = String(item.front || "").split(/\s+[—-]\s+/);
+  return {
+    id: item.id,
+    name: (detail.name || head || item.front || "").trim(),
+    className: detail.className || rest.join(" — ").trim() || undefined,
+    uses: detail.uses || String(item.back || "").trim() || undefined,
+    sideEffects: detail.sideEffects || undefined,
+    memoryLine: detail.memoryLine || item.mnemonic || undefined,
+    memoryNote: detail.memoryNote || undefined,
+  };
+}
 
 type Rating = "again" | "hard" | "easy";
 
@@ -115,16 +135,7 @@ export default function PharmaMemoryLab() {
           {loading ? <div className="pharma-empty-state">{t("Loading your saved cards…")}</div> : error && cards.length === 0 ? <div className="pharma-empty-state">{error}</div> : card ? <>
             <div className="pharma-card-heading"><div><span className="pharma-section-label">CARD {String(safeIndex+1).padStart(2,"0")} OF {String(filtered.length).padStart(2,"0")}</span><h2>{card.subject || "General"}</h2></div><span className="pharma-topic-chip">{tn("{n} reviews", { n: card.reviewCount })}</span></div>
             <FlashDeck
-              cards={cards.map((item) => {
-                const [head, ...rest] = String(item.front || "").split(/\s+[—-]\s+/);
-                return {
-                  id: item.id,
-                  name: (head || item.front || "").trim(),
-                  className: rest.join(" — ").trim() || undefined,
-                  uses: String(item.back || "").trim() || undefined,
-                  memoryLine: (item as any).mnemonic ? String((item as any).mnemonic) : undefined,
-                };
-              })}
+              cards={cards.map(deckCardFrom)}
               label={t("Saved flashcards")}
             />
             {revealed && <div className="pharma-rating-block"><div><h3>{t("How well did you remember it?")}</h3><p>{t("Your rating sets the next review interval.")}</p></div><div className="pharma-rating-actions"><button disabled={busy} className="rating-again" onClick={()=>void rate("again")}><X size={16}/> Forgot</button><button disabled={busy} className="rating-hard" onClick={()=>void rate("hard")}><RotateCcw size={16}/> With effort</button><button disabled={busy} className="rating-easy" onClick={()=>void rate("easy")}><Check size={16}/> Got it</button></div></div>}

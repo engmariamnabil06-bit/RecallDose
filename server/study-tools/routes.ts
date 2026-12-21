@@ -17,6 +17,7 @@ import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
 import { refuse, uploadGate, consumeAiUse } from "../plans/entitlements.js";
+import { generateQuestionsFromNotes, parseGeneratedSet } from "../ai/study-ai.js";
 
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -110,17 +111,31 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
   });
 }
 
-type CardInput = { id?: unknown; front: string; back: string; subject: string; figureId?: unknown; mnemonic?: unknown };
+type CardInput = { id?: unknown; front: string; back: string; subject: string; figureId?: unknown; mnemonic?: unknown; detail?: unknown };
+
+/** The six blocks of a generated drug card, kept as one JSON string on the row. */
+function detailText(value: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  try {
+    const raw = typeof value === "string" ? value : JSON.stringify(value);
+    if (!raw || raw.length > 4000) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return JSON.stringify(parsed).slice(0, 4000);
+  } catch { return null; }
+}
 
 async function upsertCard(userId: string, input: CardInput) {
   let id = safeId(input.id) ? input.id : crypto.randomUUID();
   const figureId = typeof input.figureId === "string" ? input.figureId : null;
   const mnemonic = typeof input.mnemonic === "string" ? input.mnemonic.slice(0, 400) : null;
+  const detail = detailText(input.detail);
   const existing = await db.orm.public.StudyCard.where({ id, userId }).first();
   if (existing) {
     return db.orm.public.StudyCard.where({ id, userId }).update({
       figureId: figureId ?? undefined,
       mnemonic: mnemonic ?? undefined,
+      detail: detail ?? undefined,
       front: input.front.trim(),
       back: input.back.trim(),
       subject: input.subject.trim(),
@@ -132,6 +147,7 @@ async function upsertCard(userId: string, input: CardInput) {
     id,
     figureId,
     mnemonic,
+    detail,
     userId,
     front: input.front.trim(),
     back: input.back.trim(),
@@ -406,7 +422,7 @@ router.get("/cards", async (req, res) => {
 router.post("/cards", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in." });
-  const { front, back, subject, id } = req.body ?? {};
+  const { front, back, subject, id, detail } = req.body ?? {};
   if (typeof front !== "string" || !front.trim() || front.length > 500 ||
       typeof back !== "string" || !back.trim() || back.length > 3000 ||
       typeof subject !== "string" || subject.length > 100) {
@@ -414,7 +430,7 @@ router.post("/cards", async (req, res) => {
   }
   try {
     await migrateLegacyStudyData(user.id);
-    await upsertCard(user.id, { id, front, back, subject });
+    await upsertCard(user.id, { id, front, back, subject, detail });
     const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
     return res.status(201).json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
   } catch (error) {
@@ -423,6 +439,52 @@ router.post("/cards", async (req, res) => {
   }
 });
 
+
+router.post("/cards/generate", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const material = typeof req.body?.material === "string" ? req.body.material.trim() : "";
+  const subject = typeof req.body?.subject === "string" && req.body.subject.trim() ? req.body.subject.trim().slice(0, 100) : "General";
+  const count = Math.min(8, Math.max(1, Number(req.body?.count) || 4));
+  if (material.length < 200) return res.status(400).json({ message: "Give the AI at least a paragraph of your lecture." });
+  if (material.length > 12000) return res.status(400).json({ message: "Keep the material under 12,000 characters." });
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  try {
+    const result = await generateQuestionsFromNotes(material, count);
+    const parsed = parseGeneratedSet(result.text);
+    const generated = Array.isArray(parsed?.flashcards) ? parsed.flashcards : [];
+    if (!generated.length) return res.status(502).json({ message: "The AI did not return cards this time. Try again." });
+    await migrateLegacyStudyData(user.id);
+    for (const card of generated.slice(0, count)) {
+      const name = String((card as any).name || "").trim();
+      const back = String((card as any).back || (card as any).uses || "").trim();
+      const front = String((card as any).front || name).trim();
+      if (!front || !back) continue;
+      await upsertCard(user.id, {
+        front: front.slice(0, 500),
+        back: back.slice(0, 3000),
+        subject,
+        mnemonic: (card as any).memoryLine ? String((card as any).memoryLine).slice(0, 400) : undefined,
+        detail: {
+          name: name || front,
+          className: (card as any).className || undefined,
+          uses: (card as any).uses || undefined,
+          sideEffects: (card as any).sideEffects || undefined,
+          memoryLine: (card as any).memoryLine || undefined,
+          memoryNote: (card as any).memoryNote || undefined,
+        },
+      });
+    }
+    const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
+    return res.status(201).json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))), created: generated.length });
+  } catch (error) {
+    console.error("generate study flashcards", error);
+    const message = error instanceof Error && /quota|429/i.test(error.message)
+      ? "The AI has used today's free requests. Your saved cards still work; try again after midnight."
+      : "Could not build cards from that material right now.";
+    return res.status(502).json({ message });
+  }
+});
 
 router.post("/cards/:id/review", async (req, res) => {
   const user = await userFor(req);

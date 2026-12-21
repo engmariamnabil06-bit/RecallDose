@@ -21,10 +21,11 @@ export type DeckCard = {
   uses?: string;
   sideEffects?: string;
   memoryLine?: string;
+  memoryNote?: string;
 };
 
 export default function FlashDeck({ cards, label }: { cards: DeckCard[]; label?: string }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -72,6 +73,7 @@ export default function FlashDeck({ cards, label }: { cards: DeckCard[]; label?:
             {card.uses ? <p>{card.uses}</p> : null}
             {card.sideEffects ? <p className="fd-cost"><strong>{t("What it costs")}:</strong> {card.sideEffects}</p> : null}
             {card.memoryLine ? <p className="fd-memory">{card.memoryLine}</p> : null}
+            {card.memoryNote ? <small className="fd-memory-note">{card.memoryNote}</small> : null}
             <span className="fd-hint">{t("Tap to go back")}</span>
           </div>
         </button>
@@ -79,11 +81,11 @@ export default function FlashDeck({ cards, label }: { cards: DeckCard[]; label?:
 
       <div className="fd-controls">
         <button type="button" className="fd-nav" onClick={() => move(-1)} aria-label={t("Previous card")}>
-          <ChevronRight size={18} />
+          {language === "ar" ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
         </button>
         <span className="fd-count" aria-live="polite">{index + 1} / {cards.length}</span>
         <button type="button" className="fd-nav" onClick={() => move(1)} aria-label={t("Next card")}>
-          <ChevronLeft size={18} />
+          {language === "ar" ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
         </button>
       </div>
       <p className="fd-announce" role="status" aria-live="polite">{announcement}</p>
