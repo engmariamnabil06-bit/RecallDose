@@ -5,7 +5,7 @@ import { getSessionUser } from "./sessionUser.js";
 import { registerUser } from "./register.js";
 import { loginUser } from "./login.js";
 import { createSession } from "./session.js";
-import { isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
+import { RESET_EMAIL_UNAVAILABLE, emailDeliveryIsDown, isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
 import { verifyPassword } from "./auth.js";
 
 function getSessionTokenFromCookie(cookieHeader?: string) {
@@ -63,6 +63,13 @@ function allowPasswordResetRequest(key: string, limit: number, windowMs: number)
 
 const resetRequestMessage =
   "If an account exists for that email, a password reset link will be sent shortly.";
+
+/**
+ * Said when the email provider is refusing mail. Deliberately the same for every
+ * address, so it cannot be used to find out which emails have accounts.
+ */
+const resetEmailUnavailableMessage =
+  "Password reset emails cannot be sent right now. Nothing on your account changed. Please try again in a few minutes.";
 
 
 router.post("/register", async (req, res) => {
@@ -144,6 +151,17 @@ router.post("/forgot-password", async (req, res) => {
     });
   }
 
+  // Said to every request while the provider is refusing mail, so the wording
+  // says nothing about whether this address has an account. A student who is
+  // told to check their inbox when nothing was sent is worse than being told
+  // plainly that sending is down.
+  if (emailDeliveryIsDown()) {
+    return res.status(503).json({
+      message: resetEmailUnavailableMessage,
+      retryable: true,
+    });
+  }
+
   try {
     const developmentResetUrl = await requestPasswordReset(email);
     return res.json({
@@ -153,6 +171,12 @@ router.post("/forgot-password", async (req, res) => {
         : {}),
     });
   } catch (error) {
+    if (error instanceof Error && error.message === RESET_EMAIL_UNAVAILABLE) {
+      return res.status(503).json({
+        message: resetEmailUnavailableMessage,
+        retryable: true,
+      });
+    }
     console.error("POST /api/auth/forgot-password failed:", error instanceof Error ? error.message : "Unknown error");
     return res.status(500).json({
       message: "Could not process the request right now. Please try again later.",
