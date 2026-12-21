@@ -101,7 +101,10 @@ export function filterGrounded<T extends { quote: string }>(items: T[], material
   return { kept, dropped: items.length - kept.length };
 }
 
-export async function summariseLecture(material: string): Promise<LectureSummary> {
+export async function summariseLecture(material: string, profile: { faculty?: string; year?: string } = {}): Promise<LectureSummary> {
+  const scopeLine = profile?.faculty || profile?.year
+    ? `The student is in ${[profile.year, profile.faculty].filter(Boolean).join(" of ")}. Explain at that level and inside that field. If the material belongs to another faculty or year, say so in one line at the top instead of teaching it as if it were theirs.`
+    : "";
   const result = await callGemini({
     surface: "lecture-summary",
     json: true,
@@ -112,7 +115,7 @@ How to write each field:
 - Keep a medical term in English only when that is the term itself (for example "beta-blockers", "ACE inhibitors"); everything around it is Arabic.
 - "quote" is the original phrase from the lecture, copied word for word, used only as the reference under your explanation. It is allowed to be in the lecture's own language.
 - "title" is a short Arabic title for the lecture.
-Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. If the material has no numbers, return an empty list rather than inventing one. Do not add facts the material does not contain, but do explain the ones it does: an item that only repeats a sentence from the lecture is not acceptable.`,
+Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. If the material has no numbers, return an empty list rather than inventing one. Do not add facts the material does not contain, but do explain the ones it does: an item that only repeats a sentence from the lecture is not acceptable. ${scopeLine}`,
     material,
   });
 
@@ -188,7 +191,10 @@ function salvageQuestions(text: string): unknown[] {
   return rows;
 }
 
-export async function expectedQuestions(material: string, count = 8): Promise<LectureQuestions> {
+export async function expectedQuestions(material: string, count = 8, profile: { faculty?: string; year?: string } = {}): Promise<LectureQuestions> {
+  const scopeLine = profile?.faculty || profile?.year
+    ? `The student is in ${[profile.year, profile.faculty].filter(Boolean).join(" of ")}. Write at that level and inside that field only.`
+    : "";
   const result = await callGemini({
     surface: "question-generation",
     json: true,
@@ -199,7 +205,7 @@ export async function expectedQuestions(material: string, count = 8): Promise<Le
     maxOutputTokens: 4000,
     instruction: `Write ${count} questions a professor would plausibly ask on this material, with an answer key.
 Return JSON: {"questions":[{"stem":"","answer":"","why":"","quote":""}]}
-Rules: every question needs "quote": the exact phrase from the material it comes from, copied word for word. No question about anything the material does not cover. These are practice questions, not a prediction of a real exam. ${SAME_LANGUAGE}`,
+Rules: every question needs "quote": the exact phrase from the material it comes from, copied word for word. No question about anything the material does not cover. These are practice questions, not a prediction of a real exam. ${scopeLine} ${SAME_LANGUAGE}`,
     material,
   });
 

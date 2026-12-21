@@ -11,6 +11,7 @@ import { readCardVoice, voiceForCard } from "./voice.js";
 import { createWorker } from "tesseract.js";
 import { looksArabic, rebuildPage, tidyArabicWords } from "./arabic-text.js";
 import { readPdfWithModel, readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
+import { studentScope, materialScope, scopeMismatch } from "../scoping.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -843,6 +844,28 @@ async function lectureFor(userId: string, fileId: string) {
   return { file, material };
 }
 
+/**
+ * What the student's profile says, what the uploaded material says about itself,
+ * and whether the two disagree. The pages ask this before they generate anything,
+ * so a third-year medicine lecture never gets explained to a second-year dentistry
+ * student as if it were theirs.
+ */
+router.get("/lectures/:fileId/scope", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  const profile = await studentScope(user.id);
+  const material = materialScope(lecture.material, lecture.file.originalName ?? "");
+  const verdict = scopeMismatch(profile, material);
+  return res.json({
+    profile,
+    material,
+    mismatch: verdict.mismatch,
+    reason: verdict.reason,
+  });
+});
+
 router.post("/lectures/:fileId/summary", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to summarise a lecture." });
@@ -853,7 +876,7 @@ router.post("/lectures/:fileId/summary", async (req, res) => {
   }
   if (refuse(res, await consumeAiUse(user.id))) return;
   try {
-    const summary = await summariseLecture(lecture.material);
+    const summary = await summariseLecture(lecture.material, await studentScope(user.id));
     return res.json({ ...summary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown error";
@@ -880,7 +903,7 @@ router.post("/lectures/:fileId/questions", async (req, res) => {
   if (refuse(res, await consumeAiUse(user.id))) return;
   const count = Math.min(15, Math.max(4, Number(req.body?.count ?? 8)));
   try {
-    const result = await expectedQuestions(lecture.material, count);
+    const result = await expectedQuestions(lecture.material, count, await studentScope(user.id));
     return res.json({ ...result, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown error";
