@@ -33,7 +33,7 @@ Answer with JSON only, no prose, no code fence:
 Rules:
 - 5 or 6 branches. Each branch is ONE idea: a short heading that is a question or a claim, one body sentence of at most 22 words, and at most 3 tags.
 - Write in Egyptian Arabic as a teacher explaining, not as the lecture speaks. Keep drug names, terms and abbreviations in English inside the Arabic.
-- lines: the exact range of numbered lines from the lecture that this branch is built on, as [first, last]. The lines must be consecutive, at most 12 of them, and together they must support every fact in the body. Never point at lines that are apart from each other: if the support is spread over two places, shorten the body until one range covers it.
+- lines: the exact range of numbered lines from the lecture that this branch is built on, as [first, last]. The lines must be consecutive and together they must support EVERY specific fact the body names, including every drug, mechanism and effect. Choose the range first, then write the body from it: if a fact you want lives outside the range, either extend the range to include it or leave the fact out. A body that names a mechanism the cited lines do not state is rejected.
 - The body may only say what that excerpt supports. Never add a fact from outside the lecture, never widen a scoped claim, and never turn a treatment into advice.
 - title: what the lecture is about, under 8 words. center: the one concept everything hangs from, 1 to 3 words.`;
 
@@ -57,22 +57,28 @@ export function numberedMaterial(material: string): string {
  * check is that the range is real and consecutive, and whether the claim is
  * supported by what those lines say.
  */
-export function resolveExcerpts(spec: MapSpec, material: string): { ok: boolean; problems: string[] } {
+export function resolveExcerpts(spec: MapSpec, material: string): { ok: boolean; problems: string[]; dropped: number[] } {
   const lines = numberedLines(material);
   const problems: string[] = [];
-  for (const branch of spec.branches) {
+  const dropped: number[] = [];
+  const MAX_LINES = 24;
+  spec.branches.forEach((branch, index) => {
     const range = (branch as unknown as { lines?: [number, number] }).lines;
-    if (!Array.isArray(range) || range.length !== 2) { problems.push(`${branch.heading}: no line range`); continue; }
-    const [first, last] = range.map(Number);
-    if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last < first || last > lines.length || last - first > 11) {
+    if (!Array.isArray(range) || range.length !== 2) { problems.push(`${branch.heading}: no line range`); dropped.push(index); return; }
+    let [first, last] = range.map(Number);
+    if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last < first || first > lines.length) {
       problems.push(`${branch.heading}: line range ${first}-${last} is not usable`);
-      continue;
+      dropped.push(index);
+      return;
     }
-    const passage = lines.slice(first - 1, last).join(" ").replace(/\s+/g, " ").trim();
-    if (passage.split(" ").length < 6) { problems.push(`${branch.heading}: the cited lines are nearly empty`); continue; }
-    branch.excerpt = passage.slice(0, 400);
-  }
-  return { ok: problems.length === 0, problems };
+    // A range that runs past the lecture or past the cap is clamped, not rejected:
+    // the passage is still the lecture's own words at the lines the model named.
+    last = Math.min(last, lines.length, first + MAX_LINES - 1);
+    const passage = lines.slice(first - 1, last).filter((line) => line.trim()).join(" ").replace(/\s+/g, " ").trim();
+    if (passage.split(" ").length < 6) { problems.push(`${branch.heading}: the cited lines are nearly empty`); dropped.push(index); return; }
+    branch.excerpt = passage.slice(0, 1500);
+  });
+  return { ok: dropped.length === 0, problems, dropped };
 }
 
 /** Text as it is compared: whitespace collapsed, Arabic diacritics removed, case folded. */
@@ -214,38 +220,54 @@ export async function writeMindMap(input: { material: string; lectureName: strin
   // by what those lines actually say.
   const resolved = resolveExcerpts(spec, input.material);
   if (!resolved.ok) {
-    throw new MapError("UNSOURCEABLE", `The map did not point at the lecture's own lines, so nothing was saved. ${resolved.problems.slice(0, 3).join("; ")}`);
+    // One branch that points at nothing usable costs that branch, not the map.
+    // The map still has to hold at least three grounded branches.
+    const kept = spec.branches.filter((_, index) => !resolved.dropped.includes(index));
+    if (kept.length < 3) {
+      throw new MapError("UNSOURCEABLE", `The map did not point at the lecture's own lines, so nothing was saved. ${resolved.problems.slice(0, 3).join("; ")}`);
+    }
+    spec.branches = kept;
   }
   let support = await supportProblems(spec);
-  if (!support.ok) {
-    // One repair pass: the claim has to come down to what its lines say, or the
-    // range has to widen to cover it. The model is told which branches failed
-    // and why, and its second answer is checked the same way as the first.
+  for (let attempt = 0; attempt < 2 && !support.ok; attempt += 1) {
+    // The claim has to come down to what its lines say, or the range has to widen
+    // to cover it. The model is told which branches failed and why, and its next
+    // answer is checked the same way as the first.
     const repair = await callGemini({
       surface: "lecture-summary",
-      instruction: `${MAP_INSTRUCTION}\n\nThe lecture is: ${input.lectureName}\n\nYour previous answer had branches whose claim goes beyond the lines they cite. Either widen the cited range so it supports the whole body, or cut the body down to what the range says. Keep the same JSON shape. Problems: ${support.problems.slice(0, 6).join("; ")}`,
+      instruction: `${MAP_INSTRUCTION}\n\nThe lecture is: ${input.lectureName}\n\nOnly these branches failed the check. For each, either widen the cited range until it contains every fact the body names, or cut the body to what its current range says. Keep every other branch as it was. Keep the same JSON shape. Failures: ${support.problems.slice(0, 6).join("; ")}`,
       material: numberedMaterial(input.material),
     });
     const rawAgain = String(repair.text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-    try {
-      const again = JSON.parse(rawAgain) as MapSpec;
-      const rows = Array.isArray(again?.branches) ? again.branches.filter((branch) => branch && branch.heading && branch.body) : [];
-      if (rows.length >= 3 && again?.center) {
-        spec.branches = rows.slice(0, 6).map((branch) => ({
-          heading: String(branch.heading).slice(0, 90),
-          body: String(branch.body).slice(0, 240),
-          tags: Array.isArray(branch.tags) ? branch.tags.slice(0, 3).map((tag: unknown) => String(tag).slice(0, 40)) : [],
-          excerpt: "",
-          lines: Array.isArray(branch.lines) && branch.lines.length === 2 ? [Number(branch.lines[0]), Number(branch.lines[1])] : undefined,
-        }));
-        if (again.title) spec.title = String(again.title).slice(0, 120);
-        if (again.center) spec.center = String(again.center).slice(0, 60);
-        if (resolveExcerpts(spec, input.material).ok) support = await supportProblems(spec);
-      }
-    } catch { /* keep the first verdicts */ }
+    let again: MapSpec | null = null;
+    try { again = JSON.parse(rawAgain) as MapSpec; } catch { again = null; }
+    const rows = Array.isArray(again?.branches) ? again!.branches.filter((branch) => branch && branch.heading && branch.body) : [];
+    if (!rows.length || !again?.center) break;
+    const previous = new Map(spec.branches.map((branch) => [branch.heading, branch]));
+    spec.branches = rows.slice(0, 6).map((branch) => ({
+      ...(previous.get(String(branch.heading)) ?? {}),
+      heading: String(branch.heading).slice(0, 90),
+      body: String(branch.body).slice(0, 240),
+      tags: Array.isArray(branch.tags) ? branch.tags.slice(0, 3).map((tag: unknown) => String(tag).slice(0, 40)) : [],
+      excerpt: "",
+      lines: Array.isArray(branch.lines) && branch.lines.length === 2 ? [Number(branch.lines[0]), Number(branch.lines[1])] : undefined,
+    }));
+    if (again.title) spec.title = String(again.title).slice(0, 120);
+    if (again.center) spec.center = String(again.center).slice(0, 60);
+    const reResolved = resolveExcerpts(spec, input.material);
+    if (!reResolved.ok) spec.branches = spec.branches.filter((_, index) => !reResolved.dropped.includes(index));
+    if (spec.branches.length < 3) break;
+    support = await supportProblems(spec);
   }
   if (!support.ok) {
-    throw new MapError("UNSUPPORTED", `The map says more than its own lines support, so nothing was saved. ${support.problems.slice(0, 3).join("; ")}`);
+    // A branch that still says more than its own lines support is dropped, not
+    // published. The map survives only if three grounded branches remain.
+    const failed = new Set(support.problems.map((problem) => problem.split(":")[0]));
+    const kept = spec.branches.filter((branch) => !failed.has(branch.heading));
+    if (kept.length < 3) {
+      throw new MapError("UNSUPPORTED", `The map says more than its own lines support, so nothing was saved. ${support.problems.slice(0, 3).join("; ")}`);
+    }
+    spec.branches = kept;
   }
   return { spec, model: result.model ?? "gemini", pages: [...new Set(spec.branches.map((branch) => branch.page ?? 1))] };
 }
