@@ -39,6 +39,80 @@ function daysAgo(value: Date | null): number | null {
   return Math.floor((Date.now() - value.getTime()) / 86_400_000);
 }
 
+/**
+ * What this student should study next, taken from their own wrong answers.
+ *
+ * The rule from her: the suggestion is never generic and never guessed. It names
+ * the topic, how many questions were missed in it, and the material those
+ * questions came from, so a student can see why the app is pointing there. With
+ * nothing wrong yet, it says so and offers the ordinary starting point instead of
+ * inventing a weak spot. The wording is factual - what was missed, not what the
+ * student is bad at.
+ */
+router.get("/next-study", async (req, res) => {
+  const token = tokenFrom(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in to see what to study next." });
+
+  const mistakes = (await db.orm.public.Mistake.where({ userId: user.id }).all()) as Array<{
+    questionId: string;
+    resolved?: boolean | null;
+  }>;
+  const open = mistakes.filter((mistake) => !mistake.resolved);
+
+  if (!open.length) {
+    return res.json({
+      hasEvidence: false,
+      message: "You have no wrong answers saved yet, so there is nothing to draw from. Start with a recall session or an exam on one of your lectures, and this fills in from what you actually miss.",
+      action: { label: "Start a recall session", route: "/recall" },
+    });
+  }
+
+  const counts = new Map<string, number>();
+  for (const mistake of open) counts.set(mistake.questionId, (counts.get(mistake.questionId) ?? 0) + 1);
+
+  const topics = new Map<string, { topic: string; subject: string; missed: number; questions: number; sources: Set<string> }>();
+  for (const [questionId, times] of counts) {
+    const question = (await db.orm.public.Question.where({ id: questionId }).first()) as
+      | { topic?: string | null; subject?: string | null; sourceTitle?: string | null }
+      | null;
+    if (!question) continue;
+    const topic = (question.topic || question.subject || "").trim();
+    if (!topic) continue;
+    const entry = topics.get(topic) ?? { topic, subject: (question.subject || "").trim(), missed: 0, questions: 0, sources: new Set<string>() };
+    entry.missed += times;
+    entry.questions += 1;
+    if (question.sourceTitle) entry.sources.add(question.sourceTitle.trim());
+    topics.set(topic, entry);
+  }
+
+  const ranked = [...topics.values()].sort((a, b) => b.missed - a.missed || b.questions - a.questions);
+  const top = ranked[0];
+  if (!top) {
+    return res.json({
+      hasEvidence: false,
+      message: "Your saved wrong answers do not name a topic yet, so there is nothing specific to point at. A recall session on one of your lectures will fill this in.",
+      action: { label: "Start a recall session", route: "/recall" },
+    });
+  }
+
+  const source = [...top.sources][0] ?? "";
+  const questionWord = top.questions === 1 ? "question" : "questions";
+  return res.json({
+    hasEvidence: true,
+    topic: top.topic,
+    subject: top.subject,
+    questionsMissed: top.questions,
+    attempts: top.missed,
+    source,
+    message: source
+      ? `${top.questions} ${questionWord} in ${top.topic} were missed in ${top.missed} attempt${top.missed === 1 ? "" : "s"}, from ${source}. Start there.`
+      : `${top.questions} ${questionWord} in ${top.topic} were missed in ${top.missed} attempt${top.missed === 1 ? "" : "s"}. Start there.`,
+    others: ranked.slice(1, 4).map((entry) => ({ topic: entry.topic, questionsMissed: entry.questions, attempts: entry.missed })),
+    action: { label: `Revise ${top.topic}`, route: "/recall" },
+  });
+});
+
 router.get("/mistakes", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
