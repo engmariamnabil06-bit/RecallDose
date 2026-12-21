@@ -96,16 +96,18 @@ mkdirSync(outDir + '/src/assets', { recursive: true });
 // default; it also hands every Latin run to an English voice, which is what keeps drug
 // names from being read as Arabic sounds. Gemini TTS stays available with VOICE=gemini.
 const SKIP_TTS = process.env.SKIP_TTS === '1'; // test aid only: fixed durations, no voice
-const VOICE = (process.env.VOICE || 'edge').trim();
-const EDGE_RATE = Number(process.env.EDGE_RATE ?? '1.3');
+// provider, voice ids and rate: config/tts.json, overridable by env for a one-off test
+const TTS = JSON.parse(readFileSync('/home/sandbox/rd/config/tts.json', 'utf8'));
+const VOICE = (process.env.VOICE || TTS.provider || 'edge').trim();
+const EDGE_RATE = Number(process.env.EDGE_RATE ?? TTS.rate ?? 1.3);
 const durations: number[] = [];
 if (SKIP_TTS) {
     for (const _p of spec.phases) durations.push(9000);
     console.log('tts skipped (SKIP_TTS=1)');
 } else if (VOICE === 'edge') {
     // inlined: audio.ts pulls a .js path that plain node ESM cannot resolve
-    const AR = process.env.EXPLAINER_VOICE_AR?.trim() || 'ar-EG-SalmaNeural';
-    const EN = process.env.EXPLAINER_VOICE_EN?.trim() || 'en-GB-RyanNeural';
+    const AR = process.env.EXPLAINER_VOICE_AR?.trim() || TTS.voiceAr;
+    const EN = process.env.EXPLAINER_VOICE_EN?.trim() || TTS.voiceEn;
     const explainerVoice = () => AR, explainerVoiceEnglish = () => EN;
     const splitForVoices = (text: string) => {
         const out: { text: string; lang: string }[] = [];
@@ -138,7 +140,8 @@ if (SKIP_TTS) {
             } catch (e: any) { console.error('edge retry', a, e.message); }
             await new Promise((r) => setTimeout(r, 400));
         }
-        return Buffer.alloc(0);
+        // a wrong voice id comes back as silence, not an error - fail loudly instead of shipping a mute clip
+        throw new Error(`no audio from voice "${voice}" - check config/tts.json`);
     };
     for (const [i, p] of spec.phases.entries()) {
         const segs = splitForVoices(p.narration).filter((s: any) => s.text.replace(/[^\p{L}\p{N}]/gu, '').length >= 2);

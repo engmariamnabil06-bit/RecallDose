@@ -24,11 +24,13 @@
  */
 import { keepOriginal, readOriginalBytes } from "../study-tools/file-store.js";
 import { ARABIC_VOICE, synthesise } from "../study-tools/voice.js";
+import { readFileSync as readTts } from "node:fs";
+const TTS = JSON.parse(readTts(new URL("../../config/tts.json", import.meta.url), "utf8"));
 
 export const explainerVoice = () => ARABIC_VOICE;
 
 /** The voice that says the English terms inside an Arabic sentence. */
-export const explainerVoiceEnglish = () => process.env.EXPLAINER_VOICE_EN?.trim() || "en-GB-RyanNeural";
+export const explainerVoiceEnglish = () => process.env.EXPLAINER_VOICE_EN?.trim() || TTS.voiceEn;
 
 export const beatAudioPathname = (videoId: string, index: number) => `recalldose/explainers/${videoId}/beat-${index}.mp3`;
 

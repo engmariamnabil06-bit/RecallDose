@@ -1,0 +1,6 @@
+{
+  "provider": "edge",
+  "voiceAr": "ar-EG-SalmaNeural",
+  "voiceEn": "en-GB-RyanNeural",
+  "rate": 1.3
+}

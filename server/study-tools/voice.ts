@@ -19,11 +19,14 @@
  * This is not a model call, so it does not count against the plan's AI
  * allowance.
  */
+import { readFileSync } from "node:fs";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 import { blobConfigured, keepOriginal, readOriginal } from "./file-store.js";
 
-const VOICE = process.env.CARD_VOICE?.trim() || "ar-EG-SalmaNeural";
-const VOICE_EN = process.env.CARD_VOICE_EN?.trim() || "en-GB-RyanNeural";
+// One place names the voice: config/tts.json. Swapping provider or voice is an edit there.
+const TTS = JSON.parse(readFileSync(new URL("../../config/tts.json", import.meta.url), "utf8"));
+const VOICE = process.env.CARD_VOICE?.trim() || TTS.voiceAr;
+const VOICE_EN = process.env.CARD_VOICE_EN?.trim() || TTS.voiceEn;
 
 /**
  * The Egyptian Arabic voice, named once so an explanation video can report the
