@@ -15,7 +15,7 @@ import { studentScope, materialScope, scopeMismatch } from "../scoping.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
-import { blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
+import { DB_FILE_LIMIT, blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
 import { refuse, uploadGate, consumeAiUse } from "../plans/entitlements.js";
 import { generateDrugCards } from "../ai/study-ai.js";
 
@@ -656,9 +656,8 @@ router.get("/uploads/:id/file", async (req, res) => {
     if (!access) return res.status(404).json({ message: "Uploaded file not found." });
     const record = await db.orm.public.File.where({ id }).first();
     if (!record) return res.status(404).json({ message: "Uploaded file not found." });
-    if (!blobConfigured()) {
-      return res.status(503).json({ message: "The original file was not kept for this upload. The extracted text is still available." });
-    }
+    // A small file is kept as a database row even without a blob store, so this
+    // asks the store rather than assuming which one answered at upload time.
     const stored = await readOriginal(originalPathname(user.id, record.id, record.extension || ""));
     if (!stored) {
       return res.status(404).json({ message: "The original file is no longer in storage. The extracted text is still available." });
@@ -806,16 +805,22 @@ router.post("/upload", async (req, res) => {
 
       // The original bytes, so the student can get their own file back rather
       // than only the text that was pulled out of it.
-      const originalKept = await keepOriginal(
-        originalPathname(user.id, record.id, ext),
-        file.buffer,
-        file.mimetype || "application/octet-stream",
-      );
+      // Kept inside the request only when that is cheap: to the blob store when
+      // one is configured, or inline while the file is small. A large file with
+      // no blob store is not written at all - that write is what used to spend
+      // the whole serverless budget and report failure for an upload that had
+      // already worked. The text is what studying uses, so this costs nothing.
+      const tooLargeToKeep = !blobConfigured() && file.buffer.length > DB_FILE_LIMIT;
+      const originalKept = tooLargeToKeep
+        ? false
+        : await keepOriginal(originalPathname(user.id, record.id, ext), file.buffer, file.mimetype || "application/octet-stream");
       // What happened to the student's file, said plainly. The code lets the page
       // say it in the student's own language instead of printing English at them.
-      const originalNoteCode = originalKept ? "SAVED" : "NOT_KEPT";
+      const originalNoteCode = originalKept ? "SAVED" : tooLargeToKeep ? "NOT_KEPT_TOO_LARGE" : "NOT_KEPT";
       const originalNote = originalKept
         ? "Your file is saved with your notes, and you can download it again from this page."
+        : tooLargeToKeep
+        ? "Your file was too large to keep a copy of, so only the text we read from it is stored. Keep your own copy if you need it."
         : "We read the text from your file, and that text is what your studying uses. The file itself is not stored, so keep your own copy if you need it.";
 
       return res.status(201).json({

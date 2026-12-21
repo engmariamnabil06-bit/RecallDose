@@ -26,13 +26,22 @@ import { db } from "../db.js";
  * download; it is capped well below the upload limit, because a database is the
  * wrong place for a large file.
  */
-export const blobConfigured = () => true;
-
 /** Blob first when it is configured; the database row is the fallback. */
 const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
-/** The largest file kept as a database row. Above this the text still works. */
-const DB_FILE_LIMIT = 4 * 1024 * 1024;
+/**
+ * Whether a blob store is really configured. This used to be a hardcoded true,
+ * which made every PDF row promise page figures the deployment could never
+ * make, and made the upload path believe it had a place to put a large file.
+ */
+export const blobConfigured = () => useBlob();
+
+/**
+ * The largest file kept as a database row. Kept small on purpose: writing
+ * megabytes into Postgres on a serverless function is what spent the whole
+ * request budget and failed uploads that had already been saved.
+ */
+export const DB_FILE_LIMIT = 1024 * 1024;
 
 /** The one place the layout of the store is decided. */
 export const originalPathname = (userId: string, fileId: string, extension: string) =>
