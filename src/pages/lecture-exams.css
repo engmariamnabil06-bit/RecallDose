@@ -2,6 +2,7 @@
 .lx-top { height: 76px; max-width: 1000px; margin: auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.08); }
 .lx-top a { display: inline-flex; align-items: center; gap: 8px; color: #c0c9ee; font-size: 14px; text-decoration: none; }
 .lx-brand { font-size: 12px; letter-spacing: .16em; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+.lx-brand b { font-weight: 800; }
 .lx-brand span { display: grid; place-items: center; background: linear-gradient(135deg,#a2aadb,#898ac4); color: #10111a; border-radius: 10px; width: 29px; height: 29px; font-size: 16px; }
 .lx-shell { max-width: 880px; margin: 46px auto 0; }
 .lx-heading { text-align: center; max-width: 680px; margin: 0 auto 26px; }
@@ -44,3 +45,4 @@
 .lx-spin { animation: lx-spin 1s linear infinite; }
 @keyframes lx-spin { to { transform: rotate(360deg); } }
 @media (max-width: 600px) { .lx-page { padding: 0 13px 40px; } .lx-top { height: 64px; } .lx-shell { margin-top: 30px; } .lx-panel { padding: 16px; } }
+@media (max-width: 540px) { .lx-brand b { display: none; } }

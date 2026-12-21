@@ -121,7 +121,7 @@ export default function AITutor(){
  return <main className="ai-page">
   <div className="ai-topbar"><Link to="/dashboard" className="ai-back"><ArrowLeft size={16}/> {t("Dashboard")}</Link><span className="ai-brand"><span>R</span> RECALLDOSE AI</span></div>
   <section className="ai-shell">
-   <div className="ai-heading"><span className="ai-eyebrow">AI TUTOR</span><h1>{t("Ask about")} <span>{t("your material.")}</span></h1><p>{t("Four ways in. Everything else is one tap away.")}</p></div>
+   <div className="ai-heading"><span className="ai-eyebrow">{t("AI TUTOR")}</span><h1>{t("Ask about")} <span>{t("your material.")}</span></h1><p>{t("Four ways in. Everything else is one tap away.")}</p></div>
    <div className="ai-mode-grid" role="tablist" aria-label={t("AI learning modules")}>{(showAllModes?modes:featuredModes).map(item=>{const Icon=item.icon;return <button type="button" role="tab" aria-selected={mode===item.id} className={mode===item.id?"active":""} key={item.id} onClick={()=>setMode(item.id)}><span className="ai-mode-icon"><Icon size={18}/></span><strong>{t(item.label)}</strong><small>{t(item.description)}</small></button>;})}</div>
    <button type="button" className="ai-more-modes" onClick={()=>setShowAllModes(v=>!v)} aria-expanded={showAllModes}>{showAllModes?t("Show fewer modes"):`${t("Show all")} ${modes.length} ${t("modes")}`} {showAllModes?"⌃":"⌄"}</button>
    {(mode==="exam-coach"||mode==="quiz")&&<div className="ai-notice"><Sparkles size={18}/><div><strong>{aiStatus?.studyConfigured?t("Study AI is on"):t("Study AI is off")}</strong><p></p></div></div>}
