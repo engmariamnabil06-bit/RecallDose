@@ -10,11 +10,11 @@ import "./ai-tutor.css";
 type Mode = "tutor" | "explain" | "mnemonic" | "anatomy" | "pharmacology" | "simplify" | "quiz" | "flashcards" | "clinical-case" | "recall-plan" | "compare" | "histology" | "physiology" | "biochemistry" | "pathology" | "microbiology" | "immunology" | "anatomy-recall" | "exam-coach" | "subject-doctor";
 type Message = { role: "user" | "assistant"; text: string; general?: boolean };
 
-/** Her wording for the quiet nudge under an answer that came from the general
+/** The quiet line under an answer that is not grounded in the student's own material. No mention of engines, assistants or allowances: a student cannot act on any of that. Her wording for the quiet nudge under an answer that came from the general
  *  model. Edit this one object to change it. */
 const GENERAL_ANSWER_NUDGE = {
-  ar: "ده رد عام. ارفع محاضرة من مادتك عشان الإجابة تبقى من كتابك أنت.",
-  en: "This is a general answer. Upload one of your lectures to get an answer grounded in your own notes.",
+  ar: "الإجابة دي مش من محاضرتك. ارفع محاضرة من مادتك عشان الإجابة تبقى منها.",
+  en: "This answer is not from your notes. Upload one of your lectures to get one that is.",
   link: "Upload a lecture",
 };
 type ExamDifficulty = "university" | "medium" | "hard";
