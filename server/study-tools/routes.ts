@@ -18,6 +18,7 @@ import { getSessionUser } from "../auth/sessionUser.js";
 import { DB_FILE_LIMIT, blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
 import { refuse, uploadGate, consumeAiUse } from "../plans/entitlements.js";
 import { generateDrugCards } from "../ai/study-ai.js";
+import { quoteAppearsIn } from "./grounding.js";
 
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -494,6 +495,64 @@ router.post("/cards", async (req, res) => {
   }
 });
 
+
+/**
+ * The drug cards for one lecture, in the shape she approved: name and class,
+ * uses, side effects, a memory line, and the lecture sentence the card came from.
+ *
+ * No card survives without that sentence. The generator writes the quote, and
+ * this route checks it against the extracted text the same way the summary
+ * panels do: a quote that is not in the lecture drops the card rather than being
+ * shown with a warning. The memory line is never presented as a lecture fact -
+ * the interface labels it, and the card carries the line saying so.
+ */
+router.post("/lectures/:fileId/drug-cards", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  if (lecture.material.length < 200) {
+    return res.status(400).json({ code: "SHORT_TEXT", message: "There is not enough readable text in this lecture to build cards from." });
+  }
+  const count = Math.min(6, Math.max(1, Number(req.body?.count) || 3));
+  const cacheKey = lectureKey(user.id, "drug-cards", lecture.material, `lecture:${count}`, "ar");
+  const stored = await readGenerated<{ cards: any[]; dropped?: number }>(cacheKey, user.id);
+  if (stored) {
+    return res.json({ ...stored, fileId: lecture.file.id, fileName: lecture.file.originalName, cached: true, groundedIn: "your uploaded material only" });
+  }
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  try {
+    const generated = await generateDrugCards(lecture.material, count, "ar");
+    const inMaterial = (phrase: string) => quoteAppearsIn(lecture.material, phrase);
+    const cards = generated
+      .map((card) => ({
+        name: String(card.name ?? card.front ?? "").trim(),
+        className: String(card.className ?? "").trim(),
+        uses: String(card.uses ?? card.back ?? "").trim(),
+        sideEffects: String(card.sideEffects ?? "").trim(),
+        memoryLine: String(card.memoryLine ?? "").trim(),
+        memoryNote: String(card.memoryNote ?? "").trim() || "الجملة دي للتذكير بس، مش معلومة من المحاضرة.",
+        quote: String(card.quote ?? "").trim(),
+      }))
+      // The two refusals that matter: no lecture sentence, or a sentence that is
+      // not in this lecture. Either way the card is not shown.
+      .filter((card) => card.name && card.quote && inMaterial(card.quote))
+      .map((card) => ({ ...card, memoryIsAid: true as const }));
+    const dropped = generated.length - cards.length;
+    await writeGenerated(cacheKey, user.id, "drug-cards", { cards, dropped });
+    return res.status(201).json({
+      cards,
+      dropped,
+      fileId: lecture.file.id,
+      fileName: lecture.file.originalName,
+      cached: false,
+      groundedIn: "your uploaded material only",
+    });
+  } catch (error) {
+    console.error("lecture drug cards", error instanceof Error ? error.message : "unknown error");
+    return res.status(502).json({ message: "The cards did not come back this time. Your lecture is saved; try again in a minute." });
+  }
+});
 
 router.post("/cards/generate", async (req, res) => {
   const user = await userFor(req);

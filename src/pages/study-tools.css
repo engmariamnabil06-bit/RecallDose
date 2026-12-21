@@ -64,3 +64,14 @@
   .st-import-actions > a, .st-import-actions > button { width: 100%; justify-content: center; }
   .st-import-actions > :nth-child(5) { grid-column: 1 / -1; }
 }
+
+/* One drug card: the name and class on top, then what it is for and what it
+   costs, then the memory hook kept visibly apart from the lecture's own words. */
+.st-drug-card { border: 1px solid rgba(137, 138, 196, 0.22); border-radius: 14px; padding: 14px 16px; margin: 12px 0; background: rgba(137, 138, 196, 0.06); }
+.st-drug-card header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.st-drug-card header strong { font-size: 16px; }
+.st-drug-card header small { color: #a9b0c8; }
+.st-drug-card p { margin: 4px 0; line-height: 1.55; }
+.st-drug-memory { margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 196, 92, 0.1); border: 1px dashed rgba(255, 196, 92, 0.4); }
+.st-drug-memory b { display: block; font-size: 12px; color: #ffc45c; margin-bottom: 3px; }
+.st-drug-memory small { display: block; margin-top: 4px; color: #a9b0c8; }

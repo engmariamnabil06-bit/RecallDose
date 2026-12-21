@@ -381,6 +381,8 @@ Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"
 export type DrugCard = {
   name?: string; className?: string; uses?: string; sideEffects?: string;
   memoryLine?: string; memoryNote?: string; front?: string; back?: string;
+  /** The verbatim sentence from the student's material that backs this card. */
+  quote?: string;
 };
 
 function readCards(text: string): DrugCard[] {
@@ -399,7 +401,7 @@ function readCards(text: string): DrugCard[] {
 export async function generateDrugCards(material: string, count = 4, language: "ar" | "en" = "ar"): Promise<DrugCard[]> {
   const inArabic = language === "ar";
   const instruction = `Write ${count} cards from the material, one per drug, structure or concept it actually teaches.
-Return JSON only: {"flashcards":[{"name":"","className":"","uses":"","sideEffects":"","memoryLine":"","memoryNote":"","front":"","back":""}]}
+Return JSON only: {"flashcards":[{"name":"","className":"","uses":"","sideEffects":"","memoryLine":"","memoryNote":"","front":"","back":"","quote":""}]}
 How each field is written:
 - "name": the drug, structure or concept, in ${inArabic ? "Arabic" : "English"}.
 - "className": its class or category, in English as the term is taught.
@@ -408,6 +410,7 @@ How each field is written:
 - "memoryLine": one short hook that makes it stick, written ${inArabic ? "in Egyptian Arabic the way a student would say it out loud" : "in plain English a student would say out loud"}, keeping any term that is the term itself. You write this as a memory aid; it is not a fact from the lecture.
 - "memoryNote": one short line saying plainly that the hook is a memory aid and not a fact from the lecture${inArabic ? ', for example: "الجملة دي للتذكير بس، مش معلومة من المحاضرة."' : "."}
 - Every field is in ${inArabic ? "Arabic except the class name and the English medical terms kept inside the Arabic sentence" : "English"}.
+- "quote": the sentence from the material, copied word for word, that states what this card is about. A card without such a sentence is not written at all.
 - "front": the name again, plain. "back": the uses in one or two lines, plain.
 Keep every field to one or two short lines. Do not invent a use, a dose or an effect the material does not state.`;
   const ask = (extra: string) => callGemini({ surface: "flashcards", json: true, maxOutputTokens: 3200, instruction: instruction + extra, material });

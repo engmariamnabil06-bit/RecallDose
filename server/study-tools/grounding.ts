@@ -49,3 +49,17 @@ export function quoteSupportsClaim(claim: string, quote: string): boolean {
   const shared = claimWords.filter((word) => quoteWords.has(word));
   return shared.length >= 2 && shared.length / claimWords.length >= 0.3;
 }
+
+/**
+ * Whether a phrase the model wrote really appears in the student's material.
+ *
+ * Arabic marks are dropped on both sides before comparing, and whitespace is
+ * flattened, because a PDF stores both differently from the way a model repeats
+ * them. Used by the drug cards: a card whose lecture sentence is not in the
+ * lecture is not shown, rather than shown with a warning.
+ */
+export function quoteAppearsIn(material: string, phrase: string): boolean {
+  const flatten = (value: string) => value.replace(/[\u064B-\u0652]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const needle = flatten(phrase);
+  return needle.length >= 4 && flatten(material).includes(needle);
+}
