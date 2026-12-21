@@ -62,6 +62,22 @@ export const TRIAL_DAYS = (() => {
  */
 export const TRIAL_UNSTARTED_BACKSTOP_DAYS = 30;
 
+/**
+ * The switch. Off means the site keeps the promise it makes today (60 free days
+ * from sign-up); on means the 15-day window that starts at the first upload.
+ *
+ * It is off until she has said what the Plans page should promise and whether an
+ * account that never uploads should expire at all. Shipping the window while the
+ * page still says 60 days would silently shorten a promise already on the site.
+ */
+export const TRIAL_CLOCK_ENABLED = process.env.PLAN_TRIAL_CLOCK === "on";
+
+/** How long the trial runs, in days, in whichever mode is switched on. */
+export const TRIAL_SIGNUP_DAYS = (() => {
+  const raw = Number(process.env.PLAN_TRIAL_SIGNUP_DAYS);
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 60;
+})();
+
 const MB = 1024 * 1024;
 const number = (name: string, fallback: number) => {
   const raw = Number(process.env[name]);
@@ -118,7 +134,7 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
   let subscription = await db.orm.public.Subscription.where({ userId }).first();
 
   if (!subscription) {
-    const ends = now.add({ hours: 24 * TRIAL_UNSTARTED_BACKSTOP_DAYS });
+    const ends = now.add({ hours: 24 * (TRIAL_CLOCK_ENABLED ? TRIAL_UNSTARTED_BACKSTOP_DAYS : TRIAL_SIGNUP_DAYS) });
     subscription = await db.orm.public.Subscription.create({
       userId,
       plan: "FREE_TRIAL",
@@ -139,7 +155,9 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
   // the backstop date in trialEndsAt. After it, the window is the clock start
   // plus fifteen days, whatever trialEndsAt was set to at sign-up.
   const startedAt = clockStart ? toInstant(clockStart as never) : null;
-  const endsAt = startedAt ? startedAt.add({ hours: 24 * TRIAL_DAYS }) : trialEndsAt;
+  // With the clock switched off the stored date is the whole rule, exactly as
+  // the site behaves today; with it on, the window is the clock plus 15 days.
+  const endsAt = TRIAL_CLOCK_ENABLED && startedAt ? startedAt.add({ hours: 24 * TRIAL_DAYS }) : trialEndsAt;
   const trialActive = subscription.status === "TRIALING" && endsAt.epochMilliseconds > now.epochMilliseconds;
 
   if (subscription.status === "TRIALING" && !trialActive) {
@@ -163,6 +181,7 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
  * after the first one it does nothing.
  */
 export async function startTrialClock(userId: string): Promise<Date | null> {
+  if (!TRIAL_CLOCK_ENABLED) return null;
   const now = Temporal.Now.instant();
   const subscription = await db.orm.public.Subscription.where({ userId }).first();
   if (!subscription) return null;

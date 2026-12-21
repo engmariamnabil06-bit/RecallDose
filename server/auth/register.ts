@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { defaultTeacherId } from "../study-tools/teacher.js";
+import { TRIAL_CLOCK_ENABLED, TRIAL_SIGNUP_DAYS, TRIAL_UNSTARTED_BACKSTOP_DAYS } from "../plans/entitlements.js";
 
 type RegisterInput = {
   email: string;
@@ -49,7 +50,13 @@ export async function registerUser(input: RegisterInput) {
     // The 15 free days start at the first lecture upload, not here. Until then
     // this is the backstop: a month from sign-up, so an account that never
     // uploads does not keep the full product forever.
-    const trialEndsAt = trialStartedAt.add({ hours: 24 * 30 });
+    // With the clock switched off this is the promise the site makes today: 60
+    // days from sign-up. With it on, the 15 days start at the first lecture
+    // upload and this date is only the backstop for an account that never
+    // uploads, so a dormant trial cannot run forever.
+    const trialEndsAt = trialStartedAt.add({
+      hours: 24 * (TRIAL_CLOCK_ENABLED ? TRIAL_UNSTARTED_BACKSTOP_DAYS : TRIAL_SIGNUP_DAYS),
+    });
 
     await db.orm.public.Subscription.create({
       userId: user.id,
