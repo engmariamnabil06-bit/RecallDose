@@ -955,6 +955,8 @@ const ARABIC: Record<string, string> = {
   "You answered:": "انت جاوبت:",
   "Correct:": "الصح:",
   "Dr. Subject explains": "Dr. Subject بيشرح",
+  "Make flashcards": "اعمل بطاقات",
+  "Uploaded material": "مادة مرفوعة",
   "Your own material does not cover this point. This comes from the question's own course explanation.": "مادتك مش بتغطي النقطة دي. الكلام ده من شرح السؤال نفسه في البنك.",
   "Dr. Subject is writing a deeper explanation from this question…": "Dr. Subject بيكتب شرح أعمق للسؤال ده…",
   "The AI tutor could not answer just now. The course explanation above still applies.": "المدرّس الذكي مش قادر يجاوب دلوقتي. شرح السؤال اللي فوق لسه ينفع.",
