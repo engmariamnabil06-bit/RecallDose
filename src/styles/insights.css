@@ -773,3 +773,24 @@
     line-height: 1.4;
   }
 }
+
+/* Phone: the exam-type and weak-spot cards carried desktop padding, so three of
+   them filled two screens. Tighter cards, same words. */
+@media (max-width: 640px) {
+  .insight-weakspot {
+    padding: 14px 15px;
+    border-radius: 16px;
+  }
+  .insight-weakspot-top {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .insight-weakspot p {
+    font-size: 0.86rem;
+    line-height: 1.6;
+    margin-top: 6px;
+  }
+  .insight-review-list {
+    gap: 10px;
+  }
+}
