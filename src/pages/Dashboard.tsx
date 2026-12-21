@@ -167,7 +167,7 @@ export default function Dashboard() {
         <Link to={nextUp ? "/recall" : "/curriculum"} className="rd-sidebar-next">
           <small>{t("NEXT REVIEW")}</small>
           <strong>{nextUp ? nextUp.topic : t("Nothing due right now")}</strong>
-          <span>{nextUp ? `${nextUp.subject} · ${dueToday} ${t("due today")}` : t("Pick a subject to start the schedule")}</span>
+          <span>{nextUp ? `${t(nextUp.subject)} · ${dueToday} ${t("due today")}` : t("Pick a subject to start the schedule")}</span>
         </Link></div>
     </aside>
     {mobileNav && <button className="rd-nav-backdrop" aria-label={t("Close navigation")} onClick={() => setMobileNav(false)} />}
@@ -183,11 +183,11 @@ export default function Dashboard() {
 
         {searchText.trim() ? <section className="rd-home-search">
           <h2>{t("Search results")}</h2>
-          {searchMatches.length === 0 ? <p className="rd-home-empty">No tracked subject matches “{searchText.trim()}”.</p> : searchMatches.map((item)=>{const Icon=subjectIcon(item.subject);const tone=accuracyTone(item.accuracy,item.questionsSolved);return <Link key={item.subject} to="/curriculum" className="rd-home-row"><span className={`rd-subject-chip tone-${tone}`}><Icon size={16}/></span><span><strong>{item.subject}</strong><small>{item.questionsSolved} answered · {item.accuracy}% accuracy</small></span><ChevronRight size={17}/></Link>;})}
+          {searchMatches.length === 0 ? <p className="rd-home-empty">{tn("No tracked subject matches “{q}”.", { q: searchText.trim() })}</p> : searchMatches.map((item)=>{const Icon=subjectIcon(item.subject);const tone=accuracyTone(item.accuracy,item.questionsSolved);return <Link key={item.subject} to="/curriculum" className="rd-home-row"><span className={`rd-subject-chip tone-${tone}`}><Icon size={16}/></span><span><strong>{t(item.subject)}</strong><small>{tn("{n} answered · {a}% accuracy", { n: item.questionsSolved, a: item.accuracy })}</small></span><ChevronRight size={17}/></Link>;})}
         </section> : <>
           <section className="rd-next-card">
             <span className="rd-next-kicker">{t("PICK UP WHERE YOU LEFT OFF")}</span>
-            <h2>{nextUp ? `${nextUp.subject}${dueToday > 0 ? ` · ${dueToday} card${dueToday === 1 ? "" : "s"} due today` : ""}` : t("Start with one recall session")}</h2>
+            <h2>{nextUp ? `${t(nextUp.subject)}${dueToday > 0 ? ` · ${dueToday} ${t(dueToday === 1 ? "card due today" : "cards due today")}` : ""}` : t("Start with one recall session")}</h2>
             <p>{nextUp ? `${t("Next up this week is")} ${nextUp.topic}. ${t("Ten minutes of recall now moves it up the schedule.")}` : t("Answer a few questions and this card will tell you exactly what to do next.")}</p>
             <Link className="rd-next-primary" to="/recall">{t("Start today’s recall")} <ArrowRight size={17}/></Link>
             {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>{tn("Ask the tutor about {topic}", { topic: nextUp.topic })}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
@@ -211,13 +211,13 @@ export default function Dashboard() {
                   const subjects: string[] = Array.from(new Set(blocks.map((b) => b.subject).filter(Boolean)));
                   return (
                     <article className={`rd-week-card ${index === 0 ? "is-today" : ""}`} key={day.date || index}>
-                      <span className="rd-week-day">{day.label}</span>
+                      <span className="rd-week-day">{t(day.label)}</span>
                       <span className="rd-week-count">{day.reviewItems || blocks.length}<small>{t("items")}</small></span>
                       {subjects.length > 0 ? (
                         <div className="rd-week-subjects">
                           {subjects.slice(0, 3).map((name) => {
                             const Icon = subjectIcon(name);
-                            return <span className="rd-week-subject" key={name}><Icon size={11} />{name}</span>;
+                            return <span className="rd-week-subject" key={name}><Icon size={11} />{t(name)}</span>;
                           })}
                         </div>
                       ) : (
