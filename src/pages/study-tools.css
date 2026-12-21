@@ -56,3 +56,11 @@
 .st-video-result { display: grid; gap: 8px; }
 .st-video-result video { width: 100%; border-radius: 12px; border: 1px solid #37325c; background: #05060d; }
 .st-video-result a { display: inline-flex; justify-content: center; align-items: center; gap: 8px; background: linear-gradient(105deg, #7139e8, #218ee9); color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 10px 14px; }
+
+/* Phone: five quick actions wrapped into a ragged last row of two uneven
+   buttons. Two even columns read as one set of choices. */
+@media (max-width: 560px) {
+  .st-import-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .st-import-actions > a, .st-import-actions > button { width: 100%; justify-content: center; }
+  .st-import-actions > :nth-child(5) { grid-column: 1 / -1; }
+}
