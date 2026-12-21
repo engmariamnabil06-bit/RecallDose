@@ -12,6 +12,7 @@
  * One call per request, not one per paragraph: the whole material goes in once,
  * so a summary costs a single request against the plan allowance.
  */
+import { quoteSupportsClaim } from "./grounding.js";
 import { callGemini } from "../ai/study-ai.js";
 
 export type SummaryLine = { text: string; quote: string };
@@ -115,7 +116,7 @@ How to write each field:
 - ${language === "ar" ? 'Keep a medical term in English only when that is the term itself (for example "beta-blockers", "ACE inhibitors"); everything around it is Arabic.' : "Use the standard English medical terms."}
 - "quote" is the original phrase from the lecture, copied word for word, used only as the reference under your explanation. It is allowed to be in the lecture's own language.
 - "title" is a short ${language === "ar" ? "Arabic" : "English"} title for the lecture.
-Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. If the material has no numbers, return an empty list rather than inventing one. Do not add facts the material does not contain, but do explain the ones it does: an item that only repeats a sentence from the lecture is not acceptable. ${scopeLine}`,
+One fact per point: if a point needs two facts, split it into two points, and the quote must be the sentence in the lecture that states that exact fact. Never attach a quote that supports only part of a point. Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. If the material has no numbers, return an empty list rather than inventing one. Do not add facts the material does not contain, but do explain the ones it does: an item that only repeats a sentence from the lecture is not acceptable. ${scopeLine}`,
     material,
   });
 
@@ -141,8 +142,17 @@ Rules: at most 6 structure lines, 5 definitions, 4 numbers, 4 traps. If the mate
       if (built) items.push(built);
     }
     const grounded = filterGrounded(items, material);
-    if (!keyText) return grounded;
-    const kept = items.filter((item) => grounded.kept.includes(item) || presentInMaterial(keyText(item)));
+    // A kept line must also carry a quote that backs it, not just a quote that
+    // exists somewhere in the lecture.
+    const supports = (item: T) => {
+      const claim = keyText ? `${keyText(item)} ${(item as unknown as { text?: string }).text ?? ""}` : (item as unknown as { text?: string }).text ?? "";
+      return quoteSupportsClaim(claim, item.quote);
+    };
+    if (!keyText) {
+      const kept = grounded.kept.filter(supports);
+      return { kept, dropped: items.length - kept.length };
+    }
+    const kept = items.filter((item) => (grounded.kept.includes(item) || presentInMaterial(keyText(item))) && supports(item));
     return { kept, dropped: items.length - kept.length };
   };
 

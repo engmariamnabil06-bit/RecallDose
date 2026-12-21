@@ -1069,6 +1069,8 @@ const ARABIC: Record<string, string> = {
   "from your lecture:": "من محاضورتك:",
   "{n} lines removed because the lecture did not back them up.": "اتشال {n} سطر من الملخص لأن المحاضرة مش سانداهم.",
   "{n} questions removed because the lecture did not back them up.": "اتشال {n} سؤال لأن المحاضرة مش سانده.",
+  "One line removed because the lecture did not back it up.": "اتشال سطر واحد لأن المحاضرة مش سانده.",
+  "One question removed because the lecture did not back it up.": "اتشال سؤال واحد لأن المحاضرة مش سانده.",
   "Traps": "الفخاخ",
   "Nothing in this lecture could be backed by a direct quote, so nothing is shown rather than showing something invented.": "مفيش حاجة في المحاضرة دي اتسندت لاقتباس مباشر، فمفيش حاجة بتتعرض بدل ما نعرض حاجة متألفة.",
   "Practice, not a prediction of your real exam.": "تمرين، مش توقع لامتحانك الحقيقي.",
