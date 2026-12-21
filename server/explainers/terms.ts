@@ -80,6 +80,12 @@ export function displayTerms(text: string): string {
     // a one-letter Arabic preposition does not glue straight onto a Latin word
     out = out.replace(/(?<![\u0621-\u064A])([بل])\s*(?=[A-Za-z])/g, "$1\u0640 ");
     // isolate every Latin run together with its own trailing punctuation
-    out = out.replace(/([A-Za-z][A-Za-z0-9%+\-/]*(?:\s+[A-Za-z0-9][A-Za-z0-9%+\-/]*)*)([.,;:!?]?)/g, (_m, run: string, punct: string) => `${LRI}${run}${punct}${PDI}`);
+    out = out.replace(/([A-Za-z][A-Za-z0-9%+\-/]*(?:\s+[A-Za-z0-9][A-Za-z0-9%+\-/]*)*)([.,;:!?]?)/g, (_m, run: string, punct: string) => {
+        // a short term never breaks across two lines (NBSP); a long one may wrap between its
+        // words - each line then still reads in order - because forcing it whole overflows the board
+        const words = run.split(/\s+/);
+        const kept = words.length <= 3 && run.length <= 26 ? words.join("\u00A0") : words.join(" ");
+        return `${LRI}${kept}${punct}${PDI}`;
+    });
     return out.replace(/[ \t]{2,}/g, " ").trim();
 }
