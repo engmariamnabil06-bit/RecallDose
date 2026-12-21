@@ -69,8 +69,45 @@ function wav(pcm: Buffer) {
 }
 if (existsSync(outDir + '/src')) cpSync(outDir + '/src/assets', outDir + '/src/assets', { recursive: true });
 mkdirSync(outDir + '/src/assets', { recursive: true });
+// The narration voice. Edge (msedge-tts) needs no key and has no daily cap, so it is the
+// default; it also hands every Latin run to an English voice, which is what keeps drug
+// names from being read as Arabic sounds. Gemini TTS stays available with VOICE=gemini.
+const VOICE = (process.env.VOICE || 'edge').trim();
+const EDGE_RATE = Number(process.env.EDGE_RATE ?? '1.3');
 const durations: number[] = [];
+if (VOICE === 'edge') {
+    const { synthesise } = await import('../server/study-tools/voice.ts');
+    const { splitForVoices, explainerVoice, explainerVoiceEnglish } = await import('../server/explainers/audio.ts');
+    const say = async (text: string, voice: string) => {
+        for (let a = 0; a < 3; a++) {
+            try {
+                const tts = new (await import('msedge-tts')).MsEdgeTTS();
+                await tts.setMetadata(voice, (await import('msedge-tts')).OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+                const { audioStream } = await tts.toStream(text, { rate: EDGE_RATE } as any);
+                const chunks: Buffer[] = [];
+                await new Promise<void>((res, rej) => { audioStream.on('data', (c: Buffer) => chunks.push(Buffer.from(c))); audioStream.on('end', () => res()); audioStream.on('error', rej); });
+                tts.close();
+                const b = Buffer.concat(chunks);
+                if (b.length > 1000) return b;
+            } catch (e: any) { console.error('edge retry', a, e.message); }
+            await new Promise((r) => setTimeout(r, 400));
+        }
+        return Buffer.alloc(0);
+    };
+    for (const [i, p] of spec.phases.entries()) {
+        const segs = splitForVoices(p.narration).filter((s: any) => s.text.replace(/[^\p{L}\p{N}]/gu, '').length >= 2);
+        const parts: Buffer[] = [];
+        for (const s of segs) parts.push(await say(s.text, s.lang === 'en' ? explainerVoiceEnglish() : explainerVoice()));
+        const buf = Buffer.concat(parts);
+        writeFileSync(`${outDir}/src/assets/narration-${i + 1}.mp3`, buf);
+        let d = 8000;
+        try { d = Math.round(Number(execSync(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${outDir}/src/assets/narration-${i + 1}.mp3`).toString().trim()) * 1000); } catch {}
+        console.log('edge narration', i + 1, 'segments', segs.length, 'ms', d);
+        durations.push(d);
+    }
+}
 for (const [i, p] of spec.phases.entries()) {
+    if (VOICE === 'edge') break;
     if (process.env.SKIP_TTS) { durations.push(8000); continue; }
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${key}`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
@@ -86,6 +123,8 @@ for (const [i, p] of spec.phases.entries()) {
     try { d = Math.round(Number(execSync(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${outDir}/src/assets/narration-${i + 1}.mp3`).toString().trim()) * 1000); } catch {}
     durations.push(d);
 }
+
+writeFileSync(outDir + '/src/spec.json', JSON.stringify(spec, null, 1));
 
 // timings: first step at 0, rest spread across 85% of the phase
 const scene = {
