@@ -480,7 +480,7 @@ export function MistakesPage() {
           ) : (showAllMistakes ? data.allMistakes : data.allMistakes.slice(0, 5)).map((mistake) => (
             <article className="insight-panel insight-mistake" key={mistake.id}>
               <div className="insight-panel-title"><AlertTriangle size={18} /><span>{mistake.type.replaceAll("_", " ")}</span><small>{new Date(mistake.createdAt).toLocaleDateString()}</small></div>
-              <h2>{mistake.questionText}</h2>
+              <h2 dir="auto">{mistake.questionText}</h2>
               {mistake.selectedAnswer && <p><strong>{t("Your answer:")}</strong> {mistake.selectedAnswer}</p>}
               {mistake.correctAnswer && <p><strong>{t("Correct answer:")}</strong> {mistake.correctAnswer}</p>}
               {mistake.explanation && (
@@ -1199,7 +1199,7 @@ export function ReviewSchedulePage() {
                   <article className="insight-review-item" key={item.mistakeId}>
                     <div className="insight-review-copy">
                       <span className="feature-eyebrow">{item.subject} · {item.topic}</span>
-                      <h3>{item.questionText}</h3>
+                      <h3 dir="auto">{item.questionText}</h3>
                       <p>{t("Review interval:")} {tn("{n} days", { n: item.intervalDays })}{item.pulledForward && item.plannedIntervalDays ? tn(" (pulled forward from {n} days to fit before your exam)", { n: item.plannedIntervalDays }) : ""} · {t("Previous reviews:")} {item.reviewCount}</p>
                     </div>
                     <div className="insight-review-actions">
