@@ -1,0 +1,76 @@
+{
+ "title": "تشريح القلب ومسار الدم",
+ "factLine": "رسم من صفحة محاضرة عامة، بيتفتح جوّه البورد مع الشرح.",
+ "source": {
+  "quote": "Hemodynamics is the dynamics of blood flows in the cardiovascular system",
+  "label": "محاضرة ECG عامة، صفحة 1"
+ },
+ "gate": {
+  "question": "إيه اللي بيفصل بين الأذين الشمال والبطين الشمال؟",
+  "hint": "بص على الصمام في الرسم.",
+  "options": [
+   {
+    "id": "a",
+    "text": "الصمام الميترالي.",
+    "correct": true
+   },
+   {
+    "id": "b",
+    "text": "الصمام ثلاثي الشرف.",
+    "correct": false
+   },
+   {
+    "id": "c",
+    "text": "الشريان الرئوي.",
+    "correct": false
+   }
+  ],
+  "feedbackRight": "برافو، الميترالي هو اللي بين الأذين والبطين الشمال.",
+  "feedbackWrong": "لأ، بص على الصمام اللي في الناحية الشمال."
+ },
+ "phases": [
+  {
+   "audio": "",
+   "durationMs": 9000,
+   "steps": [
+    {
+     "id": "p1s1",
+     "start": 0,
+     "kind": "title",
+     "text": "تشريح القلب",
+     "note": "رسم من المحاضرة",
+     "draw": ""
+    },
+    {
+     "id": "p1s2",
+     "start": 2500,
+     "kind": "line",
+     "text": "الرسم بيوضح الحجرات الأربعة واتجاه الدم في كل واحدة.",
+     "draw": "box"
+    }
+   ]
+  },
+  {
+   "audio": "",
+   "durationMs": 9000,
+   "steps": [
+    {
+     "id": "p2s1",
+     "start": 0,
+     "kind": "figure",
+     "text": "",
+     "image": "src/assets/figure.png",
+     "caption": "رسم توضيحي يوضح تشريح القلب ومسار تدفق الدم عبر صماماته وحجراته.",
+     "source": "من المحاضرة، صفحة 1",
+     "draw": ""
+    }
+   ]
+  }
+ ],
+ "credits": {
+  "author": "",
+  "licence": "",
+  "sourceUrl": "",
+  "licenceUrl": ""
+ }
+}
