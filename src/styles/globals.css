@@ -13226,3 +13226,13 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
 .pharma-card-heading{flex-wrap:wrap;align-items:stretch}.pharma-card-heading .pharma-topic-chip{align-self:flex-start;width:auto}.pharma-card-heading>div{min-width:0;width:100%}.pharma-card-heading h2{overflow-wrap:anywhere}
 .auth-lang{position:absolute;top:18px;inset-inline-end:18px;z-index:4}
 .pharma-language-note{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 13px;border-radius:12px;border:1px solid rgba(151,135,255,.28);background:rgba(151,135,255,.1);color:#d9d6f5;font-size:12.5px;line-height:1.6}.pharma-language-note button{border:0;background:transparent;color:#b9a9ff;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
+
+/* Contact in the footer: a quiet link, not a button that follows the page.
+   The number lives only in the href, never in the text. */
+.footer-contact-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;padding:18px 0 6px}
+.footer-contact-label{font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#7d8194}
+.footer-contact{display:flex;flex-wrap:wrap;gap:8px 22px}
+.footer-contact-link{display:inline-flex;align-items:center;gap:7px;color:#c9cbdb;font-size:12.5px;text-decoration:none;transition:color .16s ease}
+.footer-contact-link:hover,.footer-contact-link:focus-visible{color:#f5f5f7;text-decoration:underline;text-underline-offset:3px}
+.footer-contact-link svg{flex:0 0 auto;opacity:.85}
+@media(max-width:700px){.footer-contact{gap:4px 14px}}

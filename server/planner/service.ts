@@ -164,7 +164,8 @@ export async function studyPlan(userId: string, examDate?: string | null, now = 
   if (due.length === 0 && weakness.nextUp.length === 0) {
     gaps.push("There is nothing to plan yet: no mistake is due for review and no topic has enough answers to be called weak. Answer a practice set first.");
   }
-  if (!validExam) gaps.push("No exam date is saved yet, so this covers the next seven days. Save a date and the plan spreads over the days you actually have.");
+  // The same sentence used to appear twice in two wordings, once as a note and
+  // once as a gap. The note above already says it, so the gap is not repeated.
 
   return {
     generatedAt: now.toISOString(),

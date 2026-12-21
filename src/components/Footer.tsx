@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUp, ArrowUpRight, GraduationCap, HeartPulse, ShieldCheck } from "lucide-react";
+import { ArrowUp, ArrowUpRight, GraduationCap, HeartPulse, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
 const Footer = () => {
@@ -73,6 +73,27 @@ const Footer = () => {
             <Link to="/terms">{t("Terms of use")}</Link>
             <Link to="/privacy">{t("Privacy policy")}</Link>
           </nav>
+        </div>
+
+        {/* Two ways to reach her, side by side and equal. The number lives only in
+            the link, never in the page text; the address is hers to publish. */}
+        <div className="footer-contact-row">
+          <span className="footer-contact-label">{t("Reach us")}</span>
+          <div className="footer-contact">
+            <a
+              className="footer-contact-link"
+              href="https://wa.me/201202873220?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20RecallDose"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={14} strokeWidth={1.9} aria-hidden="true" />
+              <span>{t("Talk to us on WhatsApp")}</span>
+            </a>
+            <a className="footer-contact-link" href="mailto:eng.mariam.nabil06@gmail.com">
+              <Mail size={14} strokeWidth={1.9} aria-hidden="true" />
+              <span>{t("Send an email")}</span>
+            </a>
+          </div>
         </div>
 
         <div className="footer-divider" />
