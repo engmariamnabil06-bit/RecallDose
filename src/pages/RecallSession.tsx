@@ -674,7 +674,7 @@ const RecallSession = () => {
                 {!isCorrect && aiExplanation ? (
                   <div className="answer-ai-explanation">
                     <span className="answer-ai-label">
-                      Dr. Subject explains
+                      {t("Dr. Subject explains")}
                     </span>
                     <p>{aiExplanation.text}</p>
                     {aiExplanation.citations.length > 0 && (
@@ -694,7 +694,7 @@ const RecallSession = () => {
                     )}
                     <small>
                       {aiExplanation.usedFallback
-                        ? "Your own material does not cover this point. This comes from the question's own course explanation."
+                        ? t("Your own material does not cover this point. This comes from the question's own course explanation.")
                         : aiExplanation.citations.length > 0
                           ? t("Quoted from your own material.")
                           : t("Explanation of the question above.")}
@@ -713,15 +713,13 @@ const RecallSession = () => {
                 {!isCorrect &&
                   aiExplanationState === "loading" && (
                     <p className="answer-ai-pending">
-                      Dr. Subject is writing a deeper explanation from this
-                      question…
+                      {t("Dr. Subject is writing a deeper explanation from this question…")}
                     </p>
                   )}
 
                 {!isCorrect && aiExplanationState === "error" && (
                   <p className="answer-ai-pending">
-                    The AI tutor could not answer just now. The course
-                    explanation above still applies.
+                    {t("The AI tutor could not answer just now. The course explanation above still applies.")}
                   </p>
                 )}
               </div>
