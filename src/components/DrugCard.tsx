@@ -30,7 +30,7 @@ export type DrugCardDetail = {
 };
 
 export default function DrugCard({ detail, revealAnswer = true }: { detail: DrugCardDetail; revealAnswer?: boolean }) {
-  const { t } = useLanguage();
+  const { t, isArabic } = useLanguage();
   const { name, className, coreIdea, examPoint, memoryHook, question, evidence, source } = detail;
   return (
     <article className="dc-card">
@@ -67,7 +67,10 @@ export default function DrugCard({ detail, revealAnswer = true }: { detail: Drug
               const correct = revealAnswer && index === question.correctIndex;
               return (
                 <li key={`${index}-${option.slice(0, 12)}`} className={correct ? "is-correct" : ""}>
-                  <span className="dc-option-letter">{["أ", "ب", "ج", "د"][index] ?? index + 1}</span>
+                  {/* The lettering follows the page: Arabic letters on an Arabic card, Latin
+                      letters on an English one. An Arabic letter beside English options is
+                      the same defect as an English word on an Arabic page. */}
+                  <span className="dc-option-letter">{(isArabic ? ["أ", "ب", "ج", "د"] : ["A", "B", "C", "D"])[index] ?? index + 1}</span>
                   <span>{option}</span>
                   {correct ? <b className="dc-tick" aria-label={t("correct")}>✓</b> : null}
                 </li>
