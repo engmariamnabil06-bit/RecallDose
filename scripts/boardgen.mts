@@ -25,6 +25,13 @@ const page = pages[Number(pageArg) - 1];
 if (!page) throw new Error('no such page');
 const lecture = page.replace(/\s+/g, ' ').slice(0, 5000);
 
+const FIG = process.env.FIGURE_PNG ? {
+    png: process.env.FIGURE_PNG,
+    caption: process.env.FIGURE_CAPTION || '',
+    source: process.env.FIGURE_SOURCE || '',
+    // inlined so the figure travels inside the scene: the built page has no asset folder
+    dataUri: 'data:image/png;base64,' + readFileSync(process.env.FIGURE_PNG).toString('base64'),
+} : null;
 const ask = `You build a teaching board script from a pharmacology lecture page.
 Return JSON only:
 {"title":"","factLine":"","source":{"quote":"","label":""},
@@ -32,6 +39,7 @@ Return JSON only:
            {"narration":"","steps":[{"kind":"title|line|image","text":"","note":"","draw":"underline|arrow|box|"}]}],
  "gate":{"question":"","hint":"","options":[{"id":"a","text":"","correct":false},{"id":"b","text":"","correct":true},{"id":"c","text":"","correct":false}],"feedbackRight":"","feedbackWrong":""}}
 Rules:
+${FIG ? `- The page carries a figure: "${FIG.caption}". Phase 2's narration must include ONE sentence that explains what the figure shows and why it matters for the student. Do not read the caption aloud and do not add a claim the figure does not support.` : ''}
 - Arabic (Egyptian, spoken) for every text field except drug and receptor names, which stay Latin. Never mix Arabic-Indic and Latin digits in one number.
 - Each phase: 3 steps, first is kind "title" (a short Arabic heading) with a one-line note; the rest are kind "line" with one short sentence each, max 14 words, plus "draw" when an ink mark helps (underline for the key claim, arrow for a consequence, box for the mechanism).
 - Phase 2 ends with kind "image" only if the page is about the heart's mechanical effect; otherwise a line.
@@ -133,8 +141,12 @@ const scene = {
     phases: spec.phases.map((p: any, pi: number) => ({
         audio: `narration-${pi + 1}.mp3`,
         durationMs: durations[pi],
-        steps: p.steps.map((s: any, si: number) => ({ id: `s${pi}-${si}`, start: Math.round((durations[pi] * 0.85) * (si / 3)), kind: s.kind, text: s.text, note: s.note || undefined, draw: s.draw || undefined })),
+        steps: [
+            ...p.steps.map((s: any, si: number) => ({ id: `s${pi}-${si}`, start: Math.round((durations[pi] * 0.85) * (si / 3)), kind: s.kind, text: s.text, note: s.note || undefined, draw: s.draw || undefined })),
+            ...(FIG && pi === 1 ? [{ id: 'figure', start: 0, kind: 'figure', text: '', image: FIG.dataUri, caption: FIG.caption, source: FIG.source }] : []),
+        ],
     })),
 };
+
 writeFileSync(`${outDir}/src/scene.json`, JSON.stringify(scene, null, 2));
 console.log('ok', spec.title, '| phases', scene.phases.map((p: any) => p.durationMs + 'ms').join(','), '| quote verbatim', true);

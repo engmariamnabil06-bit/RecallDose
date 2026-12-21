@@ -7,6 +7,17 @@ usage: python3 scripts/figurebox.py <pdf> <page> <outDir>
 """
 import base64, json, os, subprocess, sys, urllib.request
 
+if sys.argv[1] == "--test-caption":
+    pdf_t, page_t, cap = sys.argv[2], int(sys.argv[3]), sys.argv[4]
+    page_text = subprocess.run(["pdftotext", "-f", str(page_t), "-l", str(page_t), "-layout", pdf_t, "-"], capture_output=True, text=True).stdout
+    words = [w.strip(".,;:()[]\"'").lower() for w in page_text.split()]
+    cap_words = [w.strip(".,;:()[]\"'").lower() for w in cap.split()]
+    grams = {tuple(words[i:i + 5]) for i in range(len(words) - 4)}
+    borrowed = any(tuple(cap_words[i:i + 5]) in grams for i in range(max(0, len(cap_words) - 4)))
+    verdict = "REJECTED (borrows the lecture's own words)" if borrowed else ("REJECTED (too long)" if len(cap_words) > 22 else "ACCEPTED")
+    print(json.dumps({"caption": cap, "words": len(cap_words), "borrowed": borrowed, "verdict": verdict}, ensure_ascii=False))
+    sys.exit(0)
+
 pdf, page, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 os.makedirs(out, exist_ok=True)
 png = f"{out}/page-{page}.png"
