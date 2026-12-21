@@ -153,13 +153,13 @@ export default function Dashboard() {
       <nav className="rd-navigation">
         {navGroups.map((group) => <div className="rd-nav-group" key={group.label}>
           <div className="rd-nav-caption">{t(group.label)}</div>
-          {group.items.map(({ label, to, icon: Icon, tag }) => <Link onClick={() => setMobileNav(false)} key={label} to={to} className={`rd-nav-item ${label === "Home" ? "rd-nav-active" : ""}`}><Icon size={18}/><span>{t(label)}</span>{tag && <small>{tag}</small>}</Link>)}
+          {group.items.map(({ label, to, icon: Icon, tag }) => <Link onClick={() => setMobileNav(false)} key={label} to={to} className={`rd-nav-item ${label === "Home" ? "rd-nav-active" : ""}`}><Icon size={18}/><span>{t(label)}</span>{tag && <small>{t(tag)}</small>}</Link>)}
         </div>)}
         <div className="rd-nav-group"><div className="rd-nav-caption">{t("WORKSPACE")}</div>
-          <Link className="rd-nav-item" to="/upload-ocr"><CloudUpload size={18}/><span>{t("Upload & OCR")}</span><small>NEW</small></Link>
+          <Link className="rd-nav-item" to="/upload-ocr"><CloudUpload size={18}/><span>{t("Upload & OCR")}</span><small>{t("NEW")}</small></Link>
           <Link className="rd-nav-item" to="/oral-exam"><Microscope size={18}/><span>{t("Oral exam")}</span></Link>
           <Link className="rd-nav-item" to="/question-resources"><Library size={18}/><span>{t("Question resources")}</span></Link>
-          <Link className="rd-nav-item" to="/plans"><CreditCard size={18}/><span>{t("Plans & Membership")}</span><small>NEW</small></Link>
+          <Link className="rd-nav-item" to="/plans"><CreditCard size={18}/><span>{t("Plans & Membership")}</span><small>{t("NEW")}</small></Link>
           {user.role === "ADMIN" && <><Link className="rd-nav-item" to="/admin/questions"><ClipboardList size={18}/><span>{t("Question Bank Admin")}</span></Link><Link className="rd-nav-item" to="/admin/exams"><ClipboardList size={18}/><span>{t("Exam Builder")}</span></Link></>}
         </div>
       </nav>

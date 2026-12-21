@@ -129,7 +129,7 @@ export default function QuestionResources() {
     <main className="qr-page">
       <header className="qr-top">
         <Link to="/study-tools"><ArrowLeft size={16}/> {t("Study workspace")}</Link>
-        <span><b>R</b> RECALLDOSE</span>
+        <span><b>R</b> <em>RECALLDOSE</em></span>
         <LanguageToggle />
       </header>
       <section className="qr-shell">

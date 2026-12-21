@@ -352,18 +352,15 @@ const RecallSession = () => {
         <div className="recall-session-inner">
           <div className="session-error">
             <span className="feature-eyebrow">
-              RECALL ENGINE
+              {t("RECALL ENGINE")}
             </span>
 
             <h1>{t(t("We couldn't start your session."))}</h1>
 
-            <p>{error}</p>
+            <p>{facultyIssue ? t("Your profile needs a faculty before a recall session can start.") : error}</p>
 
             {facultyIssue && (
-              <p>
-                Set <strong>{t(t("Faculty / program"))}</strong> in your profile, save
-                it, then start the session again.
-              </p>
+              <p>{t("Set your faculty or program in your profile, save it, then start the session again.")}</p>
             )}
 
             {otherFaculties && (
@@ -413,7 +410,7 @@ const RecallSession = () => {
                         }
                       }}
                     >
-                      <strong>{entry.faculty}</strong>
+                      <strong>{t(entry.faculty)}</strong>
                       <small>
                         {entry.questions} {t(entry.questions === 1 ? "question" : "questions")}
                       </small>
@@ -525,15 +522,15 @@ const RecallSession = () => {
             to="/recall"
             className="session-back"
           >
-            ← Exit session
+            ← {t("Exit session")}
           </Link>
 
           <div className="session-progress-info">
             <span>
-              QUESTION {currentQuestionIndex + 1}
+              {t("QUESTION")} {currentQuestionIndex + 1}
             </span>
 
-            <span>
+            <span dir="ltr">
               {currentQuestionIndex + 1} /{" "}
               {sessionData.questions.length}
             </span>
@@ -551,17 +548,17 @@ const RecallSession = () => {
         <main className="question-container">
           <div className="question-meta">
             {currentQuestion.subject && (
-              <span>{currentQuestion.subject}</span>
+              <span>{t(currentQuestion.subject)}</span>
             )}
 
             {currentQuestion.topic && (
-              <span>{currentQuestion.topic}</span>
+              <span>{t(currentQuestion.topic)}</span>
             )}
 
-            <span>{currentQuestion.difficulty}</span>
+            <span>{t(currentQuestion.difficulty)}</span>
           </div>
 
-          <h1>{currentQuestion.text}</h1>
+          <h1 dir="auto">{currentQuestion.text}</h1>
 
           {currentQuestion.options.length === 0 && (
             <div className="answer-submit-error" role="status">
@@ -616,7 +613,7 @@ const RecallSession = () => {
                       {String.fromCharCode(65 + index)}
                     </span>
 
-                    <span className="option-text">
+                    <span className="option-text" dir="auto">
                       {option.text}
                     </span>
                   </button>
