@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'70b5068003259d9c083397709af2bdc5783de74219351ecb94ba670406af4be5'>;
+  StorageHashBase<'4c785be5be8e2129aacf6e13872c2cf2513e5d2ebd3b06651df75434f86bb119'>;
 export type ExecutionHash =
   ExecutionHashBase<'f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1'>;
 export type ProfileHash =
@@ -579,6 +579,13 @@ export type FieldOutputTypes = {
       readonly tokenHash: CodecTypes['pg/text@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
+    readonly StoredFile: {
+      readonly bytes: CodecTypes['pg/bytea@1']['output'];
+      readonly contentType: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly pathname: CodecTypes['pg/text@1']['output'];
+      readonly size: CodecTypes['pg/int4@1']['output'];
+    };
     readonly StudyActivity: {
       readonly activityDate: CodecTypes['pg/text@1']['output'];
       readonly correctAnswers: CodecTypes['pg/int4@1']['output'];
@@ -1010,6 +1017,13 @@ export type FieldInputTypes = {
       readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly tokenHash: CodecTypes['pg/text@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly StoredFile: {
+      readonly bytes: CodecTypes['pg/bytea@1']['input'];
+      readonly contentType: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly pathname: CodecTypes['pg/text@1']['input'];
+      readonly size: CodecTypes['pg/int4@1']['input'];
     };
     readonly StudyActivity: {
       readonly activityDate: CodecTypes['pg/text@1']['input'];
@@ -1443,6 +1457,13 @@ export type StorageColumnTypes = {
       readonly tokenHash: CodecTypes['pg/text@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
+    readonly StoredFile: {
+      readonly bytes: CodecTypes['pg/bytea@1']['output'];
+      readonly contentType: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly pathname: CodecTypes['pg/text@1']['output'];
+      readonly size: CodecTypes['pg/int4@1']['output'];
+    };
     readonly StudyActivity: {
       readonly activityDate: CodecTypes['pg/text@1']['output'];
       readonly correctAnswers: CodecTypes['pg/int4@1']['output'];
@@ -1874,6 +1895,13 @@ export type StorageColumnInputTypes = {
       readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly tokenHash: CodecTypes['pg/text@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly StoredFile: {
+      readonly bytes: CodecTypes['pg/bytea@1']['input'];
+      readonly contentType: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly pathname: CodecTypes['pg/text@1']['input'];
+      readonly size: CodecTypes['pg/int4@1']['input'];
     };
     readonly StudyActivity: {
       readonly activityDate: CodecTypes['pg/text@1']['input'];
@@ -2393,6 +2421,14 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_StoredFile = {
+    bytes: CodecTypes['pg/bytea@1']['output'];
+    contentType: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    pathname: CodecTypes['pg/text@1']['output'];
+    size: CodecTypes['pg/int4@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_StudyActivity = {
     activityDate: CodecTypes['pg/text@1']['output'];
     correctAnswers: CodecTypes['pg/int4@1']['output'];
@@ -2580,6 +2616,7 @@ export declare const models: {
     RecallSession: Models.public_RecallSession;
     RecallSessionQuestion: Models.public_RecallSessionQuestion;
     Session: Models.public_Session;
+    StoredFile: Models.public_StoredFile;
     StudyActivity: Models.public_StudyActivity;
     StudyCard: Models.public_StudyCard;
     StudyNote: Models.public_StudyNote;
@@ -5190,6 +5227,40 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly StoredFile: {
+              columns: {
+                readonly bytes: {
+                  readonly nativeType: 'bytea';
+                  readonly codecId: 'pg/bytea@1';
+                  readonly nullable: false;
+                };
+                readonly contentType: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly pathname: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly size: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['pathname'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly StudyActivity: {
               columns: {
                 readonly activityDate: {
@@ -6151,6 +6222,10 @@ type ContractBase = Omit<
       readonly model: 'RecallSessionQuestion';
     };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly StoredFile: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'StoredFile';
+    };
     readonly StudyActivity: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'StudyActivity';
@@ -8657,6 +8732,45 @@ type ContractBase = Omit<
                 readonly revokedAt: { readonly column: 'revokedAt' };
                 readonly tokenHash: { readonly column: 'tokenHash' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly StoredFile: {
+            readonly fields: {
+              readonly bytes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bytea@1' };
+              };
+              readonly contentType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly pathname: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly size: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'StoredFile';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly bytes: { readonly column: 'bytes' };
+                readonly contentType: { readonly column: 'contentType' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly pathname: { readonly column: 'pathname' };
+                readonly size: { readonly column: 'size' };
               };
             };
           };

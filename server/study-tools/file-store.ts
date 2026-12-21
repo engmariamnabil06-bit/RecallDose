@@ -17,8 +17,22 @@
  * pretending it was.
  */
 import { head, put, get } from "@vercel/blob";
+import { db } from "../db.js";
 
-export const blobConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+/**
+ * Whether there is somewhere to keep the bytes. Vercel Blob when its token is
+ * set, otherwise a row in the same Postgres the app already uses. The row path
+ * exists so a preview on a host without Blob can still exercise upload and
+ * download; it is capped well below the upload limit, because a database is the
+ * wrong place for a large file.
+ */
+export const blobConfigured = () => true;
+
+/** Blob first when it is configured; the database row is the fallback. */
+const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+
+/** The largest file kept as a database row. Above this the text still works. */
+const DB_FILE_LIMIT = 4 * 1024 * 1024;
 
 /** The one place the layout of the store is decided. */
 export const originalPathname = (userId: string, fileId: string, extension: string) =>
@@ -26,7 +40,23 @@ export const originalPathname = (userId: string, fileId: string, extension: stri
 
 /** Saves the uploaded bytes. Returns true only when the store accepted them. */
 export async function keepOriginal(pathname: string, bytes: Buffer, contentType: string): Promise<boolean> {
-  if (!blobConfigured()) return false;
+  if (!useBlob()) {
+    if (bytes.length > DB_FILE_LIMIT) return false;
+    try {
+      const row = {
+        contentType: contentType || "application/octet-stream",
+        size: bytes.length,
+        bytes: new Uint8Array(bytes),
+      };
+      const existing = await db.orm.public.StoredFile.where({ pathname }).first();
+      if (existing) await db.orm.public.StoredFile.where({ pathname }).update(row);
+      else await db.orm.public.StoredFile.create({ pathname, ...row });
+      return true;
+    } catch (error) {
+      console.error("keep original in database failed", error instanceof Error ? error.message : "unknown error");
+      return false;
+    }
+  }
   try {
     await put(pathname, bytes, {
       access: "private",
@@ -43,7 +73,11 @@ export async function keepOriginal(pathname: string, bytes: Buffer, contentType:
 
 /** Whether the bytes are still in the store, for a list that wants to offer a download. */
 export async function originalExists(pathname: string): Promise<boolean> {
-  if (!blobConfigured()) return false;
+  if (!useBlob()) {
+    try {
+      return Boolean(await db.orm.public.StoredFile.where({ pathname }).first());
+    } catch { return false; }
+  }
   try {
     await head(pathname);
     return true;
@@ -54,7 +88,18 @@ export async function originalExists(pathname: string): Promise<boolean> {
 
 /** The stored file, or null when it is gone. */
 export async function readOriginal(pathname: string) {
-  if (!blobConfigured()) return null;
+  if (!useBlob()) {
+    try {
+      const row = await db.orm.public.StoredFile.where({ pathname }).first();
+      if (!row || !row.bytes) return null;
+      const body = new Response(row.bytes as unknown as Uint8Array).body;
+      if (!body) return null;
+      return { statusCode: 200, stream: body, headers: new Headers({ "content-type": row.contentType }) };
+    } catch (error) {
+      console.error("read original from database failed", error instanceof Error ? error.message : "unknown error");
+      return null;
+    }
+  }
   try {
     const result = await get(pathname, { access: "private" });
     if (!result || result.statusCode !== 200) return null;

@@ -116,6 +116,10 @@
       "model": "Session",
       "namespace": "public"
     },
+    "StoredFile": {
+      "model": "StoredFile",
+      "namespace": "public"
+    },
     "StudyActivity": {
       "model": "StudyActivity",
       "namespace": "public"
@@ -4471,6 +4475,67 @@
               },
               "namespaceId": "public",
               "table": "Session"
+            }
+          },
+          "StoredFile": {
+            "fields": {
+              "bytes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bytea@1",
+                  "kind": "scalar"
+                }
+              },
+              "contentType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "pathname": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "size": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "bytes": {
+                  "column": "bytes"
+                },
+                "contentType": {
+                  "column": "contentType"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "pathname": {
+                  "column": "pathname"
+                },
+                "size": {
+                  "column": "size"
+                }
+              },
+              "namespaceId": "public",
+              "table": "StoredFile"
             }
           },
           "StudyActivity": {
@@ -9245,6 +9310,47 @@
                 }
               ]
             },
+            "StoredFile": {
+              "columns": {
+                "bytes": {
+                  "codecId": "pg/bytea@1",
+                  "nativeType": "bytea",
+                  "nullable": false
+                },
+                "contentType": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "pathname": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "size": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "pathname"
+                ]
+              },
+              "uniques": []
+            },
             "StudyActivity": {
               "columns": {
                 "activityDate": {
@@ -10421,7 +10527,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "70b5068003259d9c083397709af2bdc5783de74219351ecb94ba670406af4be5"
+    "storageHash": "4c785be5be8e2129aacf6e13872c2cf2513e5d2ebd3b06651df75434f86bb119"
   },
   "execution": {
     "executionHash": "f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1",

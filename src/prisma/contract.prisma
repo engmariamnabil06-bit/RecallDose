@@ -833,3 +833,13 @@ model QuizAttempt {
   createdAt DateTime @default(now())
   expiresAt DateTime
 }
+
+/// The original bytes of an upload, for hosts that have no object store.
+/// Kept small on purpose: a lecture PDF, not a video.
+model StoredFile {
+  pathname    String   @id
+  contentType String
+  size        Int
+  bytes       Bytes
+  createdAt   DateTime @default(now())
+}
