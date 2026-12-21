@@ -1270,7 +1270,7 @@ const ARABIC: Record<string, string> = {
   "Curated question banks, medical academies and academic references for students across health-science programs.": "بنوك أسئلة مختارة، وأكاديميات طبية، ومراجع أكاديمية لطلاب برامج العلوم الصحية.",
   "Important: external access is not a content license": "مهم: الوصول للمصدر مش ترخيص للمحتوى",
   "RecallDose links to these providers; it does not scrape or claim ownership of their questions. We can only import or adapt material when its exact license or written permission allows it. Imported questions must retain attribution, source URL, license details and academic-review status.": "RecallDose بتحط لينكات للمزوّدين دول؛ ومش بتسحب أسئلتهم ولا بتدّعي ملكيتها. وإحنا بنقدر نستورد أو نعدّل مادة بس لما ترخيصها بالظبط أو إذن مكتوب يسمح بكده. والأسئلة المستوردة لازم تفضل معاها نسبة المصدر ولينكه وتفاصيل الترخيص وحالة المراجعة الأكاديمية.",
-  "Question banks & practice academies": "بنوك أسئلة وأكاديميات تمرين",
+  "Question banks & practice academies": "بنوك أسئلة وأكاديميات تدريب",
   "External platforms where students can practise. These are links, not imported question collections.": "منصات خارجية الطلبة يتمرنوا عليها. دي لينكات، مش مجموعات أسئلة مستوردة.",
   "Open materials for building RecallDose content": "مواد مفتوحة لبناء محتوى RecallDose",
   "Resources whose individual license can support carefully attributed adaptation. Review each asset's terms before reuse.": "مصادر ترخيصها بيسمح بتعديل منسوب بحرص. راجع شروط كل عنصر قبل ما تعيد استخدامه.",

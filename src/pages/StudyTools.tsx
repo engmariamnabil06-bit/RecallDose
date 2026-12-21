@@ -2,6 +2,7 @@ import { ChangeEvent, FormEvent, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { apiUrl } from "../lib/api";
+import { deviceVoiceFor } from "../lib/device-voice";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import StructuredText from "../components/StructuredText";
 import { ArrowLeft, BookOpen, Brain, Check, ChevronLeft, ChevronRight, FileText, Layers, Plus, Send, Trash2, Upload, X } from "lucide-react";
@@ -206,8 +207,9 @@ export default function StudyTools() {
   function speakCard(card: Flashcard, onDone?: () => void) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) { onDone?.(); return; }
     const parts = [card.front, card.mnemonic ? card.mnemonic : "", card.back];
-    const utterance = new SpeechSynthesisUtterance(parts.filter(Boolean).join(". "));
-    const voice = window.speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith("en"));
+    const spoken = parts.filter(Boolean).join(". ");
+    const utterance = new SpeechSynthesisUtterance(spoken);
+    const voice = deviceVoiceFor(spoken);
     if (voice) utterance.voice = voice;
     utterance.rate = 0.95;
     utterance.pitch = 1;
@@ -309,6 +311,8 @@ export default function StudyTools() {
       const speakNext = (index: number) => {
         if (index >= queue.length) { setListening(false); return; }
         const utterance = new SpeechSynthesisUtterance(queue[index]);
+        const voice = deviceVoiceFor(queue[index]);
+        if (voice) utterance.voice = voice;
         utterance.rate = 0.98;
         utterance.onend = () => speakNext(index + 1);
         utterance.onerror = () => setListening(false);

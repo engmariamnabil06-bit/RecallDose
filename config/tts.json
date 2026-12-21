@@ -1,0 +1,10 @@
+{
+  "_comment": "One place for every voice. card.ar and card.en are the Edge TTS voices that make a card's MP3; explainer.voice is the Gemini voice that narrates the explainer video. CARD_VOICE, CARD_VOICE_EN and GEMINI_TTS_VOICE still override these without editing the file.",
+  "card": {
+    "ar": "ar-EG-SalmaNeural",
+    "en": "en-GB-RyanNeural"
+  },
+  "explainer": {
+    "voice": "Kore"
+  }
+}

@@ -19,11 +19,39 @@
  * This is not a model call, so it does not count against the plan's AI
  * allowance.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 import { blobConfigured, keepOriginal, readOriginal } from "./file-store.js";
 
-const VOICE = process.env.CARD_VOICE?.trim() || "ar-EG-SalmaNeural";
-const VOICE_EN = process.env.CARD_VOICE_EN?.trim() || "en-GB-RyanNeural";
+/**
+ * The voice ids live in config/tts.json, next to the explainer's voice, so a
+ * voice changes in one place. The env vars stay as an override for a deployment
+ * that wants a different one without editing the file.
+ */
+function readTtsConfig(): { card?: { ar?: string; en?: string } } {
+  const candidates = [
+    path.join(process.cwd(), "config/tts.json"),
+    fileURLToPath(new URL("../../../config/tts.json", import.meta.url)),
+    fileURLToPath(new URL("../../config/tts.json", import.meta.url)),
+  ];
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(readFileSync(candidate, "utf8"));
+    } catch {
+      // try the next location
+    }
+  }
+  return {};
+}
+
+const TTS = readTtsConfig();
+const VOICE = process.env.CARD_VOICE?.trim() || TTS.card?.ar?.trim() || "ar-EG-SalmaNeural";
+const VOICE_EN = process.env.CARD_VOICE_EN?.trim() || TTS.card?.en?.trim() || "en-GB-RyanNeural";
+
+/** The resolved card voices, exposed so a check can confirm which file answered. */
+export const cardVoices = { ar: VOICE, en: VOICE_EN };
 
 export const voicePathname = (userId: string, cardId: string) => `recalldose/voices/${userId}/${cardId}.mp3`;
 
@@ -73,13 +101,14 @@ export async function voiceForCard(
 ): Promise<VoiceResult> {
   const pathname = voicePathname(userId, cardId);
   const url = `/api/study-tools/cards/${cardId}/voice`;
+  const text = cardSpeech(input);
+  const voice = isMostlyArabic(text) ? VOICE : VOICE_EN;
 
   if (blobConfigured()) {
     const existing = await readOriginal(pathname);
-    if (existing) return { available: true, url, cached: true, voice: VOICE };
+    if (existing) return { available: true, url, cached: true, voice };
   }
 
-  const text = cardSpeech(input);
   if (!text) return { available: false, reason: "This card has no words to read." };
 
   let audio: Buffer;
@@ -97,7 +126,7 @@ export async function voiceForCard(
   if (!stored) {
     return { available: false, reason: "The voice could not be saved, so the video is silent." };
   }
-  return { available: true, url, cached: true, voice: isMostlyArabic(text) ? VOICE : VOICE_EN };
+  return { available: true, url, cached: true, voice };
 }
 
 /** The cached MP3 for a card, or null when it has never been made. */
