@@ -21,6 +21,7 @@
  */
 import { readFileSync } from "node:fs";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
+import { speakTerms } from "../explainers/terms.js";
 import { blobConfigured, keepOriginal, readOriginal } from "./file-store.js";
 
 // One place names the voice: config/tts.json. Swapping provider or voice is an edit there.
@@ -49,7 +50,9 @@ export function isMostlyArabic(text: string): boolean {
 }
 
 /** Synthesises one MP3. Throws when the engine refuses; the caller degrades. */
-export async function synthesise(text: string, voiceOverride?: string): Promise<Buffer> {
+export async function synthesise(raw: string, voiceOverride?: string): Promise<Buffer> {
+  // the single choke point: whatever calls this, Latin terms are spoken the Egyptian way
+  const text = speakTerms(raw);
   const tts = new MsEdgeTTS();
   const voice = voiceOverride || (isMostlyArabic(text) ? VOICE : VOICE_EN);
   await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);

@@ -1,0 +1,15 @@
+{
+  "track": "Ambient_J_Thoughtful.mp3",
+  "trackDir": "/downloads/music",
+  "loudnessLufs": -24,
+  "truePeakDb": -2,
+  "trim": 1,
+  "fadeInMs": 800,
+  "fadeOutMs": 1500,
+  "ducking": {
+    "threshold": 0.05,
+    "ratio": 4,
+    "attack": 15,
+    "release": 400
+  }
+}
