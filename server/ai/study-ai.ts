@@ -182,6 +182,9 @@ async function callModel(model: string, key: string, prompt: string, options: Ca
 
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
+    // The provider's own sentence goes into the log: a 400 with no reason is
+    // undebuggable, and the reason is never shown to a student.
+    console.warn(`Gemini ${response.status} on ${model}: ${detail.slice(0, 300)}`);
     const error = new Error(`AI_PROVIDER_ERROR ${response.status} ${detail.slice(0, 200)}`);
     (error as Error & { status?: number }).status = response.status;
     throw error;
@@ -393,24 +396,31 @@ function readCards(text: string): DrugCard[] {
  * set of questions does not fit one reply: the reply was cut off mid-JSON and
  * neither half survived.
  */
-export async function generateDrugCards(material: string, count = 4): Promise<DrugCard[]> {
+export async function generateDrugCards(material: string, count = 4, language: "ar" | "en" = "ar"): Promise<DrugCard[]> {
+  const inArabic = language === "ar";
   const instruction = `Write ${count} cards from the material, one per drug, structure or concept it actually teaches.
 Return JSON only: {"flashcards":[{"name":"","className":"","uses":"","sideEffects":"","memoryLine":"","memoryNote":"","front":"","back":""}]}
 How each field is written:
-- "name": the drug, structure or concept, in Arabic.
+- "name": the drug, structure or concept, in ${inArabic ? "Arabic" : "English"}.
 - "className": its class or category, in English as the term is taught.
 - "uses": what it is for, from the material only.
-- "sideEffects": what it costs, in Arabic with the English terms kept.
-- "memoryLine": one short hook that makes it stick. You write this as a memory aid; it is not a fact from the lecture.
-- "memoryNote": one line in Arabic saying plainly that the hook is a memory aid and not a fact from the lecture.
+- "sideEffects": what it costs, with the English terms kept.
+- "memoryLine": one short hook that makes it stick, written ${inArabic ? "in Egyptian Arabic the way a student would say it out loud" : "in plain English a student would say out loud"}, keeping any term that is the term itself. You write this as a memory aid; it is not a fact from the lecture.
+- "memoryNote": one short line saying plainly that the hook is a memory aid and not a fact from the lecture${inArabic ? ', for example: "الجملة دي للتذكير بس، مش معلومة من المحاضرة."' : "."}
+- Every field is in ${inArabic ? "Arabic except the class name and the English medical terms kept inside the Arabic sentence" : "English"}.
 - "front": the name again, plain. "back": the uses in one or two lines, plain.
 Keep every field to one or two short lines. Do not invent a use, a dose or an effect the material does not state.`;
-  const ask = (extra: string) => callGemini({ surface: "flashcards", json: true, maxOutputTokens: 2400, instruction: instruction + extra, material });
+  const ask = (extra: string) => callGemini({ surface: "flashcards", json: true, maxOutputTokens: 3200, instruction: instruction + extra, material });
   const first = await ask("");
   const cards = readCards(first.text);
   if (cards.length) return cards;
-  const second = await ask("\n\nYour previous answer was not a JSON object with a flashcards array. Return the JSON object only: no prose, no code fence.");
-  return readCards(second.text);
+  // A reply that does not parse is the one case worth printing: it is the only
+  // way to tell a truncated answer from a model that ignored the shape.
+  console.warn(`card set unusable (${first.text.length} chars, finish unknown): ${first.text.slice(0, 200)}`);
+  const second = await ask("\n\nYour previous answer was not a JSON object with a flashcards array. Return the JSON object only: no prose, no code fence. Keep every field to one short line.");
+  const repaired = readCards(second.text);
+  if (!repaired.length) console.warn(`card set unusable after repair (${second.text.length} chars): ${second.text.slice(0, 200)}`);
+  return repaired;
 }
 
 /** Why the chosen option was wrong, and what the right one teaches. */

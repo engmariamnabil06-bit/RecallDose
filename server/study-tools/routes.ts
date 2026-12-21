@@ -122,7 +122,7 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
  * same student is a hit, an edited lecture regenerates, and Arabic never reuses
  * an English artifact. Bump the version when a prompt changes shape.
  */
-const CARD_PROMPT_VERSION = "drug-cards-v2";
+const CARD_PROMPT_VERSION = "drug-cards-v3";
 
 function lectureKey(userId: string, kind: string, material: string, extra = "", language = "ar"): string {
   const normalised = material.replace(/\s+/g, " ").trim().toLowerCase();
@@ -153,9 +153,16 @@ async function writeGenerated(cacheKey: string, userId: string, kind: string, pa
   }
 }
 
-/** A stable id for one card of one lecture, so re-opening it never duplicates. */
-function cardIdFor(userId: string, cacheKey: string, index: number): string {
-  const hex = crypto.createHash("sha256").update(`${userId}|${cacheKey}|${index}`).digest("hex");
+/**
+ * A stable id for one card of one lecture, so re-opening it never duplicates.
+ *
+ * The id is derived from the student, the lecture text and the card's position,
+ * not from the cache key: bumping the prompt version must replace a student's
+ * cards, not hand them a second set alongside the old one.
+ */
+function cardIdFor(userId: string, material: string, index: number): string {
+  const lecture = crypto.createHash("sha256").update(material.replace(/\s+/g, " ").trim().toLowerCase()).digest("hex");
+  const hex = crypto.createHash("sha256").update(`${userId}|${lecture}|${index}`).digest("hex");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }
 
@@ -497,7 +504,8 @@ router.post("/cards/generate", async (req, res) => {
   if (material.length < 200) return res.status(400).json({ message: "Give the AI at least a paragraph of your lecture." });
   if (material.length > 12000) return res.status(400).json({ message: "Keep the material under 12,000 characters." });
 
-  const cacheKey = lectureKey(user.id, "drug-cards", material, String(count));
+  const language: "ar" | "en" = req.body?.language === "en" ? "en" : "ar";
+  const cacheKey = lectureKey(user.id, "drug-cards", material, String(count), language);
   const cached = await readGenerated<{ cards: any[]; generatedAt?: string }>(cacheKey, user.id);
   const reuse = Boolean(cached && Array.isArray(cached.cards) && cached.cards.length);
 
@@ -505,7 +513,7 @@ router.post("/cards/generate", async (req, res) => {
   if (!reuse) {
     if (refuse(res, await consumeAiUse(user.id))) return;
     try {
-      generated = await generateDrugCards(material, count);
+      generated = await generateDrugCards(material, count, language);
     } catch (error) {
       console.error("generate study flashcards", error);
       const message = error instanceof Error && /quota|429/i.test(error.message)
@@ -521,7 +529,7 @@ router.post("/cards/generate", async (req, res) => {
     let saved = 0;
     let position = 0;
     for (const card of generated.slice(0, count)) {
-      const cardId = cardIdFor(user.id, cacheKey, position);
+      const cardId = cardIdFor(user.id, material, position);
       position += 1;
       const name = String(card?.name || "").trim();
       const back = String(card?.back || card?.uses || "").trim();

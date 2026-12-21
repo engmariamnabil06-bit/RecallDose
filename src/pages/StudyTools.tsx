@@ -65,7 +65,7 @@ function Credit({ figure }: { figure: Figure }) {
 }
 
 export default function StudyTools() {
-  const { t, tn } = useLanguage();
+  const { t, tn, language } = useLanguage();
   const navigate = useNavigate();
   const [tab, setTab] = useState<"notes" | "cards">("notes");
   const [notes, setNotes] = useState<Note[]>(() => read<Note>(NOTES_KEY));
@@ -180,7 +180,7 @@ export default function StudyTools() {
     try {
       const response = await fetch(apiUrl("/api/study-tools/cards/generate"), {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ material: note.content, subject: note.subject, count: 4 }),
+        body: JSON.stringify({ material: note.content, subject: note.subject, count: 4, language }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Could not build cards from that note.");
