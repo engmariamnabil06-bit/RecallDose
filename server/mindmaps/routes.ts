@@ -55,6 +55,15 @@ router.post("/", async (req, res) => {
       });
     }
 
+    // A lecture that already has a map hands it back: pressing the button twice, or a
+    // reload, must not cost the student a second generation. A lecture whose text has
+    // changed since the map was made is rebuilt instead of served stale.
+    const existing = (await db.orm.public.MindMap.where({ createdByUserId: user.id, sourceFileId: fileId }).first()) as any;
+    const noteUpdated = String((note as any)?.updatedAt ?? "");
+    if (existing && (!noteUpdated || String(existing.createdAt) >= noteUpdated)) {
+      return res.status(200).json({ id: existing.id, map: JSON.parse(String(existing.mapJson)), reused: true });
+    }
+
     if (refuse(res, await consumeAiUse(user.id))) return;
 
     // One automatic retry: the model occasionally answers with something the guard cannot
@@ -72,6 +81,14 @@ router.post("/", async (req, res) => {
     }
     if (!built) throw firstError ?? new MapError("UNSOURCEABLE", "The map could not be read back as a structure.");
     const { spec, model } = built;
+
+    if (existing) {
+      await db.orm.public.MindMap.where({ id: existing.id }).update({
+        title: spec.title, mapJson: JSON.stringify(spec), model, status: "READY",
+        sourceLectureName: file.originalName, sourceCharacters: material.length,
+      } as any);
+      return res.status(200).json({ id: existing.id, map: spec, reused: false, rebuilt: true });
+    }
 
     const created = await db.orm.public.MindMap.create({
       title: spec.title,
