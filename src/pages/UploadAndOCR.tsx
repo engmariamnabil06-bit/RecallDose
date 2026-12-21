@@ -40,6 +40,38 @@ function formatBytes(bytes: number): string {
     ? `${(bytes / 1024).toFixed(1)} KB`
     : `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
+/**
+ * The words a student reads for a file's state.
+ *
+ * These were printed raw, so an Arabic page showed "PROCESSING" and "READY" in
+ * the middle of the list, at the exact moment a student is wondering whether
+ * their upload worked. One place decides the wording so every status is covered,
+ * including the failure one.
+ */
+function statusLabel(status: string, t: (key: string) => string): string {
+  switch ((status || "").toUpperCase()) {
+    case "READY": return t("Ready");
+    case "PROCESSING": return t("Reading the text…");
+    case "UPLOADING": return t("Uploading…");
+    case "FAILED": return t("Could not read this file");
+    case "DELETED": return t("Removed");
+    default: return status;
+  }
+}
+
+/**
+ * A refusal from the upload endpoint, in the student's language.
+ *
+ * The server sends these in English; a student on the Arabic page should not
+ * meet English at the moment their upload is refused. Anything not recognised
+ * falls back to the server's own sentence rather than a generic one.
+ */
+function uploadRefusalMessage(status: number, data: { message?: unknown; planRequired?: unknown }, t: (key: string) => string): string {
+  if (status === 429) return t("You have used today's uploads on your plan. It resets tomorrow, and your saved material stays where it is.");
+  if (status === 413) return typeof data.message === "string" ? data.message : t("This file is larger than your plan allows.");
+  return typeof data.message === "string" ? data.message : t("Upload or text extraction failed.");
+}
+
 export default function UploadAndOCR() {
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -157,8 +189,10 @@ export default function UploadAndOCR() {
       const controller = new AbortController();
       const timer = window.setTimeout(() => controller.abort(), 90_000);
       let response: Response;
+      let answered = false;
       try {
         response = await fetch(apiUrl("/api/study-tools/upload"), { method: "POST", credentials: "include", body, signal: controller.signal });
+        answered = true;
       } catch (cause) {
         if (controller.signal.aborted) throw new Error("This upload was taking too long and was stopped. If it is a photographed page, try a clearer, smaller photo, or upload the PDF.");
         throw cause;
@@ -166,7 +200,14 @@ export default function UploadAndOCR() {
         window.clearTimeout(timer);
       }
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "Upload or text extraction failed.");
+      if (!response.ok) {
+        // The server answered and refused. That is not a dropped connection, so
+        // it must never fall through to the "your lecture is saved" message: a
+        // rate-limited upload was being reported as a saved one.
+        const refusal = new Error(uploadRefusalMessage(response.status, data, t)) as Error & { answered?: boolean };
+        refusal.answered = true;
+        throw refusal;
+      }
       // The upload only stores the file; the text is read in its own request so a
       // long PDF cannot spend the whole serverless budget and fail an upload that
       // already worked. The row stays saved either way.
@@ -185,6 +226,11 @@ export default function UploadAndOCR() {
           : typeof data.upload?.originalNote === "string" ? ` ${data.upload.originalNote}` : ""));
       setUploads(old => [{ id: data.upload.id, originalName: data.upload.originalName, status: data.upload.status, hasOriginal: Boolean(data.upload.originalKept) }, ...old.filter(item => item.id !== data.upload.id)]); setFile(null); if (data.upload?.figuresPending) void pullPageImages(data.upload.id); if (data.upload?.hasText) void buildPracticeQuestions(data.upload.id, data.upload.originalName);
     } catch (cause) {
+      if ((cause as { answered?: boolean })?.answered) {
+        setError(cause instanceof Error ? cause.message : t("Something went wrong."));
+        setBusy(false);
+        return;
+      }
       const saved = file ? await findSavedUpload(file.name) : null;
       if (saved?.upload) {
         setExtracted(saved.text); setMethod("saved earlier");
@@ -199,5 +245,5 @@ export default function UploadAndOCR() {
     }
     finally { setBusy(false); }
   }
-  return <main className="uo-page"><header className="uo-top"><Link to="/study-tools"><ArrowLeft size={16}/> {t("Study workspace")}</Link><span className="uo-brand"><span>R</span> RECALLDOSE</span><LanguageToggle /></header><section className="uo-shell"><div className="uo-heading"><span className="uo-kicker"><ScanText size={15}/> {t("LECTURE IMPORT")}</span><h1>{t("Turn your notes into")} <em>{t("understanding.")}</em></h1><p>{t("Upload a lecture PDF, a photo of your notes, or a text file, review the extracted text, then send the material to an AI learning mode.")}</p></div><section className="uo-panel"><div className="uo-file-icons"><span><FileText size={22}/></span><span><ImageIcon size={22}/></span><span><ScanText size={22}/></span></div><h2>{t("Upload a lecture file")}</h2><p>{t("Supported: PDF, TXT and MD up to 4 MB, and photos up to 20 MB. A photo is shrunk in your browser before it is sent, so a phone picture is fine. If your PDF is a scan with no text layer, upload a photo of the page instead: that is the route that works for scanned notes.")}</p><label className="uo-drop"><UploadCloud size={28}/><strong>{file ? file.name : t("Tap to choose a file")}</strong><span>{file ? `${formatBytes(file.size)}${file.size === 0 ? t(" · empty file") : file.type.startsWith("image/") ? t(" · photo, shrunk before upload") : ""}` : t("PDF, text or a photo of the page")}</span><span className="uo-drop-cta">{file ? t("Choose another file") : t("Choose a file")}</span><input type="file" accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,application/pdf,text/plain,text/markdown,image/*" onChange={e => { const selected = e.target.files?.[0] || null; setFile(selected); const photo = Boolean(selected && selected.type.startsWith("image/")); const ceiling = photo ? MAX_PHOTO_BYTES : MAX_UPLOAD_BYTES; setError(selected && selected.size === 0 ? t("This file is empty (0 bytes). Download or re-export the original before uploading.") : selected && selected.size > ceiling ? (photo ? t("This photo is larger than 20 MB.") : t("This file is larger than the 4 MB limit for documents.")) : ""); setNotice(""); }} /></label><button className="uo-primary" disabled={!file || file.size <= 0 || file.size > (file.type.startsWith("image/") ? MAX_PHOTO_BYTES : MAX_UPLOAD_BYTES) || busy} onClick={() => void processFile()}>{busy ? <><LoaderCircle className="uo-spin" size={18}/> {t("Uploading and extracting…")}</> : <><ScanText size={18}/> {t("Upload and extract text")}</>}</button>{notice && <div className="uo-notice"><CheckCircle2 size={18}/>{notice}</div>}{error && <div className="uo-error" role="alert">{error}</div>}</section>{extracted && <section className="uo-panel"><div className="uo-result-head"><div><h2>{t("Extracted text")}</h2><p>Method: {method}. Check names, numbers, symbols and drug details against the original.</p></div><button className="uo-primary" onClick={() => navigate(returnTo, { state: { mode: returnMode, context: `Extracted lecture content (${method}). Verify the source before relying on it:\n\n${extracted.slice(0, 8000)}` } })}><Send size={16}/> Study with AI</button><Link className="uo-open" to="/lecture-exams">{t("Sit an exam on your lectures")}</Link></div><textarea className="uo-extracted" value={extracted} onChange={e => setExtracted(e.target.value)} maxLength={100000} rows={12} aria-label={t("Review extracted text")} /></section>}{(questionsBusy || questions.length > 0 || questionsNote) && <section className="uo-panel"><div className="uo-result-head"><div><h2>{t("Practice questions from this file")}</h2><p>{questionsFor ? `Built from ${questionsFor}. ` : ""}These are yours only: they are not added to the question bank and never appear in an exam.</p></div>{questions.length > 0 && <span className="uo-count">{questions.length} question{questions.length === 1 ? "" : "s"}</span>}</div>{questionsBusy && <div className="uo-notice"><LoaderCircle className="uo-spin" size={18}/> Reading the file and writing questions…</div>}{questionsNote && <div className="uo-error" role="alert">{questionsNote}</div>}{questions.length > 0 && <div className="uo-questions">{questions.map((item, index) => <article key={`${index}-${item.stem.slice(0, 20)}`} className="uo-question"><strong>{index + 1}. {item.stem}</strong><p className="uo-answer"><span>{t("Answer")}</span>{item.answer}</p>{item.why && <p className="uo-why">{item.why}</p>}{item.quote && <p className="uo-quote">From your file: “{item.quote}”</p>}</article>)}</div>}</section>}<section className="uo-panel"><h2>{t("Your uploaded files")}</h2><p>{t("Only files belonging to your signed-in account should appear here.")}</p>{uploads.length ? <div className="uo-list">{uploads.map(item => <article key={item.id}><FileText size={18}/><div><strong>{item.originalName}</strong><small>{item.status}</small></div><button className="uo-open" onClick={() => void openExisting(item)}>{t("Open text")}</button>{item.hasOriginal && <a className="uo-open" href={apiUrl(`/api/study-tools/uploads/${item.id}/file`)}>{t("Download original")}</a>}</article>)}</div> : <div className="uo-empty">{t("Your uploaded lecture files will appear here after a successful upload.")}</div>}</section><p className="uo-privacy"><strong>{t("Privacy and accuracy:")}</strong> {t("do not upload patient-identifiable information. Text extraction can misread medical terms, formulas, and drug names; always verify extracted text with the original lecture. Whether we keep your original file depends on this site's storage, so the line under your upload tells you which happened, and a download link appears only when the file is really there.")}</p></section></main>;}
+  return <main className="uo-page"><header className="uo-top"><Link to="/study-tools"><ArrowLeft size={16}/> {t("Study workspace")}</Link><span className="uo-brand"><span>R</span> RECALLDOSE</span><LanguageToggle /></header><section className="uo-shell"><div className="uo-heading"><span className="uo-kicker"><ScanText size={15}/> {t("LECTURE IMPORT")}</span><h1>{t("Turn your notes into")} <em>{t("understanding.")}</em></h1><p>{t("Upload a lecture PDF, a photo of your notes, or a text file, review the extracted text, then send the material to an AI learning mode.")}</p></div><section className="uo-panel"><div className="uo-file-icons"><span><FileText size={22}/></span><span><ImageIcon size={22}/></span><span><ScanText size={22}/></span></div><h2>{t("Upload a lecture file")}</h2><p>{t("Supported: PDF, TXT and MD up to 4 MB, and photos up to 20 MB. A photo is shrunk in your browser before it is sent, so a phone picture is fine. If your PDF is a scan with no text layer, upload a photo of the page instead: that is the route that works for scanned notes.")}</p><label className="uo-drop"><UploadCloud size={28}/><strong>{file ? file.name : t("Tap to choose a file")}</strong><span>{file ? `${formatBytes(file.size)}${file.size === 0 ? t(" · empty file") : file.type.startsWith("image/") ? t(" · photo, shrunk before upload") : ""}` : t("PDF, text or a photo of the page")}</span><span className="uo-drop-cta">{file ? t("Choose another file") : t("Choose a file")}</span><input type="file" accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.webp,application/pdf,text/plain,text/markdown,image/*" onChange={e => { const selected = e.target.files?.[0] || null; setFile(selected); const photo = Boolean(selected && selected.type.startsWith("image/")); const ceiling = photo ? MAX_PHOTO_BYTES : MAX_UPLOAD_BYTES; setError(selected && selected.size === 0 ? t("This file is empty (0 bytes). Download or re-export the original before uploading.") : selected && selected.size > ceiling ? (photo ? t("This photo is larger than 20 MB.") : t("This file is larger than the 4 MB limit for documents.")) : ""); setNotice(""); }} /></label><button className="uo-primary" disabled={!file || file.size <= 0 || file.size > (file.type.startsWith("image/") ? MAX_PHOTO_BYTES : MAX_UPLOAD_BYTES) || busy} onClick={() => void processFile()}>{busy ? <><LoaderCircle className="uo-spin" size={18}/> {t("Uploading and extracting…")}</> : <><ScanText size={18}/> {t("Upload and extract text")}</>}</button>{notice && <div className="uo-notice"><CheckCircle2 size={18}/>{notice}</div>}{error && <div className="uo-error" role="alert">{error}</div>}</section>{extracted && <section className="uo-panel"><div className="uo-result-head"><div><h2>{t("Extracted text")}</h2><p>Method: {method}. Check names, numbers, symbols and drug details against the original.</p></div><button className="uo-primary" onClick={() => navigate(returnTo, { state: { mode: returnMode, context: `Extracted lecture content (${method}). Verify the source before relying on it:\n\n${extracted.slice(0, 8000)}` } })}><Send size={16}/> Study with AI</button><Link className="uo-open" to="/lecture-exams">{t("Sit an exam on your lectures")}</Link></div><textarea className="uo-extracted" value={extracted} onChange={e => setExtracted(e.target.value)} maxLength={100000} rows={12} aria-label={t("Review extracted text")} /></section>}{(questionsBusy || questions.length > 0 || questionsNote) && <section className="uo-panel"><div className="uo-result-head"><div><h2>{t("Practice questions from this file")}</h2><p>{questionsFor ? `Built from ${questionsFor}. ` : ""}These are yours only: they are not added to the question bank and never appear in an exam.</p></div>{questions.length > 0 && <span className="uo-count">{questions.length} question{questions.length === 1 ? "" : "s"}</span>}</div>{questionsBusy && <div className="uo-notice"><LoaderCircle className="uo-spin" size={18}/> Reading the file and writing questions…</div>}{questionsNote && <div className="uo-error" role="alert">{questionsNote}</div>}{questions.length > 0 && <div className="uo-questions">{questions.map((item, index) => <article key={`${index}-${item.stem.slice(0, 20)}`} className="uo-question"><strong>{index + 1}. {item.stem}</strong><p className="uo-answer"><span>{t("Answer")}</span>{item.answer}</p>{item.why && <p className="uo-why">{item.why}</p>}{item.quote && <p className="uo-quote">From your file: “{item.quote}”</p>}</article>)}</div>}</section>}<section className="uo-panel"><h2>{t("Your uploaded files")}</h2><p>{t("Only files belonging to your signed-in account should appear here.")}</p>{uploads.length ? <div className="uo-list">{uploads.map(item => <article key={item.id}><FileText size={18}/><div><strong>{item.originalName}</strong><small>{statusLabel(item.status, t)}</small></div><button className="uo-open" onClick={() => void openExisting(item)}>{t("Open text")}</button>{item.hasOriginal && <a className="uo-open" href={apiUrl(`/api/study-tools/uploads/${item.id}/file`)}>{t("Download original")}</a>}</article>)}</div> : <div className="uo-empty">{t("Your uploaded lecture files will appear here after a successful upload.")}</div>}</section><p className="uo-privacy"><strong>{t("Privacy and accuracy:")}</strong> {t("do not upload patient-identifiable information. Text extraction can misread medical terms, formulas, and drug names; always verify extracted text with the original lecture. Whether we keep your original file depends on this site's storage, so the line under your upload tells you which happened, and a download link appears only when the file is really there.")}</p></section></main>;}
 
