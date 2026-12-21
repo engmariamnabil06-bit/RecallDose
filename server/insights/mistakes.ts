@@ -9,6 +9,7 @@
 import { Router } from "express";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
+import { callGemini } from "../ai/study-ai.js";
 
 const router = Router();
 
@@ -153,6 +154,12 @@ router.get("/mistakes", async (req, res) => {
     .sort((a, b) => b.times - a.times)
     .slice(0, 10);
 
+  const explanationByMistake = new Map<string, any>();
+  for (const mistake of mistakes) {
+    const row = await db.orm.public.MistakeExplanation.where({ mistakeId: mistake.id }).first().catch(() => null);
+    if (row) explanationByMistake.set(mistake.id, row);
+  }
+
   const recent = mistakes
     .map((mistake) => ({ mistake, at: asDate(mistake.createdAt) }))
     .filter((item) => item.at)
@@ -169,6 +176,9 @@ router.get("/mistakes", async (req, res) => {
         selectedAnswer: mistake.selectedAnswer ?? "",
         correctAnswer: mistake.correctAnswer ?? "",
         resolved: mistake.resolved,
+        reviewDays: (mistake as any).reviewDays ?? 0,
+        explanation: explanationByMistake.get(mistake.id)?.text ?? null,
+        explanationSource: explanationByMistake.get(mistake.id)?.source ?? null,
       };
     });
 
@@ -204,6 +214,81 @@ router.get("/mistakes", async (req, res) => {
     recent,
     next,
   });
+});
+
+/**
+ * Explanations for saved mistakes, five at a time in one model request.
+ *
+ * The bank should explain itself the moment a mistake exists, not wait for the
+ * student to press a button. Batching keeps it inside the free allowance: a bank
+ * of twenty mistakes costs four requests once and nothing after that, because a
+ * stored explanation is never generated twice.
+ */
+router.post("/mistakes/explanations", async (req, res) => {
+  const token = tokenFrom(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const limit = Math.min(5, Math.max(1, Number(req.body?.limit ?? 5)));
+  try {
+    const mistakes = (await db.orm.public.Mistake.where({ userId: user.id, resolved: false }).all()) as any[];
+    const done = new Set<string>();
+    for (const mistake of mistakes) {
+      const row = await db.orm.public.MistakeExplanation.where({ mistakeId: mistake.id }).first().catch(() => null);
+      if (row) done.add(mistake.id);
+    }
+    const pending = mistakes.filter((m) => !done.has(m.id)).slice(0, limit);
+    if (!pending.length) return res.json({ created: 0, remaining: 0 });
+    const rows = [];
+    for (const mistake of pending) {
+      const question = (await db.orm.public.Question.where({ id: mistake.questionId }).first()) as any;
+      if (!question) continue;
+      rows.push({
+        id: mistake.id,
+        question: question.text,
+        chosen: mistake.selectedAnswer ?? "",
+        correct: mistake.correctAnswer ?? "",
+        courseExplanation: question.explanation ?? "",
+        fromStudentMaterial: Boolean(question.sourceTitle || question.sourceReference),
+        subject: question.subject ?? "",
+        topic: question.topic ?? "",
+      });
+    }
+    if (!rows.length) return res.json({ created: 0, remaining: 0 });
+    const material = rows.map((row) => JSON.stringify(row)).join("\n");
+    const result = await callGemini({
+      surface: "lecture-summary",
+      json: true,
+      maxOutputTokens: 2500,
+      instruction: `Explain these saved mistakes to a medical student in simple Egyptian Arabic.
+Return JSON: {"explanations":[{"id":"","text":"","source":"OWN_MATERIAL"}]}
+For each item: "text" is your explanation, in plain Arabic, of what the chosen answer gets wrong and why the correct one is right, in two or three short sentences a student can hold on to. Keep a medical term in English only when that is the term itself. Use "id" exactly as given.
+"source" is "OWN_MATERIAL" only when the item says fromStudentMaterial true; otherwise "GENERAL", which means the explanation is general medicine and not taken from the student's own lecture.`,
+      material,
+    });
+    const parsed = JSON.parse(String(result.text).replace(/^```(?:json)?/i, "").replace(/```$/, "").trim().match(/\{[\s\S]*\}/)?.[0] ?? "{}");
+    const list = Array.isArray(parsed.explanations) ? parsed.explanations : [];
+    let created = 0;
+    for (const item of list) {
+      const row = rows.find((entry) => entry.id === String(item?.id ?? ""));
+      const text = typeof item?.text === "string" ? item.text.trim() : "";
+      if (!row || text.length < 20) continue;
+      await db.orm.public.MistakeExplanation.create({
+        mistakeId: row.id,
+        text,
+        source: row.fromStudentMaterial ? "OWN_MATERIAL" : "GENERAL",
+        model: result.model,
+      }).catch(() => null);
+      created += 1;
+    }
+    return res.json({ created, remaining: Math.max(0, pending.length - created) });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown";
+    console.error("mistake explanations", reason);
+    if (reason === "AI_QUOTA_EXHAUSTED") {
+      return res.status(429).json({ message: "The free AI allowance for today is used up, so explanations cannot be written right now. Your mistakes are saved. It comes back at 10:00 in the morning, Cairo time.", quotaExhausted: true });
+    }
+    return res.status(502).json({ message: "The explanation writer did not answer just now. Your mistakes are saved; try again in a minute." });
+  }
 });
 
 export default router;

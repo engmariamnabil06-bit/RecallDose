@@ -72,6 +72,10 @@
       "model": "Mistake",
       "namespace": "public"
     },
+    "MistakeExplanation": {
+      "model": "MistakeExplanation",
+      "namespace": "public"
+    },
     "OralExamReport": {
       "model": "OralExamReport",
       "namespace": "public"
@@ -2692,6 +2696,13 @@
                   "kind": "scalar"
                 }
               },
+              "lastReviewedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "questionId": {
                 "nullable": false,
                 "type": {
@@ -2714,6 +2725,13 @@
                 }
               },
               "reviewCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "reviewDays": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -2835,6 +2853,9 @@
                 "id": {
                   "column": "id"
                 },
+                "lastReviewedAt": {
+                  "column": "lastReviewedAt"
+                },
                 "questionId": {
                   "column": "questionId"
                 },
@@ -2846,6 +2867,9 @@
                 },
                 "reviewCount": {
                   "column": "reviewCount"
+                },
+                "reviewDays": {
+                  "column": "reviewDays"
                 },
                 "selectedAnswer": {
                   "column": "selectedAnswer"
@@ -2862,6 +2886,87 @@
               },
               "namespaceId": "public",
               "table": "Mistake"
+            }
+          },
+          "MistakeExplanation": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mistakeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "model": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "mistakeId": {
+                  "column": "mistakeId"
+                },
+                "model": {
+                  "column": "model"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "text": {
+                  "column": "text"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "MistakeExplanation"
             }
           },
           "OralExamReport": {
@@ -7633,6 +7738,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "lastReviewedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "questionId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -7653,6 +7763,15 @@
                   "nullable": false
                 },
                 "reviewCount": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "reviewDays": {
                   "codecId": "pg/int4@1",
                   "default": {
                     "kind": "literal",
@@ -7811,6 +7930,71 @@
                 ]
               },
               "uniques": []
+            },
+            "MistakeExplanation": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "mistakeId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "model": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "GENERAL"
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "mistakeId"
+                  ]
+                }
+              ]
             },
             "OralExamReport": {
               "checks": [
@@ -10222,10 +10406,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4292923bf00326708718246c25dfd7b3717d4f9fa7e5c183c106a1c790edf6fe"
+    "storageHash": "e1218afbe5c47bbf94d9d7ea3bd78401833be9012f2a7ef531b60d2913ca543a"
   },
   "execution": {
-    "executionHash": "9d16518d644257c55070b93554f77f32996a85cfccfc9a42bcec37ce64681988",
+    "executionHash": "f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1",
     "mutations": {
       "defaults": [
         {
@@ -10547,6 +10731,17 @@
           "ref": {
             "entry": "Mistake",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "MistakeExplanation",
+            "field": "id",
             "namespace": "public"
           }
         },

@@ -438,6 +438,16 @@ model Answer {
    @@unique([recallSessionId, questionId])
 }
 
+model MistakeExplanation {
+  id        String   @id @default(uuid())
+  mistakeId String   @unique
+  text      String
+  source    String   @default("GENERAL")
+  model     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
 model Mistake {
   id              String               @id @default(uuid())
   userId          String
@@ -449,6 +459,10 @@ model Mistake {
   correctAnswer   String?
   reviewCount     Int                  @default(0)
   resolved        Boolean              @default(false)
+  // The two-correct-answers-on-different-days rule needs to know which days the
+  // reviews happened on, not only how many there were.
+  reviewDays      Int                  @default(0)
+  lastReviewedAt  DateTime?
   createdAt       DateTime             @default(now())
   updatedAt       temporal.updatedAt()
 
