@@ -73,12 +73,18 @@
 
 @keyframes blink { 50% { opacity: 0; } }
 
-.ink { position: absolute; inset-inline-start: 0; pointer-events: none; }
+.tx { position: relative; display: inline-block; max-width: 100%; }
+.step-title .tx { display: block; }
 
+.ink { pointer-events: none; }
+
+/* underline: sits exactly under the text block, never over a word */
 .ink.underline {
-    inset-block-end: -4px;
-    width: min(240px, 90%);
-    height: 12px;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -8px;
+    width: 100%;
+    height: 10px;
 }
 
 .ink.underline path {
@@ -94,33 +100,45 @@
 
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
+/* arrow: flows inline at the end of its own line, so it cannot detach */
 .ink.arrow {
-    inset-inline-end: 2px;
-    inset-block-end: -18px;
-    width: 46px;
-    height: 34px;
+    display: inline-block;
+    width: 24px;
+    height: 20px;
+    margin-inline-start: 6px;
+    vertical-align: -3px;
     opacity: 0;
 }
 
-.ink.arrow.in { animation: fadein 380ms ease forwards; }
+.ink.arrow.in { animation: fadein 260ms ease forwards; }
 
-.ink.arrow path { fill: none; stroke: #0e6f5c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ink.arrow path {
+    fill: none;
+    stroke: #0e6f5c;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+}
+
+.ink.arrow.in path { animation: draw 420ms ease forwards; }
 
 @keyframes fadein { to { opacity: 1; } }
 
+/* box: wraps the text block with real breathing room, never clips it */
 .ink.box {
-    inset-block-start: -3px;
-    inset-inline-start: -6px;
-    width: calc(100% + 12px);
-    height: calc(100% + 6px);
-    border: 2px solid #0e6f5c;
-    border-radius: 8px;
+    display: block;
+    position: absolute;
+    inset: -5px -9px;
+    border: 2px solid rgba(14, 111, 92, .55);
+    border-radius: 10px;
     opacity: 0;
-    transform: scale(.96);
+    transform: scale(.97);
     transition: opacity 320ms ease, transform 320ms ease;
 }
 
-.ink.box.in { opacity: .5; transform: scale(1); }
+.ink.box.in { opacity: 1; transform: none; }
 
 .step-image .t { font-size: 17px; color: #24352f; display: block; }
 
@@ -231,10 +249,26 @@
     .step-line .t, .step-image .t { font-size: 19px; }
     .heart { width: 190px; }
 }
-</style>
-<style>
+
+/* diagram step: a real labelled schematic built from the lecture's own pathway */
+.diagram-wrap { padding: 2px 0 0; }
+.diagram { display: block; width: 100%; height: auto; max-height: 212px; }
+.dg-node rect { fill: #ffffff; stroke: rgba(14,111,92,.45); stroke-width: 1.4; }
+.dg-node text { font-size: 12px; fill: #14332c; font-weight: 600; }
+.dg-node { opacity: 0; transition: opacity 260ms ease; }
+.dg-node.in { opacity: 1; }
+.dg-edge line { stroke: #0e6f5c; stroke-width: 1.8; }
+.dg-edge { opacity: 0; transition: opacity 260ms ease; }
+.dg-edge.in { opacity: .85; }
+.dg-lbl { font-size: 10.5px; fill: #6c6c66; direction: ltr; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.dg-block line { stroke: #b3261e; stroke-width: 3; stroke-linecap: round; }
+.dg-block text { font-size: 11px; fill: #b3261e; font-weight: 700; direction: ltr; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.dg-block { opacity: 0; transition: opacity 260ms ease; }
+.dg-block.in { opacity: 1; }
+.dg-cap { font-size: 11.5px; color: #6c6c66; text-align: center; margin-top: 2px; }
+
 html,body{margin:0;padding:0;background:#fff;font-family:"Tahoma","Segoe UI",Arial,sans-serif;}
-#stage{width:390px;padding:10px 12px;}
+#stage{width:390px;min-height:693px;padding:10px 12px;box-sizing:border-box;}
 .bar{height:4px;border-radius:4px;background:#e7ecea;margin:12px 0 0;overflow:hidden}
 .bar span{display:block;height:100%;background:#0e6f5c}
 .gate h2{font-size:16px;line-height:1.5;color:#14332c;margin:14px 0 6px}
@@ -243,21 +277,7 @@ html,body{margin:0;padding:0;background:#fff;font-family:"Tahoma","Segoe UI",Ari
 .opt b{color:#0e6f5c}
 .feedback{font-size:13px;padding:9px 11px;border-radius:10px;margin-top:6px}
 .feedback.ok{background:#e6f4f0;color:#0e6f5c}
-
-#stage{min-height:693px;display:flex;flex-direction:column;}
-.board{flex:1 1 auto;min-height:330px;grid-template-columns:minmax(0,1fr);}
-.board-inner{gap:16px;width:100%;min-width:0;}
-.step,.step-line{width:100%;min-width:0;}
-.step-title .t,.step-line .t,.step-image .t{display:block;overflow-wrap:anywhere;word-break:break-word;}
-.opt span{min-width:0;overflow-wrap:anywhere;}
-.step-title .t{font-size:23px;}
-.step-line .t{font-size:18px;}
-.ink.arrow{position:absolute;width:46px;height:34px;opacity:1;}
-.ink.arrow path{fill:none;stroke:#0e6f5c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.ink.underline{position:absolute;width:min(240px,90%);height:12px;}
-.ink.underline path{fill:none;stroke:#0e6f5c;stroke-width:2.5;stroke-linecap:round;}
-.ink.box{position:absolute;border:2px solid #0e6f5c;border-radius:8px;opacity:.5;inset-block-start:-3px;inset-inline-start:-6px;width:calc(100% + 12px);height:calc(100% + 6px);}
-.gate{flex:0 0 auto;}
+.board{min-height:330px;}
 </style></head><body>
 <div id="stage">
   <div class="board-wrap"><div class="board"><div class="board-inner" id="inner"></div></div>
@@ -265,22 +285,30 @@ html,body{margin:0;padding:0;background:#fff;font-family:"Tahoma","Segoe UI",Ari
   <div id="gate"></div><div id="fb"></div>
 </div>
 <script>
-const scene = {"title": "موانع مستقبلات Angiotensin II وأدوية تثبيط الرينين", "factLine": "استخدام الأدوية التي تعيق مسار RAAS لعلاج ارتفاع ضغط الدم المزمن.", "source": {"quote": "Blockade of angiotensin II receptors, producing similar downstream effects as ACE inhibitors", "label": "محاضرة CVS-L22، صفحة 7"}, "gate": {"question": "إيه الميزة الأساسية لاستخدام ARBs بدلاً من ACE inhibitors في المرضى؟", "hint": "فكر في الآثار الجانبية اللي بيشتكي منها مريض ACE inhibitors.", "options": [{"id": "a", "text": "مش بتسبب زيادة في نسبة البوتاسيوم في الدم.", "correct": false}, {"id": "b", "text": "مش بتسبب كحة ناشفة أو تورم وعائي.", "correct": true}, {"id": "c", "text": "بتشتغل بآلية أسرع بكتير من ACE inhibitors.", "correct": false}], "feedbackRight": "برافو، ARBs البديل الأفضل لما المريض مش بيتحمل الكحة الناتجة عن ACE inhibitors.", "feedbackWrong": "للأسف الإجابة غلط، حاول تفتكر الآثار الجانبية الخاصة بالجهاز التنفسي."}, "credits": {"author": "DrJanaOfficial", "licence": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:CG_heart_2.gif", "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"}, "phases": [{"audio": "narration-1.mp3", "durationMs": 11131, "steps": [{"id": "s0-0", "start": 0, "kind": "title", "text": "موانع مستقبلات Angiotensin II - ARBs", "note": "أدوية زي Losartan و Valsartan"}, {"id": "s0-1", "start": 3154, "kind": "line", "text": "الأدوية دي بتقفل مستقبلات Angiotensin II بشكل مباشر.", "note": "الميكانزم الأساسي", "draw": "box"}, {"id": "s0-2", "start": 6308, "kind": "line", "text": "بتقلل تأثيرات الهرمون وتدي نتيجة مشابهة لـ ACE inhibitors.", "note": "النتيجة النهائية", "draw": "underline"}]}, {"audio": "narration-2.mp3", "durationMs": 11131, "steps": [{"id": "s1-0", "start": 0, "kind": "title", "text": "مثبطات الرينين المباشرة - Aliskiren", "note": "منع الخطوة الأولي في مسار الرينين"}, {"id": "s1-1", "start": 3154, "kind": "line", "text": "الدواء بيرتبط بإنزيم الرينين ويمنع عمله تماماً.", "note": "طريقة العمل", "draw": "box"}, {"id": "s1-2", "start": 6308, "kind": "line", "text": "النتيجة هي تقليل كمية Angiotensin II في الدم ونزول الضغط.", "note": "النتيجة العلاجية", "draw": "arrow"}]}]};
+const scene = {"title": "موانع مستقبلات Angiotensin II وأدوية تثبيط الرينين", "factLine": "استخدام الأدوية التي تعيق مسار RAAS لعلاج ارتفاع ضغط الدم المزمن.", "source": {"quote": "Blockade of angiotensin II receptors, producing similar downstream effects as ACE inhibitors", "label": "محاضرة CVS-L22، صفحة 7"}, "gate": {"question": "إيه الميزة الأساسية لاستخدام ARBs بدلاً من ACE inhibitors في المرضى؟", "hint": "فكر في الآثار الجانبية اللي بيشتكي منها مريض ACE inhibitors.", "options": [{"id": "a", "text": "مش بتسبب زيادة في نسبة البوتاسيوم في الدم.", "correct": false}, {"id": "b", "text": "مش بتسبب كحة ناشفة أو تورم وعائي.", "correct": true}, {"id": "c", "text": "بتشتغل بآلية أسرع بكتير من ACE inhibitors.", "correct": false}], "feedbackRight": "برافو، ARBs البديل الأفضل لما المريض مش بيتحمل الكحة الناتجة عن ACE inhibitors.", "feedbackWrong": "للأسف الإجابة غلط، حاول تفتكر الآثار الجانبية الخاصة بالجهاز التنفسي."}, "credits": {"author": "DrJanaOfficial", "licence": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:CG_heart_2.gif", "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"}, "phases": [{"audio": "narration-1.mp3", "durationMs": 11131, "steps": [{"id": "s0-0", "start": 0, "kind": "title", "text": "موانع مستقبلات Angiotensin II - ARBs", "note": "أدوية زي Losartan و Valsartan"}, {"id": "s0-1", "start": 3154, "kind": "line", "text": "الأدوية دي بتقفل مستقبلات Angiotensin II بشكل مباشر.", "note": "الميكانزم الأساسي", "draw": "box"}, {"id": "s0-2", "start": 6308, "kind": "line", "text": "بتقلل تأثيرات الهرمون وتدي نتيجة مشابهة لـ ACE inhibitors.", "note": "النتيجة النهائية", "draw": "underline"}]}, {"audio": "narration-2.mp3", "durationMs": 11131, "steps": [{"id": "p2s1", "start": 0, "kind": "line", "text": "الدوا بيرتبط بالرينين ويمنع تحويل أنجيوتنسينوجين لأنجيوتنسين I.", "draw": ""}, {"id": "p2d", "start": 900, "kind": "diagram", "text": "", "draw": ""}]}], "diagram": {"caption": "مسار RAAS ومكان تثبيط الدوا", "viewBox": "0 0 320 300", "nodes": [{"id": "ago", "label": "أنجيوتنسينوجين", "x": 80, "y": 6, "w": 160, "h": 32, "reveal": 0}, {"id": "ai", "label": "أنجيوتنسين I", "x": 80, "y": 96, "w": 160, "h": 32, "reveal": 700}, {"id": "aii", "label": "أنجيوتنسين II", "x": 80, "y": 186, "w": 160, "h": 32, "reveal": 1400}, {"id": "at1", "label": "مستقبل AT1", "x": 80, "y": 262, "w": 160, "h": 30, "reveal": 2100}], "edges": [{"id": "e1", "x1": 160, "y1": 38, "x2": 160, "y2": 96, "label": "رينين", "reveal": 350}, {"id": "e2", "x1": 160, "y1": 128, "x2": 160, "y2": 186, "label": "ACE", "reveal": 1050}, {"id": "e3", "x1": 160, "y1": 218, "x2": 160, "y2": 262, "label": "", "reveal": 1750}], "blocks": [{"id": "b1", "x": 160, "y": 67, "label": "Aliskiren", "reveal": 2800}, {"id": "b2", "x": 160, "y": 240, "label": "ARBs", "reveal": 3300}]}};
 const P1 = scene.phases[0].durationMs, TOTAL = P1 + scene.phases[1].durationMs;
-const GATE = scene.gate;
-function typed(text, elapsed){ if (elapsed<=0) return ''; return text.slice(0, Math.min(text.length, Math.floor(elapsed/22))); }
-function stepHtml(step, elapsed, visible){
-  if(!visible) return '';
-  const tx = typed(step.text, elapsed);
-  const done = elapsed > step.text.length*22;
+const GATE = scene.gate, D = scene.diagram;
+function typed(t, e){ return e<=0 ? '' : t.slice(0, Math.min(t.length, Math.floor(e/22))); }
+function diagramHtml(e){
+  const on = t => e > t;
+  let s = '<div class="diagram-wrap"><svg class="diagram" viewBox="'+D.viewBox+'"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#0e6f5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
+  D.edges.forEach(x => { s += '<g class="dg-edge '+(on(x.reveal)?'in':'')+'"><line x1="'+x.x1+'" y1="'+x.y1+'" x2="'+x.x2+'" y2="'+x.y2+'" marker-end="url(#ah)"/>'+(x.label?'<text class="dg-lbl" x="'+(x.x1+8)+'" y="'+((x.y1+x.y2)/2+4)+'" text-anchor="start">'+x.label+'</text>':'')+'</g>'; });
+  D.nodes.forEach(n => { s += '<g class="dg-node '+(on(n.reveal)?'in':'')+'"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="9"/><text x="'+(n.x+n.w/2)+'" y="'+(n.y+n.h/2+5)+'" text-anchor="middle">'+n.label+'</text></g>'; });
+  D.blocks.forEach(b => { s += '<g class="dg-block '+(on(b.reveal)?'in':'')+'"><line x1="'+(b.x-20)+'" y1="'+b.y+'" x2="'+(b.x+20)+'" y2="'+b.y+'"/><text x="'+(b.x+26)+'" y="'+(b.y+4)+'" text-anchor="start">'+b.label+'</text></g>'; });
+  s += '</svg><div class="dg-cap">'+D.caption+'</div></div>';
+  return s;
+}
+function stepHtml(step, e, vis){
+  if(!vis) return '';
+  const done = e > step.text.length*22;
   const caret = '<span class="caret"></span>';
-  if(step.kind==='title') return '<div class="step step-title '+(done?'done':'')+'"><div class="step-title"><span class="t">'+tx+caret+'</span>'+(step.note&&done?'<span class="note">'+step.note+'</span>':'')+'</div></div>';
-  if(step.kind==='image') return '<div class="step step-image '+(done?'done':'')+'"><div class="step-image"><span class="t">'+tx+caret+'</span><div class="heart '+(done?'in':'')+'"><img src="assets/heart-strip.png" alt=""></div></div></div>';
+  if(step.kind==='title') return '<div class="step step-title '+(done?'done':'')+'"><div class="step-title"><span class="tx"><span class="t">'+typed(step.text,e)+caret+'</span></span>'+(step.note&&done?'<span class="note">'+step.note+'</span>':'')+'</div></div>';
+  if(step.kind==='diagram') return '<div class="step step-diagram '+(done?'done':'')+'">'+diagramHtml(e)+'</div>';
   let ink='';
-  if(step.draw==='underline') ink='<svg class="ink underline '+(done?'in':'')+'" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 8 C 40 3, 120 3, 198 7" /></svg>';
-  if(step.draw==='arrow') ink='<svg class="ink arrow '+(done?'in':'')+'" viewBox="0 0 60 40"><path d="M6 6 C 18 26, 34 30, 52 30" /><path d="M44 24 L 54 30 L 44 36" /></svg>';
-  if(step.draw==='box') ink='<div class="ink box '+(done?'in':'')+'"></div>';
-  return '<div class="step step-line '+(done?'done':'')+'"><div class="step-line"><span class="t">'+tx+caret+'</span>'+ink+'</div></div>';
+  if(step.draw==='arrow') ink='<svg class="ink arrow '+(done?'in':'')+'" viewBox="0 0 24 20"><path d="M21 3 C 16 9, 10 13, 5 16"/><path d="M11 18 L 5 16 L 9 10"/></svg>';
+  if(step.draw==='underline') ink='<svg class="ink underline '+(done?'in':'')+'" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M3 8 C 45 3, 130 4, 197 7"/></svg>';
+  if(step.draw==='box') ink='<span class="ink box '+(done?'in':'')+'"></span>';
+  return '<div class="step step-line '+(done?'done':'')+'"><div class="step-line"><span class="tx"><span class="t">'+typed(step.text,e)+caret+'</span>'+ink+'</span></div></div>';
 }
 window.__render = function(t, answer){
   const showGate = t>=P1 && !answer;

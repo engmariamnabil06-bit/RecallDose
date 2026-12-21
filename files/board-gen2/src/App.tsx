@@ -23,25 +23,62 @@ function BoardStep({ step, elapsed, visible }: { step: Step; elapsed: number; vi
     const typed = useTyped(step.text, elapsed);
     if (!visible) return null;
     const done = elapsed > step.text.length * 22;
-    return <div className={`step step-${step.kind} ${done ? 'done' : ''}`}>
-        {step.kind === 'title'
-            ? <div className="step-title">
-                <span className="t">{typed}<span className="caret" /></span>
-                {step.note && done && <span className="note">{step.note}</span>}
+    if (step.kind === 'title') return <div className={`step step-title ${done ? 'done' : ''}`}>
+        <div className="step-title">
+            <span className="tx"><span className="t">{typed}<span className="caret" /></span></span>
+            {step.note && done && <span className="note">{step.note}</span>}
+        </div>
+    </div>;
+    if (step.kind === 'image') return <div className={`step step-image ${done ? 'done' : ''}`}>
+        <div className="step-image">
+            <span className="t">{typed}<span className="caret" /></span>
+            <div className={`heart ${done ? 'in' : ''}`} role="img" aria-label="مقطع في قلب بشري">
+                <img src={spriteUrl} alt="" />
             </div>
-            : step.kind === 'image'
-                ? <div className="step-image">
-                    <span className="t">{typed}<span className="caret" /></span>
-                    <div className={`heart ${done ? 'in' : ''}`} role="img" aria-label="مقطع في قلب بشري">
-                        <img src={spriteUrl} alt="" />
-                    </div>
-                </div>
-                : <div className="step-line">
-                    <span className="t">{typed}<span className="caret" /></span>
-                    {step.draw === 'underline' && <svg className={`ink underline ${done ? 'in' : ''}`} viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 8 C 40 3, 120 3, 198 7" /></svg>}
-                    {step.draw === 'arrow' && <svg className={`ink arrow ${done ? 'in' : ''}`} viewBox="0 0 60 40"><path d="M6 6 C 18 26, 34 30, 52 30" /><path d="M44 24 L 54 30 L 44 36" /></svg>}
-                    {step.draw === 'box' && <div className={`ink box ${done ? 'in' : ''}`} />}
-                </div>}
+        </div>
+    </div>;
+    if (step.kind === 'diagram' && DIAG) return <div className={`step step-diagram ${done ? 'done' : ''}`}>
+        <Diagram d={DIAG} elapsed={elapsed} />
+    </div>;
+    return <div className={`step step-line ${done ? 'done' : ''}`}>
+        <div className="step-line">
+            <span className="tx">
+                <span className="t">{typed}<span className="caret" /></span>
+                {step.draw === 'arrow' && <svg className={`ink arrow ${done ? 'in' : ''}`} viewBox="0 0 24 20" aria-hidden="true"><path d="M21 3 C 16 9, 10 13, 5 16" /><path d="M11 18 L 5 16 L 9 10" /></svg>}
+                {step.draw === 'underline' && <svg className={`ink underline ${done ? 'in' : ''}`} viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8 C 45 3, 130 4, 197 7" /></svg>}
+                {step.draw === 'box' && <span className={`ink box ${done ? 'in' : ''}`} />}
+            </span>
+        </div>
+    </div>;
+}
+
+
+type Diag = { caption: string; viewBox: string; nodes: any[]; edges: any[]; blocks: any[] };
+const DIAG = (scene as any).diagram as Diag | undefined;
+
+function Diagram({ d, elapsed }: { d: Diag; elapsed: number }) {
+    const on = (t: number) => elapsed > t;
+    return <div className="diagram-wrap">
+        <svg className="diagram" viewBox={d.viewBox} role="img" aria-label={d.caption}>
+            <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#0e6f5c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </marker>
+            </defs>
+            {d.edges.map((e) => <g key={e.id} className={`dg-edge ${on(e.reveal) ? 'in' : ''}`}>
+                <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} markerEnd="url(#ah)" />
+                {e.label && <text className="dg-lbl" x={e.x1 + 8} y={(e.y1 + e.y2) / 2 + 4} textAnchor="start">{e.label}</text>}
+            </g>)}
+            {d.nodes.map((n) => <g key={n.id} className={`dg-node ${on(n.reveal) ? 'in' : ''}`}>
+                <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="9" />
+                <text x={n.x + n.w / 2} y={n.y + n.h / 2 + 5} textAnchor="middle">{n.label}</text>
+            </g>)}
+            {d.blocks.map((b) => <g key={b.id} className={`dg-block ${on(b.reveal) ? 'in' : ''}`}>
+                <line x1={b.x - 20} y1={b.y} x2={b.x + 20} y2={b.y} />
+                <text x={b.x - 26} y={b.y + 4} textAnchor="end">{b.label}</text>
+            </g>)}
+        </svg>
+        <div className="dg-cap">{d.caption}</div>
     </div>;
 }
 
@@ -56,6 +93,23 @@ export function App() {
     const askedRef = useRef(false);
 
     const debugT = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('t') : null;
+    // offline video renderer: puppeteer sets window.__t / window.__answer, no navigation per frame
+    useEffect(() => {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get('render') !== '1') return;
+        let raf = 0;
+        const loop = () => {
+            const w = window as any;
+            if (typeof w.__t === 'number') {
+                setT(w.__t);
+                setPlaying(false);
+                setAnswer(w.__answer ? GATE.options.find((o: any) => o.id === w.__answer) ?? null : null);
+            }
+            raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+    }, []);
     useEffect(() => { if (debugT) { setT(Number(debugT)); setPlaying(false); } }, []);
 
     useEffect(() => {

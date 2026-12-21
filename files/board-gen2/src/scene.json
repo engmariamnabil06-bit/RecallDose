@@ -1,99 +1,175 @@
 {
-  "title": "مجموعات دوائية بتأثر على نظام RAAS",
-  "factLine": "الـ ARBs بديل مهم للـ ACE inhibitors لما المريض بيشتكي من كحة ناشفة.",
-  "source": {
-    "quote": "Blockade of angiotensin II receptors, producing similar downstream effects as ACE inhibitors",
-    "label": "محاضرة CVS-L22، صفحة 7"
-  },
-  "gate": {
-    "question": "ليه المريض ممكن يفضل الـ ARBs على الـ ACE inhibitors؟",
-    "hint": "فكر في الأعراض الجانبية اللي بتخلي المريض يوقف الـ ACE inhibitors.",
-    "options": [
-      {
-        "id": "a",
-        "text": "عشان الـ ARBs بتزود الكحة.",
-        "correct": false
-      },
-      {
-        "id": "b",
-        "text": "عشان الـ ARBs مش بتسبب كحة ناشفة.",
-        "correct": true
-      },
-      {
-        "id": "c",
-        "text": "عشان الـ ARBs بتزود الـ Bradykinin أكتر.",
-        "correct": false
-      }
-    ],
-    "feedbackRight": "صح، الـ ARBs بديل ممتاز لما المريض يعاني من كحة.",
-    "feedbackWrong": "خطأ، حاول تفتكر الفرق في الآثار الجانبية بين المجموعتين."
-  },
-  "credits": {
-    "author": "DrJanaOfficial",
-    "licence": "CC BY-SA 4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CG_heart_2.gif",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
-  },
-  "phases": [
+ "title": "موانع مستقبلات Angiotensin II وأدوية تثبيط الرينين",
+ "factLine": "استخدام الأدوية التي تعيق مسار RAAS لعلاج ارتفاع ضغط الدم المزمن.",
+ "source": {
+  "quote": "Blockade of angiotensin II receptors, producing similar downstream effects as ACE inhibitors",
+  "label": "محاضرة CVS-L22، صفحة 7"
+ },
+ "gate": {
+  "question": "إيه الميزة الأساسية لاستخدام ARBs بدلاً من ACE inhibitors في المرضى؟",
+  "hint": "فكر في الآثار الجانبية اللي بيشتكي منها مريض ACE inhibitors.",
+  "options": [
+   {
+    "id": "a",
+    "text": "مش بتسبب زيادة في نسبة البوتاسيوم في الدم.",
+    "correct": false
+   },
+   {
+    "id": "b",
+    "text": "مش بتسبب كحة ناشفة أو تورم وعائي.",
+    "correct": true
+   },
+   {
+    "id": "c",
+    "text": "بتشتغل بآلية أسرع بكتير من ACE inhibitors.",
+    "correct": false
+   }
+  ],
+  "feedbackRight": "برافو، ARBs البديل الأفضل لما المريض مش بيتحمل الكحة الناتجة عن ACE inhibitors.",
+  "feedbackWrong": "للأسف الإجابة غلط، حاول تفتكر الآثار الجانبية الخاصة بالجهاز التنفسي."
+ },
+ "credits": {
+  "author": "DrJanaOfficial",
+  "licence": "CC BY-SA 4.0",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:CG_heart_2.gif",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+ },
+ "phases": [
+  {
+   "audio": "narration-1.mp3",
+   "durationMs": 11131,
+   "steps": [
     {
-      "audio": "narration-1.mp3",
-      "durationMs": 8251,
-      "steps": [
-        {
-          "id": "s0-0",
-          "start": 0,
-          "kind": "title",
-          "text": "عيلة الـ ARBs",
-          "note": "بدائل الـ ACE inhibitors",
-          "draw": "underline"
-        },
-        {
-          "id": "s0-1",
-          "start": 2338,
-          "kind": "line",
-          "text": "الـ Losartan بيقفل مستقبلات الـ Angiotensin II مباشرة.",
-          "note": "آلية العمل",
-          "draw": "box"
-        },
-        {
-          "id": "s0-2",
-          "start": 4676,
-          "kind": "line",
-          "text": "الميزة الكبيرة إن مفيش كحة ولا تورم في الجلد.",
-          "note": "بدون الآثار الجانبية المزعجة",
-          "draw": "arrow"
-        }
-      ]
+     "id": "s0-0",
+     "start": 0,
+     "kind": "title",
+     "text": "موانع مستقبلات Angiotensin II - ARBs",
+     "note": "أدوية زي Losartan و Valsartan"
     },
     {
-      "audio": "narration-2.mp3",
-      "durationMs": 8331,
-      "steps": [
-        {
-          "id": "s1-0",
-          "start": 0,
-          "kind": "title",
-          "text": "مُثبطات الـ Renin",
-          "note": "علاج ضغط الدم الأساسي",
-          "draw": "underline"
-        },
-        {
-          "id": "s1-1",
-          "start": 2360,
-          "kind": "line",
-          "text": "دواء Aliskiren بيرتبط مباشرة بإنزيم الـ Renin وبيوقفه.",
-          "note": "طريقة عمل مباشرة",
-          "draw": "box"
-        },
-        {
-          "id": "s1-2",
-          "start": 4721,
-          "kind": "line",
-          "text": "من أهم آثارها الجانبية زيادة البوتاسيوم وانخفاض ضغط الدم.",
-          "note": "خطر التداخلات",
-          "draw": "arrow"
-        }
-      ]
+     "id": "s0-1",
+     "start": 3154,
+     "kind": "line",
+     "text": "الأدوية دي بتقفل مستقبلات Angiotensin II بشكل مباشر.",
+     "note": "الميكانزم الأساسي",
+     "draw": "box"
+    },
+    {
+     "id": "s0-2",
+     "start": 6308,
+     "kind": "line",
+     "text": "بتقلل تأثيرات الهرمون وتدي نتيجة مشابهة لـ ACE inhibitors.",
+     "note": "النتيجة النهائية",
+     "draw": "underline"
     }
+   ]
+  },
+  {
+   "audio": "narration-2.mp3",
+   "durationMs": 11131,
+   "steps": [
+    {
+     "id": "p2s1",
+     "start": 0,
+     "kind": "line",
+     "text": "الدوا بيرتبط بالرينين ويمنع تحويل أنجيوتنسينوجين لأنجيوتنسين I.",
+     "draw": ""
+    },
+    {
+     "id": "p2d",
+     "start": 900,
+     "kind": "diagram",
+     "text": "",
+     "draw": ""
+    }
+   ]
+  }
+ ],
+ "diagram": {
+  "caption": "مسار RAAS ومكان تثبيط الدوا",
+  "viewBox": "0 0 320 300",
+  "nodes": [
+   {
+    "id": "ago",
+    "label": "أنجيوتنسينوجين",
+    "x": 80,
+    "y": 6,
+    "w": 160,
+    "h": 32,
+    "reveal": 0
+   },
+   {
+    "id": "ai",
+    "label": "أنجيوتنسين I",
+    "x": 80,
+    "y": 96,
+    "w": 160,
+    "h": 32,
+    "reveal": 700
+   },
+   {
+    "id": "aii",
+    "label": "أنجيوتنسين II",
+    "x": 80,
+    "y": 186,
+    "w": 160,
+    "h": 32,
+    "reveal": 1400
+   },
+   {
+    "id": "at1",
+    "label": "مستقبل AT1",
+    "x": 80,
+    "y": 262,
+    "w": 160,
+    "h": 30,
+    "reveal": 2100
+   }
+  ],
+  "edges": [
+   {
+    "id": "e1",
+    "x1": 160,
+    "y1": 38,
+    "x2": 160,
+    "y2": 96,
+    "label": "رينين",
+    "reveal": 350
+   },
+   {
+    "id": "e2",
+    "x1": 160,
+    "y1": 128,
+    "x2": 160,
+    "y2": 186,
+    "label": "ACE",
+    "reveal": 1050
+   },
+   {
+    "id": "e3",
+    "x1": 160,
+    "y1": 218,
+    "x2": 160,
+    "y2": 262,
+    "label": "",
+    "reveal": 1750
+   }
+  ],
+  "blocks": [
+   {
+    "id": "b1",
+    "x": 160,
+    "y": 67,
+    "label": "Aliskiren",
+    "reveal": 2800
+   },
+   {
+    "id": "b2",
+    "x": 160,
+    "y": 240,
+    "label": "ARBs",
+    "reveal": 3300
+   }
   ]
+ }
 }
