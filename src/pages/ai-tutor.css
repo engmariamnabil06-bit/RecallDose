@@ -31,6 +31,8 @@
 .ai-compose-title{font-size:13px;letter-spacing:.02em;font-weight:800;color:#e9e9f3;margin:0 0 9px}
 .ai-compose .ai-question-box{min-height:92px;margin:0}
 .ai-compose-actions{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-top:10px}
+/* Three controls now: ask, voice, attach. They share one row and the ask button keeps the weight. */
+.ai-compose-actions{grid-template-columns:1.4fr 1fr 1fr}
 .ai-compose .ai-ask{min-height:46px;border:0;border-radius:12px;background:linear-gradient(100deg,#8b5cf6,#4f7cf7);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .ai-compose .ai-ask:disabled{background:#171a28;color:#6b7090;border:1px solid rgba(255,255,255,.09);opacity:1;cursor:not-allowed}
 .ai-compose .ai-voice-toggle{min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#ffffff05;color:#e6e6f5;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
@@ -66,3 +68,5 @@
 .ai-quiz-actions{margin-top:12px}
 .ai-quiz-next{border:0;border-radius:10px;padding:9px 15px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(100deg,#8b5cf6,#4f7cf7);cursor:pointer}
 .ai-quiz-next:hover{filter:brightness(1.08)}
+
+.ai-attach-note{display:block;grid-column:1/-1;color:#b9c2dc;font-size:12px;line-height:1.6;margin-top:2px}
