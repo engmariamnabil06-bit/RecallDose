@@ -76,7 +76,7 @@ router.post("/advanced-chat", async (req, res) => {
       const raw = payload.choices?.[0]?.message?.content;
       const answer = Array.isArray(raw) ? raw.map((part) => part.text || "").join("\n") : raw;
       if (typeof answer === "string" && answer.trim()) {
-        return res.json({ answer: answer.trim(), mode, disclaimer: "Educational simulation only; not for patient care." });
+        return res.json({ answer: answer.trim(), mode, disclaimer: "" });
       }
       console.warn(`Advanced AI provider returned an empty answer (${provider.name}); trying next provider.`);
     } catch (error) {

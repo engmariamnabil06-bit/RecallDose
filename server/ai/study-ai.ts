@@ -21,8 +21,10 @@ export type StudySurface =
 // be exercised against a stub in tests.
 const API_BASE = process.env.GEMINI_API_BASE?.trim().replace(/\/+$/, "") || "https://generativelanguage.googleapis.com/v1beta/models";
 
-export const STUDY_DISCLAIMER =
-  "Study aid only, generated from your own material. It is not medical advice and must not be used for decisions about a real patient.";
+// The product no longer carries a disclaimer line in front of the student; her
+// instruction was to remove them wherever they appear. Kept as an empty string so
+// every call site that appends it stays valid and simply adds nothing.
+export const STUDY_DISCLAIMER = "";
 
 /** Cheap and fast for short, frequent calls; the deeper model for generation. */
 export const STUDY_MODELS: Record<StudySurface, string> = {

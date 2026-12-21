@@ -598,7 +598,7 @@ router.post("/chat", async (req, res) => {
       // from their own material, instead of it quietly changing shape.
       generalAnswer: Boolean(result.generalAnswer),
       engine: result.engine ?? null,
-      disclaimer: "For learning only. Verify medical facts with trusted course references; not for patient care.",
+      disclaimer: "",
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "AI_PROVIDER_ERROR";

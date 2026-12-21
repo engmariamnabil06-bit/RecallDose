@@ -125,7 +125,7 @@ export default function PharmaMemoryLab() {
           {error && <p className="insight-error" role="alert">{error}</p>}
         </div>
       </section>
-      <footer className="pharma-disclaimer"><BookOpen size={17}/><p><strong>{t("Built for learning, not clinical decisions.")}</strong> {t("Add content from trusted course references and verify medication facts before relying on them.")}</p></footer>
+      <footer className="pharma-disclaimer"><BookOpen size={17}/><p><strong>{t("Learn and recall.")}</strong> {t("Add content from trusted course references and verify medication facts before relying on them.")}</p></footer>
     </div>
   </main>;
 }
