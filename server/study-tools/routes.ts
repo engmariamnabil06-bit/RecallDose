@@ -1001,10 +1001,16 @@ router.post("/lectures/:fileId/summary", async (req, res) => {
   if (lecture.material.length < 200) {
     return res.status(400).json({ message: "There is not enough readable text in this lecture to summarise. If it is a scan, upload clearer page images." });
   }
+  const summaryKey = lectureKey("lecture-summary", lecture.material);
+  const storedSummary = await readGenerated<Record<string, unknown>>(summaryKey);
+  if (storedSummary) {
+    return res.json({ ...storedSummary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: true });
+  }
   if (refuse(res, await consumeAiUse(user.id))) return;
   try {
     const summary = await summariseLecture(lecture.material, await studentScope(user.id));
-    return res.json({ ...summary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
+    await writeGenerated(summaryKey, "lecture-summary", summary);
+    return res.json({ ...summary, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: false });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown error";
     console.error("lecture summary", reason);
@@ -1027,11 +1033,17 @@ router.post("/lectures/:fileId/questions", async (req, res) => {
   if (lecture.material.length < 200) {
     return res.status(400).json({ message: "There is not enough readable text in this lecture to build questions from." });
   }
-  if (refuse(res, await consumeAiUse(user.id))) return;
   const count = Math.min(15, Math.max(4, Number(req.body?.count ?? 8)));
+  const questionKey = lectureKey("lecture-questions", lecture.material, String(count));
+  const storedQuestions = await readGenerated<Record<string, unknown>>(questionKey);
+  if (storedQuestions) {
+    return res.json({ ...storedQuestions, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: true });
+  }
+  if (refuse(res, await consumeAiUse(user.id))) return;
   try {
     const result = await expectedQuestions(lecture.material, count, await studentScope(user.id));
-    return res.json({ ...result, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only" });
+    await writeGenerated(questionKey, "lecture-questions", result);
+    return res.json({ ...result, fileId: lecture.file.id, fileName: lecture.file.originalName, groundedIn: "your uploaded material only", cached: false });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown error";
     console.error("lecture questions", reason);
