@@ -1,107 +1,107 @@
 {
-  "title": "Pharmacology of Heart Failure",
-  "center": "Heart Failure",
-  "centerEn": "Heart Failure",
-  "branches": [
-    {
-      "heading": "إيه هي أهداف علاج الـ Heart Failure؟",
-      "body": "أهداف العلاج هي منع الـ cardiac remodeling وتحسين الـ mortality، مع استخدام أدوية لزيادة الـ cardiac output وتحسين الأعراض.",
-      "tags": [
-        "Goals",
-        "CHF"
-      ],
-      "drugs": [],
-      "excerpt": "The goals of long-term therapy are to prevent cardiac remodeling and improve mortality. Many drugs are used to increase cardiac output and improve symptoms.",
-      "lines": [
-        15,
-        17
-      ]
-    },
-    {
-      "heading": "إيه الأدوية اللي بتحسن الـ mortality في الـ CHF؟",
-      "body": "الـ ACEIs، الـ ARBs، الـ beta blockers، والـ spironolactone أثبتت فاعليتها في تحسين الـ mortality في حالات الـ CHF.",
-      "tags": [
-        "Mortality",
-        "CHF"
-      ],
-      "drugs": [
-        "ACEIs",
-        "ARBs",
-        "beta blockers"
-      ],
-      "excerpt": "Whereas digoxin does not improve survival, ACEIs, ARBs, beta blockers, and spironolactone have been proven beneficial in CHF.",
-      "lines": [
-        25,
-        26
-      ]
-    },
-    {
-      "heading": "إيه دور الـ Digoxin في الـ Heart Failure؟",
-      "body": "الـ Digoxin بيزود الـ cardiac contractility، لكنه مش بيحسن الـ mortality، وبيستخدم كخيار أول في الـ HF مع الـ AF.",
-      "tags": [
-        "Digoxin",
-        "Inotropes"
-      ],
-      "drugs": [
-        "Digoxin"
-      ],
-      "excerpt": "Digoxin Increased cardiac contractility → increased cardiac output. Does not improve mortality. The first choice in HF complicated with AF",
-      "lines": [
-        86,
-        89
-      ]
-    },
-    {
-      "heading": "ليه الـ Digoxin ممكن يسبب Toxicity؟",
-      "body": "الـ Hypokalemia، الـ renal failure، والـ elderly patients بيزودوا خطر الـ digoxin toxicity، بجانب أدوية زي الـ verapamil والـ quinidine.",
-      "tags": [
-        "Toxicity",
-        "Digoxin"
-      ],
-      "drugs": [
-        "Digoxin",
-        "verapamil",
-        "quinidine"
-      ],
-      "excerpt": "I-Precipitating factors for digoxin toxicity: 1) Hypokalemia (as K+ and digoxin compete for the binding site of Na+ -K+ - ATPase). 3 --- page 4 --- Pharmacology of CVS Assoc. Prof. Mohamed Mostafa Elbadr 2) Renal failure (as excretion of digoxin is decreased). 3) Elder patients are more liable to toxicity than young people. 4) The use of diuretics (as they cause hypokalemia). 5) The use of quinidine (as it decreases the renal excretion of digoxin and competes with digoxin for plasma and tissue protein binding). 6) The use of verapamil which increases digoxin levels by decreasing renal excretion of digoxin",
-      "lines": [
-        140,
-        155
-      ]
-    },
-    {
-      "heading": "إيه ميكانزم عمل الـ ACE Inhibitors؟",
-      "body": "الـ ACEIs بتمنع تحويل الـ angiotensin I لـ angiotensin II وبتقلل تكسير الـ bradykinin، وده بيقلل الـ SVR والـ aldosterone.",
-      "tags": [
-        "ACEIs",
-        "Mechanism"
-      ],
-      "drugs": [
-        "ACEIs"
-      ],
-      "excerpt": "These drugs block ACEs, thus preventing conversion of angiotensin I to angiotensin II. They also inhibit degradation of bradykinin (an intrinsic vasodilator). This action results in decreased SVR and decreased Na+ and water reabsorption (via reduced aldosterone).",
-      "lines": [
-        249,
-        252
-      ]
-    },
-    {
-      "heading": "إيه الأعراض الجانبية للـ ACE Inhibitors؟",
-      "body": "ممكن يحصل dry cough بسبب الـ bradykinin، أو angioedema، أو انخفاض مفاجئ في الـ blood pressure مع أول جرعة.",
-      "tags": [
-        "Side effects",
-        "ACEIs"
-      ],
-      "drugs": [
-        "ACEIs"
-      ],
-      "excerpt": "1- Sudden drop in blood pressure with the first dose (first dose phenomenon) avoid by: a) Begin with small dose. b) First dose is given at bed time. c) Correction of any salt depletion. d) If the patient uses diuretics (as cause salt depletion), stop it few days before the given of captopril. 2-Chronic dry cough due to bronchial and laryngeal irritation by bradykinin 3- Angioedema, rare but dangerous side effect (especially in laryngeal edema), it is due to accumulation of bradykinin.",
-      "lines": [
-        263,
-        273
-      ]
-    }
-  ],
-  "model": "gemini-3.1-flash-lite",
-  "lectureName": "CVS-L22 Pharmacology"
+ "title": "فارماكولوجي هبوط القلب",
+ "center": "هبوط القلب",
+ "centerEn": "Heart Failure",
+ "branches": [
+  {
+   "heading": "إيه هي أهداف علاج هبوط القلب؟",
+   "body": "أهداف العلاج هي منع إعادة تشكيل القلب وتحسين نسبة الوفيات، مع أدوية بتزود قوة ضخ القلب وتحسّن الأعراض.",
+   "tags": [
+    "الأهداف",
+    "هبوط القلب"
+   ],
+   "drugs": [],
+   "excerpt": "The goals of long-term therapy are to prevent cardiac remodeling and improve mortality. Many drugs are used to increase cardiac output and improve symptoms.",
+   "lines": [
+    15,
+    17
+   ]
+  },
+  {
+   "heading": "إيه الأدوية اللي بتحسن نسبة الوفيات في هبوط القلب؟",
+   "body": "الـ ACEIs والـ ARBs والـ beta blockers والـ spironolactone أثبتوا فاعليتهم في تحسين الوفيات في حالات هبوط القلب.",
+   "tags": [
+    "الوفيات",
+    "هبوط القلب"
+   ],
+   "drugs": [
+    "ACEIs",
+    "ARBs",
+    "beta blockers"
+   ],
+   "excerpt": "Whereas digoxin does not improve survival, ACEIs, ARBs, beta blockers, and spironolactone have been proven beneficial in CHF.",
+   "lines": [
+    25,
+    26
+   ]
+  },
+  {
+   "heading": "إيه دور الـ Digoxin في هبوط القلب؟",
+   "body": "الـ Digoxin بيزود قوة انقباض القلب، لكنه مش بيحسّن الوفيات، وبيتستخدم كخيار أول في هبوط القلب مع الرجفان الأذيني.",
+   "tags": [
+    "الديجوكسين",
+    "مقويات القلب"
+   ],
+   "drugs": [
+    "Digoxin"
+   ],
+   "excerpt": "Digoxin Increased cardiac contractility → increased cardiac output. Does not improve mortality. The first choice in HF complicated with AF",
+   "lines": [
+    86,
+    89
+   ]
+  },
+  {
+   "heading": "ليه الـ Digoxin ممكن يسبب سمية؟",
+   "body": "نقص البوتاسيوم والفشل الكلوي وكبار السن بيزودوا خطر سمية الديجوكسين، ومعاهم أدوية زي الـ verapamil والـ quinidine.",
+   "tags": [
+    "السمية",
+    "الديجوكسين"
+   ],
+   "drugs": [
+    "Digoxin",
+    "verapamil",
+    "quinidine"
+   ],
+   "excerpt": "I-Precipitating factors for digoxin toxicity: 1) Hypokalemia (as K+ and digoxin compete for the binding site of Na+ -K+ - ATPase). 3 --- page 4 --- Pharmacology of CVS Assoc. Prof. Mohamed Mostafa Elbadr 2) Renal failure (as excretion of digoxin is decreased). 3) Elder patients are more liable to toxicity than young people. 4) The use of diuretics (as they cause hypokalemia). 5) The use of quinidine (as it decreases the renal excretion of digoxin and competes with digoxin for plasma and tissue protein binding). 6) The use of verapamil which increases digoxin levels by decreasing renal excretion of digoxin",
+   "lines": [
+    140,
+    155
+   ]
+  },
+  {
+   "heading": "إيه طريقة عمل الـ ACE inhibitors؟",
+   "body": "الـ ACEIs بتمنع تحويل الـ angiotensin I لـ angiotensin II وبتقلل تكسير الـ bradykinin، وده بيقلل الـ SVR والـ aldosterone.",
+   "tags": [
+    "طريقة العمل",
+    "مثبطات ACE"
+   ],
+   "drugs": [
+    "ACEIs"
+   ],
+   "excerpt": "These drugs block ACEs, thus preventing conversion of angiotensin I to angiotensin II. They also inhibit degradation of bradykinin (an intrinsic vasodilator). This action results in decreased SVR and decreased Na+ and water reabsorption (via reduced aldosterone).",
+   "lines": [
+    249,
+    252
+   ]
+  },
+  {
+   "heading": "إيه الأعراض الجانبية للـ ACE inhibitors؟",
+   "body": "ممكن يحصل كحة ناشفة بسبب الـ bradykinin، أو angioedema، أو انخفاض مفاجئ في ضغط الدم مع أول جرعة.",
+   "tags": [
+    "الأعراض الجانبية",
+    "مثبطات ACE"
+   ],
+   "drugs": [
+    "ACEIs"
+   ],
+   "excerpt": "1- Sudden drop in blood pressure with the first dose (first dose phenomenon) avoid by: a) Begin with small dose. b) First dose is given at bed time. c) Correction of any salt depletion. d) If the patient uses diuretics (as cause salt depletion), stop it few days before the given of captopril. 2-Chronic dry cough due to bronchial and laryngeal irritation by bradykinin 3- Angioedema, rare but dangerous side effect (especially in laryngeal edema), it is due to accumulation of bradykinin.",
+   "lines": [
+    263,
+    273
+   ]
+  }
+ ],
+ "model": "gemini-3.1-flash-lite",
+ "lectureName": "CVS-L22 Pharmacology"
 }
