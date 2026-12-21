@@ -105,7 +105,7 @@ if (SKIP_TTS) {
     for (const _p of spec.phases) durations.push(9000);
     console.log('tts skipped (SKIP_TTS=1)');
 } else if (VOICE === 'edge') {
-    const { speakTerms } = await import('../server/explainers/terms.ts');
+    const { speakTerms, unmappedTerms } = await import('../server/explainers/terms.ts');
     // inlined: audio.ts pulls a .js path that plain node ESM cannot resolve
     const AR = process.env.EXPLAINER_VOICE_AR?.trim() || TTS.voiceAr;
     const EN = process.env.EXPLAINER_VOICE_EN?.trim() || TTS.voiceEn;
@@ -147,6 +147,8 @@ if (SKIP_TTS) {
     for (const [i, p] of spec.phases.entries()) {
         // every script goes through the term table before the voice sees it: no render can bypass this
         const spoken = speakTerms(p.narration);
+        const missed = unmappedTerms(p.narration);
+        if (missed.length) console.log('terms not in table (will be read as Arabic syllables):', missed.join(', '));
         console.log('spoken:', spoken.slice(0, 120));
         const segs = splitForVoices(spoken).filter((s: any) => s.text.replace(/[^\p{L}\p{N}]/gu, '').length >= 2);
         const parts: Buffer[] = [];

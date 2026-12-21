@@ -45,3 +45,16 @@ export function speakTerms(text: string, mapping?: TermMap): string {
     }
     return text;
 }
+
+/** Latin words in the text that the table does not cover, so the table can grow from real lectures. */
+export function unmappedTerms(text: string, mapping?: TermMap): string[] {
+    const m = mapping || (cached ??= loadTerms());
+    const covered = new Set(Object.keys(m.terms).map((t) => t.toLowerCase()));
+    const words = text.match(/[A-Za-z][A-Za-z0-9-]{2,}/g) || [];
+    const out = new Set<string>();
+    for (const w of words) {
+        const low = w.toLowerCase();
+        if (!covered.has(low) && ![...covered].some((t) => t.includes(low) || low.includes(t))) out.add(w);
+    }
+    return [...out];
+}

@@ -15,8 +15,8 @@ dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$in")
 fo=$(awk -v d="$dur" -v f="$fout" 'BEGIN{printf "%.2f", d - f/1000}')
 fis=$(awk -v f="$fin" 'BEGIN{printf "%.2f", f/1000}')
 ffmpeg -y -loglevel error -i "$in" -stream_loop -1 -i "$dir/$track" -filter_complex \
-"[1:a]atrim=0:${dur},loudnorm=I=${I}:TP=${TP}:LRA=7,aresample=48000,volume=${trim},afade=t=in:st=0:d=${fis},afade=t=out:st=${fo}:d=${fis}[mus];\
+"[1:a]atrim=0:${dur},loudnorm=I=${I}:TP=${TP}:LRA=7,aresample=44100,aformat=channel_layouts=stereo,volume=${trim},afade=t=in:st=0:d=${fis},afade=t=out:st=${fo}:d=${fis}[mus];\
 [mus][0:a]sidechaincompress=threshold=${th}:ratio=${ra}:attack=${at}:release=${re}[duck];\
-[0:a][duck]amix=inputs=2:duration=first:normalize=0[a]" \
--map 0:v -map "[a]" -c:v copy -c:a aac -b:a 160k -shortest "$out"
+[0:a]aresample=44100,aformat=channel_layouts=stereo[nar];[nar][duck]amix=inputs=2:duration=first:normalize=0[a]" \
+-map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -ar 44100 -ac 2 -shortest "$out"
 echo "mixed $track | bed ${I} LUFS TP ${TP} | duck th=${th} ratio=${ra} attack=${at} release=${re} | fades ${fin}/${fout}ms"
