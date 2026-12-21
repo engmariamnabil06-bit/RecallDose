@@ -17,7 +17,7 @@ import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
 import { refuse, uploadGate, consumeAiUse } from "../plans/entitlements.js";
-import { generateQuestionsFromNotes, parseGeneratedSet } from "../ai/study-ai.js";
+import { generateDrugCards } from "../ai/study-ai.js";
 
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -450,9 +450,7 @@ router.post("/cards/generate", async (req, res) => {
   if (material.length > 12000) return res.status(400).json({ message: "Keep the material under 12,000 characters." });
   if (refuse(res, await consumeAiUse(user.id))) return;
   try {
-    const result = await generateQuestionsFromNotes(material, count);
-    const parsed = parseGeneratedSet(result.text);
-    const generated = Array.isArray(parsed?.flashcards) ? parsed.flashcards : [];
+    const generated = await generateDrugCards(material, count);
     if (!generated.length) return res.status(502).json({ message: "The AI did not return cards this time. Try again." });
     await migrateLegacyStudyData(user.id);
     for (const card of generated.slice(0, count)) {

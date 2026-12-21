@@ -133,19 +133,19 @@ export default function PharmaMemoryLab() {
         </aside>
         <div className="pharma-study-area">
           {loading ? <div className="pharma-empty-state">{t("Loading your saved cards…")}</div> : error && cards.length === 0 ? <div className="pharma-empty-state">{error}</div> : card ? <>
-            <div className="pharma-card-heading"><div><span className="pharma-section-label">CARD {String(safeIndex+1).padStart(2,"0")} OF {String(filtered.length).padStart(2,"0")}</span><h2>{card.subject || "General"}</h2></div><span className="pharma-topic-chip">{tn("{n} reviews", { n: card.reviewCount })}</span></div>
+            <div className="pharma-card-heading"><div><span className="pharma-section-label" dir="ltr">{tn("{a} of {n} cards", { a: safeIndex + 1, n: filtered.length })}</span><h2 dir="auto">{card.subject || "General"}</h2></div><span className="pharma-topic-chip">{tn("{n} reviews", { n: card.reviewCount })}</span></div>
             <FlashDeck
               cards={cards.map(deckCardFrom)}
               label={t("Saved flashcards")}
+              onFlip={setRevealed}
             />
-            {revealed && <div className="pharma-rating-block"><div><h3>{t("How well did you remember it?")}</h3><p>{t("Your rating sets the next review interval.")}</p></div><div className="pharma-rating-actions"><button disabled={busy} className="rating-again" onClick={()=>void rate("again")}><X size={16}/> Forgot</button><button disabled={busy} className="rating-hard" onClick={()=>void rate("hard")}><RotateCcw size={16}/> With effort</button><button disabled={busy} className="rating-easy" onClick={()=>void rate("easy")}><Check size={16}/> Got it</button></div></div>}
+            {revealed && <div className="pharma-rating-block"><div><h3>{t("How well did you remember it?")}</h3><p>{t("Your rating sets the next review interval.")}</p></div><div className="pharma-rating-actions"><button disabled={busy} className="rating-again" onClick={()=>void rate("again")}><X size={16}/> {t("Forgot")}</button><button disabled={busy} className="rating-hard" onClick={()=>void rate("hard")}><RotateCcw size={16}/> {t("With effort")}</button><button disabled={busy} className="rating-easy" onClick={()=>void rate("easy")}><Check size={16}/> {t("Got it")}</button></div></div>}
             <div className="pharma-card-navigation"><button className="pharma-outline-btn" onClick={()=>move(-1)}><ArrowLeft size={16}/> {t("Previous")}</button><div className="pharma-progress-dots">{filtered.map((item,index)=><button key={item.id} aria-label={`Go to card ${index+1}`} className={index===safeIndex?"is-current":""} onClick={()=>{setActiveIndex(index);setRevealed(false);}}/>)}</div><button className="pharma-outline-btn" onClick={()=>move(1)}>Next <ArrowRight size={16}/></button></div>
           </> : <div className="pharma-empty-state"><h3>{t("No saved flashcards yet")}</h3><p>{t("Create your first card in Study Tools. It will appear here automatically and its review history will be saved to your account.")}</p><Link to="/study-tools" className="pharma-primary-btn">{t("Create flashcards")} <ArrowRight size={16}/></Link></div>}
           {notice && <p className="insight-success" role="status">{notice}</p>}
           {error && <p className="insight-error" role="alert">{error}</p>}
         </div>
       </section>
-      <footer className="pharma-disclaimer"><BookOpen size={17}/><p><strong>{t("Learn and recall.")}</strong> {t("Add content from trusted course references and verify medication facts before relying on them.")}</p></footer>
-    </div>
+      </div>
   </main>;
 }

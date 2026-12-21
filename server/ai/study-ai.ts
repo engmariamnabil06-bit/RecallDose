@@ -15,7 +15,8 @@ export type StudySurface =
   | "case-exam"
   | "oral-exam"
   | "oral-exam-questions"
-  | "lecture-summary";
+  | "lecture-summary"
+  | "flashcards";
 
 // Overridable so a deployment can point at a proxy, and so the model path can
 // be exercised against a stub in tests.
@@ -37,6 +38,9 @@ export const STUDY_MODELS: Record<StudySurface, string> = {
   // A summary is a rewrite of one lecture, not generation: the fast model is
   // enough and it keeps the call cheap for a student on a monthly allowance.
   "lecture-summary": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.1-flash-lite",
+  // Cards are short but there are several of them, and each carries six fields,
+  // so the deeper model writes them and the output budget below is real.
+  "flashcards": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3-flash-preview",
 };
 
 const SHARED_RULES = `You are a medical study assistant inside RecallDose, used by medical students revising their own lecture notes.
@@ -349,10 +353,9 @@ export function questionSetProblem(set: GeneratedSet): string | null {
 
 /** Questions and flashcards from the student's own notes. */
 export async function generateQuestionsFromNotes(material: string, count = 5) {
-  const instruction = `Write ${count} single-best-answer questions from the material, and for each one a flashcard (front and back).
+  const instruction = `Write ${count} single-best-answer questions from the material.
 ${OPTION_RULES}
-Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"explanation":"","source":"the phrase in the material it comes from"}],"flashcards":[{"name":"","className":"","uses":"","sideEffects":"","memoryLine":"","memoryNote":"","front":"","back":""}]}
-How each flashcard is written: "name" is the drug, structure or concept, in Arabic; "className" is its class or category, in English as the term is taught; "uses" says what it is for; "sideEffects" says what it costs, in Arabic with the English terms kept; "memoryLine" is one short hook that makes it stick, written by you as a memory aid; "memoryNote" is one line saying plainly that the hook is a memory aid and not a fact from the lecture; "front" and "back" are the plain fallback, the name and the answer.`;
+Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"explanation":"","source":"the phrase in the material it comes from"}]}`;
   const first = await callGemini({ surface: "question-generation", json: true, instruction, material });
   const firstSet = parseGeneratedSet(first.text);
   const problem = firstSet ? questionSetProblem(firstSet) : "unreadable JSON";
@@ -369,6 +372,45 @@ How each flashcard is written: "name" is the drug, structure or concept, in Arab
   const repaired = parseGeneratedSet(repair.text);
   if (repaired && !questionSetProblem(repaired)) return repair;
   return first;
+}
+
+/** One drug card: the six blocks the deck shows. */
+export type DrugCard = {
+  name?: string; className?: string; uses?: string; sideEffects?: string;
+  memoryLine?: string; memoryNote?: string; front?: string; back?: string;
+};
+
+function readCards(text: string): DrugCard[] {
+  const parsed = parseGeneratedSet(text) as (GeneratedSet & { flashcards?: DrugCard[] }) | null;
+  const list = parsed && Array.isArray(parsed.flashcards) ? parsed.flashcards : [];
+  return list.filter((card) => card && (card.name || card.front));
+}
+
+/**
+ * Cards from a lecture, in the shape the deck renders: the name, its class, what
+ * it is for, what it costs, the hook, and the line saying the hook is a memory aid
+ * and not a lecture fact. Written on their own call because a set of these plus a
+ * set of questions does not fit one reply: the reply was cut off mid-JSON and
+ * neither half survived.
+ */
+export async function generateDrugCards(material: string, count = 4): Promise<DrugCard[]> {
+  const instruction = `Write ${count} cards from the material, one per drug, structure or concept it actually teaches.
+Return JSON only: {"flashcards":[{"name":"","className":"","uses":"","sideEffects":"","memoryLine":"","memoryNote":"","front":"","back":""}]}
+How each field is written:
+- "name": the drug, structure or concept, in Arabic.
+- "className": its class or category, in English as the term is taught.
+- "uses": what it is for, from the material only.
+- "sideEffects": what it costs, in Arabic with the English terms kept.
+- "memoryLine": one short hook that makes it stick. You write this as a memory aid; it is not a fact from the lecture.
+- "memoryNote": one line in Arabic saying plainly that the hook is a memory aid and not a fact from the lecture.
+- "front": the name again, plain. "back": the uses in one or two lines, plain.
+Keep every field to one or two short lines. Do not invent a use, a dose or an effect the material does not state.`;
+  const ask = (extra: string) => callGemini({ surface: "flashcards", json: true, maxOutputTokens: 2400, instruction: instruction + extra, material });
+  const first = await ask("");
+  const cards = readCards(first.text);
+  if (cards.length) return cards;
+  const second = await ask("\n\nYour previous answer was not a JSON object with a flashcards array. Return the JSON object only: no prose, no code fence.");
+  return readCards(second.text);
 }
 
 /** Why the chosen option was wrong, and what the right one teaches. */

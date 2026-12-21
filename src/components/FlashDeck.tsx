@@ -24,7 +24,7 @@ export type DeckCard = {
   memoryNote?: string;
 };
 
-export default function FlashDeck({ cards, label }: { cards: DeckCard[]; label?: string }) {
+export default function FlashDeck({ cards, label, onFlip }: { cards: DeckCard[]; label?: string; onFlip?: (flipped: boolean) => void }) {
   const { t, language } = useLanguage();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -41,6 +41,7 @@ export default function FlashDeck({ cards, label }: { cards: DeckCard[]; label?:
     setFlipped((value) => {
       const next = !value;
       setAnnouncement(next ? t("Card turned over") : t("Card back to the front"));
+      onFlip?.(next);
       return next;
     });
   }
@@ -83,7 +84,7 @@ export default function FlashDeck({ cards, label }: { cards: DeckCard[]; label?:
         <button type="button" className="fd-nav" onClick={() => move(-1)} aria-label={t("Previous card")}>
           {language === "ar" ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
         </button>
-        <span className="fd-count" aria-live="polite">{index + 1} / {cards.length}</span>
+        <span className="fd-count" aria-live="polite" dir="ltr">{index + 1} / {cards.length}</span>
         <button type="button" className="fd-nav" onClick={() => move(1)} aria-label={t("Next card")}>
           {language === "ar" ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
         </button>
