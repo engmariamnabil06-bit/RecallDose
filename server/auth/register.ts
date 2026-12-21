@@ -46,7 +46,10 @@ export async function registerUser(input: RegisterInput) {
 
   try {
     const trialStartedAt = Temporal.Now.instant();
-    const trialEndsAt = trialStartedAt.add({ hours: 60 * 24 });
+    // The 15 free days start at the first lecture upload, not here. Until then
+    // this is the backstop: a month from sign-up, so an account that never
+    // uploads does not keep the full product forever.
+    const trialEndsAt = trialStartedAt.add({ hours: 24 * 30 });
 
     await db.orm.public.Subscription.create({
       userId: user.id,

@@ -17,7 +17,7 @@ import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { DB_FILE_LIMIT, blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
-import { refuse, uploadGate, consumeAiUse } from "../plans/entitlements.js";
+import { refuse, uploadGate, consumeAiUse, startTrialClock } from "../plans/entitlements.js";
 import { generateDrugCards } from "../ai/study-ai.js";
 import { quoteAppearsIn } from "./grounding.js";
 
@@ -984,6 +984,10 @@ router.post("/uploads/:id/extract", async (req, res) => {
         content: text,
       });
       noteId = note.id;
+    }
+    if (text) {
+      // The free window starts here: the first lecture that actually read.
+      await startTrialClock(user.id).catch(() => undefined);
     }
     await db.orm.public.File.where({ id }).update({
       storageKey: noteId ?? `upload-${record.id}`,

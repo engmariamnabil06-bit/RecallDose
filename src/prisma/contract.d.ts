@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'1a584f5e6f7c10982395aaef59687aa31db7397ee61faa0e511c93a805eb5ded'>;
+  StorageHashBase<'b50b6e0f8388b3b20e31bdba98f8b91c5de49c5513e8c5bd4838757d40ca0ffd'>;
 export type ExecutionHash =
   ExecutionHashBase<'f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1'>;
 export type ProfileHash =
@@ -652,6 +652,7 @@ export type FieldOutputTypes = {
       readonly plan: 'FREE_TRIAL' | 'FREE' | 'PLUS' | 'PRO';
       readonly providerReference: CodecTypes['pg/text@1']['output'] | null;
       readonly status: 'TRIALING' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'PENDING_PAYMENT';
+      readonly trialClockStartAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly trialEndsAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly trialStartedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1100,6 +1101,7 @@ export type FieldInputTypes = {
       readonly plan: 'FREE_TRIAL' | 'FREE' | 'PLUS' | 'PRO';
       readonly providerReference: CodecTypes['pg/text@1']['input'] | null;
       readonly status: 'TRIALING' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'PENDING_PAYMENT';
+      readonly trialClockStartAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly trialEndsAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly trialStartedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1548,6 +1550,7 @@ export type StorageColumnTypes = {
       readonly plan: 'FREE_TRIAL' | 'FREE' | 'PLUS' | 'PRO';
       readonly providerReference: CodecTypes['pg/text@1']['output'] | null;
       readonly status: 'TRIALING' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'PENDING_PAYMENT';
+      readonly trialClockStartAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly trialEndsAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly trialStartedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1996,6 +1999,7 @@ export type StorageColumnInputTypes = {
       readonly plan: 'FREE_TRIAL' | 'FREE' | 'PLUS' | 'PRO';
       readonly providerReference: CodecTypes['pg/text@1']['input'] | null;
       readonly status: 'TRIALING' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'PENDING_PAYMENT';
+      readonly trialClockStartAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly trialEndsAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly trialStartedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -2542,6 +2546,7 @@ export namespace Models {
     plan: 'FREE_TRIAL' | 'FREE' | 'PLUS' | 'PRO';
     providerReference: CodecTypes['pg/text@1']['output'] | null;
     status: 'TRIALING' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'PENDING_PAYMENT';
+    trialClockStartAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
     trialEndsAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     trialStartedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -5810,6 +5815,11 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'TRIALING'>;
                   };
+                };
+                readonly trialClockStartAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
                 };
                 readonly trialEndsAt: {
                   readonly nativeType: 'timestamptz';
@@ -9300,6 +9310,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly trialClockStartAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly trialEndsAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -9350,6 +9367,7 @@ type ContractBase = Omit<
                 readonly plan: { readonly column: 'plan' };
                 readonly providerReference: { readonly column: 'providerReference' };
                 readonly status: { readonly column: 'status' };
+                readonly trialClockStartAt: { readonly column: 'trialClockStartAt' };
                 readonly trialEndsAt: { readonly column: 'trialEndsAt' };
                 readonly trialStartedAt: { readonly column: 'trialStartedAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

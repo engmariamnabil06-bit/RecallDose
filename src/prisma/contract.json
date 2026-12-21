@@ -5239,6 +5239,13 @@
                   "plane": "domain"
                 }
               },
+              "trialClockStartAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "trialEndsAt": {
                 "nullable": false,
                 "type": {
@@ -5314,6 +5321,9 @@
                 },
                 "status": {
                   "column": "status"
+                },
+                "trialClockStartAt": {
+                  "column": "trialClockStartAt"
                 },
                 "trialEndsAt": {
                   "column": "trialEndsAt"
@@ -10081,6 +10091,11 @@
                     "plane": "storage"
                   }
                 },
+                "trialClockStartAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "trialEndsAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "nativeType": "timestamptz",
@@ -10663,7 +10678,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1a584f5e6f7c10982395aaef59687aa31db7397ee61faa0e511c93a805eb5ded"
+    "storageHash": "b50b6e0f8388b3b20e31bdba98f8b91c5de49c5513e8c5bd4838757d40ca0ffd"
   },
   "execution": {
     "executionHash": "f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1",

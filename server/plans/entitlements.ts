@@ -44,6 +44,24 @@ export type Limits = {
   maxFileBytes: number;
 };
 
+/**
+ * The free window: the whole product, for fifteen days, starting at the first
+ * lecture the student actually uploads. Not at sign-up, so nobody signs up one
+ * evening, disappears for a fortnight and comes back to an expired trial without
+ * having tried anything.
+ */
+export const TRIAL_DAYS = (() => {
+  const raw = Number(process.env.PLAN_TRIAL_DAYS);
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 15;
+})();
+
+/**
+ * If a student never uploads, the clock cannot wait forever: a month after
+ * sign-up the window starts anyway. Without this a dormant account would keep
+ * the full product indefinitely.
+ */
+export const TRIAL_UNSTARTED_BACKSTOP_DAYS = 30;
+
 const MB = 1024 * 1024;
 const number = (name: string, fallback: number) => {
   const raw = Number(process.env[name]);
@@ -100,7 +118,7 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
   let subscription = await db.orm.public.Subscription.where({ userId }).first();
 
   if (!subscription) {
-    const ends = now.add({ hours: 60 * 24 });
+    const ends = now.add({ hours: 24 * TRIAL_UNSTARTED_BACKSTOP_DAYS });
     subscription = await db.orm.public.Subscription.create({
       userId,
       plan: "FREE_TRIAL",
@@ -116,7 +134,13 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
   }
 
   const trialEndsAt = toInstant(subscription.trialEndsAt);
-  const trialActive = subscription.status === "TRIALING" && trialEndsAt.epochMilliseconds > now.epochMilliseconds;
+  const clockStart = (subscription as { trialClockStartAt?: unknown }).trialClockStartAt;
+  // Before the first upload the clock has not started, so the trial runs until
+  // the backstop date in trialEndsAt. After it, the window is the clock start
+  // plus fifteen days, whatever trialEndsAt was set to at sign-up.
+  const startedAt = clockStart ? toInstant(clockStart as never) : null;
+  const endsAt = startedAt ? startedAt.add({ hours: 24 * TRIAL_DAYS }) : trialEndsAt;
+  const trialActive = subscription.status === "TRIALING" && endsAt.epochMilliseconds > now.epochMilliseconds;
 
   if (subscription.status === "TRIALING" && !trialActive) {
     // Write the lapse once, so every other reader agrees with this answer.
@@ -128,7 +152,29 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
 
   const plan = (trialActive ? "FREE_TRIAL" : subscription.plan) as PlanKey;
   const limits = PLAN_LIMITS[plan] ?? PLAN_LIMITS.FREE;
-  return { plan, trialActive, trialEndsAt: trialEndsAt ? new Date(trialEndsAt.epochMilliseconds) : null, limits };
+  return { plan, trialActive, trialEndsAt: new Date(endsAt.epochMilliseconds), limits };
+}
+
+/**
+ * Starts the free window, once, at the first lecture that finished reading.
+ *
+ * Called from the extraction path after a file becomes READY with real text, so
+ * a failed or empty upload never starts a clock. Safe to call on every upload:
+ * after the first one it does nothing.
+ */
+export async function startTrialClock(userId: string): Promise<Date | null> {
+  const now = Temporal.Now.instant();
+  const subscription = await db.orm.public.Subscription.where({ userId }).first();
+  if (!subscription) return null;
+  if ((subscription as { trialClockStartAt?: unknown }).trialClockStartAt) return null;
+  if (subscription.status !== "TRIALING") return null;
+  const ends = now.add({ hours: 24 * TRIAL_DAYS });
+  await db.orm.public.Subscription.where({ id: subscription.id }).update({
+    trialClockStartAt: now,
+    trialEndsAt: ends,
+    updatedAt: now,
+  });
+  return new Date(ends.epochMilliseconds);
 }
 
 /** The message a student sees when an AI surface is not part of their plan. */

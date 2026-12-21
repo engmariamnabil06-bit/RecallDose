@@ -701,6 +701,11 @@ model Subscription {
   status          SubscriptionStatus @default(TRIALING)
   trialStartedAt  DateTime           @default(now())
   trialEndsAt     DateTime
+  // When the 15 free days actually began: the first lecture that finished
+  // reading, not the sign-up. Null means the student has not uploaded anything
+  // yet, so the clock has not started and trialEndsAt holds the backstop date
+  // instead (a month from sign-up, so a trial can never sit unused forever).
+  trialClockStartAt DateTime?
   currentPeriodStart DateTime?
   currentPeriodEnd   DateTime?
   billingCycle    String?
