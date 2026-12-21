@@ -18,6 +18,39 @@ if sys.argv[1] == "--test-caption":
     print(json.dumps({"caption": cap, "words": len(cap_words), "borrowed": borrowed, "verdict": verdict}, ensure_ascii=False))
     sys.exit(0)
 
+def verify_caption(crop_path, caption, key):
+    """A second, independent look: name every element the caption claims and say
+    whether it is actually visible in this crop. The call that wrote the caption
+    never judges it."""
+    if not caption:
+        return {"caption_ok": False, "reason": "no caption"}
+    b64v = base64.b64encode(open(crop_path, "rb").read()).decode()
+    pv = ("This is a figure cropped from a medical lecture page. A caption was written for it: "
+          + json.dumps(caption, ensure_ascii=False) +
+          ".\nList every element the caption mentions (a structure, a chamber, a vessel, a valve, an arrow, a direction of flow, a quantity). "
+          "For each, say whether it is actually visible in this image. Then say whether the caption adds any claim the image does not show. "
+          "Answer as JSON: {\"elements\":[{\"name\":\"...\",\"visible\":true}],\"adds_unsupported_claim\":false,\"verdict\":\"ok|mismatch\"}")
+    reqv = urllib.request.Request(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=" + key,
+        data=json.dumps({"contents": [{"parts": [{"text": pv}, {"inlineData": {"mimeType": "image/png", "data": b64v}}]}],
+                         "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}).encode(),
+        headers={"content-type": "application/json"})
+    try:
+        bodyv = json.load(urllib.request.urlopen(reqv, timeout=60))
+        specv = json.loads(bodyv["candidates"][0]["content"]["parts"][0]["text"])
+    except Exception as e:
+        return {"caption_ok": False, "reason": "verifier failed: " + str(e)[:80]}
+    elements = specv.get("elements") or []
+    hidden = [e for e in elements if not e.get("visible", True)]
+    ok = specv.get("verdict") == "ok" and not hidden and not specv.get("adds_unsupported_claim")
+    return {"caption_ok": ok, "elements": elements, "hidden": hidden,
+            "adds_unsupported_claim": specv.get("adds_unsupported_claim"), "verdict": specv.get("verdict")}
+
+if sys.argv[1] == "--test-verify":
+    key_v = [l.split("=", 1)[1].strip() for l in open("/home/sandbox/rd/.env") if l.startswith("GEMINI_API_KEY=")][0]
+    print(json.dumps(verify_caption(sys.argv[2], sys.argv[3], key_v), ensure_ascii=False))
+    sys.exit(0)
+
 pdf, page, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 os.makedirs(out, exist_ok=True)
 png = f"{out}/page-{page}.png"
@@ -208,6 +241,12 @@ try:
         spec["caption_ar"] = ""
 except Exception as e:
     spec["caption_check_error"] = str(e)[:80]
+
+check = verify_caption(crop, spec.get("caption_ar") or "", key)
+if not check.get("caption_ok"):
+    spec["caption_rejected_paraphrase"] = spec.get("caption_ar")
+    spec["caption_ar"] = ""
+spec["caption_check"] = check
 
 result = {"page": page, "hasFigure": True, "box": [x0, y0, x1, y1], "inkRatio": ratio, "colSpread": spread, "slide": slide, "colour": use_colour, **spec}
 json.dump(result, open(f"{out}/figure-{page}.json", "w"), ensure_ascii=False, indent=1)

@@ -56,6 +56,12 @@ const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models
 if (!res.ok) throw new Error(`model ${res.status} ${(await res.text()).slice(0, 200)}`);
 const spec = JSON.parse((await res.json()).candidates[0].content.parts[0].text);
 
+// the figure only goes in if a spoken sentence points at it - a silent picture teaches nothing
+const pointsAtFigure = /الرسم|الرسمة|الشكل|الصورة|الدياجرام|figure/i.test(spec?.phases?.[1]?.narration || '');
+const FIG_GOES = !!FIG && pointsAtFigure;
+if (FIG && !pointsAtFigure) console.error('figure dropped: phase 2 narration does not point at it');
+spec.figureLink = FIG ? { present: true, narrated: pointsAtFigure } : { present: false };
+
 // guards
 const norm = (s: string) => s.replace(/[\u2018\u2019\u201c\u201d]/g, "'").replace(/\s+/g, ' ').trim();
 if (!norm(full).includes(norm(spec.source.quote))) throw new Error('source quote is not verbatim: ' + spec.source.quote.slice(0, 80));
@@ -143,7 +149,7 @@ const scene = {
         durationMs: durations[pi],
         steps: [
             ...p.steps.map((s: any, si: number) => ({ id: `s${pi}-${si}`, start: Math.round((durations[pi] * 0.85) * (si / 3)), kind: s.kind, text: s.text, note: s.note || undefined, draw: s.draw || undefined })),
-            ...(FIG && pi === 1 ? [{ id: 'figure', start: 0, kind: 'figure', text: '', image: FIG.dataUri, caption: FIG.caption, source: FIG.source }] : []),
+            ...(FIG_GOES && pi === 1 ? [{ id: 'figure', start: 0, kind: 'figure', text: '', image: FIG.dataUri, caption: FIG.caption, source: FIG.source }] : []),
         ],
     })),
 };
