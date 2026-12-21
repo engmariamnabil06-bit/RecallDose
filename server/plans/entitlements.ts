@@ -131,7 +131,17 @@ const toInstant = (value: unknown): Temporal.Instant =>
  */
 export async function entitlementsFor(userId: string): Promise<Entitlements> {
   const now = Temporal.Now.instant();
-  let subscription = await db.orm.public.Subscription.where({ userId }).first();
+  let subscription;
+  try {
+    subscription = await db.orm.public.Subscription.where({ userId }).first();
+  } catch (error) {
+    // The trial-clock column is newer than the database in production until its
+    // migration runs. A missing column must not lock every student out of the
+    // product, so this falls back to exactly what the site gives today: the full
+    // trial, no count. It is a stopgap with a date on it, not a policy.
+    console.warn("plan lookup fell back", error instanceof Error ? error.message : "unknown error");
+    return { plan: "FREE_TRIAL", trialActive: true, trialEndsAt: null, limits: PLAN_LIMITS.FREE_TRIAL };
+  }
 
   if (!subscription) {
     const ends = now.add({ hours: 24 * (TRIAL_CLOCK_ENABLED ? TRIAL_UNSTARTED_BACKSTOP_DAYS : TRIAL_SIGNUP_DAYS) });

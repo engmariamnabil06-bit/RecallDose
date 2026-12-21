@@ -15,6 +15,31 @@ type RegisterInput = {
   specialization?: string;
 };
 
+/**
+ * Creates the student's profile, and never fails because of the teacher column.
+ *
+ * teacherVoice is a nullable column that may not be in the database yet (it needs
+ * a migration, and the migration needs the production URL). Signing up must not
+ * depend on that: if the column is missing the row is created without it, and the
+ * student still gets a teacher, because the voice is derived from the account id
+ * when nothing is stored.
+ */
+async function createProfile(userId: string, input: RegisterInput) {
+  const base = {
+    userId,
+    university: input.university?.trim() || null,
+    faculty: input.faculty?.trim() || null,
+    year: input.year?.trim() || null,
+    specialization: input.specialization?.trim() || null,
+  };
+  try {
+    await db.orm.public.Profile.create({ ...base, teacherVoice: defaultTeacherId(userId) });
+  } catch (error) {
+    console.warn("profile created without the teacher column", error instanceof Error ? error.message : "unknown error");
+    await db.orm.public.Profile.create(base);
+  }
+}
+
 export async function registerUser(input: RegisterInput) {
   const email = input.email.trim().toLowerCase();
 
@@ -66,15 +91,7 @@ export async function registerUser(input: RegisterInput) {
       trialEndsAt,
     });
 
-    await db.orm.public.Profile.create({
-      userId: user.id,
-      // Their teacher, fixed at sign-up and stored, so it never changes under them.
-      teacherVoice: defaultTeacherId(user.id),
-      university: input.university?.trim() || null,
-      faculty: input.faculty?.trim() || null,
-      year: input.year?.trim() || null,
-      specialization: input.specialization?.trim() || null,
-    });
+    await createProfile(user.id, input);
   } catch (error) {
     await db.orm.public.User.where({ id: user.id }).delete().catch((cleanupError) => {
       console.error("Could not roll back incomplete registration", cleanupError);

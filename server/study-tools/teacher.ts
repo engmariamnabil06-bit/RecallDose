@@ -100,11 +100,19 @@ export async function teacherForUser(userId: string): Promise<Teacher> {
 export async function setTeacherForUser(userId: string, teacherId: string): Promise<Teacher | null> {
   const teacher = teacherById(teacherId);
   if (!teacher) return null;
-  const existing = await db.orm.public.Profile.where({ userId }).first();
-  if (existing) {
-    await db.orm.public.Profile.where({ id: existing.id }).update({ teacherVoice: teacher.id });
-  } else {
-    await db.orm.public.Profile.create({ userId, teacherVoice: teacher.id });
+  try {
+    const existing = await db.orm.public.Profile.where({ userId }).first();
+    if (existing) {
+      await db.orm.public.Profile.where({ id: existing.id }).update({ teacherVoice: teacher.id });
+    } else {
+      await db.orm.public.Profile.create({ userId, teacherVoice: teacher.id });
+    }
+    return teacher;
+  } catch (error) {
+    // The column needs a migration that has not run yet. The student keeps the
+    // voice their account maps to, and the settings screen says the change did
+    // not save rather than pretending it did.
+    console.warn("teacher voice could not be saved", error instanceof Error ? error.message : "unknown error");
+    return null;
   }
-  return teacher;
 }
