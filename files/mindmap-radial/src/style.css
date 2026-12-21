@@ -1,0 +1,119 @@
+* { box-sizing: border-box; }
+
+.map-shell {
+    position: relative;
+    margin: 18px 0 0;
+    padding: 6px 0 10px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.wires {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.wires path {
+    fill: none;
+    stroke: rgba(124, 108, 255, .55);
+    stroke-width: 1.4;
+}
+
+.hub {
+    justify-self: center;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: linear-gradient(135deg, #7C6CFF, #4CC9F0);
+    color: #0b0c12;
+    border-radius: 16px;
+    padding: 16px 22px;
+    min-width: 42%;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 10px 30px rgba(124, 108, 255, .25);
+}
+
+.hub-ar { font-size: 17px; font-weight: 800; }
+.hub-en { font-size: 12px; opacity: .8; }
+
+.col { display: grid; gap: 12px; position: relative; z-index: 1; }
+
+.node {
+    background: #14161D;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 12px;
+    padding: 11px 12px;
+    position: relative;
+}
+
+.node h3 {
+    margin: 0 0 5px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #F5F5F7;
+}
+
+.node p {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #b9bccb;
+}
+
+.chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+
+.chip {
+    font-size: 10.5px;
+    border-radius: 999px;
+    padding: 2px 9px;
+    background: rgba(76, 201, 240, .12);
+    border: 1px solid rgba(76, 201, 240, .3);
+    color: #9fe3f5;
+}
+
+.src-toggle {
+    margin-top: 8px;
+    font: inherit;
+    font-size: 10.5px;
+    color: #8D91A0;
+    background: none;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 999px;
+    padding: 3px 9px;
+    cursor: pointer;
+}
+
+.node blockquote {
+    margin: 8px 0 0;
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #a9adbd;
+    background: #0f1118;
+    border-radius: 8px;
+    padding: 8px 9px;
+}
+
+.node .lines { display: block; margin-top: 4px; color: #6f7484; }
+
+@media (min-width: 760px) {
+    .map-shell {
+        grid-template-columns: 1fr minmax(150px, 26%) 1fr;
+        grid-template-areas: "start hub end";
+        align-items: center;
+        gap: 18px;
+        padding: 10px 0 16px;
+    }
+    .col-start { grid-area: start; }
+    .col-end { grid-area: end; }
+    .hub { grid-area: hub; align-self: center; min-width: 0; padding: 22px 18px; }
+    .hub-ar { font-size: 20px; }
+    .node h3 { font-size: 13.5px; }
+    .node p { font-size: 12.5px; }
+}

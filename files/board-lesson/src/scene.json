@@ -1,0 +1,95 @@
+{
+  "id": "cvs-l22-digoxin-board",
+  "title": "الديجوكسين وسرعة الضربات",
+  "factLine": "بورد بيترسم مع الصوت — CVS-L22 صفحة 5",
+  "source": {
+    "label": "محاضرة CVS-L22، صفحة 5",
+    "quote": "Digoxin does not correct them but it protects the ventricles from the rapid atrial impulses by decreasing the conduction in A-V node."
+  },
+  "phases": [
+    {
+      "audio": "narration-1.mp3",
+      "durationMs": 8300,
+      "steps": [
+        {
+          "id": "s1",
+          "start": 0,
+          "kind": "title",
+          "text": "الرجفان الأذيني",
+          "note": "الأذين بيدق بسرعة"
+        },
+        {
+          "id": "s2",
+          "start": 3000,
+          "kind": "line",
+          "text": "البطين بيستقبل إشارات كتير",
+          "draw": "arrow"
+        },
+        {
+          "id": "s3",
+          "start": 5600,
+          "kind": "line",
+          "text": "النتيجة: ضربات سريعة",
+          "draw": "underline"
+        }
+      ]
+    },
+    {
+      "audio": "narration-2.mp3",
+      "durationMs": 7700,
+      "steps": [
+        {
+          "id": "s4",
+          "start": 0,
+          "kind": "title",
+          "text": "الديجوكسين",
+          "note": "مش بيصلّح الرجفان"
+        },
+        {
+          "id": "s5",
+          "start": 2400,
+          "kind": "line",
+          "text": "بيقلل التوصيل في العقدة الأذينية البطينية",
+          "draw": "box"
+        },
+        {
+          "id": "s6",
+          "start": 5000,
+          "kind": "image",
+          "text": "البطين بيضرب أبطأ",
+          "image": "heart"
+        }
+      ]
+    }
+  ],
+  "gate": {
+    "afterPhase": 0,
+    "question": "الديجوكسين بيعمل إيه على ضربات البطين في الرجفان الأذيني؟",
+    "hint": "اختار واحد، والبورد هيكمّل بعده.",
+    "options": [
+      {
+        "id": "a",
+        "text": "بيزوّد سرعة الضربات",
+        "correct": false
+      },
+      {
+        "id": "b",
+        "text": "بيقلّلها، عن طريق تقليل التوصيل في العقدة الأذينية البطينية",
+        "correct": true
+      },
+      {
+        "id": "c",
+        "text": "مبيأثرش على السرعة",
+        "correct": false
+      }
+    ],
+    "feedbackRight": "الديجوكسين مبيصلّحش الرجفان، لكنه بيقلل التوصيل في العقدة الأذينية البطينية، فالبطين بيضرب أبطأ.",
+    "feedbackWrong": "الديجوكسين مبيصلّحش الرجفان، لكنه بيقلل التوصيل في العقدة الأذينية البطينية، فالضربات بتبطأ مش بتزيد."
+  },
+  "credits": {
+    "author": "DrJanaOfficial",
+    "licence": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CG_heart_2.gif",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+}

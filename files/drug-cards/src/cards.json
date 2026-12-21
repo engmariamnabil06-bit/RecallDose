@@ -1,0 +1,52 @@
+{
+  "cards": [
+    {
+      "nameEn": "Digoxin",
+      "nameAr": "ديجوكسين",
+      "classEn": "Cardiac Glycosides",
+      "classAr": "جليكوسيدات قلبية",
+      "usesAr": [
+        "علاج قصور القلب الاحتقاني",
+        "علاج بعض اضطرابات نظم القلب"
+      ],
+      "sideAr": [
+        "اضطرابات نظم البطين",
+        "زيادة خطر الإصابة بالرجفان"
+      ],
+      "memoryAr": "ديجوكسين للقلب الضعيف، لكن احذر من ضربات البطين العنيف.",
+      "quote": "The use of digoxin does not improve survival but improves symptoms and decreases the need for hospitalization."
+    },
+    {
+      "nameEn": "Inamrinone",
+      "nameAr": "إينامرينون",
+      "classEn": "Phosphodiesterase Inhibitors",
+      "classAr": "مثبطات إنزيم فوسفوديستريز",
+      "usesAr": [
+        "علاج نوبات فشل القلب الحادة",
+        "تحسين انقباض عضلة القلب"
+      ],
+      "sideAr": [
+        "حدوث اضطرابات في ضربات القلب",
+        "توسيع الأوعية الدموية"
+      ],
+      "memoryAr": "إينامرينون يرفع الكالسيوم، قوة القلب تزيد في الحال.",
+      "quote": "Block the action of phosphodiesterase, leading to increased levels of cAMP and increased Ca2+ flow into the cardiac myocyte."
+    },
+    {
+      "nameEn": "Milrinone",
+      "nameAr": "ميلرينون",
+      "classEn": "Phosphodiesterase Inhibitors",
+      "classAr": "مثبطات إنزيم فوسفوديستريز",
+      "usesAr": [
+        "حالات تفاقم فشل القلب الحادة",
+        "زيادة نتاج القلب الانقباضي"
+      ],
+      "sideAr": [
+        "خطر الإصابة باضطرابات النظم",
+        "انخفاض المقاومة الوعائية الكلية"
+      ],
+      "memoryAr": "ميلرينون يفتح الأوعية ويقوي القلب، لمرضى الفشل الحاد درب.",
+      "quote": "Increase cAMP in heart muscle; results in ↑ inotropy"
+    }
+  ]
+}

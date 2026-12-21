@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+.deck { margin: 16px 0 0; }
+.flip { position: relative; height: 340px; perspective: 1200px; }
+.face { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; transition: transform .6s cubic-bezier(.175,.885,.32,1.275); }
+.front { background: linear-gradient(150deg,#0e6f5c,#12856d); color: #fff; border: 0; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px; cursor: pointer; font: inherit; }
+.front .cls { font-size: 12px; opacity: .85; }
+.front .en { font-family: ui-sans-serif, system-ui, sans-serif; }
+.front .cls .en { display: block; font-size: 11px; margin-top: 2px; }
+.front .nm { font-size: 30px; font-weight: 800; }
+.front .big { font-size: 18px; opacity: .9; }
+.front .hint { margin-top: 12px; font-size: 11.5px; opacity: .7; }
+.back { background: #fff; border: 1px solid rgba(0,0,0,.09); box-shadow: 0 6px 20px rgba(14,111,92,.10); padding: 16px; transform: rotateY(180deg); overflow: auto; }
+.flip.on .front { transform: rotateY(-180deg); }
+.flip.on .back { transform: rotateY(0); }
+.back .row { margin-bottom: 10px; }
+.back .row b, .mem b { display: block; font-size: 12px; color: #0e6f5c; margin-bottom: 3px; }
+.back ul { margin: 0; padding-inline-start: 18px; }
+.back li { font-size: 14px; color: #24352f; line-height: 1.5; }
+.mem { background: #f2f8f5; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; color: #24352f; }
+.back-btn { margin-top: 10px; background: none; border: 1px solid #cfe0d9; color: #0e6f5c; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.ctrl { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.ctrl button { background: #0e6f5c; color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font: inherit; font-size: 14px; cursor: pointer; }
+.count { font-size: 13px; color: #6c6c66; }
+.src { margin-top: 16px; background: #faf9f4; border: 1px solid rgba(0,0,0,.07); border-radius: 12px; padding: 12px 14px; }
+.src b { display: block; font-size: 12px; color: #0e6f5c; margin-bottom: 4px; }
+.src blockquote { margin: 0; font-size: 13px; color: #3a3a34; line-height: 1.5; }
+@media (max-width: 420px) { .flip { height: 380px; } }

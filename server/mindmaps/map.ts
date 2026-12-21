@@ -14,7 +14,7 @@
  */
 import { callGemini } from "../ai/study-ai.js";
 
-export type MapBranch = { heading: string; body: string; tags?: string[]; excerpt: string; page?: number; lines?: [number, number] };
+export type MapBranch = { heading: string; body: string; tags?: string[]; drugs?: string[]; excerpt: string; page?: number; lines?: [number, number] };
 export type MapSpec = { title: string; center: string; centerEn?: string; branches: MapBranch[] };
 
 export class MapError extends Error {
@@ -28,10 +28,11 @@ export class MapError extends Error {
 export const MAP_INSTRUCTION = `Turn this lecture into one summary card for the student who will revise from it.
 
 Answer with JSON only, no prose, no code fence:
-{"title":"...","center":"...","centerEn":"...","branches":[{"heading":"...","body":"...","tags":["..."],"lines":[12,14]}]}
+{"title":"...","center":"...","centerEn":"...","branches":[{"heading":"...","body":"...","tags":["..."],"drugs":["..."],"lines":[12,14]}]}
 
 Rules:
-- 5 or 6 branches. Each branch is ONE idea: a short heading that is a question or a claim, one body sentence of at most 22 words, and at most 3 tags.
+- 6 branches. Each branch is ONE idea: a short heading that is a question or a claim, one body sentence of at most 22 words, and at most 3 tags.
+- drugs: the drug names that the cited lines actually name for this branch, in English, at most 3. Empty array when the branch names no drug. Never add a drug the lines do not contain.
 - Write in Egyptian Arabic as a teacher explaining, not as the lecture speaks. Keep drug names, terms and abbreviations in English inside the Arabic.
 - lines: the exact range of numbered lines from the lecture that this branch is built on, as [first, last]. The lines must be consecutive and together they must support EVERY specific fact the body names, including every drug, mechanism and effect. Choose the range first, then write the body from it: if a fact you want lives outside the range, either extend the range to include it or leave the fact out. A body that names a mechanism the cited lines do not state is rejected.
 - The body may only say what that excerpt supports. Never add a fact from outside the lecture, never widen a scoped claim, and never turn a treatment into advice.
@@ -209,6 +210,7 @@ export async function writeMindMap(input: { material: string; lectureName: strin
       heading: String(branch.heading).slice(0, 90),
       body: String(branch.body).slice(0, 240),
       tags: Array.isArray(branch.tags) ? branch.tags.slice(0, 3).map((tag: unknown) => String(tag).slice(0, 40)) : [],
+      drugs: Array.isArray(branch.drugs) ? branch.drugs.slice(0, 3).map((drug: unknown) => String(drug).slice(0, 40)) : [],
       excerpt: String(branch.excerpt ?? "").slice(0, 400),
       page: Number.isFinite(branch.page) ? Number(branch.page) : undefined,
       lines: Array.isArray(branch.lines) && branch.lines.length === 2 ? [Number(branch.lines[0]), Number(branch.lines[1])] : undefined,
@@ -249,6 +251,7 @@ export async function writeMindMap(input: { material: string; lectureName: strin
       heading: String(branch.heading).slice(0, 90),
       body: String(branch.body).slice(0, 240),
       tags: Array.isArray(branch.tags) ? branch.tags.slice(0, 3).map((tag: unknown) => String(tag).slice(0, 40)) : [],
+      drugs: Array.isArray((branch as { drugs?: unknown[] }).drugs) ? (branch as { drugs: unknown[] }).drugs.slice(0, 3).map((drug) => String(drug).slice(0, 40)) : [],
       excerpt: "",
       lines: Array.isArray(branch.lines) && branch.lines.length === 2 ? [Number(branch.lines[0]), Number(branch.lines[1])] : undefined,
     }));
@@ -258,6 +261,29 @@ export async function writeMindMap(input: { material: string; lectureName: strin
     if (!reResolved.ok) spec.branches = spec.branches.filter((_, index) => !reResolved.dropped.includes(index));
     if (spec.branches.length < 3) break;
     support = await supportProblems(spec);
+  }
+  if (!support.ok) {
+    // Last resort before dropping anything: hand the model its own excerpt back and
+    // ask for a body that says only what those words say. The excerpt cannot change
+    // here, so the claim has to come down to it.
+    const failing = new Set(support.problems.map((problem) => problem.split(":")[0]));
+    const targets = spec.branches.filter((branch) => failing.has(branch.heading));
+    if (targets.length) {
+      const shrink = await callGemini({
+        surface: "lecture-summary",
+        instruction: `For each item, rewrite the CLAIM so it says only what its EXCERPT says. Keep the same heading. Do not add a fact, a drug or a mechanism that is not in the excerpt. At most 18 words. Answer with JSON only: {"bodies":[{"heading":"...","body":"..."}]}`,
+        material: targets.map((branch, index) => `ITEM ${index + 1}\nHEADING: ${branch.heading}\nCLAIM: ${branch.body}\nEXCERPT: ${branch.excerpt}`).join("\n\n"),
+      });
+      const rawShrink = String(shrink.text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+      try {
+        const parsedShrink = JSON.parse(rawShrink) as { bodies?: { heading: string; body: string }[] };
+        for (const row of parsedShrink.bodies ?? []) {
+          const branch = spec.branches.find((candidate) => candidate.heading === row.heading);
+          if (branch && row.body) branch.body = String(row.body).slice(0, 240);
+        }
+        support = await supportProblems(spec);
+      } catch { /* fall through to the drop */ }
+    }
   }
   if (!support.ok) {
     // A branch that still says more than its own lines support is dropped, not

@@ -1,0 +1,75 @@
+{
+  "title": "Pharmacology of Heart Failure Drugs",
+  "center": "Heart Failure",
+  "centerEn": "Heart Failure",
+  "branches": [
+    {
+      "heading": "إيه دور الـ ACEIs والـ ARBs في الـ CHF؟",
+      "body": "ACEIs and ARBs are drugs of choice for chronic CHF management and improve mortality in systolic failure.",
+      "tags": [
+        "ACEIs",
+        "ARBs",
+        "CHF"
+      ],
+      "drugs": [
+        "Captopril",
+        "Losartan"
+      ],
+      "excerpt": "ACEIs and ARBs are currently drugs of choice for the chronic management of CHF. Inotropes are more beneficial in management of acute CHF. - Several drugs are used in heart failure treatment. These include 1-Diuretics (eg, furosemide, spironolactone). 2-β-blockers (eg, metoprolol, carvedilol). 3-ACE inhibitors (eg, captopril) 4- ARBs (eg, losartan). 5- Vasodilators (eg, nitroprusside, nitroglycerin). - Long term use of β-blockers, ACE inhibitors/ARBs, and the combination of isosorbide dinitrate/ hydralazine has been shown to improve mortality in systolic heart failure. - In addition, spironolactone has been shown to prolong lifespan in patients with severe systolic heart failure. - Diuretics (usually loop diuretics) are used for symptomatic treatment of fluid overload. 1 --- page 2 --- Pharmacology of CVS Assoc. Prof. Mohamed Mostafa Elbadr",
+      "lines": [
+        27,
+        79
+      ]
+    },
+    {
+      "heading": "إيه دور الـ Spironolactone في الـ CHF؟",
+      "body": "بيمنع الـ myocardial fibrosis الناتجة عن الـ aldosterone، وده بيساعد في تقليل الـ progression بتاع الـ HF.",
+      "tags": [
+        "Spironolactone",
+        "CHF"
+      ],
+      "drugs": [
+        "Spironolactone"
+      ],
+      "excerpt": "spironolactone prevents detrimental effects of aldosterone (myocardial fibrosis) so can decrease progression of HF.",
+      "lines": [
+        65,
+        66
+      ]
+    },
+    {
+      "heading": "إيه هي الـ Digoxin toxicity؟",
+      "body": "بتظهر في صورة GIT effects، و arrhythmias، و CNS effects، و blurring of vision، و gynecomastia.",
+      "tags": [
+        "Digoxin",
+        "Toxicity"
+      ],
+      "drugs": [
+        "Digoxin"
+      ],
+      "excerpt": "II- Clinical manifestations of digoxin toxicity (adverse effects): (1) GIT effects -Anorexia, nausea and vomiting are among the earliest and commonest manifestations of toxicity. (2) Cardiac toxicity -Bradycardia -Decrease the conduction of A-V node causing partial or complete heart block. -Increase the excitability of myocardium causing all types of arrhythmias (3) CNS effects -Delirium, psychosis, hallucination (4) Ophthalmic effects: -Blurring of vision and abnormal color sensation (especially yellow and green coloration). (5) Endocrinal effects: Gynecomastia and galactorrhea",
+      "lines": [
+        158,
+        172
+      ]
+    },
+    {
+      "heading": "إيه علاج الـ Digoxin toxicity؟",
+      "body": "نوقف الـ digoxin والـ diuretics، ونستخدم KCl، أو الـ specific antibody اللي اسمه Digibind في الحالات الشديدة.",
+      "tags": [
+        "Digoxin",
+        "Treatment"
+      ],
+      "drugs": [
+        "Digoxin"
+      ],
+      "excerpt": "1- Stop digoxin and diuretic therapy. 2- The use of KCl orally (in mild cases as extrasystole) or I.V. (in severe cases). - KCl is not used in these cases : a) Partial heart block, as K+ changes it to complete heart block. b) Hyperkalemia. 3-Specific treatment: a) Atropine if there is sinus bradycardia or heart block. b) Antiarrhythmic drugs as: -Phenytoin (in atrial & ventricular arrhythmia), -Lidocaine (in ventricular arrhythmia only). 4) Digibind, specific antibody, it is used in severe cases. It binds to digoxin so decreasing the free form of digoxin. It is used by I.V. infusion.",
+      "lines": [
+        174,
+        185
+      ]
+    }
+  ],
+  "model": "gemini-3.1-flash-lite",
+  "lectureName": "CVS-L22 Pharmacology"
+}
