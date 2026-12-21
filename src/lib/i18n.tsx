@@ -785,7 +785,7 @@ const ARABIC: Record<string, string> = {
   "Ready for your next recall?": "جاهز للمراجعة الجاية؟",
   "Continue your": "كمّل",
   "medical journey.": "رحلتك في الطب.",
-  "Log in to keep building stronger memory, track your progress, and master what you learn.": "سجّل دخول وكمّل تقوية الذاكرة، وتابع تقدمك، ثبّت اللي بتتعلميه.",
+  "Log in to keep building stronger memory, track your progress, and master what you learn.": "سجّل دخول وكمّل تقوية الذاكرة، وتابع تقدمك، ثبّت اللي بتتعلمه.",
   "Your password was updated. Sign in with your new password.": "الباسورد اتغير. سجّل دخول بالباسورد الجديد.",
   "Email address": "الإيميل",
   "Email address is required.": "الإيميل مطلوب.",
