@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, Ear, GraduationCap, Mic, MicOff, RotateCcw, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Ear, GraduationCap, Mic, MicOff, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import "./oral-exam.css";
@@ -84,6 +84,8 @@ const COPY = {
     question: "Question",
     of: "of",
     speak: "Ask it out loud",
+    voiceOn: "Voice on",
+    voiceOff: "Voice off",
     listening: "Listening… tap to stop",
     answerByVoice: "Answer by voice",
     answer: "Your answer",
@@ -133,7 +135,9 @@ const COPY = {
     starting: "بنجهّز…",
     question: "سؤال",
     of: "من",
-    speak: "اسمعي السؤال",
+    speak: "اسمعي السؤال تاني",
+    voiceOn: "الصوت شغال",
+    voiceOff: "الصوت مقفول",
     listening: "بسمعك… دوسي توقفي",
     answerByVoice: "جاوبي بصوتك",
     answer: "إجابتك",
@@ -210,6 +214,9 @@ export default function OralExam() {
   // showing a button that does nothing when tapped.
   const [hasRecognition, setHasRecognition] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(() => {
+    try { return window.localStorage.getItem("rd-viva-voice") !== "off"; } catch { return true; }
+  });
   const [mark, setMark] = useState<Mark | null>(null);
   const [marks, setMarks] = useState<{ questionId: string; topic: string; score: number; verdict: string; question: string; answer: string }[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -260,20 +267,49 @@ export default function OralExam() {
     if (!("speechSynthesis" in window) || !text.trim()) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language === "ar" ? "ar-EG" : "en-US";
-    utterance.rate = 0.95;
+    // The examiner speaks the student's own language. An Arabic question read by an
+    // English voice is worse than no voice at all, so the device's Arabic voice is
+    // required and the student is told when it is missing.
+    const voices = window.speechSynthesis.getVoices();
     if (language === "ar") {
-      const hasArabic = window.speechSynthesis.getVoices().some((voice) => voice.lang.toLowerCase().startsWith("ar"));
-      if (!hasArabic) {
-        utterance.lang = "en-US";
+      const arabic = voices.find((voice) => voice.lang.toLowerCase() === "ar-eg")
+        ?? voices.find((voice) => voice.lang.toLowerCase().startsWith("ar"));
+      if (!arabic) {
         setNotice(COPY.ar.noArabicVoice);
+        setSpeaking(false);
+        return;
       }
+      utterance.voice = arabic;
+      utterance.lang = arabic.lang;
+    } else {
+      const english = voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
+      if (english) utterance.voice = english;
+      utterance.lang = "en-US";
     }
+    // A viva is read slower than a chat answer: this is a question to think about.
+    utterance.rate = language === "ar" ? 0.86 : 0.95;
+    utterance.pitch = 1;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);
   }, [language]);
+
+  // A new question is read out as soon as it appears, the way an examiner asks it.
+  useEffect(() => {
+    if (!voiceOn || phase !== "asking" || !current?.text) return;
+    const timer = window.setTimeout(() => speak(current.text), 350);
+    return () => window.clearTimeout(timer);
+  }, [current?.id, current?.text, phase, voiceOn, speak]);
+
+  function toggleVoice() {
+    setVoiceOn((on) => {
+      const next = !on;
+      try { window.localStorage.setItem("rd-viva-voice", next ? "on" : "off"); } catch { /* private mode */ }
+      if (!next && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      return next;
+    });
+  }
 
   function stopListening() {
     recognitionRef.current?.abort();
@@ -546,6 +582,9 @@ export default function OralExam() {
               <div className="oe-question-actions">
                 <button type="button" className={speaking ? "oe-ghost is-active" : "oe-ghost"} onClick={() => speak(current.text)}>
                   <Volume2 size={16} /> {copy.speak}
+                </button>
+                <button type="button" className={voiceOn ? "oe-ghost is-active" : "oe-ghost"} onClick={toggleVoice} aria-pressed={voiceOn}>
+                  {voiceOn ? <Volume2 size={16} /> : <VolumeX size={16} />} {voiceOn ? copy.voiceOn : copy.voiceOff}
                 </button>
                 {hasRecognition && (
                   <button type="button" className={listening ? "oe-ghost is-recording" : "oe-ghost"} onClick={toggleListening} disabled={phase === "marked" || asking}>
