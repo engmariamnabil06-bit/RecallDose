@@ -725,12 +725,127 @@ router.post("/upload", async (req, res) => {
     const ocrLanguage: "eng" | "ara" | "eng+ara" =
       requestedLanguage === "ara" || requestedLanguage === "eng+ara" ? requestedLanguage : "eng";
 
+    // Save the file and answer now. Reading the text happens in its own request
+    // (POST /uploads/:id/extract), because a 22-slide PDF spent the whole
+    // serverless budget here: the lecture was saved and the student still saw a
+    // failure. The row carries the state so the page can always say where it is.
+    const recordId = crypto.randomUUID();
+    const originalPath = originalPathname(user.id, recordId, ext);
+    const tooLargeToKeep = !blobConfigured() && file.buffer.length > DB_FILE_LIMIT;
+    if (tooLargeToKeep) {
+      return res.status(413).json({
+        message: "This file is too large to keep without a file store on this deployment. Export it smaller, or upload it as a PDF under 4 MB.",
+      });
+    }
+    const originalKept = await keepOriginal(originalPath, file.buffer, file.mimetype || "application/octet-stream");
+    if (!originalKept) {
+      return res.status(503).json({ message: "Your file could not be stored just now. Nothing was lost; try again in a moment." });
+    }
+
+    const now = Temporal.Now.instant();
+    try {
+      await db.orm.public.File.create({
+        id: recordId,
+        originalName: path.basename(file.originalname).slice(0, 255),
+        storageKey: "",
+        mimeType: file.mimetype || "application/octet-stream",
+        extension: ext,
+        sizeBytes: BigInt(file.buffer.length),
+        sha256,
+        type: ext === ".pdf" ? "PDF" : [".txt", ".md"].includes(ext) ? "TXT" : "OTHER",
+        status: "PROCESSING",
+        processingError: null,
+        uploadedAt: now,
+        processedAt: null,
+      });
+      await db.orm.public.FileAccess.create({ fileId: recordId, userId: user.id });
+    } catch (error) {
+      console.error("study upload save failed", error instanceof Error ? error.message : "unknown error");
+      return res.status(503).json({ message: "The file arrived but could not be saved to your account. Please try again in a moment." });
+    }
+
+    return res.status(202).json({
+      upload: {
+        id: recordId,
+        originalName: path.basename(file.originalname).slice(0, 255),
+        status: "PROCESSING",
+        sizeBytes: file.buffer.length,
+        extractedText: "",
+        extractionMethod: "",
+        extractionPending: true,
+        hasText: false,
+        figures: 0,
+        figuresPending: false,
+        originalKept: true,
+        originalNoteCode: "SAVED",
+        originalNote: "Your file is saved with your notes, and you can download it again from this page.",
+        note: "Your file is saved. Reading its text now.",
+      },
+    });
+  });
+});
+
+/**
+ * Reads the text of a saved upload. One request of its own, so a long PDF never
+ * has to finish inside the upload request. Safe to call again: a lecture that is
+ * already read answers with its text instead of reading it twice.
+ */
+router.post("/uploads/:id/extract", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  const id = String(req.params.id || "");
+  if (!safeId(id)) return res.status(400).json({ message: "Invalid file reference." });
+  try {
+    const access = await db.orm.public.FileAccess.where({ fileId: id, userId: user.id }).first();
+    if (!access) return res.status(404).json({ message: "Uploaded file not found." });
+    const record = await db.orm.public.File.where({ id }).first();
+    if (!record) return res.status(404).json({ message: "Uploaded file not found." });
+    const existingNote = record.storageKey
+      ? await db.orm.public.StudyNote.where({ id: String(record.storageKey), userId: user.id }).first()
+      : null;
+    const existingText = String(existingNote?.content ?? "");
+    if (existingText.trim().length > 0) {
+      return res.json({
+        upload: {
+          id: record.id,
+          originalName: record.originalName,
+          status: "READY",
+          sizeBytes: Number(record.sizeBytes ?? 0),
+          extractedText: existingText,
+          extractionMethod: "saved",
+          extractionPending: false,
+          hasText: true,
+          figures: 0,
+          figuresPending: false,
+          originalKept: true,
+          originalNoteCode: "SAVED",
+          originalNote: "Your file is saved with your notes, and you can download it again from this page.",
+          note: "Extracted text is for study support; verify it against the original lecture.",
+        },
+      });
+    }
+
+    const ext = String(record.extension ?? "").toLowerCase();
+    const requestedLanguage = req.body?.ocrLanguage;
+    const ocrLanguage: "eng" | "ara" | "eng+ara" =
+      requestedLanguage === "ara" || requestedLanguage === "eng+ara" ? requestedLanguage : "eng";
+    const stored = await readOriginal(originalPathname(user.id, record.id, ext));
+    if (!stored) {
+      await db.orm.public.File.where({ id }).update({ status: "FAILED", processingError: "The original file is no longer in storage." }).catch(() => undefined);
+      return res.status(410).json({ message: "The file itself is no longer stored, so its text cannot be read. Upload it again." });
+    }
+    const chunks: Buffer[] = [];
+    for await (const chunk of stored.stream as unknown as AsyncIterable<Uint8Array>) chunks.push(Buffer.from(chunk));
+    const buffer = Buffer.concat(chunks);
+
+    await db.orm.public.File.where({ id }).update({ status: "PROCESSING", processingError: null }).catch(() => undefined);
+
     let extracted: { text: string; method: string };
     try {
       // Reading a photo runs an OCR engine that can stall on a serverless host.
       // A hard ceiling turns an endless spinner into an answer the student can act on.
       extracted = await Promise.race([
-        extractText(file.buffer, ext, ocrLanguage),
+        extractText(buffer, ext, ocrLanguage),
         new Promise<never>((_, reject) => {
           const limit = Number(process.env.STUDY_EXTRACT_TIMEOUT_MS) > 0 ? Number(process.env.STUDY_EXTRACT_TIMEOUT_MS) : 45_000;
           const timer = setTimeout(() => reject(new Error("text-extraction-timeout")), limit);
@@ -738,10 +853,15 @@ router.post("/upload", async (req, res) => {
         }),
       ]);
     } catch (error) {
-      console.error("study upload extraction failed", { extension: ext, errorName: error instanceof Error ? error.name : "UnknownError" });
+      console.error("study extract failed", { extension: ext, errorName: error instanceof Error ? error.name : "UnknownError" });
       const timedOut = error instanceof Error && error.message === "text-extraction-timeout";
       const busy = error instanceof Error && error.message === "photo-reading-busy";
+      await db.orm.public.File.where({ id }).update({
+        status: "FAILED",
+        processingError: timedOut ? "Reading took too long." : error instanceof Error ? error.message.slice(0, 200) : "unknown error",
+      }).catch(() => undefined);
       return res.status(422).json({
+        retryable: timedOut,
         message: busy
           ? ext === ".pdf"
             ? "Reading this scanned PDF with the model has used up today's free allowance, so it is unavailable until tomorrow. A PDF with selectable text still reads normally."
@@ -751,132 +871,55 @@ router.post("/upload", async (req, res) => {
           : error instanceof Error && error.message === "photo-reading-not-configured"
           ? "Photo reading is not set up on this site yet. Upload the PDF instead, or ask for it to be switched on."
           : timedOut
-          ? "Reading this file took too long, so it was stopped. A photographed page is the slowest case: try a clearer, smaller photo, or upload the PDF instead."
+          ? "Reading this file took too long, so it was stopped. Your file is saved; try reading it again, and if it keeps stopping, upload a smaller PDF."
           : ext === ".pdf"
             ? "This PDF could not be read. Check that it opens normally and is not password-protected, then try again, or photograph the pages and upload the photo."
-            : "The file was received but its text could not be extracted. Try a clearer image or a supported text file.",
+            : "The file is saved but its text could not be read. Try a clearer image or a supported text file.",
       });
     }
 
-    let recordId: string | null = null;
+    const text = plainText(extracted.text).slice(0, 100_000);
     let noteId: string | null = null;
-
-    try {
-      const text = plainText(extracted.text).slice(0, 100_000);
-      if (text) {
-        // The extracted text is the artifact that matters, so it lives in the
-        // database and the file record points at it.
-        const note = await db.orm.public.StudyNote.create({
-          userId: user.id,
-          title: path.basename(file.originalname).slice(0, 200) || "Uploaded material",
-          subject: "Uploaded material",
-          content: text,
-        });
-        noteId = note.id;
-      }
-
-      const now = Temporal.Now.instant();
-      // The id is made here rather than by the database, because the object
-      // store pathname is built from it and the row is written first.
-      const fileId = crypto.randomUUID();
-      const record = await db.orm.public.File.create({
-        id: fileId,
-        originalName: path.basename(file.originalname).slice(0, 255),
-        storageKey: noteId ?? `upload-${crypto.randomUUID()}`,
-        mimeType: file.mimetype || "application/octet-stream",
-        extension: ext,
-        sizeBytes: BigInt(file.buffer.length),
-        sha256,
-        type: ext === ".pdf" ? "PDF" : [".txt", ".md"].includes(ext) ? "TXT" : "OTHER",
-        status: "READY",
-        processingError: text ? null : "No text could be read from this file. If it is a scan, upload clearer page images.",
-        uploadedAt: now,
-        processedAt: now,
+    if (text) {
+      const note = await db.orm.public.StudyNote.create({
+        userId: user.id,
+        title: path.basename(record.originalName || "Uploaded material").slice(0, 200) || "Uploaded material",
+        subject: "Uploaded material",
+        content: text,
       });
-      recordId = record.id;
-
-      await db.orm.public.FileAccess.create({ fileId: record.id, userId: user.id });
-
-      // Page images are read after this response, a few pages per request. A 27-slide
-      // lecture used to spend the whole serverless budget here, so the host killed the
-      // request after the text and the lecture were already saved, and the student saw
-      // a failure for an upload that had worked.
-      const figuresPending = ext === ".pdf" && blobConfigured();
-
-      // The original bytes, so the student can get their own file back rather
-      // than only the text that was pulled out of it.
-      // Kept inside the request only when that is cheap: to the blob store when
-      // one is configured, or inline while the file is small. A large file with
-      // no blob store is not written at all - that write is what used to spend
-      // the whole serverless budget and report failure for an upload that had
-      // already worked. The text is what studying uses, so this costs nothing.
-      const tooLargeToKeep = !blobConfigured() && file.buffer.length > DB_FILE_LIMIT;
-      const originalKept = tooLargeToKeep
-        ? false
-        : await keepOriginal(originalPathname(user.id, record.id, ext), file.buffer, file.mimetype || "application/octet-stream");
-      // What happened to the student's file, said plainly. The code lets the page
-      // say it in the student's own language instead of printing English at them.
-      const originalNoteCode = originalKept ? "SAVED" : tooLargeToKeep ? "NOT_KEPT_TOO_LARGE" : "NOT_KEPT";
-      const originalNote = originalKept
-        ? "Your file is saved with your notes, and you can download it again from this page."
-        : tooLargeToKeep
-        ? "Your file was too large to keep a copy of, so only the text we read from it is stored. Keep your own copy if you need it."
-        : "We read the text from your file, and that text is what your studying uses. The file itself is not stored, so keep your own copy if you need it.";
-
-      return res.status(201).json({
-        upload: {
-          id: record.id,
-          originalName: record.originalName,
-          status: record.status,
-          sizeBytes: file.buffer.length,
-          extractedText: text,
-          extractionMethod: extracted.method,
-          hasText: Boolean(text),
-          figures: 0,
-          figuresPending,
-          originalKept,
-          originalNoteCode,
-          originalNote,
-          note: text
-            ? "Extracted text is for study support; verify it against the original lecture."
-            : "No text could be read from this file. If it is a scan, upload clearer page images.",
-        },
-      });
-    } catch (error) {
-      console.error("study upload failed", {
-        extension: ext,
-        errorName: error instanceof Error ? error.name : "UnknownError",
-        detail: error instanceof Error ? error.message.slice(0, 400) : String(error).slice(0, 400),
-      });
-      // If the record was already written, the upload worked: the student gets the
-      // material back with a plain note rather than a failure.
-      if (recordId) {
-        const kept = await db.orm.public.File.where({ id: recordId }).first().catch(() => null);
-        if (kept) {
-          return res.status(201).json({
-            upload: {
-              id: recordId,
-              originalName: (kept as any).originalName,
-              status: (kept as any).status,
-              sizeBytes: file.buffer.length,
-              extractedText: "",
-              extractionMethod: "partial",
-              hasText: Boolean(noteId),
-              figures: 0,
-              figuresPending: false,
-              originalKept: false,
-              originalNote: "Your lecture is saved. The original file and its page images could not be stored this time.",
-              note: "Your lecture was saved, but its page images could not be prepared. The text is available for questions and exams.",
-            },
-          });
-        }
-      }
-      if (noteId) {
-        await db.orm.public.StudyNote.where({ id: noteId, userId: user.id }).delete().catch(() => undefined);
-      }
-      return res.status(503).json({ message: "The file was read, but RecallDose could not save it. Please try again in a moment." });
+      noteId = note.id;
     }
-  });
+    await db.orm.public.File.where({ id }).update({
+      storageKey: noteId ?? "",
+      status: "READY",
+      processedAt: Temporal.Now.instant(),
+      processingError: text ? null : "No text could be read from this file. If it is a scan, upload clearer page images.",
+    }).catch(() => undefined);
+
+    return res.json({
+      upload: {
+        id: record.id,
+        originalName: record.originalName,
+        status: "READY",
+        sizeBytes: Number(record.sizeBytes ?? 0),
+        extractedText: text,
+        extractionMethod: extracted.method,
+        extractionPending: false,
+        hasText: Boolean(text),
+        figures: 0,
+        figuresPending: false,
+        originalKept: true,
+        originalNoteCode: "SAVED",
+        originalNote: "Your file is saved with your notes, and you can download it again from this page.",
+        note: text
+          ? "Extracted text is for study support; verify it against the original lecture."
+          : "No text could be read from this file. If it is a scan, upload clearer page images.",
+      },
+    });
+  } catch (error) {
+    console.error("study extract route failed", error instanceof Error ? error.message.slice(0, 300) : "unknown error");
+    return res.status(503).json({ message: "Reading this file did not finish. Your file is saved; try again in a moment." });
+  }
 });
 
 /**
@@ -1110,12 +1153,15 @@ router.get("/lectures", async (req, res) => {
     const file = await db.orm.public.File.where({ id: access.fileId }).first();
     if (!file) continue;
     const note = await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first();
+    const status = String((file as any).status ?? "READY");
     lectures.push({
       fileId: file.id,
       name: file.originalName,
       readable: (note?.content ?? "").trim().length >= 200,
       characters: (note?.content ?? "").trim().length,
       uploadedAt: file.uploadedAt,
+      status,
+      reading: status === "PROCESSING",
     });
   }
   return res.json({ lectures: lectures.sort((a, b) => String(b.uploadedAt).localeCompare(String(a.uploadedAt))) });

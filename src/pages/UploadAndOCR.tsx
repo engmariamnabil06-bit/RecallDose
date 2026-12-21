@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, FileText, Image as ImageIcon, LoaderCircle, ScanText, Send, UploadCloud } from "lucide-react";
-import { apiUrl } from "../lib/api";
+import { apiUrl, extractUpload } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import "./upload-ocr.css";
 
@@ -167,6 +167,17 @@ export default function UploadAndOCR() {
       }
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Upload or text extraction failed.");
+      // The upload only stores the file; the text is read in its own request so a
+      // long PDF cannot spend the whole serverless budget and fail an upload that
+      // already worked. The row stays saved either way.
+      if (data.upload?.extractionPending) {
+        const read = await extractUpload(data.upload.id, ocrLanguage);
+        if (read.upload) data.upload = read.upload;
+        else {
+          setUploads(old => [{ id: data.upload.id, originalName: data.upload.originalName, status: "PROCESSING", hasOriginal: Boolean(data.upload.originalKept) }, ...old.filter(item => item.id !== data.upload.id)]);
+          throw new Error(read.message || "Your file is saved, but its text could not be read yet.");
+        }
+      }
       setExtracted(data.upload?.extractedText || ""); setMethod(data.upload?.extractionMethod || ""); setNotice((shrunk ? `Photo prepared in the browser (${formatBytes(outgoing.size)}). ` : "") + (data.upload?.hasText ? t("File uploaded and text extracted. Review the extracted text before using it.") : t("File uploaded, but no readable text was found. Try a clearer scan or a text-based PDF.")) + (data.upload?.originalNoteCode === "SAVED"
         ? ` ${t("Your file is saved with your notes, and you can download it again from this page.")}`
         : data.upload?.originalNoteCode === "NOT_KEPT"

@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import { apiUrl } from "../lib/api";
+import { apiUrl, extractUpload } from "../lib/api";
 import { deviceVoiceFor } from "../lib/device-voice";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import StructuredText from "../components/StructuredText";
@@ -10,7 +10,7 @@ import "./study-tools.css";
 
 type Note = { id: string; title: string; subject: string; content: string; updatedAt: string };
 type Flashcard = { id: string; front: string; back: string; subject: string; createdAt: string; figureId?: string | null; mnemonic?: string | null };
-type Lecture = { fileId: string; name: string; readable: boolean; characters: number; uploadedAt: string };
+type Lecture = { fileId: string; name: string; readable: boolean; characters: number; uploadedAt: string; status?: string; reading?: boolean };
 type LectureSummary = {
   title: string;
   structure: Array<{ text: string; quote: string }>;
@@ -82,6 +82,25 @@ export default function StudyTools() {
   const [mnemonic, setMnemonic] = useState("");
   const [playing, setPlaying] = useState(false);
   const [lectures, setLectures] = useState<Lecture[]>([]);
+  /** Re-reads the lecture rows, so a row that is still being read can turn ready. */
+  async function loadLectures() {
+    const response = await fetch(apiUrl("/api/study-tools/lectures"), { credentials: "include" }).catch(() => null);
+    if (!response?.ok) return;
+    const data = await response.json().catch(() => ({}));
+    if (Array.isArray(data.lectures)) setLectures(data.lectures as Lecture[]);
+  }
+  /** Tries the reading again for a saved file whose text never arrived. */
+  async function retryRead(fileId: string) {
+    setLectureBusy(fileId);
+    setLectureError(null);
+    try {
+      const result = await extractUpload(fileId);
+      if (!result.upload) setLectureError(result.message || t("Reading this file did not finish. Try again in a moment."));
+      await loadLectures();
+    } finally {
+      setLectureBusy(null);
+    }
+  }
   const [lectureBusy, setLectureBusy] = useState<string | null>(null);
   const [lectureError, setLectureError] = useState<string | null>(null);
   const [summary, setSummary] = useState<LectureSummary | null>(null);
@@ -376,7 +395,7 @@ export default function StudyTools() {
     {notice && <div className="st-notice"><Check size={16}/>{notice}<button aria-label={t("Dismiss")} onClick={() => setNotice("")}><X size={14}/></button></div>}
     {tab === "notes" ? <div className="st-layout"><section className="st-panel"><div className="st-panel-head"><div><h2><Plus size={19}/> {t("Create a note")}</h2><p>{t("Write a summary or upload a PDF/image to extract its text.")}</p></div><div className="st-import-actions"><label className="st-import"><Upload size={16}/> {t("Import text")}<input type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" onChange={importText}/></label><Link className="st-import" to="/upload-ocr"><Upload size={16}/> {t("PDF / Image OCR")}</Link><Link className="st-import" to="/oral-exam"><Brain size={16}/> {t("AI Oral Exam")}</Link><Link className="st-import" to="/advanced-tutor"><Brain size={16}/> {t("Lecture AI")}</Link><Link className="st-import" to="/question-resources"><BookOpen size={16}/> {t("Medical question resources")}</Link></div></div><form onSubmit={addNote} className="st-form"><label>{t(t("Note title"))}<input value={title} onChange={e => setTitle(e.target.value)} placeholder={t("e.g. Beta blockers — key facts")} maxLength={120} required/></label><label>{t("Subject")}<select value={subject} onChange={e => setSubject(e.target.value)}>{subjectOptions.map(s => <option key={s} value={s}>{t(s)}</option>)}</select></label><label>{t("Study content")}<textarea value={content} onChange={e => setContent(e.target.value)} placeholder={t("Add your own notes, lecture summary, or key concepts…")} rows={8} maxLength={30000} required/></label><div className="st-form-foot"><small>{tn("{n} / 30,000 characters", { n: content.length.toLocaleString() })}</small><button className="st-primary" type="submit"><Check size={16}/> {t("Save note")}</button></div></form></section><section className="st-panel"><div className="st-panel-head"><div><h2><BookOpen size={19}/> {t("Your lectures")}</h2><p>{t("One screen to revise from, the questions a professor would ask, and a voice for the walk home. Everything comes from your own upload.")}</p></div></div>
       {lectureError && <p className="st-notice" role="alert">{lectureError}</p>}
-      {lectures.length ? <div className="st-lecture-list">{lectures.map(lecture => <article className="st-lecture-item" key={lecture.fileId}><div><strong>{lecture.name}</strong><small>{lecture.readable ? tn("{n} characters read", { n: lecture.characters.toLocaleString() }) : t("Not enough readable text")}</small></div><div className="st-lecture-actions"><button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => summariseLecture(lecture.fileId)}>{lectureBusy === lecture.fileId ? t("Working…") : t("One-page summary")}</button><button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => lectureQuestions(lecture.fileId)}>{t(t("Practice questions"))}</button><button disabled={!lecture.readable} onClick={() => (listening ? stopListening() : listenToLecture(lecture.fileId))}>{listening ? t("Stop reading") : t("Listen")}</button></div></article>)}</div> : <div className="st-empty"><Upload size={26}/><strong>{t(t("No lectures yet"))}</strong><p>{t("Upload a lecture PDF and it appears here with a summary, practice questions and a voice.")}</p></div>}
+      {lectures.length ? <div className="st-lecture-list">{lectures.map(lecture => <article className="st-lecture-item" key={lecture.fileId}><div><strong>{lecture.name}</strong><small>{lecture.reading ? t("Reading the text…") : lecture.readable ? tn("{n} characters read", { n: lecture.characters.toLocaleString() }) : t("The text has not been read yet")}</small></div><div className="st-lecture-actions">{!lecture.readable && !lecture.reading && <button onClick={() => void retryRead(lecture.fileId)} disabled={lectureBusy === lecture.fileId}>{lectureBusy === lecture.fileId ? t("Reading…") : t("Read the text now")}</button>}<button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => summariseLecture(lecture.fileId)}>{lectureBusy === lecture.fileId ? t("Working…") : t("One-page summary")}</button><button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => lectureQuestions(lecture.fileId)}>{t(t("Practice questions"))}</button><button disabled={!lecture.readable} onClick={() => (listening ? stopListening() : listenToLecture(lecture.fileId))}>{listening ? t("Stop reading") : t("Listen")}</button></div></article>)}</div> : <div className="st-empty"><Upload size={26}/><strong>{t(t("No lectures yet"))}</strong><p>{t("Upload a lecture PDF and it appears here with a summary, practice questions and a voice.")}</p></div>}
       {scopeWarning && (
         <div className="st-scope-warning" role="status">
           <strong>{t("This lecture does not match your profile")}</strong>

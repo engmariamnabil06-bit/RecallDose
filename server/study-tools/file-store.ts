@@ -41,7 +41,7 @@ export const blobConfigured = () => useBlob();
  * megabytes into Postgres on a serverless function is what spent the whole
  * request budget and failed uploads that had already been saved.
  */
-export const DB_FILE_LIMIT = 1024 * 1024;
+export const DB_FILE_LIMIT = 4 * 1024 * 1024;
 
 /** The one place the layout of the store is decided. */
 export const originalPathname = (userId: string, fileId: string, extension: string) =>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Activity, ArrowLeft, Atom, BookMarked, BookOpen, Brain, ClipboardList, Languages, MessageSquareText, Pill, Send, Sparkles, Stethoscope, Target, WandSparkles, Microscope, FlaskConical, Dna, type LucideIcon } from "lucide-react";
-import { apiUrl } from "../lib/api";
+import { apiUrl, extractUpload } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import FormattedMessage from "../components/FormattedMessage";
 import VoiceControls from "../components/VoiceControls";
@@ -83,6 +83,12 @@ export default function AITutor(){
      const response=await fetch(apiUrl("/api/study-tools/upload"),{method:"POST",credentials:"include",body});
      const payload=await response.json().catch(()=>({}));
      if(!response.ok) throw new Error(payload.message||"That file could not be read.");
+     // The upload stores the file; the text is read in its own request.
+     if(payload?.upload?.extractionPending){
+       const read=await extractUpload(payload.upload.id);
+       if(read.upload) payload.upload=read.upload;
+       else throw new Error(read.message||"Your file is saved, but its text could not be read yet.");
+     }
      const text=String(payload?.upload?.extractedText||"").trim();
      if(!text) throw new Error("No readable text came out of that file. If it is a scan, upload clearer page images.");
      setContext((current:string)=>((current?current+"\n\n":"")+text).slice(0,10000));
