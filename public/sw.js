@@ -1,6 +1,6 @@
 /* RecallDose service worker: app shell cached, API always live, offline page fallback. */
 const CACHE = "recalldose-v1";
-const SHELL = ["/", "/offline.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const SHELL = ["/", "/offline.html", "/manifest.webmanifest", "/icons/icon-192-v3.png", "/icons/icon-512-v3.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
