@@ -212,12 +212,13 @@ export default function Dashboard() {
             {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>{tn("Ask the tutor about {topic}", { topic: nextUp.topic })}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
           </section>
 
-          {payloadIncomplete && (
+          {/* One state or the other, never both: a failed load is not the same
+              sentence as an account with nothing in it yet. */}
+          {payloadIncomplete ? (
             <p className="rd-home-first" role="status">
               {t("Some of your numbers did not load. The rest of the page still works - reload when you can.")}
             </p>
-          )}
-          {hasActivity ? (
+          ) : hasActivity ? (
             <section className="rd-home-strip" aria-label={t("Your numbers")}>
               <div><strong>{accuracy}%</strong><span>{t("ACCURACY")}</span></div>
               <div><strong>{dueToday}</strong><span>{t("DUE TODAY")}</span></div>

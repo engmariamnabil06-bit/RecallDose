@@ -126,6 +126,106 @@ type RecallTwin = {
   weakSpotCount: number;
 };
 
+/**
+ * The dashboard payload, with every part a page reads present.
+ *
+ * Six signed-in pages read this one response and each dereferences a different
+ * part of it: stats.recallStrength, sessions.completed, items.length,
+ * overview.totalQuestions. A response missing any of those blanked the page with
+ * no message, which is the worst failure there is - the student cannot tell
+ * whether the site broke or they did. Normalising once, here, means a missing
+ * block reads as zero and the page still says something true.
+ */
+function normalizeDashboard(raw: unknown): Record<string, any> {
+  const source = (raw && typeof raw === "object" ? raw : {}) as Record<string, any>;
+  const num = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
+  const arr = (value: unknown) => (Array.isArray(value) ? value : []);
+  return {
+    ...source,
+    stats: {
+      recallStrength: num(source.stats?.recallStrength),
+      questionsRecalled: num(source.stats?.questionsRecalled),
+      correctAnswers: num(source.stats?.correctAnswers),
+      wrongAnswers: num(source.stats?.wrongAnswers),
+      weakSpots: num(source.stats?.weakSpots),
+      dayStreak: num(source.stats?.dayStreak),
+      flashcards: num(source.stats?.flashcards),
+      notes: num(source.stats?.notes),
+      subjectsTracked: num(source.stats?.subjectsTracked),
+      availableQuestions: num(source.stats?.availableQuestions),
+    },
+    sessions: { completed: num(source.sessions?.completed), started: num(source.sessions?.started) },
+    overview: {
+      totalQuestions: num(source.overview?.totalQuestions),
+      overallAccuracy: num(source.overview?.overallAccuracy),
+      examsCompleted: num(source.overview?.examsCompleted),
+    },
+    knowledgeStates: {
+      mastered: num(source.knowledgeStates?.mastered),
+      learning: num(source.knowledgeStates?.learning),
+      untouched: num(source.knowledgeStates?.untouched),
+    },
+    unresolvedMistakes: num(source.unresolvedMistakes),
+    weakSpotCount: num(source.weakSpotCount),
+    mistakes: arr(source.mistakes),
+    allMistakes: arr(source.allMistakes),
+    subjects: arr(source.subjects),
+    weakSpots: arr(source.weakSpots),
+    items: arr(source.items),
+    payloadIncomplete: !source.stats || !Array.isArray(source.mistakes),
+  };
+}
+
+/** One line where a page would otherwise look complete but be quietly missing data. */
+function IncompleteNotice({ data }: { data: any }) {
+  const { t } = useLanguage();
+  if (!data?.payloadIncomplete) return null;
+  return (
+    <p className="insight-note" role="status">
+      {t("Some of your numbers did not load. The rest of the page still works - reload when you can.")}
+    </p>
+  );
+}
+
+/**
+ * The mistake-bank payload, with every list and number present.
+ *
+ * This page read data.byTopic.length and data.repeated.length straight off the
+ * response, so a payload without them left the page blank rather than saying
+ * anything. A missing list is now an empty list, which the page already knows how
+ * to render honestly.
+ */
+function normalizeMistakes(raw: unknown): Record<string, any> {
+  const source = (raw && typeof raw === "object" ? raw : {}) as Record<string, any>;
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  const arr = (v: unknown) => (Array.isArray(v) ? v : []);
+  return {
+    ...source,
+    totalMistakes: num(source.totalMistakes),
+    openMistakes: num(source.openMistakes),
+    byTopic: arr(source.byTopic),
+    repeated: arr(source.repeated),
+    recent: arr(source.recent),
+    payloadIncomplete: !Array.isArray(source.byTopic) || !Array.isArray(source.repeated),
+  };
+}
+
+/** The recall-twin payload, same rule: missing becomes empty, never blank. */
+function normalizeRecallTwin(raw: unknown): Record<string, any> {
+  const source = (raw && typeof raw === "object" ? raw : {}) as Record<string, any>;
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  const arr = (v: unknown) => (Array.isArray(v) ? v : []);
+  return {
+    ...source,
+    strength: num(source.strength ?? source.recallStrength),
+    sessions: num(source.sessions),
+    predictions: arr(source.predictions),
+    timeline: arr(source.timeline),
+    topics: arr(source.topics),
+    payloadIncomplete: !Array.isArray(source.predictions) && !Array.isArray(source.topics),
+  };
+}
+
 function useApiData<T>(path: string) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
@@ -145,7 +245,17 @@ function useApiData<T>(path: string) {
           throw new Error(payload.message || "Could not load this page.");
         }
 
-        if (!cancelled) setData(payload as T);
+        // Every page that reads /api/dashboard gets the same shape back, whether
+        // the response carried it or not. A missing block becomes zeros and empty
+        // lists here, once, instead of blanking six pages in six different ways.
+        if (!cancelled) {
+          const shaped =
+            path === "/api/dashboard" ? normalizeDashboard(payload)
+            : path === "/api/insights/mistakes" ? normalizeMistakes(payload)
+            : path === "/api/recall-twin" ? normalizeRecallTwin(payload)
+            : payload;
+          setData(shaped as T);
+        }
       } catch (cause) {
         if (!cancelled) {
           setError(cause instanceof Error ? cause.message : "Something went wrong.");
@@ -241,6 +351,7 @@ export function ProgressPage() {
       description="These figures come from your saved recall answers, not demo counters."
     >
       <LoadState loading={loading} error={error} />
+      <IncompleteNotice data={data} />
       {data && (
         <>
           <section className="insight-stat-grid">
@@ -280,6 +391,7 @@ export function WeakSpotsPage() {
       description="Weak spots are based on your recorded accuracy and repeated wrong answers."
     >
       <LoadState loading={loading} error={error} />
+      <IncompleteNotice data={data} />
       {data && (
         <section className="insight-panel ws-panel">
           <div className="insight-panel-title"><Target size={19} /><h2>{t("Active weak spots")}</h2></div>
@@ -474,6 +586,7 @@ export function MistakesPage() {
     >
       <MistakesPicturePanel />
       <LoadState loading={loading} error={error} />
+      <IncompleteNotice data={data} />
       {data && (
         <section className="insight-mistake-list">
           {data.allMistakes.length === 0 ? (
@@ -588,6 +701,7 @@ export function DailyDosePage() {
       description={t("Your dose is selected from the learning data currently recorded for your account.")}
     >
       <LoadState loading={loading} error={error} />
+      <IncompleteNotice data={data} />
       {data?.dose && (
         <section className="insight-panel insight-dose">
           <span className="feature-eyebrow">{t(data.dose.type.replaceAll("_", " "))}</span>
@@ -635,6 +749,7 @@ export function RecallTwinPage() {
       description={t("Your learning profile combines saved performance with transparent study-priority indicators. Ask AI to turn it into a personal action plan.")}
     >
       <LoadState loading={loading} error={error} />
+      <IncompleteNotice data={data} />
       {data && (
         <>
           {asNumber(data.overview?.totalQuestions) === 0 && data.unresolvedMistakes === 0 && data.weakSpotCount === 0 && data.knowledgeStates.mastered + data.knowledgeStates.stable === 0 ? (
@@ -783,6 +898,7 @@ export function ProfilePage() {
   return (
     <PageShell eyebrow="YOUR ACCOUNT" title="Your learning profile." description="Keep your academic context current so your learning space can be organized around your program.">
       <LoadState loading={loading} error={error} />
+      <IncompleteNotice data={data} />
       {data?.user && <>
         <form className="insight-panel insight-profile" onSubmit={(event) => void saveProfile(event)}>
           <div className="insight-profile-avatar">{(form.firstName[0] ?? form.lastName[0] ?? "R").toUpperCase()}</div>
@@ -1180,6 +1296,7 @@ export function ReviewSchedulePage() {
       description="A transparent schedule based on saved mistakes. Intervals are rule-based, not AI predictions."
     >
       <LoadState loading={loading} error={error} />
+      <IncompleteNotice data={data} />
       {data && (
         <>
           {data.examDate && (
