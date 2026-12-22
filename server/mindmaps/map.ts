@@ -25,7 +25,7 @@ export class MapError extends Error {
   }
 }
 
-export const MAP_INSTRUCTION = `Turn this lecture into one summary card for the student who will revise from it.
+export const MAP_INSTRUCTION = (languageRule: string) => `Turn this lecture into one summary card for the student who will revise from it.
 
 Answer with JSON only, no prose, no code fence:
 {"title":"...","center":"...","centerEn":"...","branches":[{"heading":"...","body":"...","tags":["..."],"drugs":["..."],"lines":[12,14]}]}
@@ -33,7 +33,7 @@ Answer with JSON only, no prose, no code fence:
 Rules:
 - 6 branches. Each branch is ONE idea: a short heading that is a question or a claim, one body sentence of at most 22 words, and at most 3 tags.
 - drugs: the drug names that the cited lines actually name for this branch, in English, at most 3. Empty array when the branch names no drug. Never add a drug the lines do not contain.
-- Write in Egyptian Arabic as a teacher explaining, not as the lecture speaks. Keep drug names, terms and abbreviations in English inside the Arabic.
+- ${languageRule}
 - lines: the exact range of numbered lines from the lecture that this branch is built on, as [first, last]. The lines must be consecutive and together they must support EVERY specific fact the body names, including every drug, mechanism and effect. Choose the range first, then write the body from it: if a fact you want lives outside the range, either extend the range to include it or leave the fact out. A body that names a mechanism the cited lines do not state is rejected.
 - The body may only say what that excerpt supports. Never add a fact from outside the lecture, never widen a scoped claim, and never turn a treatment into advice.
 - title: what the lecture is about, under 8 words. center: the one concept everything hangs from, 1 to 3 words.`;
@@ -50,6 +50,31 @@ Rules:
 const REFUSAL = /(does not|doesn't|did not) (mention|support|cover|state|describe|include)|not (mentioned|supported|covered|stated) (in|by)|the (excerpt|lecture|material|passage|text) (does not|doesn't|says nothing)|provided (student )?material|as an ai|cannot be determined|unable to (find|determine)|no information (about|on)|لا تدعم|غير مدعوم|لا يمكن تحديد|مش مذكور|المحاضرة مش/i;
 function isRefusal(body: unknown): boolean {
   return REFUSAL.test(String(body ?? ""));
+}
+
+/**
+ * Which language the lecture is written in, decided by its own characters.
+ *
+ * The map used to be asked for in Arabic every time, and the model obeyed on
+ * some runs and ignored it on others, so the same English lecture came back
+ * Arabic once and English the next. Asking in the lecture's own language is
+ * deterministic. When neither script clearly wins the text is treated as English:
+ * the medical content is English, and a wrong Arabic map is worse than an
+ * English one she can read.
+ */
+export function lectureLanguage(text: string): "ar" | "en" {
+  const arabic = (text.match(/[\u0600-\u06FF]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  if (arabic === 0 && latin === 0) return "en";
+  const share = arabic / (arabic + latin);
+  return share > 0.6 ? "ar" : "en";
+}
+
+/** What the model is told about language, in one line, chosen by the lecture. */
+export function languageRule(text: string): string {
+  return lectureLanguage(text) === "ar"
+    ? "Write the headings and bodies in Egyptian Arabic as a teacher explaining, not as the lecture speaks. Keep every drug name, mechanism, term and abbreviation exactly as the lecture writes it, in English inside the Arabic."
+    : "Write the headings and bodies in English, the language this lecture is written in. Do not translate them into Arabic. Keep every drug name, mechanism, term and abbreviation exactly as the lecture writes it.";
 }
 
 /** The lecture with line numbers, which is what the model cites. */
@@ -197,11 +222,13 @@ Answer with JSON only: {"verdicts":[{"n":1,"supported":true|false,"reason":"one 
   return { ok: problems.length === 0, problems };
 }
 
-export async function writeMindMap(input: { material: string; lectureName: string }): Promise<{ spec: MapSpec; model: string; pages: number[] }> {
+export async function writeMindMap(input: { material: string; lectureName: string }): Promise<{ spec: MapSpec; model: string; pages: number[]; language: "ar" | "en" }> {
   const pages = splitPages(input.material);
+  const language = lectureLanguage(input.material);
+  const languageRuleText = languageRule(input.material);
   const result = await callGemini({
     surface: "lecture-summary",
-    instruction: `${MAP_INSTRUCTION}\n\nThe lecture is: ${input.lectureName}`,
+    instruction: `${MAP_INSTRUCTION(languageRuleText)}\n\nThe lecture is: ${input.lectureName}`,
     material: numberedMaterial(input.material),
   });
   const raw = String(result.text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
@@ -254,7 +281,7 @@ export async function writeMindMap(input: { material: string; lectureName: strin
     // answer is checked the same way as the first.
     const repair = await callGemini({
       surface: "lecture-summary",
-      instruction: `${MAP_INSTRUCTION}\n\nThe lecture is: ${input.lectureName}\n\nOnly these branches failed the check. For each, either widen the cited range until it contains every fact the body names, or cut the body to what its current range says. Keep every other branch as it was. Keep the same JSON shape. Failures: ${support.problems.slice(0, 6).join("; ")}`,
+      instruction: `${MAP_INSTRUCTION(languageRuleText)}\n\nThe lecture is: ${input.lectureName}\n\nOnly these branches failed the check. For each, either widen the cited range until it contains every fact the body names, or cut the body to what its current range says. Keep every other branch as it was. Keep the same JSON shape. Failures: ${support.problems.slice(0, 6).join("; ")}`,
       material: numberedMaterial(input.material),
     });
     const rawAgain = String(repair.text ?? "").trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
@@ -320,5 +347,5 @@ export async function writeMindMap(input: { material: string; lectureName: strin
     throw new MapError("UNSUPPORTED", "The map could not be tied to this lecture closely enough, so nothing was saved.");
   }
   spec.branches = publishable;
-  return { spec, model: result.model ?? "gemini", pages: [...new Set(spec.branches.map((branch) => branch.page ?? 1))] };
+  return { spec, model: result.model ?? "gemini", pages: [...new Set(spec.branches.map((branch) => branch.page ?? 1))], language };
 }

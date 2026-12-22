@@ -69,7 +69,7 @@ router.post("/", async (req, res) => {
     // One automatic retry: the model occasionally answers with something the guard cannot
     // read back, and a student pressing a button should not see that as "try again later".
     // The guard is unchanged - a second bad answer still fails, and nothing is stored either way.
-    let built: { spec: any; model: string } | null = null;
+    let built: { spec: any; model: string; language: "ar" | "en" } | null = null;
     let firstError: unknown = null;
     for (let attempt = 0; attempt < 2 && !built; attempt++) {
       try {
@@ -80,11 +80,11 @@ router.post("/", async (req, res) => {
       }
     }
     if (!built) throw firstError ?? new MapError("UNSOURCEABLE", "The map could not be read back as a structure.");
-    const { spec, model } = built;
+    const { spec, model, language } = built;
 
     if (existing) {
       await db.orm.public.MindMap.where({ id: existing.id }).update({
-        title: spec.title, mapJson: JSON.stringify(spec), model, status: "READY",
+        title: spec.title, mapJson: JSON.stringify(spec), model, status: "READY", language,
         sourceLectureName: file.originalName, sourceCharacters: material.length,
       } as any);
       return res.status(200).json({ id: existing.id, map: spec, reused: false, rebuilt: true });
@@ -92,7 +92,7 @@ router.post("/", async (req, res) => {
 
     const created = await db.orm.public.MindMap.create({
       title: spec.title,
-      language: "ar",
+      language,
       status: "READY",
       mapJson: JSON.stringify(spec),
       sourceFileId: fileId,
