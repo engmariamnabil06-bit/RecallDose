@@ -174,6 +174,8 @@ const ARABIC: Record<string, string> = {
   "Teacher voice": "صوت المدرس",
   "Talk to us on WhatsApp": "كلّمنا على واتساب",
   "1 answer so far": "إجابة واحدة لحد دلوقتي",
+  "Your faculty and year are not set yet.": "كليتك وسنتك لسه مش متسجلين.",
+  "Finish setup": "كمّل بياناتك",
   "Some of your numbers did not load. The rest of the page still works - reload when you can.": "بعض أرقامك مظهرتش. باقي الصفحة شغالة عادي، اعمل تحديث لما تقدر.",
   "{n} answers so far": "{n} إجابة لحد دلوقتي",
   "Send an email": "ابعت إيميل",

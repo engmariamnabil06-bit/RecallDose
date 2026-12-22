@@ -11,6 +11,7 @@ import "./dashboard-refresh.css";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
 import { hasEnoughForPercent } from "../lib/accuracy";
 import { asArray, asNumber, asRecord } from "../lib/safe-payload";
+import { countWord } from "../lib/plural";
 import "../components/subject-visual.css";
 
 type User = { id: string; email: string; firstName: string; lastName: string; role: string; emailVerified: boolean };
@@ -53,7 +54,7 @@ const navGroups = [
 ];
 
 export default function Dashboard() {
-  const { t, tn } = useLanguage();
+  const { t, tn, isArabic } = useLanguage();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
@@ -191,7 +192,13 @@ export default function Dashboard() {
         {error && <div className="rd-inline-error"><CircleHelp size={17}/>{error}<button onClick={() => setError(null)} aria-label={t("Dismiss")}><X size={15}/></button></div>}
 
         <h1 className="rd-home-name">{user.firstName}</h1>
-        <p className="rd-home-context">{context || t("Set your faculty and year")}{context ? "" : <> · <Link to="/curriculum">{t("choose them here")}</Link></>}</p>
+        {context ? (
+          <p className="rd-home-context">{context}</p>
+        ) : (
+          <p className="rd-home-context rd-home-setup">
+            {t("Your faculty and year are not set yet.")} <Link to="/curriculum">{t("Finish setup")}</Link>
+          </p>
+        )}
 
         {searchText.trim() ? <section className="rd-home-search">
           <h2>{t("Search results")}</h2>
@@ -233,7 +240,7 @@ export default function Dashboard() {
                   return (
                     <article className={`rd-week-card ${index === 0 ? "is-today" : ""}`} key={day.date || index}>
                       <span className="rd-week-day">{t(day.label)}</span>
-                      <span className="rd-week-count">{day.reviewItems || blocks.length}<small>{t("items")}</small></span>
+                      <span className="rd-week-count">{day.reviewItems || blocks.length}<small>{countWord(day.reviewItems || blocks.length, isArabic, { enOne: "item", enOther: "items", ar: { one: "عنصر", two: "عنصرين", few: "عناصر", many: "عنصر" } })}</small></span>
                       {subjects.length > 0 ? (
                         <div className="rd-week-subjects">
                           {subjects.slice(0, 3).map((name) => {
