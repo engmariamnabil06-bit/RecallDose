@@ -864,3 +864,31 @@ model GeneratedSet {
   model     String?
   createdAt DateTime @default(now())
 }
+
+/// One lecture turned into a map: a centre, a handful of branches, and the
+/// excerpt from the lecture each branch rests on. Private to the student who
+/// asked for it; there is no shared or public map.
+model MindMap {
+  id                String          @id @default(uuid())
+  title             String
+  language          String          @default("ar")
+  status            ExplainerStatus @default(DRAFT)
+  mapJson           String
+  sourceFileId      String?
+  sourceLectureName String?
+  sourceCharacters  Int             @default(0)
+  model             String?
+  error             String?
+  createdByUserId   String?
+  createdAt         DateTime        @default(now())
+  updatedAt         temporal.updatedAt()
+
+  @@index([createdByUserId, createdAt])
+  @@index([sourceFileId])
+}
+
+enum ExplainerStatus {
+  DRAFT
+  READY
+  FAILED
+}

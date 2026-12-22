@@ -72,6 +72,10 @@
       "model": "LectureExamSet",
       "namespace": "public"
     },
+    "MindMap": {
+      "model": "MindMap",
+      "namespace": "public"
+    },
     "Mistake": {
       "model": "Mistake",
       "namespace": "public"
@@ -255,6 +259,23 @@
               {
                 "name": "ARCHIVED",
                 "value": "ARCHIVED"
+              }
+            ]
+          },
+          "ExplainerStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "DRAFT",
+                "value": "DRAFT"
+              },
+              {
+                "name": "READY",
+                "value": "READY"
+              },
+              {
+                "name": "FAILED",
+                "value": "FAILED"
               }
             ]
           },
@@ -2743,6 +2764,153 @@
               },
               "namespaceId": "public",
               "table": "LectureExamSet"
+            }
+          },
+          "MindMap": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdByUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "error": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "mapJson": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "model": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceCharacters": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceFileId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceLectureName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ExplainerStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdByUserId": {
+                  "column": "createdByUserId"
+                },
+                "error": {
+                  "column": "error"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "language": {
+                  "column": "language"
+                },
+                "mapJson": {
+                  "column": "mapJson"
+                },
+                "model": {
+                  "column": "model"
+                },
+                "sourceCharacters": {
+                  "column": "sourceCharacters"
+                },
+                "sourceFileId": {
+                  "column": "sourceFileId"
+                },
+                "sourceLectureName": {
+                  "column": "sourceLectureName"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "MindMap"
             }
           },
           "Mistake": {
@@ -7921,6 +8089,130 @@
                 }
               ]
             },
+            "MindMap": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('DRAFT', 'READY', 'FAILED')",
+                  "name": "MindMap_status_check_c7044dde",
+                  "prefix": "MindMap_status_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "createdByUserId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "error": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "language": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ar"
+                  },
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "mapJson": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "model": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "sourceCharacters": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "sourceFileId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "sourceLectureName": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DRAFT"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ExplainerStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdByUserId",
+                    "createdAt"
+                  ],
+                  "name": "MindMap_createdByUserId_createdAt_idx_c7fac170",
+                  "prefix": "MindMap_createdByUserId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sourceFileId"
+                  ],
+                  "name": "MindMap_sourceFileId_idx_ed7a4057",
+                  "prefix": "MindMap_sourceFileId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Mistake": {
               "checks": [
                 {
@@ -10587,6 +10879,14 @@
                 "ARCHIVED"
               ]
             },
+            "ExplainerStatus": {
+              "kind": "valueSet",
+              "values": [
+                "DRAFT",
+                "READY",
+                "FAILED"
+              ]
+            },
             "FileStatus": {
               "kind": "valueSet",
               "values": [
@@ -10678,10 +10978,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b50b6e0f8388b3b20e31bdba98f8b91c5de49c5513e8c5bd4838757d40ca0ffd"
+    "storageHash": "cd8efd7cefc991bdbb46ee6d3178ff17828b5aeb66a4aef3798285f86356359e"
   },
   "execution": {
-    "executionHash": "f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1",
+    "executionHash": "950749aeaaff528e8b9d472651a06997889a1d6fe77301b0cfc5778936d59ceb",
     "mutations": {
       "defaults": [
         {
@@ -10976,6 +11276,32 @@
           },
           "ref": {
             "entry": "LectureExamSet",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "MindMap",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "instantNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "MindMap",
             "field": "updatedAt",
             "namespace": "public"
           }
