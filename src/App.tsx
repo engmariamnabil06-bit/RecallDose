@@ -62,6 +62,7 @@ import "./styles/insights.css";
 import "./styles/workspace-consistency.css";
 import CapsuleCursor from "./components/CapsuleCursor";
 import { loadTeacherVoice } from "./lib/teacher-voice";
+import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not
@@ -104,6 +105,7 @@ function App() {
   return (
     <BrowserRouter>
       <CapsuleCursor />
+      <RouteErrorBoundary>
       <Routes>
 
         <Route
@@ -207,6 +209,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
 
       </Routes>
+      </RouteErrorBoundary>
     </BrowserRouter>
   );
 }

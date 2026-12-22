@@ -201,6 +201,7 @@ function normalizeMistakes(raw: unknown): Record<string, any> {
   const arr = (v: unknown) => (Array.isArray(v) ? v : []);
   return {
     ...source,
+    totals: { answered: num(source.totals?.answered), correct: num(source.totals?.correct), wrong: num(source.totals?.wrong) },
     totalMistakes: num(source.totalMistakes),
     openMistakes: num(source.openMistakes),
     byTopic: arr(source.byTopic),
@@ -217,6 +218,21 @@ function normalizeRecallTwin(raw: unknown): Record<string, any> {
   const arr = (v: unknown) => (Array.isArray(v) ? v : []);
   return {
     ...source,
+    overview: {
+      totalQuestions: num(source.overview?.totalQuestions),
+      overallAccuracy: num(source.overview?.overallAccuracy),
+    },
+    knowledgeStates: {
+      mastered: num(source.knowledgeStates?.mastered),
+      stable: num(source.knowledgeStates?.stable),
+      learning: num(source.knowledgeStates?.learning),
+    },
+    unresolvedMistakes: num(source.unresolvedMistakes),
+    weakSpotCount: num(source.weakSpotCount),
+    strongestAreas: arr(source.strongestAreas),
+    weakestAreas: arr(source.weakestAreas),
+    nextActions: arr(source.nextActions),
+    methodology: typeof source.methodology === "string" ? source.methodology : "",
     strength: num(source.strength ?? source.recallStrength),
     sessions: num(source.sessions),
     predictions: arr(source.predictions),
@@ -756,7 +772,7 @@ export function RecallTwinPage() {
             <p className="insight-empty">{t("Nothing recorded yet. Answer a few recall questions and this page fills in: your accuracy, the mistakes worth revisiting, the topics that need work, and what you have already mastered.")}</p>
           ) : (
           <section className="insight-stat-grid">
-            <article className="insight-stat"><span>{t("Overall accuracy")}</span><strong>{asNumber(data.overview?.overallAccuracy)}%</strong><small>{tn("{n} answered", { n: data.overview.totalQuestions })}</small></article>
+            <article className="insight-stat"><span>{t("Overall accuracy")}</span><strong>{asNumber(data.overview?.overallAccuracy)}%</strong><small>{tn("{n} answered", { n: asNumber(data.overview?.totalQuestions) })}</small></article>
             <article className="insight-stat"><span>{t("Unresolved mistakes")}</span><strong>{data.unresolvedMistakes}</strong><small>{t("Recorded wrong answers")}</small></article>
             <article className="insight-stat"><span>{t("Active weak spots")}</span><strong>{data.weakSpotCount}</strong><small>{t("Topics prioritized for review")}</small></article>
             <article className="insight-stat"><span>{t("Areas mastered or stable")}</span><strong>{data.knowledgeStates.mastered + data.knowledgeStates.stable}</strong><small>{t("Topics you can now answer reliably")}</small></article>
