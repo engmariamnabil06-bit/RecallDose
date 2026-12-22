@@ -198,7 +198,12 @@ export async function writeMindMap(input: { material: string; lectureName: strin
   } catch {
     throw new MapError("UNSOURCEABLE", "The map could not be read back as a structure. Nothing was saved; try again.");
   }
-  const branches = Array.isArray(parsed?.branches) ? parsed.branches.filter((branch) => branch && branch.heading && branch.body) : [];
+  const listed = Array.isArray(parsed?.branches) ? parsed.branches.filter((branch) => branch && branch.heading && branch.body) : [];
+  // A body that says the lecture does not support the claim is the model talking
+  // to itself, not a branch. Two of six came back that way on a real lecture, so
+  // they are dropped here rather than shown to a student as content.
+  const refusal = /(does not support|not supported by (this|the) (claim|excerpt)|provided (student )?material (does not|is not)|cannot be determined|unable to (find|determine))|لا تدعم|غير مدعوم|لا يمكن تحديد/i;
+  const branches = listed.filter((branch) => !refusal.test(String(branch.body ?? "")));
   if (branches.length < 3 || !parsed?.center) {
     throw new MapError("UNSOURCEABLE", "This lecture does not hold enough distinct ideas for a map. Nothing was saved.");
   }
