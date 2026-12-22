@@ -1,0 +1,365 @@
+[
+  {
+    "id": "table.PastPaper",
+    "label": "Create table \"PastPaper\"",
+    "summary": "Creates table \"PastPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PastPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PastPaper\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PastPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PastPaper\"",
+        "sql": "CREATE TABLE \"public\".\"PastPaper\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"fileName\" text,\n  \"id\" text NOT NULL,\n  \"questionCount\" int4 DEFAULT 0 NOT NULL,\n  \"questions\" text NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PastPaper\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PastPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.ShareLink",
+    "label": "Create table \"ShareLink\"",
+    "summary": "Creates table \"ShareLink\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ShareLink"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ShareLink\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShareLink\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ShareLink\"",
+        "sql": "CREATE TABLE \"public\".\"ShareLink\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"questionId\" text NOT NULL,\n  \"revokedAt\" timestamptz,\n  \"token\" text NOT NULL,\n  \"userId\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ShareLink\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShareLink\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ShareLink.ShareLink_token_key",
+    "label": "Add unique constraint on \"ShareLink\" (token)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ShareLink_token_key",
+        "table": "ShareLink"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ShareLink_token_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShareLink_token_key",
+          "public",
+          "\"public\".\"ShareLink\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ShareLink_token_key\"",
+        "sql": "ALTER TABLE \"public\".\"ShareLink\" ADD CONSTRAINT \"ShareLink_token_key\" UNIQUE (\"token\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ShareLink_token_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShareLink_token_key",
+          "public",
+          "\"public\".\"ShareLink\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PastPaper.PastPaper_userId_idx_a489d58a",
+    "label": "Create index \"PastPaper_userId_idx_a489d58a\" on \"PastPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PastPaper_userId_idx_a489d58a",
+        "table": "PastPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PastPaper_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PastPaper_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PastPaper_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"PastPaper_userId_idx_a489d58a\" ON \"public\".\"PastPaper\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PastPaper_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PastPaper_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ShareLink.ShareLink_questionId_idx_fdb42076",
+    "label": "Create index \"ShareLink_questionId_idx_fdb42076\" on \"ShareLink\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ShareLink_questionId_idx_fdb42076",
+        "table": "ShareLink"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ShareLink_questionId_idx_fdb42076\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShareLink_questionId_idx_fdb42076\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ShareLink_questionId_idx_fdb42076\"",
+        "sql": "CREATE INDEX \"ShareLink_questionId_idx_fdb42076\" ON \"public\".\"ShareLink\" (\"questionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ShareLink_questionId_idx_fdb42076\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShareLink_questionId_idx_fdb42076\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ShareLink.ShareLink_userId_idx_a489d58a",
+    "label": "Create index \"ShareLink_userId_idx_a489d58a\" on \"ShareLink\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ShareLink_userId_idx_a489d58a",
+        "table": "ShareLink"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ShareLink_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShareLink_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ShareLink_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"ShareLink_userId_idx_a489d58a\" ON \"public\".\"ShareLink\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ShareLink_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ShareLink_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PastPaper.PastPaper_userId_fkey",
+    "label": "Add foreign key \"PastPaper_userId_fkey\" on \"PastPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PastPaper_userId_fkey",
+        "table": "PastPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PastPaper_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PastPaper_userId_fkey",
+          "public",
+          "\"public\".\"PastPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PastPaper_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PastPaper\"\nADD CONSTRAINT \"PastPaper_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PastPaper_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PastPaper_userId_fkey",
+          "public",
+          "\"public\".\"PastPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ShareLink.ShareLink_questionId_fkey",
+    "label": "Add foreign key \"ShareLink_questionId_fkey\" on \"ShareLink\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ShareLink_questionId_fkey",
+        "table": "ShareLink"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ShareLink_questionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShareLink_questionId_fkey",
+          "public",
+          "\"public\".\"ShareLink\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ShareLink_questionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ShareLink\"\nADD CONSTRAINT \"ShareLink_questionId_fkey\"\nFOREIGN KEY (\"questionId\")\nREFERENCES \"public\".\"Question\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ShareLink_questionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShareLink_questionId_fkey",
+          "public",
+          "\"public\".\"ShareLink\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ShareLink.ShareLink_userId_fkey",
+    "label": "Add foreign key \"ShareLink_userId_fkey\" on \"ShareLink\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ShareLink_userId_fkey",
+        "table": "ShareLink"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ShareLink_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShareLink_userId_fkey",
+          "public",
+          "\"public\".\"ShareLink\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ShareLink_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ShareLink\"\nADD CONSTRAINT \"ShareLink_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ShareLink_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ShareLink_userId_fkey",
+          "public",
+          "\"public\".\"ShareLink\""
+        ]
+      }
+    ]
+  }
+]

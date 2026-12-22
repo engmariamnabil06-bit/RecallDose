@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import "./dashboard-refresh.css";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
+import ExamDate, { type Outlook } from "../components/ExamDate";
 import { hasEnoughForPercent } from "../lib/accuracy";
 import { asArray, asNumber, asRecord } from "../lib/safe-payload";
 import { countWord } from "../lib/plural";
@@ -66,6 +67,10 @@ export default function Dashboard() {
   const [signingOut, setSigningOut] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [searchText, setSearchText] = useState("");
+  // The date card reads the outlook once; the rail reuses the late count from it
+  // instead of asking the server a second time.
+  const [late, setLate] = useState(0);
+  const onOutlook = useMemo(() => (outlook: Outlook) => setLate(outlook.late ?? 0), []);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   // The search field advertises Cmd/Ctrl+K, so make that shortcut real.
@@ -158,6 +163,9 @@ export default function Dashboard() {
   const nextUp = weakness?.nextUp?.[0] ?? null;
   const context = [profile.year && profile.year !== t("Year not selected") ? t(profile.year) : "", profile.faculty ? t(profile.faculty) : ""].filter(Boolean).join(" · ");
   const searchMatches = searchText.trim() ? filteredSubjects : [];
+  // "The next right thing, with a time on it." Until the app learns the hour a
+  // student actually studies, the card names the evening slot.
+  const suggestedTime = new Date(2020, 0, 1, 20, 0).toLocaleTimeString(isArabic ? "ar-EG-u-nu-latn" : "en-GB", { hour: "2-digit", minute: "2-digit" });
 
   return <div className="rd-app rd-glow-on">
     <aside className={`rd-sidebar ${mobileNav ? "rd-sidebar-open" : ""}`}>
@@ -181,6 +189,7 @@ export default function Dashboard() {
           <small>{t("NEXT REVIEW")}</small>
           <strong>{nextUp ? nextUp.topic : t("Nothing due right now")}</strong>
           <span>{nextUp ? `${t(nextUp.subject)} · ${dueToday} ${t("due today")}` : t("Pick a subject to start the schedule")}</span>
+          {late > 0 && <em className="rd-sidebar-late">{late} {countWord(late, isArabic, { enOne: "question", enOther: "questions", ar: { one: "سؤال متأخر", two: "سؤالين متأخرين", few: "أسئلة متأخرة", many: "سؤال متأخر" } })}</em>}
         </Link></div>
     </aside>
     {mobileNav && <button className="rd-nav-backdrop" aria-label={t("Close navigation")} onClick={() => setMobileNav(false)} />}
@@ -204,10 +213,13 @@ export default function Dashboard() {
           <h2>{t("Search results")}</h2>
           {searchMatches.length === 0 ? <p className="rd-home-empty">{tn("No tracked subject matches “{q}”.", { q: searchText.trim() })}</p> : searchMatches.map((item)=>{const Icon=subjectIcon(item.subject);const tone=accuracyTone(item.accuracy,item.questionsSolved);return <Link key={item.subject} to="/curriculum" className="rd-home-row"><span className={`rd-subject-chip tone-${tone}`}><Icon size={16}/></span><span><strong>{t(item.subject)}</strong><small>{hasEnoughForPercent(item.questionsSolved) ? tn("{n} answered · {a}% accuracy", { n: item.questionsSolved, a: item.accuracy }) : item.questionsSolved === 1 ? t("1 answer so far") : tn("{n} answers so far", { n: item.questionsSolved })}</small></span><ChevronRight size={17}/></Link>;})}
         </section> : <>
+          <ExamDate onLoad={onOutlook} />
+
           <section className="rd-next-card">
             <span className="rd-next-kicker">{t("PICK UP WHERE YOU LEFT OFF")}</span>
             <h2>{nextUp ? `${t(nextUp.subject)}${dueToday > 0 ? ` · ${dueToday} ${t(dueToday === 1 ? "card due today" : "cards due today")}` : ""}` : t("Start with one recall session")}</h2>
             <p>{nextUp ? `${t("Next up this week is")} ${nextUp.topic}. ${t("Ten minutes of recall now moves it up the schedule.")}` : t("Answer a few questions and this card will tell you exactly what to do next.")}</p>
+            <span className="rd-next-when">{tn("Today at {time}", { time: suggestedTime })}</span>
             <Link className="rd-next-primary" to="/recall">{t("Start today’s recall")} <ArrowRight size={17}/></Link>
             {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>{tn("Ask the tutor about {topic}", { topic: nextUp.topic })}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
           </section>

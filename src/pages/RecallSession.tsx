@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import ShareQuestion from "../components/ShareQuestion";
 import { useLanguage } from "../lib/i18n";
 
 type RecallOption = {
@@ -559,6 +560,8 @@ const RecallSession = () => {
           </div>
 
           <h1 dir="auto">{currentQuestion.text}</h1>
+
+          <ShareQuestion questionId={currentQuestion.id} />
 
           {currentQuestion.options.length === 0 && (
             <div className="answer-submit-error" role="status">

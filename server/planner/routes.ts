@@ -2,6 +2,7 @@ import { Router, type Request } from "express";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { refuse, studyCoachGate } from "../plans/entitlements.js";
 import { deleteExamDate, listExamDates, saveExamDate, studyPlan } from "./service.js";
+import { doseOutlook } from "../exam-date/service.js";
 
 const router = Router();
 
@@ -22,6 +23,20 @@ router.get("/", async (req, res) => {
   } catch (error) {
     console.error("study plan", error);
     return res.status(500).json({ message: "Could not build your study plan right now. Try again in a moment." });
+  }
+});
+
+// What the saved date does to the dose: the days left, today's size, and what
+// the same arithmetic gives on the days the page shows.
+router.get("/outlook", async (req, res) => {
+  const token = sessionToken(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in to see your exam countdown." });
+  try {
+    return res.json(await doseOutlook(user.id));
+  } catch (error) {
+    console.error("dose outlook", error);
+    return res.status(500).json({ message: "Could not work out your dose right now. Try again in a moment." });
   }
 });
 
