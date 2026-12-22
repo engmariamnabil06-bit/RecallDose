@@ -1,0 +1,33 @@
+/* Past papers sit inside the exam card as its second section. */
+.pp-panel{display:grid;gap:10px}
+.pp-drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 14px;border:1px dashed #8d84d855;border-radius:14px;background:#ffffff04;color:#cfcbe8;cursor:pointer;text-align:center}
+.pp-drop:hover{border-color:#8d84d8aa;background:#ffffff07}
+.pp-drop.is-busy{opacity:.7;cursor:progress}
+.pp-drop span{font-size:13px;font-weight:700}
+.pp-drop small{font-size:11px;color:#8b8fa8}
+.pp-list{display:grid;gap:8px}
+.pp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #ffffff12;border-radius:12px;background:#121425}
+.pp-row-copy{display:grid;gap:3px;min-width:0}
+.pp-row-copy strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-row-copy small{font-size:11px;color:#8b8fa8}
+.pp-row-actions{display:flex;align-items:center;gap:6px;flex:none}
+.pp-trash{display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffff14;border-radius:9px;background:#ffffff05;color:#9a9cb8;cursor:pointer}
+.pp-trash:hover{color:#ff9aa9;border-color:#ff9aa955}
+.pp-note{margin:0;font-size:11px;color:#8b8fa8}
+.pp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pp-chip{font-size:9px;letter-spacing:.14em;font-weight:800;padding:4px 7px;border-radius:6px;background:#2a2450;color:#cfc3ff;border:1px solid #8d84d855}
+.pp-prov{font-size:11px;color:#8b8fa8}
+.pp-close{margin-inline-start:auto;display:grid;place-items:center;width:30px;height:30px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff05;color:#b9b7d0;cursor:pointer}
+.pp-question{display:grid;gap:8px;padding:12px 0;border-top:1px solid #ffffff0d}
+.pp-question strong{font-size:13.5px;line-height:1.55;font-weight:600}
+.pp-options{display:grid;gap:6px}
+.pp-option{text-align:start;padding:10px 12px;border:1px solid #ffffff14;border-radius:10px;background:#0f1120;color:#e6e4f3;font-size:13px;line-height:1.5;cursor:pointer}
+.pp-option:hover{border-color:#8d84d877}
+.pp-option.is-picked{border-color:#7a6cff;background:#181733}
+.pp-mark{display:flex;gap:6px}
+.pp-mark-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff05;color:#c9c8e2;font-size:12px;cursor:pointer}
+.pp-mark-btn.is-right{border-color:#4fd1a5;color:#7ff0c9;background:#0f211c}
+.pp-mark-btn.is-wrong{border-color:#ff7a8f;color:#ffb3bf;background:#22101a}
+.pp-foot{margin:6px 0 0;font-size:12px;color:#a9a7c4}
+.pp-score{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #ffffff10}
+.pp-score strong{font-size:15px}

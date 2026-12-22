@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cd8efd7cefc991bdbb46ee6d3178ff17828b5aeb66a4aef3798285f86356359e'>;
+  StorageHashBase<'7ef3e10d456f58914d885cd9ab8ebc841513f3c7e00ceb0ce5f71fab1cdd949e'>;
 export type ExecutionHash =
-  ExecutionHashBase<'950749aeaaff528e8b9d472651a06997889a1d6fe77301b0cfc5778936d59ceb'>;
+  ExecutionHashBase<'d1ea2d6dd701ac492c484130d8448c583c7bac544041d91e4f94aad6b5d7f10c'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -506,6 +506,16 @@ export type FieldOutputTypes = {
       readonly topic: CodecTypes['pg/text@1']['output'] | null;
       readonly verdict: CodecTypes['pg/text@1']['output'] | null;
     };
+    readonly PastPaper: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly fileName: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly questionCount: CodecTypes['pg/int4@1']['output'];
+      readonly questions: CodecTypes['pg/text@1']['output'];
+      readonly title: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
     readonly Profile: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly faculty: CodecTypes['pg/text@1']['output'] | null;
@@ -602,6 +612,14 @@ export type FieldOutputTypes = {
       readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly tokenHash: CodecTypes['pg/text@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly ShareLink: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly token: CodecTypes['pg/text@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly StoredFile: {
       readonly bytes: CodecTypes['pg/bytea@1']['output'];
@@ -970,6 +988,16 @@ export type FieldInputTypes = {
       readonly topic: CodecTypes['pg/text@1']['input'] | null;
       readonly verdict: CodecTypes['pg/text@1']['input'] | null;
     };
+    readonly PastPaper: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly fileName: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly questionCount: CodecTypes['pg/int4@1']['input'];
+      readonly questions: CodecTypes['pg/text@1']['input'];
+      readonly title: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
     readonly Profile: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly faculty: CodecTypes['pg/text@1']['input'] | null;
@@ -1066,6 +1094,14 @@ export type FieldInputTypes = {
       readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly tokenHash: CodecTypes['pg/text@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly ShareLink: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly token: CodecTypes['pg/text@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly StoredFile: {
       readonly bytes: CodecTypes['pg/bytea@1']['input'];
@@ -1434,6 +1470,16 @@ export type StorageColumnTypes = {
       readonly topic: CodecTypes['pg/text@1']['output'] | null;
       readonly verdict: CodecTypes['pg/text@1']['output'] | null;
     };
+    readonly PastPaper: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly fileName: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly questionCount: CodecTypes['pg/int4@1']['output'];
+      readonly questions: CodecTypes['pg/text@1']['output'];
+      readonly title: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
     readonly Profile: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly faculty: CodecTypes['pg/text@1']['output'] | null;
@@ -1530,6 +1576,14 @@ export type StorageColumnTypes = {
       readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly tokenHash: CodecTypes['pg/text@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
+    };
+    readonly ShareLink: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly questionId: CodecTypes['pg/text@1']['output'];
+      readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+      readonly token: CodecTypes['pg/text@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly StoredFile: {
       readonly bytes: CodecTypes['pg/bytea@1']['output'];
@@ -1898,6 +1952,16 @@ export type StorageColumnInputTypes = {
       readonly topic: CodecTypes['pg/text@1']['input'] | null;
       readonly verdict: CodecTypes['pg/text@1']['input'] | null;
     };
+    readonly PastPaper: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly fileName: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly questionCount: CodecTypes['pg/int4@1']['input'];
+      readonly questions: CodecTypes['pg/text@1']['input'];
+      readonly title: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
     readonly Profile: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly faculty: CodecTypes['pg/text@1']['input'] | null;
@@ -1994,6 +2058,14 @@ export type StorageColumnInputTypes = {
       readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly tokenHash: CodecTypes['pg/text@1']['input'];
       readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly ShareLink: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly questionId: CodecTypes['pg/text@1']['input'];
+      readonly revokedAt: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
+      readonly token: CodecTypes['pg/text@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly StoredFile: {
       readonly bytes: CodecTypes['pg/bytea@1']['input'];
@@ -2423,6 +2495,18 @@ export namespace Models {
     report: public_OralExamReport;
     readonly [RelationKeys]?: 'report';
   };
+  export type public_PastPaper = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    fileName: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/text@1']['output'];
+    questionCount: CodecTypes['pg/int4@1']['output'];
+    questions: CodecTypes['pg/text@1']['output'];
+    title: CodecTypes['pg/text@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Profile = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     faculty: CodecTypes['pg/text@1']['output'] | null;
@@ -2484,9 +2568,16 @@ export namespace Models {
     mistakes: public_Mistake[];
     options: public_QuestionOption[];
     recallSessionQuestions: public_RecallSessionQuestion[];
+    shareLinks: public_ShareLink[];
     topicRef: public_Topic | null;
     readonly [RelationKeys]?:
-      'answers' | 'examQuestions' | 'mistakes' | 'options' | 'recallSessionQuestions' | 'topicRef';
+      | 'answers'
+      | 'examQuestions'
+      | 'mistakes'
+      | 'options'
+      | 'recallSessionQuestions'
+      | 'shareLinks'
+      | 'topicRef';
   };
   export type public_QuestionOption = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -2546,6 +2637,17 @@ export namespace Models {
     userId: CodecTypes['pg/text@1']['output'];
     user: public_User;
     readonly [RelationKeys]?: 'user';
+  };
+  export type public_ShareLink = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    questionId: CodecTypes['pg/text@1']['output'];
+    revokedAt: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
+    token: CodecTypes['pg/text@1']['output'];
+    userId: CodecTypes['pg/text@1']['output'] | null;
+    question: public_Question;
+    user: public_User | null;
+    readonly [RelationKeys]?: 'question' | 'user';
   };
   export type public_StoredFile = {
     bytes: CodecTypes['pg/bytea@1']['output'];
@@ -2665,10 +2767,12 @@ export namespace Models {
     lectureExamSets: public_LectureExamSet[];
     mistakes: public_Mistake[];
     oralExamReports: public_OralExamReport[];
+    pastPapers: public_PastPaper[];
     profile: public_Profile | null;
     progress: public_Progress[];
     recallSessions: public_RecallSession[];
     sessions: public_Session[];
+    shareLinks: public_ShareLink[];
     studyActivities: public_StudyActivity[];
     studyCards: public_StudyCard[];
     studyNotes: public_StudyNote[];
@@ -2685,10 +2789,12 @@ export namespace Models {
       | 'lectureExamSets'
       | 'mistakes'
       | 'oralExamReports'
+      | 'pastPapers'
       | 'profile'
       | 'progress'
       | 'recallSessions'
       | 'sessions'
+      | 'shareLinks'
       | 'studyActivities'
       | 'studyCards'
       | 'studyNotes'
@@ -2737,6 +2843,7 @@ export declare const models: {
     MistakeExplanation: Models.public_MistakeExplanation;
     OralExamReport: Models.public_OralExamReport;
     OralExamReportQuestion: Models.public_OralExamReportQuestion;
+    PastPaper: Models.public_PastPaper;
     Profile: Models.public_Profile;
     Progress: Models.public_Progress;
     Question: Models.public_Question;
@@ -2745,6 +2852,7 @@ export declare const models: {
     RecallSession: Models.public_RecallSession;
     RecallSessionQuestion: Models.public_RecallSessionQuestion;
     Session: Models.public_Session;
+    ShareLink: Models.public_ShareLink;
     StoredFile: Models.public_StoredFile;
     StudyActivity: Models.public_StudyActivity;
     StudyCard: Models.public_StudyCard;
@@ -4718,6 +4826,79 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PastPaper: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly fileName: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly questionCount: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly questions: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly title: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PastPaper_userId_idx_a489d58a';
+                  readonly prefix: 'PastPaper_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PastPaper';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Profile: {
               columns: {
                 readonly createdAt: {
@@ -5489,6 +5670,83 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Session';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ShareLink: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly questionId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly revokedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                };
+                readonly token: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['token'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ShareLink_questionId_idx_fdb42076';
+                  readonly prefix: 'ShareLink_questionId_idx';
+                  readonly columns: readonly ['questionId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ShareLink_userId_idx_a489d58a';
+                  readonly prefix: 'ShareLink_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ShareLink';
+                    readonly columns: readonly ['questionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Question';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ShareLink';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -6488,6 +6746,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'OralExamReportQuestion';
     };
+    readonly PastPaper: { readonly namespace: 'public' & NamespaceId; readonly model: 'PastPaper' };
     readonly Profile: { readonly namespace: 'public' & NamespaceId; readonly model: 'Profile' };
     readonly Progress: { readonly namespace: 'public' & NamespaceId; readonly model: 'Progress' };
     readonly Question: { readonly namespace: 'public' & NamespaceId; readonly model: 'Question' };
@@ -6508,6 +6767,7 @@ type ContractBase = Omit<
       readonly model: 'RecallSessionQuestion';
     };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly ShareLink: { readonly namespace: 'public' & NamespaceId; readonly model: 'ShareLink' };
     readonly StoredFile: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'StoredFile';
@@ -8395,6 +8655,73 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PastPaper: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly fileName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly questionCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly questions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PastPaper';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly fileName: { readonly column: 'fileName' };
+                readonly id: { readonly column: 'id' };
+                readonly questionCount: { readonly column: 'questionCount' };
+                readonly questions: { readonly column: 'questions' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Profile: {
             readonly fields: {
               readonly createdAt: {
@@ -8734,6 +9061,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'RecallSessionQuestion';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['questionId'];
+                };
+              };
+              readonly shareLinks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ShareLink';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -9148,6 +9486,75 @@ type ContractBase = Omit<
                 readonly lastUsedAt: { readonly column: 'lastUsedAt' };
                 readonly revokedAt: { readonly column: 'revokedAt' };
                 readonly tokenHash: { readonly column: 'tokenHash' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly ShareLink: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly questionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revokedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly token: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly question: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Question';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['questionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ShareLink';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly questionId: { readonly column: 'questionId' };
+                readonly revokedAt: { readonly column: 'revokedAt' };
+                readonly token: { readonly column: 'token' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -9888,6 +10295,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly pastPapers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PastPaper';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly profile: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -9926,6 +10344,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Session';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly shareLinks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ShareLink';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -10530,6 +10959,23 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'PastPaper';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PastPaper';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Profile';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -10623,6 +11069,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Session';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ShareLink';
             readonly field: 'id';
             readonly namespace: 'public';
           };

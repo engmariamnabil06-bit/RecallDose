@@ -57,6 +57,7 @@ import {
 } from "./pages/Insights";
 import LectureExams from "./pages/LectureExams";
 import MindMap from "./pages/MindMap";
+import SharedQuestion from "./pages/SharedQuestion";
 
 import "./styles/globals.css";
 import "./styles/insights.css";
@@ -208,6 +209,10 @@ function App() {
     </ProtectedRoute>
   }
 />
+        {/* One shared question, open to anyone holding the link. It is
+            deliberately outside ProtectedRoute: a sign-up wall before the
+            visitor has answered defeats the point of the link. */}
+        <Route path="/q/:token" element={<SharedQuestion />} />
         <Route path="*" element={<NotFound />} />
 
       </Routes>
