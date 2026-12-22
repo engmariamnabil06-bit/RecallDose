@@ -39,6 +39,19 @@ Rules:
 - title: what the lecture is about, under 8 words. center: the one concept everything hangs from, 1 to 3 words.`;
 
 
+/**
+ * Is this body the model talking to itself rather than a branch?
+ *
+ * "The provided material does not support this claim" is a sentence about the
+ * work, not a fact from the lecture. It reaches a body by two routes: the first
+ * answer, and the repair or shrink step that rewrites a body to match its
+ * excerpt. Checked once at the end so no route can put it in front of a student.
+ */
+const REFUSAL = /(does not support|not supported by (this|the) (claim|excerpt)|provided (student )?material (does not|is not)|cannot be determined|unable to (find|determine))|لا تدعم|غير مدعوم|لا يمكن تحديد/i;
+function isRefusal(body: unknown): boolean {
+  return REFUSAL.test(String(body ?? ""));
+}
+
 /** The lecture with line numbers, which is what the model cites. */
 export function numberedLines(material: string): string[] {
   return material.split(/\r?\n/);
@@ -202,8 +215,7 @@ export async function writeMindMap(input: { material: string; lectureName: strin
   // A body that says the lecture does not support the claim is the model talking
   // to itself, not a branch. Two of six came back that way on a real lecture, so
   // they are dropped here rather than shown to a student as content.
-  const refusal = /(does not support|not supported by (this|the) (claim|excerpt)|provided (student )?material (does not|is not)|cannot be determined|unable to (find|determine))|لا تدعم|غير مدعوم|لا يمكن تحديد/i;
-  const branches = listed.filter((branch) => !refusal.test(String(branch.body ?? "")));
+  const branches = listed.filter((branch) => !isRefusal(branch.body));
   if (branches.length < 3 || !parsed?.center) {
     throw new MapError("UNSOURCEABLE", "This lecture does not hold enough distinct ideas for a map. Nothing was saved.");
   }
@@ -300,5 +312,13 @@ export async function writeMindMap(input: { material: string; lectureName: strin
     }
     spec.branches = kept;
   }
+  // One last pass, after every route that can rewrite a body: a branch whose body
+  // is the model's own refusal is not content, and a map is not worth showing if
+  // it drops below the three branches that make it a map.
+  const publishable = spec.branches.filter((branch) => !isRefusal(branch.body));
+  if (publishable.length < 3) {
+    throw new MapError("UNSUPPORTED", "The map could not be tied to this lecture closely enough, so nothing was saved.");
+  }
+  spec.branches = publishable;
   return { spec, model: result.model ?? "gemini", pages: [...new Set(spec.branches.map((branch) => branch.page ?? 1))] };
 }
