@@ -299,6 +299,16 @@ router.get("/mistakes", async (req, res) => {
  * of twenty mistakes costs four requests once and nothing after that, because a
  * stored explanation is never generated twice.
  */
+/**
+ * Two file names are the same lecture when they match once case, extension and
+ * punctuation are set aside: "CVS Lecture.pdf" and "cvs-lecture" are one file.
+ */
+export function sameLecture(a: string, b: string): boolean {
+  const clean = (value: string) => value.toLowerCase().replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[^\p{L}\p{N}]+/gu, "");
+  const left = clean(a), right = clean(b);
+  return Boolean(left) && left === right;
+}
+
 router.post("/mistakes/explanations", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
@@ -313,17 +323,42 @@ router.post("/mistakes/explanations", async (req, res) => {
     }
     const pending = mistakes.filter((m) => !done.has(m.id)).slice(0, limit);
     if (!pending.length) return res.json({ created: 0, remaining: 0 });
+
+    // The student's own lectures, by file name, so a question can be tied to one
+    // of them without guessing.
+    const ownFiles = new Map<string, string>();
+    const access = (await db.orm.public.FileAccess.where({ userId: user.id }).all()) as Array<{ fileId: string }>;
+    for (const entry of access) {
+      const file = (await db.orm.public.File.where({ id: entry.fileId }).first()) as { originalName?: string; storageKey?: string | null } | null;
+      if (!file?.originalName) continue;
+      const note = file.storageKey
+        ? (await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first()) as { content?: string } | null
+        : null;
+      if (note?.content) ownFiles.set(file.originalName, String(note.content));
+    }
+    const ownLecture = (sourceTitle: string): string => {
+      for (const [name, text] of ownFiles) if (sameLecture(name, sourceTitle)) return text;
+      return "";
+    };
     const rows = [];
     for (const mistake of pending) {
       const question = (await db.orm.public.Question.where({ id: mistake.questionId }).first()) as any;
       if (!question) continue;
+      // A source on a bank question says where the question came from. It says
+      // nothing about whether this student has that lecture, so it cannot be used
+      // to claim the answer came from their material. The claim is only true when
+      // the question's source matches a file this student actually uploaded, and
+      // then the lecture's own text is handed to the writer so the explanation can
+      // rest on a sentence from it.
+      const lecture = question.sourceTitle ? ownLecture(question.sourceTitle) : "";
       rows.push({
         id: mistake.id,
         question: question.text,
         chosen: mistake.selectedAnswer ?? "",
         correct: mistake.correctAnswer ?? "",
         courseExplanation: question.explanation ?? "",
-        fromStudentMaterial: Boolean(question.sourceTitle || question.sourceReference),
+        fromStudentMaterial: Boolean(lecture),
+        lectureText: lecture ? lecture.slice(0, 4000) : "",
         subject: question.subject ?? "",
         topic: question.topic ?? "",
       });
@@ -337,7 +372,8 @@ router.post("/mistakes/explanations", async (req, res) => {
       instruction: `Explain these saved mistakes to a medical student in simple Egyptian Arabic.
 Return JSON: {"explanations":[{"id":"","text":"","source":"OWN_MATERIAL"}]}
 For each item: "text" is your explanation, in plain Arabic, of what the chosen answer gets wrong and why the correct one is right, in two or three short sentences a student can hold on to. Keep a medical term in English only when that is the term itself. Use "id" exactly as given.
-"source" is "OWN_MATERIAL" only when the item says fromStudentMaterial true; otherwise "GENERAL", which means the explanation is general medicine and not taken from the student's own lecture.`,
+"source" is "OWN_MATERIAL" only when the item says fromStudentMaterial true; otherwise "GENERAL", which means the explanation is general medicine and not taken from the student's own lecture.
+When an item carries lectureText, the explanation must rest on it: quote the exact sentence from lectureText that the explanation stands on, word for word, inside the explanation. Never call something the student's material when the item has no lectureText.`,
       material,
     });
     const parsed = JSON.parse(String(result.text).replace(/^```(?:json)?/i, "").replace(/```$/, "").trim().match(/\{[\s\S]*\}/)?.[0] ?? "{}");
