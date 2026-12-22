@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# The workspace behind a login is not for crawlers.
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/

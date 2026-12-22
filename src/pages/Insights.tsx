@@ -362,9 +362,9 @@ export function ProgressPage() {
 
   return (
     <PageShell
-      eyebrow="YOUR PROGRESS"
-      title="Evidence of what you remember."
-      description="These figures come from your saved recall answers, not demo counters."
+      eyebrow={t("YOUR PROGRESS")}
+      title={t("Evidence of what you remember.")}
+      description={t("These figures come from your saved recall answers, not demo counters.")}
     >
       <LoadState loading={loading} error={error} />
       <IncompleteNotice data={data} />
@@ -402,9 +402,9 @@ export function WeakSpotsPage() {
 
   return (
     <PageShell
-      eyebrow="MEMORY MAP"
-      title="Topics that need another pass."
-      description="Weak spots are based on your recorded accuracy and repeated wrong answers."
+      eyebrow={t("MEMORY MAP")}
+      title={t("Topics that need another pass.")}
+      description={t("Weak spots are based on your recorded accuracy and repeated wrong answers.")}
     >
       <LoadState loading={loading} error={error} />
       <IncompleteNotice data={data} />
@@ -912,7 +912,7 @@ export function ProfilePage() {
   }
 
   return (
-    <PageShell eyebrow="YOUR ACCOUNT" title="Your learning profile." description="Keep your academic context current so your learning space can be organized around your program.">
+    <PageShell eyebrow={t("YOUR ACCOUNT")} title={t("Your learning profile.")} description={t("Keep your academic context current so your learning space can be organized around your program.")}>
       <LoadState loading={loading} error={error} />
       <IncompleteNotice data={data} />
       {data?.user && <>
@@ -1307,9 +1307,9 @@ export function ReviewSchedulePage() {
 
   return (
     <PageShell
-      eyebrow="SPACED REPETITION"
-      title="Review at the right time."
-      description="A transparent schedule based on saved mistakes. Intervals are rule-based, not AI predictions."
+      eyebrow={t("SPACED REPETITION")}
+      title={t("Review at the right time.")}
+      description={t("A transparent schedule based on saved mistakes. Intervals are rule-based, not AI predictions.")}
     >
       <LoadState loading={loading} error={error} />
       <IncompleteNotice data={data} />
