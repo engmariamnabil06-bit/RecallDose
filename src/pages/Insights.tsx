@@ -21,6 +21,7 @@ import "../components/subject-visual.css";
 import ExamQuestionNav from "../components/ExamQuestionNav";
 import { TeacherVoicePicker } from "../components/TeacherVoicePicker";
 import { hasEnoughForPercent } from "../lib/accuracy";
+import { asArray, asNumber } from "../lib/safe-payload";
 
 type SubjectSummary = {
   subject: string;
@@ -251,7 +252,7 @@ export function ProgressPage() {
           </section>
           <section className="insight-panel">
             <div className="insight-panel-title"><TrendingUp size={19} /><h2>{t("Subject performance")}</h2></div>
-            {data.subjects.length === 0 ? (
+            {asArray(data.subjects).length === 0 ? (
               <p className="insight-empty">{t("Your subject report will appear after you answer your first recall question.")}</p>
             ) : data.subjects.map((subject) => (
               <div className="insight-subject" key={subject.subject}>
@@ -282,7 +283,7 @@ export function WeakSpotsPage() {
       {data && (
         <section className="insight-panel ws-panel">
           <div className="insight-panel-title"><Target size={19} /><h2>{t("Active weak spots")}</h2></div>
-          {data.weakSpots.length === 0 ? (
+          {asArray(data.weakSpots).length === 0 ? (
             <div className="insight-empty">
               <CheckCircle2 size={24} />
               <p>{t("No active weak spots yet. Answer more questions and this list will build from your results.")}</p>
@@ -636,11 +637,11 @@ export function RecallTwinPage() {
       <LoadState loading={loading} error={error} />
       {data && (
         <>
-          {data.overview.totalQuestions === 0 && data.unresolvedMistakes === 0 && data.weakSpotCount === 0 && data.knowledgeStates.mastered + data.knowledgeStates.stable === 0 ? (
+          {asNumber(data.overview?.totalQuestions) === 0 && data.unresolvedMistakes === 0 && data.weakSpotCount === 0 && data.knowledgeStates.mastered + data.knowledgeStates.stable === 0 ? (
             <p className="insight-empty">{t("Nothing recorded yet. Answer a few recall questions and this page fills in: your accuracy, the mistakes worth revisiting, the topics that need work, and what you have already mastered.")}</p>
           ) : (
           <section className="insight-stat-grid">
-            <article className="insight-stat"><span>{t("Overall accuracy")}</span><strong>{data.overview.overallAccuracy}%</strong><small>{tn("{n} answered", { n: data.overview.totalQuestions })}</small></article>
+            <article className="insight-stat"><span>{t("Overall accuracy")}</span><strong>{asNumber(data.overview?.overallAccuracy)}%</strong><small>{tn("{n} answered", { n: data.overview.totalQuestions })}</small></article>
             <article className="insight-stat"><span>{t("Unresolved mistakes")}</span><strong>{data.unresolvedMistakes}</strong><small>{t("Recorded wrong answers")}</small></article>
             <article className="insight-stat"><span>{t("Active weak spots")}</span><strong>{data.weakSpotCount}</strong><small>{t("Topics prioritized for review")}</small></article>
             <article className="insight-stat"><span>{t("Areas mastered or stable")}</span><strong>{data.knowledgeStates.mastered + data.knowledgeStates.stable}</strong><small>{t("Topics you can now answer reliably")}</small></article>
@@ -1195,11 +1196,11 @@ export function ReviewSchedulePage() {
           <section className="insight-panel">
             <div className="insight-panel-title"><CalendarClock size={19} /><h2>{t("Your review queue")}</h2></div>
             {reviewActionError && <p className="insight-error" role="alert">{reviewActionError}</p>}
-            {data.items.length === 0 ? (
+            {asArray(data.items).length === 0 ? (
               <p className="insight-empty">{t("No unresolved mistakes yet. Complete a recall session and your review queue will appear here.")}</p>
             ) : (
               <div className="insight-review-list">
-                {(showAllReview ? data.items : data.items.slice(0, 4)).map((item) => (
+                {(showAllReview ? asArray<any>(data.items) : asArray<any>(data.items).slice(0, 4)).map((item: any) => (
                   <article className="insight-review-item" key={item.mistakeId}>
                     <div className="insight-review-copy">
                       <span className="feature-eyebrow">{t(item.subject)} · {t(item.topic)}</span>
@@ -1218,9 +1219,9 @@ export function ReviewSchedulePage() {
                 ))}
               </div>
             )}
-            {data.items.length > 4 ? (
+            {asArray(data.items).length > 4 ? (
               <button type="button" className="insight-more" onClick={() => setShowAllReview((value) => !value)}>
-                {showAllReview ? t("Show fewer") : tn("Show all {n} questions", { n: data.items.length })}
+                {showAllReview ? t("Show fewer") : tn("Show all {n} questions", { n: asArray(data.items).length })}
               </button>
             ) : null}
             <Link to="/recall" className="feature-primary-button">{t("Practice recall")} <ArrowRight size={16} /></Link>

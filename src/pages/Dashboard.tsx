@@ -10,6 +10,7 @@ import {
 import "./dashboard-refresh.css";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
 import { hasEnoughForPercent } from "../lib/accuracy";
+import { asArray, asNumber, asRecord } from "../lib/safe-payload";
 import "../components/subject-visual.css";
 
 type User = { id: string; email: string; firstName: string; lastName: string; role: string; emailVerified: boolean };
@@ -136,16 +137,23 @@ export default function Dashboard() {
   if (loading) return <div className="rd-loading"><div className="rd-logo">R</div><span>{t("Preparing your recall space…")}</span><div className="rd-loading-line" /></div>;
   if (!user || !dashboard) return <div className="rd-loading"><div className="rd-logo">R</div><h2>{t("We couldn’t load your recall space")}</h2><p>{error || t("Please sign in and try again.")}</p><Link className="rd-primary-btn" to="/login">Back to login <ArrowRight size={16}/></Link></div>;
 
-  const stats = dashboard.stats;
+  // A payload without stats used to blank the page; it now reads as zeros and the
+  // page still renders, with the one honest line below explaining the numbers.
+  const stats = asRecord(dashboard.stats, {
+    recallStrength: 0, questionsRecalled: 0, correctAnswers: 0, wrongAnswers: 0,
+    weakSpots: 0, dayStreak: 0, flashcards: 0, notes: 0, subjectsTracked: 0, availableQuestions: 0,
+  });
+  const mistakes = asArray<{ resolved?: boolean }>(dashboard.mistakes);
+  const payloadIncomplete = !dashboard.stats || !Array.isArray(dashboard.mistakes);
   // One letter only: two Arabic initials read as a typo, a single letter reads as a monogram.
   const initials = (user.firstName?.[0] || user.lastName?.[0] || "R").toUpperCase();
-  const answered = stats.correctAnswers + stats.wrongAnswers;
-  const accuracy = answered > 0 ? Math.round((stats.correctAnswers / answered) * 100) : 0;
+  const answered = asNumber(stats.correctAnswers) + asNumber(stats.wrongAnswers);
+  const accuracy = answered > 0 ? Math.round((asNumber(stats.correctAnswers) / answered) * 100) : 0;
   const dueToday = plan?.days?.[0]?.reviewItems ?? 0;
-  const openMistakes = stats.weakSpots || dashboard.mistakes.filter((item) => !item.resolved).length;
+  const openMistakes = asNumber(stats.weakSpots) || mistakes.filter((item) => !item.resolved).length;
   // Nothing has happened on this account yet: show the one thing worth doing
   // rather than a row of zeros that reads as a broken page.
-  const hasActivity = answered > 0 || openMistakes > 0 || dueToday > 0 || (stats.dayStreak ?? 0) > 0;
+  const hasActivity = answered > 0 || openMistakes > 0 || dueToday > 0 || asNumber(stats.dayStreak) > 0;
   const nextUp = weakness?.nextUp?.[0] ?? null;
   const context = [profile.year && profile.year !== t("Year not selected") ? t(profile.year) : "", profile.faculty ? t(profile.faculty) : ""].filter(Boolean).join(" · ");
   const searchMatches = searchText.trim() ? filteredSubjects : [];
@@ -197,11 +205,16 @@ export default function Dashboard() {
             {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>{tn("Ask the tutor about {topic}", { topic: nextUp.topic })}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
           </section>
 
+          {payloadIncomplete && (
+            <p className="rd-home-first" role="status">
+              {t("Some of your numbers did not load. The rest of the page still works - reload when you can.")}
+            </p>
+          )}
           {hasActivity ? (
             <section className="rd-home-strip" aria-label={t("Your numbers")}>
               <div><strong>{accuracy}%</strong><span>{t("ACCURACY")}</span></div>
               <div><strong>{dueToday}</strong><span>{t("DUE TODAY")}</span></div>
-              <div><strong>{stats.dayStreak}</strong><span>{t("DAY STREAK")}</span></div>
+              <div><strong>{asNumber(stats.dayStreak)}</strong><span>{t("DAY STREAK")}</span></div>
             </section>
           ) : (
             <p className="rd-home-first">{t("No numbers yet. Your first recall session fills them in.")}</p>
