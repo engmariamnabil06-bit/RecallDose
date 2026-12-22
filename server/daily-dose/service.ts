@@ -1,6 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
-import { listExamDates } from "../planner/service.js";
+import { doseOutlook } from "../exam-date/service.js";
 
 type DailyDoseInput = {
   userId: string;
@@ -79,18 +79,17 @@ export async function buildDailyDose(
       })
       .all();
 
-  // A real exam date decides what today is for. Within three weeks of a saved
-  // exam, the dose leans on that exam's subject and says how long is left.
-  const savedExams = await listExamDates(userId);
-  const nextExam = savedExams.find((row) => row.examDate >= scheduledDate) ?? null;
-  const daysToExam = nextExam
-    ? Math.max(0, Math.round((Date.parse(nextExam.examDate + "T00:00:00Z") - Date.parse(scheduledDate + "T00:00:00Z")) / 86_400_000))
-    : null;
-  const examSoon = Boolean(nextExam) && daysToExam !== null && daysToExam <= 21;
-  const examLine = nextExam
-    ? `Your exam${nextExam.title ? ` (${nextExam.title})` : ""} is ${daysToExam === 0 ? "today" : `in ${daysToExam} day${daysToExam === 1 ? "" : "s"}`}. `
+  // A real exam date decides what today is for: it names the subject the dose
+  // leans on, says how long is left, and sets how many questions today carries.
+  // The size is arithmetic, not a guess: what is left of the subject divided by
+  // the days that are left, so a closer date means a bigger day.
+  const outlook = await doseOutlook(userId, scheduledDate);
+  const daysToExam = outlook.daysLeft;
+  const examSoon = Boolean(outlook.examDate) && daysToExam !== null && daysToExam <= 21;
+  const examLine = outlook.examDate
+    ? `Your exam${outlook.title ? ` (${outlook.title})` : ""} is ${daysToExam === 0 ? "today" : `in ${daysToExam} day${daysToExam === 1 ? "" : "s"}`}. `
     : "";
-  const examSubject = String(nextExam?.subject ?? "").trim();
+  const examSubject = String(outlook.subject ?? "").trim();
   const examFocused = examSoon
     ? weakSpots.filter((spot: any) => examSubject && String(spot.subject ?? "").trim() === examSubject)
     : [];
@@ -101,16 +100,16 @@ export async function buildDailyDose(
    */
   if (weakSpots.length === 0) {
     // Nothing weak to fix, but an exam is close: practise for that exam instead.
-    if (examSoon && nextExam) {
+    if (examSoon) {
       return await db.orm.public.DailyDose.create({
         userId,
         type: "MOCK_EXAM",
         status: "PENDING",
-        title: `Practise for your exam${nextExam.subject ? `: ${nextExam.subject}` : ""}`,
+        title: `Practise for your exam${outlook.subject ? `: ${outlook.subject}` : ""}`,
         description: `${examLine}Work through mixed questions on this material while there is still time to fix what goes wrong.`,
-        subject: nextExam.subject ?? null,
+        subject: outlook.subject ?? null,
         topic: null,
-        targetCount: 10,
+        targetCount: outlook.todayDose ?? 10,
         completedCount: 0,
         scheduledDate,
         scheduledFor: now,
@@ -159,8 +158,10 @@ export async function buildDailyDose(
       ? `Focus on ${highestPriority.topic} to improve your recall.`
       : `Review ${highestPriority.topic} to strengthen your memory.`) + (examLine ? ` ${examLine.trim()}` : "");
 
+  // With an exam date the arithmetic sets the size; without one it stays the
+  // short session it has always been.
   const targetCount =
-    isCritical ? 10 : 5;
+    outlook.todayDose ?? (isCritical ? 10 : 5);
 
   return await db.orm.public.DailyDose.create({
     userId,

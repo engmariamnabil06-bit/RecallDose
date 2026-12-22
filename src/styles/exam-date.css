@@ -1,0 +1,34 @@
+/* The exam date: one sentence, one strip, one table. No modal, no Save, and no
+   red anywhere - the pressure on this card is arithmetic, not alarm. */
+.ed-card{margin:0 0 14px;padding:15px 16px 14px;border:1px solid #ffffff12;border-radius:16px;background:#0e101c}
+.ed-sentence{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;line-height:1.6;color:#b9bccd}
+.ed-sentence>svg{color:#8d84d8;flex:none}
+.ed-date{border:0;background:transparent;padding:0;font:inherit;font-weight:700;color:#fff;text-decoration:underline;text-decoration-color:#7a6cff;text-underline-offset:3px;cursor:pointer}
+.ed-date:hover{color:#cfc8ff}
+.ed-date:disabled{opacity:.6;cursor:default}
+.ed-strip{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px}
+.ed-day{flex:0 0 auto;min-width:46px;display:grid;gap:2px;justify-items:center;padding:7px 6px;border:1px solid #ffffff14;border-radius:12px;background:#121425;color:#e7e6f4;cursor:pointer}
+.ed-day small{font-size:9px;letter-spacing:.06em;color:#8b8fa8}
+.ed-day strong{font-size:14px;font-weight:700}
+.ed-day:hover{border-color:#7a6cff66}
+.ed-day.is-picked{border-color:#7a6cff;background:#1b1a35;color:#fff}
+.ed-clear{align-self:center;margin-inline-start:4px;border:0;background:transparent;color:#8b8fa8;font-size:11px;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.ed-error{margin:8px 0 0;font-size:12px;color:#ffb0bb}
+.ed-hero{display:grid;gap:3px;margin:13px 0 8px}
+.ed-hero-label{font-size:9px;letter-spacing:.16em;font-weight:800;color:#8b8fa8;text-transform:uppercase}
+.ed-hero-count{font-size:clamp(24px,6vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.8px;color:#fff}
+.ed-hairline{position:relative;height:2px;margin:9px 0 5px;border-radius:2px;background:#ffffff14;overflow:hidden}
+.ed-hairline>span{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#7a6cff,#4f7cf7)}
+.ed-hero-step{font-size:10px;color:#8b8fa8}
+.ed-meaning{margin:6px 0 10px;font-size:13px;line-height:1.6;color:#b9bccd}
+.ed-table{border:1px solid #ffffff10;border-radius:14px;overflow:hidden;background:#121425}
+.ed-caption{margin:0;padding:9px 12px 7px;font-size:10.5px;color:#8b8fa8}
+.ed-row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:8px 12px;font-size:12.5px;color:#dcdbe9;border-top:1px solid #ffffff0d}
+.ed-row-head{color:#8b8fa8;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:#0f1120}
+.ed-row span:last-child{font-weight:700;color:#fff}
+[dir="rtl"] .ed-row span:last-child{text-align:left}
+@media(max-width:600px){.ed-card{padding:13px 13px 12px}.ed-sentence{font-size:13px}}
+
+/* The rail carries late cards once, as a fact, never as a scold. */
+.rd-sidebar-late{display:block;margin-top:6px;font-size:9px;font-style:normal;letter-spacing:.02em;color:#8b8fa8}
+.rd-next-when{display:inline-block;margin:-6px 0 14px;font-size:11px;letter-spacing:.08em;font-weight:700;color:#8d84d8}
