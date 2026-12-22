@@ -20,8 +20,26 @@ function clean(value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
 
+/**
+ * Some PDF readers hand the whole document back as one long line, with no line
+ * breaks at all - pdfjs does exactly that - and a parser that reads line by line
+ * then finds nothing. This puts the breaks back where the paper's own structure
+ * says they belong: before a question number and before a lettered answer.
+ *
+ * A paper that already has line breaks is returned untouched, so the normal path
+ * costs nothing and cannot be changed by this.
+ */
+export function restoreLineBreaks(text: string): string {
+  const flat = text.replace(/\r\n?/g, "\n");
+  const lineCount = flat.split("\n").filter((line) => line.trim()).length;
+  if (lineCount > Math.max(5, flat.length / 400)) return flat;
+  return flat
+    .replace(/[ \t]+(?=\d{1,3}\s*[.)]\s+[A-Z(\u0600-\u06FF])/g, "\n")
+    .replace(/[ \t]+(?=[A-Fa-f][)\].-]\s+\S)/g, "\n");
+}
+
 export function parseQuestions(text: string): PaperQuestion[] {
-  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const lines = restoreLineBreaks(text).split("\n");
   const questions: PaperQuestion[] = [];
   let stem: string[] = [];
   let options: string[] = [];
