@@ -13225,3 +13225,39 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
 .footer-contact-link:hover,.footer-contact-link:focus-visible{color:#f5f5f7;text-decoration:underline;text-underline-offset:3px}
 .footer-contact-link svg{flex:0 0 auto;opacity:.85}
 @media(max-width:700px){.footer-contact{gap:4px 14px}}
+
+
+/* =========================================================
+   RIGHT-TO-LEFT
+   The interface mirrors when the page is Arabic: an arrow that
+   means "forward" points left, because that is the way the reader
+   is already going. Done once here, on the icon, so a button added
+   tomorrow is right without anyone remembering to flip it.
+========================================================= */
+
+[dir="rtl"] svg.lucide-arrow-right,
+[dir="rtl"] svg.lucide-arrow-left,
+[dir="rtl"] svg.lucide-chevron-right,
+[dir="rtl"] svg.lucide-chevron-left,
+[dir="rtl"] svg.lucide-arrow-up-right,
+[dir="rtl"] svg.lucide-arrow-up-left,
+[dir="rtl"] svg.lucide-corner-down-right,
+[dir="rtl"] svg.lucide-corner-down-left {
+  transform: scaleX(-1);
+}
+
+/* The scene cards sit a hair outside their box on the right in English, which
+   the hero has room for. In Arabic the same rule pushes them past the viewport
+   edge, so the overhang moves to the start side and stays inside. */
+[dir="rtl"] .scene-card-right { right: auto; left: 0; }
+[dir="rtl"] .scene-card-top { left: auto; right: 2%; }
+[dir="rtl"] .scene-card-bottom { left: auto; right: 4%; }
+[dir="rtl"] .hero-grid-glow { right: auto; left: -35%; }
+[dir="rtl"] .scene-card { max-width: calc(100% - 6px); }
+[dir="rtl"] .hero-scene { overflow: visible; }
+
+@media (max-width: 600px) {
+  [dir="rtl"] .scene-card-right { left: 0; }
+  [dir="rtl"] .scene-card-top { right: 2%; }
+  [dir="rtl"] .scene-card-bottom { right: 3%; }
+}

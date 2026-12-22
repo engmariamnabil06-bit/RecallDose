@@ -1,7 +1,7 @@
 import { Router, type Request } from "express";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
-import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE } from "./providers.js";
+import { getTutorProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE } from "./providers.js";
 const router = Router();
 const windows = new Map<string, number[]>();
 type Turn = { role: "user" | "assistant"; content: string };
@@ -47,7 +47,7 @@ router.post("/advanced-chat", async (req, res) => {
   if (!mode) return res.status(400).json({ message: "Choose a supported learning mode." });
   if (message.length < 2) return res.status(400).json({ message: "Enter a question or answer first." });
   if (mode === "lecture-grounded" && source.length < 80) return res.status(400).json({ message: "Upload or paste a lecture section first." });
-  const pool = getMedicalAIProviders();
+  const pool = getTutorProviders();
   if (!pool.length) return res.status(503).json({ message: MEDICAL_MODEL_CONFIGURATION_MESSAGE });
   let rateLimitedCount = 0;
   for (const provider of pool) {
@@ -86,6 +86,6 @@ router.post("/advanced-chat", async (req, res) => {
   if (rateLimitedCount === pool.length) {
     return res.status(429).json({ message: "All configured AI providers are temporarily rate-limiting requests. Please wait a moment and try again." });
   }
-  return res.status(502).json({ message: "No configured AI provider responded successfully. RecallDose tried each configured provider; please try again shortly." });
+  return res.status(502).json({ message: "The tutor is not answering right now. Your notes, recall sessions and mistake bank still work, so nothing you have done is lost. Try again in a few minutes." });
 });
 export default router;

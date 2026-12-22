@@ -43,8 +43,26 @@ export type LectureQuestions = {
 // that is plainly in the student's own text.
 // The student's lecture decides the language. Without this the model drifted into
 // English on Arabic material, which is useless to a student who studies in Arabic.
-const SAME_LANGUAGE =
-  "Write every word in the language the material itself is written in: an Arabic lecture gets Arabic questions, Arabic options and Arabic answers, with the same technical terms the lecture uses.";
+/**
+ * The language the material itself is written in, decided by its own characters
+ * rather than by the student's interface language.
+ *
+ * The rule used to be a sentence in the prompt ("write in the language the
+ * material is written in"), and the model read an English lecture and answered in
+ * Arabic anyway, because the student it was told about is Egyptian. Saying which
+ * language it is, outright, is what actually holds.
+ */
+function materialLanguage(text: string): "ar" | "en" {
+  const arabic = (text.match(/[\u0600-\u06FF]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  return arabic > latin ? "ar" : "en";
+}
+
+function sameLanguageRule(material: string): string {
+  return materialLanguage(material) === "ar"
+    ? "The material is written in Arabic: write the questions, the options and the answers in Arabic, with the same technical terms the material uses."
+    : "The material is written in English: write the questions, the options and the answers in English. Do not translate them into Arabic, and do not answer in Arabic even if the student is an Arabic speaker.";
+}
 
 const stripArabicMarks = (value: string) =>
   value.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
@@ -282,7 +300,7 @@ export async function expectedQuestions(material: string, count = 8, profile: { 
     maxOutputTokens: 4000,
     instruction: `Write ${count} questions a professor would plausibly ask on this material, with an answer key.
 Return JSON: {"questions":[{"stem":"","answer":"","why":"","quote":""}]}
-Rules: every question needs "quote": the exact phrase from the material it comes from, copied word for word. No question about anything the material does not cover. These are practice questions, not a prediction of a real exam. ${scopeLine} ${SAME_LANGUAGE}`,
+Rules: every question needs "quote": the exact phrase from the material it comes from, copied word for word. No question about anything the material does not cover. These are practice questions, not a prediction of a real exam. ${scopeLine} ${sameLanguageRule(material)}`,
     material,
   });
 
@@ -360,7 +378,7 @@ export async function expectedChoiceQuestions(material: string, count = 8, profi
     maxOutputTokens: 5000,
     instruction: `Write ${count} multiple-choice questions a professor would plausibly ask on this material.
 Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"why":"","quote":""}]}
-Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${level} ${SAME_LANGUAGE}`,
+Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${level} ${sameLanguageRule(material)}`,
     material,
   });
 

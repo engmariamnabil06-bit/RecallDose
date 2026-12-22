@@ -344,7 +344,7 @@ const MistakeBank = () => {
 
               <button
                 onClick={handlePrevious}
-                aria-label="Previous mistake"
+                aria-label={t("Previous mistake")}
               >
                 ←
               </button>
@@ -364,7 +364,7 @@ const MistakeBank = () => {
 
               <button
                 onClick={handleNext}
-                aria-label="Next mistake"
+                aria-label={t("Next mistake")}
               >
                 →
               </button>

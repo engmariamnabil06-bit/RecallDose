@@ -73,5 +73,60 @@ export function getMedicalAIProviders(): MedicalAIProvider[] {
   return providers;
 }
 
+/**
+ * General models the tutor may fall back to, in the order they are tried.
+ *
+ * The medical endpoint is preferred: it is the first entry, so when it answers
+ * again nothing here changes. These exist because the medical host is a free
+ * Space that disappears, and a tutor page that answers nothing is worse than one
+ * answering from a general model with a medical-only prompt.
+ *
+ * The list is data, not a branch: each entry comes from the same environment
+ * variables the rest of the product already uses, and dropping or reordering one
+ * is a variable change. Set TUTOR_GENERAL_FALLBACK=off to keep the tutor on the
+ * medical endpoint alone.
+ */
+function readGeneralProvider(
+  id: string,
+  name: string,
+  baseUrl: string,
+  apiKeyEnv: string,
+  modelEnv: string,
+  defaultModel: string,
+): MedicalAIProvider | null {
+  const apiKey = process.env[apiKeyEnv]?.trim() || "";
+  const model = process.env[modelEnv]?.trim() || defaultModel;
+  if (!apiKey || !model) return null;
+  return { id, name, baseUrl: baseUrl.replace(/\/+$/, ""), apiKey, model, apiStyle: "openai", modelKey: model };
+}
+
+export function getGeneralTutorProviders(): MedicalAIProvider[] {
+  if ((process.env.TUTOR_GENERAL_FALLBACK || "").trim().toLowerCase() === "off") return [];
+  const entries = [
+    readGeneralProvider(
+      "gemini-general",
+      "Gemini",
+      process.env.GEMINI_OPENAI_BASE?.trim() || "https://generativelanguage.googleapis.com/v1beta/openai",
+      "GEMINI_API_KEY",
+      "GEMINI_MODEL_FAST",
+      "gemini-3.5-flash-lite",
+    ),
+    readGeneralProvider(
+      "groq-general",
+      "Groq",
+      process.env.GROQ_API_BASE?.trim() || "https://api.groq.com/openai/v1",
+      "GROQ_API_KEY",
+      "GROQ_STUDY_MODEL",
+      "llama-3.3-70b-versatile",
+    ),
+  ];
+  return entries.filter((entry): entry is MedicalAIProvider => entry !== null);
+}
+
+/** The tutor's provider order: medical first, then the general models above. */
+export function getTutorProviders(): MedicalAIProvider[] {
+  return [...getMedicalAIProviders(), ...getGeneralTutorProviders()];
+}
+
 export const MEDICAL_MODEL_CONFIGURATION_MESSAGE =
   "The AI tutor is not available yet. It is being connected to a medical model, and this page will answer as soon as that is done. Your recall sessions, notes and mistake bank keep working in the meantime.";

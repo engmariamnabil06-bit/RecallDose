@@ -103,7 +103,7 @@ export default function PlansPreview() {
           </div>
           <div className="home-payment-badges">
             <span>Fawry Plus <b>{t("Coming soon")}</b></span>
-            <span>Orange Wallet <b>Coming soon</b></span>
+            <span>Orange Wallet <b>{t("Coming soon")}</b></span>
           </div>
           <Link to="/plans">{t("Compare all plan benefits")} <ArrowRight size={15} /></Link>
         </div>

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "../lib/i18n";
 import "./exam-question-nav.css";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
  * through the paper. Answers stay changeable until the exam is submitted.
  */
 export default function ExamQuestionNav({ answered, current, onJump }: Props) {
+  const { t } = useLanguage();
   const total = answered.length;
   if (total < 2) return null;
   const done = answered.filter(Boolean).length;
@@ -25,7 +27,7 @@ export default function ExamQuestionNav({ answered, current, onJump }: Props) {
         <span className={blank ? "eq-nav-blank" : "eq-nav-done"}>{blank ? `${blank} still blank` : "All answered"}</span>
       </div>
       <div className="eq-nav-row">
-        <button type="button" className="eq-nav-step" onClick={() => onJump(Math.max(0, current - 1))} disabled={current <= 0} aria-label="Previous question">
+        <button type="button" className="eq-nav-step" onClick={() => onJump(Math.max(0, current - 1))} disabled={current <= 0} aria-label={t("Previous question")}>
           <ChevronLeft size={16} />
         </button>
         <div className="eq-nav-chips">
@@ -42,7 +44,7 @@ export default function ExamQuestionNav({ answered, current, onJump }: Props) {
             </button>
           ))}
         </div>
-        <button type="button" className="eq-nav-step" onClick={() => onJump(Math.min(total - 1, current + 1))} disabled={current >= total - 1} aria-label="Next question">
+        <button type="button" className="eq-nav-step" onClick={() => onJump(Math.min(total - 1, current + 1))} disabled={current >= total - 1} aria-label={t("Next question")}>
           <ChevronRight size={16} />
         </button>
       </div>

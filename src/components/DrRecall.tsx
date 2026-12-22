@@ -362,8 +362,8 @@ const DrRecall = () => {
 
         {/* Bottom */}
         <div className="dr-recall-bottom">
-          <span>More than an AI chatbot.</span>
-          <strong>A smarter way to recall.</strong>
+          <span>{t("More than an AI chatbot.")}</span>
+          <strong>{t("A smarter way to recall.")}</strong>
         </div>
 
       </div>

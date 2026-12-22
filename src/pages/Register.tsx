@@ -466,7 +466,7 @@ const Register = () => {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder={t("you@example.com")}
                 />
               </div>
 
@@ -643,7 +643,7 @@ const Register = () => {
                   </option>
 
                   {faculties.map((item) => (
-                    <option key={item.value} value={item.value}>{item.label}</option>
+                    <option key={item.value} value={item.value}>{t(item.label)}</option>
                   ))}
                 </select>
               </div>
@@ -674,7 +674,7 @@ const Register = () => {
                   type="text"
                   list="egyptian-universities"
                   autoComplete="off"
-                  placeholder="Start typing, for example Sohag"
+                  placeholder={t("Start typing, for example Sohag")}
                   value={university}
                   onChange={(event) =>
                     setUniversity(
@@ -733,7 +733,7 @@ const Register = () => {
                         key={item}
                         value={item}
                       >
-                        {item}
+                        {t(item)}
                       </option>
                     )
                   )}
@@ -750,7 +750,8 @@ const Register = () => {
             {/* Specialization */}
             <div className="form-group">
               <label htmlFor="specialization">
-                Specialty / department <span className="field-optional">(optional)</span>
+                {t("Specialty / department")}{" "}
+                <span className="field-optional">{t("(optional)")}</span>
               </label>
 
               <div className="input-wrapper select-wrapper">
@@ -771,8 +772,8 @@ const Register = () => {
                 >
                   <option value="" disabled>
                     {faculty
-                      ? "Select specialization"
-                      : "Select faculty first"}
+                      ? t("Select specialization")
+                      : t("Select faculty first")}
                   </option>
 
                   {currentSpecializations.map(
@@ -810,11 +811,11 @@ const Register = () => {
               />
 
               <span>
-                I agree to the{" "}
+                {t("I agree to the")}{" "}
                 <a href="/terms">
                   {t("Terms of Service")}
                 </a>{" "}
-                and{" "}
+                {t("and")}{" "}
                 <a href="/privacy">
                   {t("Privacy Policy")}
                 </a>
@@ -856,9 +857,9 @@ const Register = () => {
 
           {/* Login */}
           <div className="auth-switch">
-            Already have an account?{" "}
+            {t("Already have an account?")}{" "}
             <a href="/login">
-              Log in
+              {t("Log in")}
             </a>
           </div>
 
@@ -867,7 +868,7 @@ const Register = () => {
         {/* Creator */}
         <div className="auth-creator">
           <span>
-            Created with curiosity by
+            {t("Created with curiosity by")}
           </span>
 
           <a
@@ -880,7 +881,7 @@ const Register = () => {
         </div>
 
         <p className="auth-footer">
-          Learn. Recall. Practice. Master.
+          {t("Learn. Recall. Practice. Master.")}
         </p>
 
       </div>
