@@ -47,7 +47,7 @@ Rules:
  * answer, and the repair or shrink step that rewrites a body to match its
  * excerpt. Checked once at the end so no route can put it in front of a student.
  */
-const REFUSAL = /(does not support|not supported by (this|the) (claim|excerpt)|provided (student )?material (does not|is not)|cannot be determined|unable to (find|determine))|لا تدعم|غير مدعوم|لا يمكن تحديد/i;
+const REFUSAL = /(does not|doesn't|did not) (mention|support|cover|state|describe|include)|not (mentioned|supported|covered|stated) (in|by)|the (excerpt|lecture|material|passage|text) (does not|doesn't|says nothing)|provided (student )?material|as an ai|cannot be determined|unable to (find|determine)|no information (about|on)|لا تدعم|غير مدعوم|لا يمكن تحديد|مش مذكور|المحاضرة مش/i;
 function isRefusal(body: unknown): boolean {
   return REFUSAL.test(String(body ?? ""));
 }
