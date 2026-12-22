@@ -3,110 +3,42 @@ import { useLanguage } from "../lib/i18n";
 import { Pill, BrainCircuit, Infinity as InfinityIcon } from "lucide-react";
 
 type StatCardProps = {
-  value: number;
-  suffix: string;
   label: string;
   description: string;
   icon: ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?: boolean }>;
-  delay: number;
+  /** The faint rings that sit behind the third card in the approved design. */
+  orbits?: boolean;
 };
 
-const StatCard = ({
-  value,
-  suffix,
-  label,
-  description,
-  icon: Icon,
-  delay,
-}: StatCardProps) => {
-  const { t } = useLanguage();
-  const [count, setCount] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
-
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const element = cardRef.current;
-
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      {
-        threshold: 0.25,
-      }
-    );
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!isVisible) {
-      setCount(0);
-      return;
-    }
-
-    const duration = 3200;
-    const startTime = performance.now();
-
-    const animate = (currentTime: number) => {
-      const progress = Math.min(
-        (currentTime - startTime) / duration,
-        1
-      );
-
-      const easedProgress =
-        1 - Math.pow(1 - progress, 3);
-
-      const currentValue = Math.floor(
-        easedProgress * value
-      );
-
-      setCount(currentValue);
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      }
-    };
-
-    const timeout = setTimeout(() => {
-      requestAnimationFrame(animate);
-    }, delay);
-
-    return () => clearTimeout(timeout);
-  }, [isVisible, value, delay]);
-
-  return (
-    <div
-      ref={cardRef}
-      className={`problem-stat ${
-        isVisible ? "stat-visible" : ""
-      }`}
-    >
-      <div className="stat-icon">
-        <Icon size={25} strokeWidth={1.7} aria-hidden={true} />
-      </div>
-
-      <strong>
-        {count.toLocaleString()}
-        {suffix}
-      </strong>
-
-      <span className="stat-label">
-        {label}
-      </span>
-
-      <p>{description}</p>
-
-      <div className="stat-glow"></div>
-      <div className="stat-line"></div>
+/**
+ * One line of the argument, with nothing counted.
+ *
+ * It used to animate a number up from zero, which meant a visitor who read the
+ * page before the animation ran was told "0+ drugs". The three cards say what
+ * the product does instead of how much of it there is, so there is no count to
+ * get wrong and no animation to depend on.
+ */
+const StatCard = ({ label, description, icon: Icon, orbits = false }: StatCardProps) => (
+  <div className={`problem-stat${orbits ? " problem-stat--orbits" : ""}`}>
+    <div className="stat-icon">
+      <Icon size={25} strokeWidth={1.7} aria-hidden={true} />
     </div>
-  );
-};
+
+    <span className="stat-label">{label}</span>
+
+    <p>{description}</p>
+
+    {orbits && (
+      <>
+        <div className="stat-orbit stat-orbit-small"></div>
+        <div className="stat-orbit stat-orbit-large"></div>
+      </>
+    )}
+
+    <div className="stat-glow"></div>
+    <div className="stat-line"></div>
+  </div>
+);
 
 
 const Problem = () => {
@@ -174,60 +106,23 @@ const Problem = () => {
         <div className="problem-stats">
 
           <StatCard
-            value={100}
-            suffix="+"
-            label={t("Drugs to remember")}
-            description={t("Names, mechanisms, indications, side effects...")}
+            label={t("Every drug in your curriculum")}
+            description={t("names, mechanisms, indications, side effects")}
             icon={Pill}
-            delay={0}
           />
-
 
           <StatCard
-            value={1000}
-            suffix="+"
-            label={t("Facts to connect")}
-            description={t("Concepts that only make sense when they connect.")}
+            label={t("Your lectures become questions")}
+            description={t("upload a lecture and the questions are written from it")}
             icon={BrainCircuit}
-            delay={150}
           />
 
-
-          {/* =========================
-              INFINITY CARD
-          ========================= */}
-
-          <div
-            className={`problem-stat infinity-card ${
-              sectionVisible ? "stat-visible" : ""
-            }`}
-          >
-
-            <div className="stat-icon infinity-icon" aria-hidden="true">
-              <InfinityIcon size={27} strokeWidth={1.8} />
-            </div>
-
-            <strong className="infinity-symbol">
-              ∞
-            </strong>
-
-            <span className="stat-label">
-              {t("Questions to practice")}
-            </span>
-
-            <p>
-              {t("Because knowing something isn't the same as recalling it.")}
-            </p>
-
-            <div className="infinity-orbit orbit-small"></div>
-
-            <div className="infinity-orbit orbit-large"></div>
-
-            <div className="stat-glow"></div>
-
-            <div className="stat-line"></div>
-
-          </div>
+          <StatCard
+            label={t("Mistakes come back until they stick")}
+            description={t("every wrong answer returns on a schedule")}
+            icon={InfinityIcon}
+            orbits
+          />
 
         </div>
 

@@ -932,26 +932,6 @@ a {
 }
 
 
-/* NUMBER */
-
-.problem-stat strong {
-
-  position: relative;
-
-  z-index: 2;
-
-  margin-bottom: 8px;
-
-  font-family: "Manrope", sans-serif;
-
-  font-size: 58px;
-
-  line-height: 1;
-
-  letter-spacing: -3px;
-}
-
-
 /* LABEL */
 
 .stat-label {
@@ -1038,44 +1018,10 @@ a {
 
 
 /* =========================================================
-   INFINITY CARD
+   DECORATIVE ORBITS (third card)
 ========================================================= */
 
-.infinity-card {
-
-  overflow: hidden;
-}
-
-
-.infinity-symbol {
-
-  position: relative;
-
-  z-index: 3;
-
-  font-size:
-    85px !important;
-
-  line-height: 0.8 !important;
-
-  color:
-    rgba(124,108,255,0.9);
-
-  text-shadow:
-    0 0 35px
-    rgba(124,108,255,0.35);
-
-  margin-bottom: 18px !important;
-}
-
-
-.infinity-icon {
-
-  z-index: 4;
-}
-
-
-.infinity-orbit {
+.stat-orbit {
 
   position: absolute;
 
@@ -1089,7 +1035,7 @@ a {
 }
 
 
-.orbit-small {
+.stat-orbit-small {
 
   width: 230px;
   height: 110px;
@@ -1101,14 +1047,14 @@ a {
     rotate(-25deg);
 
   animation:
-    infinitySpin
+    statOrbitSpin
     8s
     linear
     infinite;
 }
 
 
-.orbit-large {
+.stat-orbit-large {
 
   width: 330px;
   height: 160px;
@@ -1120,7 +1066,7 @@ a {
     rotate(-25deg);
 
   animation:
-    infinitySpin
+    statOrbitSpin
     12s
     linear
     infinite
@@ -1263,7 +1209,7 @@ a {
 }
 
 
-@keyframes infinitySpin {
+@keyframes statOrbitSpin {
 
   from {
     transform:
@@ -1324,9 +1270,40 @@ a {
   }
 
 
+  /* Stacked, the cards used to hold a tall slot for the number that is no
+     longer there, so the icon sat at the top and the words at the bottom with a
+     hand's width of nothing between them. Now the icon sits in the flow and the
+     card is as tall as what it says. */
   .problem-stat {
 
-    min-height: 270px;
+    min-height: 0;
+
+    padding: 26px;
+
+    justify-content: flex-start;
+  }
+
+
+  .stat-icon {
+
+    position: static;
+
+    width: 44px;
+    height: 44px;
+
+    margin-bottom: 18px;
+  }
+
+
+  .stat-label {
+
+    margin-bottom: 6px;
+  }
+
+
+  .problem-stat p {
+
+    max-width: none;
   }
 
 
@@ -1433,9 +1410,18 @@ a {
 
   .problem-stat {
 
-    min-height: 270px;
+    min-height: 0;
 
-    padding: 27px;
+    padding: 22px;
+  }
+
+
+  .stat-icon {
+
+    width: 40px;
+    height: 40px;
+
+    margin-bottom: 14px;
   }
 
 }
@@ -12988,7 +12974,7 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
 /* Recalldose feature-stat icons: visible, consistent Lucide treatment */
 .problem-stat .stat-icon svg{display:block;width:25px;height:25px;color:#b98aff;stroke:currentColor;filter:drop-shadow(0 0 8px rgba(155,105,255,.32))}
 .problem-stat:nth-child(2) .stat-icon svg{color:#78a9ff;filter:drop-shadow(0 0 8px rgba(87,143,255,.32))}
-.problem-stat.infinity-card .stat-icon svg{color:#b98aff}
+.problem-stat--orbits .stat-icon svg{color:#b98aff}
 
 
 /* Secure account recovery feedback */
