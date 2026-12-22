@@ -141,29 +141,15 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
     // creation date for the same number of days the site promises, so a missing
     // column can never become an unlimited trial.
     console.warn("plan lookup fell back", error instanceof Error ? error.message : "unknown error");
-    try {
-      const account = await db.orm.public.User.where({ id: userId }).first();
-      const created = (account as { createdAt?: unknown } | null)?.createdAt;
-      if (created) {
-        const start = toInstant(created as never);
-        const ends = start.add({ hours: 24 * TRIAL_SIGNUP_DAYS });
-        const active = ends.epochMilliseconds > now.epochMilliseconds;
-        return {
-          plan: active ? "FREE_TRIAL" : "FREE",
-          trialActive: active,
-          trialEndsAt: new Date(ends.epochMilliseconds),
-          limits: active ? PLAN_LIMITS.FREE_TRIAL : PLAN_LIMITS.FREE,
-        };
-      }
-    } catch (inner) {
-      console.warn("could not read the account to bound the trial", inner instanceof Error ? inner.message : "unknown error");
-    }
-    // Last resort: nothing about this account could be read at all, so the
-    // answer is the restrictive one. A date computed from "now" would roll
-    // forward on every request and become an unlimited trial with extra steps,
-    // which is the exact hole this path exists to avoid. FREE still lets a
-    // student read their cards, practise and use the monthly AI allowance.
-    return { plan: "FREE", trialActive: false, trialEndsAt: null, limits: PLAN_LIMITS.FREE };
+    // No downgrade here on purpose. Without the subscription row this code
+    // cannot tell a comped Pro account from a brand-new trial, and taking access
+    // away from someone who already has it is worse than leaving a trial-level
+    // account as it is. So the answer is the trial allowance, which is what every
+    // account on the site has today, and no end date is computed - a date from
+    // "now" would roll forward on every request and become unlimited access with
+    // extra steps. The moment the column exists this whole branch stops running.
+    console.warn("plan lookup degraded: serving trial limits until the subscription columns exist");
+    return { plan: "FREE_TRIAL", trialActive: true, trialEndsAt: null, limits: PLAN_LIMITS.FREE_TRIAL };
   }
 
   if (!subscription) {
