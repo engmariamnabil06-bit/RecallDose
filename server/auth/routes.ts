@@ -282,10 +282,37 @@ router.delete("/account", async (req, res) => {
       return res.status(403).json({ message: "That password is not correct." });
     }
 
-    // The account is removed for real: the row goes, and everything that hangs off
-    // it is removed with it by the database's own cascade rules. Nothing is kept
-    // behind under her name.
+    // The account is removed for real, and so is what belongs to it.
+    //
+    // Nineteen tables cascade from the User row, but four do not: they carry the
+    // owner as a plain column with no foreign key, so the database would leave them
+    // behind - quiz answers, cached generations made from her lectures, her mind
+    // maps, and the engine events written for her. The uploaded files are the same
+    // story: FileAccess cascades, but the File row and the stored bytes do not.
+    // They are removed here by hand, before the user row, so "your data removed"
+    // is true rather than nearly true.
     console.log("account deletion requested", { userId: user.id, role: record.role });
+
+    const access = (await db.orm.public.FileAccess.where({ userId: user.id }).all()) as Array<{ fileId: string }>;
+    for (const row of access) {
+      const others = (await db.orm.public.FileAccess.where({ fileId: row.fileId }).all()) as Array<{ userId: string }>;
+      if (others.some((entry) => entry.userId !== user.id)) continue;
+      const file = (await db.orm.public.File.where({ id: row.fileId }).first()) as { id: string; storageKey?: string | null } | null;
+      if (file?.storageKey) {
+        await db.orm.public.StoredFile.where({ pathname: file.storageKey }).delete().catch(() => undefined);
+      }
+      await db.orm.public.File.where({ id: row.fileId }).delete().catch(() => undefined);
+    }
+
+    for (const table of ["MindMap", "QuizAttempt", "GeneratedSet", "AiEngineEvent"] as const) {
+      const column = table === "MindMap" ? "createdByUserId" : "userId";
+      const model = (db.orm.public as unknown as Record<string, { where: (q: Record<string, unknown>) => { delete: () => Promise<unknown> } }>)[table];
+      if (!model) continue;
+      await model.where({ [column]: user.id }).delete().catch((error: unknown) => {
+        console.error(`account deletion: ${table} rows could not be removed`, error instanceof Error ? error.message : "unknown error");
+      });
+    }
+
     await db.orm.public.Session.where({ userId: user.id }).delete().catch(() => undefined);
     const removed = await db.orm.public.User.where({ id: user.id }).delete();
     if (!removed) return res.status(500).json({ message: "Could not close the account. Please try again." });
