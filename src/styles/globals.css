@@ -12898,7 +12898,7 @@ a {
 :root { --motion-fast: 180ms; --motion-base: 280ms; --motion-slow: 650ms; --ease-out: cubic-bezier(.16, 1, .3, 1); }
 .footer { position: relative; isolation: isolate; overflow: hidden; padding-top: clamp(72px, 9vw, 112px); background: radial-gradient(ellipse at 12% 8%, rgba(55,116,208,.10), transparent 34%), radial-gradient(ellipse at 88% 70%, rgba(76,201,240,.055), transparent 30%), #091221; }
 .footer::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(125,183,255,.42), transparent); }
-.footer-logo-mark { position: relative; overflow: hidden; background: linear-gradient(140deg,#6bb4ff,#4269db 62%,#59d6e8); box-shadow: 0 8px 28px rgba(69,137,237,.2); }
+.footer-logo-mark { position: relative; overflow: hidden; /* the same tile as the header mark, not a second artwork: one gradient variable */ background: var(--gradient); box-shadow: 0 8px 28px rgba(69,137,237,.2); }
 .footer-logo-mark::after { content: ""; position: absolute; inset: -70% auto -70% -40%; width: 34%; transform: rotate(24deg); background: rgba(255,255,255,.35); transition: left 700ms var(--ease-out); }
 .footer-logo:hover .footer-logo-mark::after { left: 130%; }
 .footer-column h3 { color: #dbe8fb; letter-spacing: .12em; }
