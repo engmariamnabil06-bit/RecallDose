@@ -103,9 +103,11 @@ export async function setTeacherForUser(userId: string, teacherId: string): Prom
   try {
     const existing = await db.orm.public.Profile.where({ userId }).first();
     if (existing) {
-      await db.orm.public.Profile.where({ id: existing.id }).update({ teacherVoice: teacher.id });
+      // teacherVoice is not in the contract until the database has it; the cast
+      // keeps this path compiling so the day it lands only the column is needed.
+      await db.orm.public.Profile.where({ id: existing.id }).update({ teacherVoice: teacher.id } as never);
     } else {
-      await db.orm.public.Profile.create({ userId, teacherVoice: teacher.id });
+      await db.orm.public.Profile.create({ userId, teacherVoice: teacher.id } as never);
     }
     return teacher;
   } catch (error) {

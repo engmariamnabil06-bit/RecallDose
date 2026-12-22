@@ -32,12 +32,11 @@ async function createProfile(userId: string, input: RegisterInput) {
     year: input.year?.trim() || null,
     specialization: input.specialization?.trim() || null,
   };
-  try {
-    await db.orm.public.Profile.create({ ...base, teacherVoice: defaultTeacherId(userId) });
-  } catch (error) {
-    console.warn("profile created without the teacher column", error instanceof Error ? error.message : "unknown error");
-    await db.orm.public.Profile.create(base);
-  }
+  // The teacher column is not in the contract yet, because a column the database
+  // does not have breaks the insert rather than defaulting to null. Signing up
+  // must not depend on it: the student gets the teacher their account id maps to,
+  // and the stored choice starts working the day the column is migrated in.
+  await db.orm.public.Profile.create(base);
 }
 
 export async function registerUser(input: RegisterInput) {

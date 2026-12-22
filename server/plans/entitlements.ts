@@ -207,8 +207,11 @@ export async function startTrialClock(userId: string): Promise<Date | null> {
   if ((subscription as { trialClockStartAt?: unknown }).trialClockStartAt) return null;
   if (subscription.status !== "TRIALING") return null;
   const ends = now.add({ hours: 24 * TRIAL_DAYS });
+  // Only trialEndsAt is written: trialClockStartAt is not in the contract until
+  // the database has the column, and writing a column that does not exist fails
+  // the whole update. The window still starts correctly; what is lost until the
+  // migration is the record of which upload started it.
   await db.orm.public.Subscription.where({ id: subscription.id }).update({
-    trialClockStartAt: now,
     trialEndsAt: ends,
     updatedAt: now,
   });
