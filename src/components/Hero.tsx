@@ -8,8 +8,14 @@ const headline = "Hey, future doctor.";
 const encouragement = "You don't have to remember everything today. Just keep showing up, one recall at a time.";
 
 function useTypewriter(text: string, speed = 72) {
-  const [value, setValue] = useState("");
+  // With reduced motion asked for, the line is simply there: no typing, and so
+  // no caret to park at the end of it.
+  const reduced = typeof window !== "undefined"
+    && typeof window.matchMedia === "function"
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [value, setValue] = useState(reduced ? text : "");
   useEffect(() => {
+    if (reduced) { setValue(text); return; }
     let position = 0;
     const timer = window.setInterval(() => {
       position += 1;
@@ -17,13 +23,17 @@ function useTypewriter(text: string, speed = 72) {
       if (position >= text.length) window.clearInterval(timer);
     }, speed);
     return () => window.clearInterval(timer);
-  }, [text, speed]);
+  }, [text, speed, reduced]);
   return value;
 }
 
 function TypewriterLine({ text, className = "" }: { text: string; className?: string }) {
   const typed = useTypewriter(text, 30);
-  return <span className={`typewriter-line ${className}`} aria-label={text}>{typed}<span className="typewriter-caret" aria-hidden="true" /></span>;
+  // The caret exists only while there is something still being typed. Once the
+  // line is complete it is removed, so nothing sits blinking at the end of it -
+  // which is what a student with reduced motion used to be left with, pinned on.
+  const typing = typed.length < text.length;
+  return <span className={`typewriter-line ${className}`} aria-label={text}>{typed}{typing && <span className="typewriter-caret" aria-hidden="true" />}</span>;
 }
 
 const Hero = () => {

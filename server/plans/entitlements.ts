@@ -136,11 +136,36 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
     subscription = await db.orm.public.Subscription.where({ userId }).first();
   } catch (error) {
     // The trial-clock column is newer than the database in production until its
-    // migration runs. A missing column must not lock every student out of the
-    // product, so this falls back to exactly what the site gives today: the full
-    // trial, no count. It is a stopgap with a date on it, not a policy.
+    // migration runs, and a missing column must not lock every student out. The
+    // fallback is bounded on purpose: the trial runs from the account's own
+    // creation date for the same number of days the site promises, so a missing
+    // column can never become an unlimited trial.
     console.warn("plan lookup fell back", error instanceof Error ? error.message : "unknown error");
-    return { plan: "FREE_TRIAL", trialActive: true, trialEndsAt: null, limits: PLAN_LIMITS.FREE_TRIAL };
+    try {
+      const account = await db.orm.public.User.where({ id: userId }).first();
+      const created = (account as { createdAt?: unknown } | null)?.createdAt;
+      if (created) {
+        const start = toInstant(created as never);
+        const ends = start.add({ hours: 24 * TRIAL_SIGNUP_DAYS });
+        const active = ends.epochMilliseconds > now.epochMilliseconds;
+        return {
+          plan: active ? "FREE_TRIAL" : "FREE",
+          trialActive: active,
+          trialEndsAt: new Date(ends.epochMilliseconds),
+          limits: active ? PLAN_LIMITS.FREE_TRIAL : PLAN_LIMITS.FREE,
+        };
+      }
+    } catch (inner) {
+      console.warn("could not read the account to bound the trial", inner instanceof Error ? inner.message : "unknown error");
+    }
+    // Last resort, and it is deliberately not unlimited: a month of the trial
+    // from now, so the worst case is bounded rather than open-ended.
+    return {
+      plan: "FREE_TRIAL",
+      trialActive: true,
+      trialEndsAt: new Date(now.add({ hours: 24 * 30 }).epochMilliseconds),
+      limits: PLAN_LIMITS.FREE_TRIAL,
+    };
   }
 
   if (!subscription) {

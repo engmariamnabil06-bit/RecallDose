@@ -1447,10 +1447,13 @@ a {
 
   position: relative;
 
+  /* The bottom was 170px and the next section added 150px on top of it, which
+     left a 330px hole at desktop width. Both are trimmed here and there; nothing
+     was added to fill the space. */
   padding:
     160px
     7%
-    170px;
+    96px;
 
   overflow: hidden;
 
@@ -2126,7 +2129,7 @@ a {
 
 .daily-dose-section {
   position: relative;
-  padding: 150px 24px;
+  padding: 96px 24px;
   overflow: hidden;
   background:
     radial-gradient(
