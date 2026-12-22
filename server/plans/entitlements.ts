@@ -158,14 +158,12 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
     } catch (inner) {
       console.warn("could not read the account to bound the trial", inner instanceof Error ? inner.message : "unknown error");
     }
-    // Last resort, and it is deliberately not unlimited: a month of the trial
-    // from now, so the worst case is bounded rather than open-ended.
-    return {
-      plan: "FREE_TRIAL",
-      trialActive: true,
-      trialEndsAt: new Date(now.add({ hours: 24 * 30 }).epochMilliseconds),
-      limits: PLAN_LIMITS.FREE_TRIAL,
-    };
+    // Last resort: nothing about this account could be read at all, so the
+    // answer is the restrictive one. A date computed from "now" would roll
+    // forward on every request and become an unlimited trial with extra steps,
+    // which is the exact hole this path exists to avoid. FREE still lets a
+    // student read their cards, practise and use the monthly AI allowance.
+    return { plan: "FREE", trialActive: false, trialEndsAt: null, limits: PLAN_LIMITS.FREE };
   }
 
   if (!subscription) {
