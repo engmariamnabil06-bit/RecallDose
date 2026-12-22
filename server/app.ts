@@ -50,6 +50,30 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: "2mb" }));
 
+// TEMPORARY, read-only: lists the columns the live database actually has, so a
+// migration can be written against the real schema instead of a guess. Removed
+// again in the next deploy.
+app.get("/api/schema-check", async (req, res) => {
+  if (req.headers["x-schema-check"] !== "rd-schema-2026-12-22") {
+    res.status(404).json({ message: "Not found" });
+    return;
+  }
+  try {
+    const { Pool } = await import("pg");
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    const columns = await pool.query(
+      "select table_name, column_name, data_type, is_nullable from information_schema.columns where table_schema = 'public' order by table_name, column_name",
+    );
+    const tables = await pool.query(
+      "select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by table_name",
+    );
+    await pool.end();
+    res.json({ columns: columns.rows, tables: tables.rows.map((row: { table_name: string }) => row.table_name) });
+  } catch (error) {
+    res.status(500).json({ message: error instanceof Error ? error.message : "schema check failed" });
+  }
+});
+
 if (process.env.NODE_ENV !== "production") {
   app.get("/api/db-test", async (_req, res) => {
     try {

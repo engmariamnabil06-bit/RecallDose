@@ -3396,6 +3396,13 @@
                   "kind": "scalar"
                 }
               },
+              "teacherVoice": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "university": {
                 "nullable": true,
                 "type": {
@@ -3478,6 +3485,9 @@
                 },
                 "specialization": {
                   "column": "specialization"
+                },
+                "teacherVoice": {
+                  "column": "teacherVoice"
                 },
                 "university": {
                   "column": "university"
@@ -5229,6 +5239,13 @@
                   "plane": "domain"
                 }
               },
+              "trialClockStartAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "trialEndsAt": {
                 "nullable": false,
                 "type": {
@@ -5304,6 +5321,9 @@
                 },
                 "status": {
                   "column": "status"
+                },
+                "trialClockStartAt": {
+                  "column": "trialClockStartAt"
                 },
                 "trialEndsAt": {
                   "column": "trialEndsAt"
@@ -8461,6 +8481,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "teacherVoice": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "university": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -10066,6 +10091,11 @@
                     "plane": "storage"
                   }
                 },
+                "trialClockStartAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "trialEndsAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "nativeType": "timestamptz",
@@ -10648,7 +10678,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "07a6856babb8d08b6a4474b846011fb91f661f6e88f8ba3910aadc2bf23229ae"
+    "storageHash": "b50b6e0f8388b3b20e31bdba98f8b91c5de49c5513e8c5bd4838757d40ca0ffd"
   },
   "execution": {
     "executionHash": "f80768268a9692f21b75132af47b2b0d8b8a16a4188f2771247a6c16ed1ba9d1",
