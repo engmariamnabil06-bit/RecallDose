@@ -53,6 +53,7 @@ import {
   WeakSpotsPage,
 } from "./pages/Insights";
 import LectureExams from "./pages/LectureExams";
+import MindMap from "./pages/MindMap";
 
 import "./styles/globals.css";
 import "./styles/insights.css";
@@ -175,6 +176,7 @@ function App() {
         />
         <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
         <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
+        <Route path="/maps/:id" element={<ProtectedRoute><MindMap /></ProtectedRoute>} />
 <Route
   path="/recall/session"
   element={
