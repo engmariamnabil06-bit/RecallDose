@@ -31,3 +31,10 @@
 .pp-foot{margin:6px 0 0;font-size:12px;color:#a9a7c4}
 .pp-score{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #ffffff10}
 .pp-score strong{font-size:15px}
+.pp-tally{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#ffffff8a}
+/* The shared secondary-button class carries no background of its own, so inside
+   this dark panel it fell back to the browser's light button face and its label
+   disappeared. Give the buttons here a real surface. */
+.pp-panel .feature-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;min-height:38px;padding:0 14px;border:1px solid #536583;border-radius:11px;background:#192740;color:#edf2ff;font-family:inherit;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+.pp-panel .feature-secondary-button:hover:not(:disabled){background:#273953;border-color:#6b7f9f}
+.pp-panel .feature-secondary-button:disabled{opacity:.6;cursor:default}

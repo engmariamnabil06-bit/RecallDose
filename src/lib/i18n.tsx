@@ -66,6 +66,8 @@ const ARABIC: Record<string, string> = {
   "I got it": "جبتها",
   "I missed it": "غلطت فيها",
   "Your score": "نتيجتك",
+  "Answered {answered} of {total}": "جاوبت {answered} من {total}",
+  "Marked {marked} of {total} - {right} right, {missed} missed": "صحّحت {marked} من {total} - {right} صح، {missed} غلط",
   "Submit": "سلّم",
   "Close": "اقفل",
   "Could not open that paper in exam mode.": "مش قادرين نفتح الورقة دي في وضع الامتحان.",

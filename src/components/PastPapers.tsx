@@ -80,7 +80,14 @@ export default function PastPapers() {
 
   if (sitting) {
     const total = sitting.questions.length;
-    const score = Object.values(marks).filter(Boolean).length;
+    const answered = Object.keys(picks).length;
+    const marked = Object.keys(marks).length;
+    const right = Object.values(marks).filter(Boolean).length;
+    const missed = marked - right;
+    // A score is only a score when every question has been marked. Until then
+    // the paper reports what the student has done - answered, marked, right,
+    // missed - because a count of ticks is not a mark the faculty gave.
+    const everyOneMarked = total > 0 && marked === total;
     return <section className="insight-panel pp-panel">
       <div className="pp-head">
         <span className="pp-chip">{t("PAST PAPER")}</span>
@@ -108,7 +115,11 @@ export default function PastPapers() {
       <p className="pp-foot">{t("You mark this yourself - the faculty gave no answer key.")}</p>
 
       {submitted ? <div className="pp-score">
-        <strong>{t("Your score")}: {score} / {total}</strong>
+        <div className="pp-tally">
+          {answered > 0 && <span>{tn("Answered {answered} of {total}", { answered, total })}</span>}
+          <span>{tn("Marked {marked} of {total} - {right} right, {missed} missed", { marked, total, right, missed })}</span>
+        </div>
+        {everyOneMarked && <strong>{t("Your score")}: {right} / {total}</strong>}
         <button type="button" className="feature-secondary-button" onClick={() => setSitting(null)}>{t("Close")}</button>
       </div> : <button type="button" className="feature-primary-button" onClick={() => setSubmitted(true)}>
         {t("Submit")} <ArrowRight size={16} />
