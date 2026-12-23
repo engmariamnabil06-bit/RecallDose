@@ -284,11 +284,13 @@ router.delete("/account", async (req, res) => {
 
     // The account is removed for real, and so is what belongs to it.
     //
-    // Nineteen tables cascade from the User row, but four do not: they carry the
+    // Nineteen tables cascade from the User row, but six do not: they carry the
     // owner as a plain column with no foreign key, so the database would leave them
     // behind - quiz answers, cached generations made from her lectures, her mind
-    // maps, and the engine events written for her. The uploaded files are the same
-    // story: FileAccess cascades, but the File row and the stored bytes do not.
+    // maps, the engine events written for her, the past papers she uploaded (with
+    // every question parsed out of them) and every share link she made. The
+    // uploaded files are the same story: FileAccess cascades, but the File row and
+    // the stored bytes do not.
     // They are removed here by hand, before the user row, so "your data removed"
     // is true rather than nearly true.
     console.log("account deletion requested", { userId: user.id, role: record.role });
@@ -304,7 +306,7 @@ router.delete("/account", async (req, res) => {
       await db.orm.public.File.where({ id: row.fileId }).delete().catch(() => undefined);
     }
 
-    for (const table of ["MindMap", "QuizAttempt", "GeneratedSet", "AiEngineEvent"] as const) {
+    for (const table of ["MindMap", "QuizAttempt", "GeneratedSet", "AiEngineEvent", "PastPaper", "ShareLink"] as const) {
       const column = table === "MindMap" ? "createdByUserId" : "userId";
       const model = (db.orm.public as unknown as Record<string, { where: (q: Record<string, unknown>) => { delete: () => Promise<unknown> } }>)[table];
       if (!model) continue;
