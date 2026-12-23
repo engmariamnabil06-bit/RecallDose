@@ -119,7 +119,11 @@ export default function PastPapers() {
           {answered > 0 && <span>{tn("Answered {answered} of {total}", { answered, total })}</span>}
           <span>{tn("Marked {marked} of {total} - {right} right, {missed} missed", { marked, total, right, missed })}</span>
         </div>
-        {everyOneMarked && <strong>{t("Your score")}: {right} / {total}</strong>}
+        {/* A fraction is two left-to-right runs inside a right-to-left line, so
+            without an isolate the browser draws "2 / 3" as "3 / 2" and the
+            student reads three out of two. Isolate it rather than swapping the
+            numbers, which would break the English side. */}
+        {everyOneMarked && <strong>{t("Your score")}: <span dir="ltr" style={{ unicodeBidi: "isolate" }}>{right} / {total}</span></strong>}
         <button type="button" className="feature-secondary-button" onClick={() => setSitting(null)}>{t("Close")}</button>
       </div> : <button type="button" className="feature-primary-button" onClick={() => setSubmitted(true)}>
         {t("Submit")} <ArrowRight size={16} />
