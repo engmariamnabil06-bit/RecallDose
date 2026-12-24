@@ -8,6 +8,7 @@ import {
   LogOut, Pill, Search, ShieldCheck, Sparkles, X, Zap, ArrowRight, CircleHelp, Microscope, Library,
 } from "lucide-react";
 import "./dashboard-refresh.css";
+import "./editorial-home.css";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
 import ExamDate, { type Outlook } from "../components/ExamDate";
 import { hasEnoughForPercent } from "../lib/accuracy";
@@ -70,7 +71,19 @@ export default function Dashboard() {
   // The date card reads the outlook once; the rail reuses the late count from it
   // instead of asking the server a second time.
   const [late, setLate] = useState(0);
-  const onOutlook = useMemo(() => (outlook: Outlook) => setLate(outlook.late ?? 0), []);
+  // The late count comes from the same outlook the plan is built from, read once
+  // here so the page and the plan cannot disagree about it.
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetch(apiUrl("/api/planner/outlook"), { credentials: "include" });
+        const data = await res.json().catch(() => ({}));
+        if (active && res.ok) setLate(Number(data.late ?? 0) || 0);
+      } catch { /* the page still works without it */ }
+    })();
+    return () => { active = false; };
+  }, []);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   // The search field advertises Cmd/Ctrl+K, so make that shortcut real.
@@ -167,121 +180,148 @@ export default function Dashboard() {
   // student actually studies, the card names the evening slot.
   const suggestedTime = new Date(2020, 0, 1, 20, 0).toLocaleTimeString(isArabic ? "ar-EG-u-nu-latn" : "en-GB", { hour: "2-digit", minute: "2-digit" });
 
-  return <div className="rd-app rd-glow-on">
-    <aside className={`rd-sidebar ${mobileNav ? "rd-sidebar-open" : ""}`}>
-      <Link to="/dashboard" className="rd-brand"><span className="rd-logo">R</span><span>RECALLDOSE</span></Link>
-      <button className="rd-mobile-close" onClick={() => setMobileNav(false)} aria-label={t("Close menu")}><X size={20}/></button>
-      <nav className="rd-navigation">
-        {navGroups.map((group) => <div className="rd-nav-group" key={group.label}>
-          <div className="rd-nav-caption">{t(group.label)}</div>
-          {group.items.map(({ label, to, icon: Icon, tag }) => <Link onClick={() => setMobileNav(false)} key={label} to={to} className={`rd-nav-item ${label === "Home" ? "rd-nav-active" : ""}`}><Icon size={18}/><span>{t(label)}</span>{tag && <small>{t(tag)}</small>}</Link>)}
-        </div>)}
-        <div className="rd-nav-group"><div className="rd-nav-caption">{t("WORKSPACE")}</div>
-          <Link className="rd-nav-item" to="/upload-ocr"><CloudUpload size={18}/><span>{t("Upload & OCR")}</span><small>{t("NEW")}</small></Link>
-          <Link className="rd-nav-item" to="/oral-exam"><Microscope size={18}/><span>{t("Oral exam")}</span></Link>
-          <Link className="rd-nav-item" to="/question-resources"><Library size={18}/><span>{t("Question resources")}</span></Link>
-          <Link className="rd-nav-item" to="/plans"><CreditCard size={18}/><span>{t("Plans & Membership")}</span><small>{t("NEW")}</small></Link>
-          {user.role === "ADMIN" && <><Link className="rd-nav-item" to="/admin/questions"><ClipboardList size={18}/><span>{t("Question Bank Admin")}</span></Link><Link className="rd-nav-item" to="/admin/exams"><ClipboardList size={18}/><span>{t("Exam Builder")}</span></Link></>}
-        </div>
+
+  // ---- the editorial home reads only what the plan already knows -------------
+  const days = Array.isArray(plan?.days) ? plan!.days : [];
+  const todayItems = days[0]?.reviewItems ?? 0;
+  const tomorrowItems = days[1]?.reviewItems ?? 0;
+  const cleanDay = todayItems === 0 && tomorrowItems > 0;
+  const nothingAtAll = !days.some((day) => (day.reviewItems ?? 0) > 0 || (day.blocks?.length ?? 0) > 0);
+  const headlineCount = cleanDay ? tomorrowItems : todayItems;
+  const week = days.slice(0, 7);
+  const tallest = Math.max(1, ...week.map((day) => day.reviewItems ?? 0));
+  const todayBlocks = days[0]?.blocks ?? [];
+  const todayMinutes = days[0]?.minutes ?? 0;
+  const locale = isArabic ? "ar-EG-u-nu-latn" : "en-GB";
+  const now = new Date();
+  const kicker = now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })
+    + " · " + now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  const examLabel = plan?.examDate ? new Date(plan.examDate + "T00:00:00Z").toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }) : null;
+  const weakest = dashboard.weakestSubject;
+
+  return <div className="ed-shell">
+    <header className="ed-mast">
+      <Link to="/dashboard" className="ed-brand"><span className="ed-mark">R</span><span className="ed-word">RecallDose</span></Link>
+      <nav className="ed-nav">
+        <Link to="/recall">{t("Practice")}</Link>
+        <Link to="/exams">{t("Exams")}</Link>
+        <Link to="/progress">{t("Progress")}</Link>
+        <Link to="/study-tools">{t("Tools")}</Link>
       </nav>
-      <div className="rd-sidebar-bottom"><Link to="/profile" className="rd-profile-mini"><span className="rd-avatar">{initials}</span><span className="rd-profile-copy"><strong>{user.firstName} {user.lastName}</strong><small>{t("Medical Student")}</small></span><ChevronDown size={16}/></Link><button className="rd-signout" onClick={signOut} disabled={signingOut}><LogOut size={16}/>{signingOut ? t("Signing out…") : t("Sign out")}</button><Link to="/plans" className="rd-plan-card"><small className="rd-plan-caption">{t("YOUR PLAN")}</small><strong>{t("Free plan")}</strong><span>{t("Trial active. Everything is open.")}</span><em>{t("See plans")} <ArrowRight size={13}/></em></Link>
-        <Link to={nextUp ? "/recall" : "/curriculum"} className="rd-sidebar-next">
-          <small>{t("NEXT REVIEW")}</small>
-          <strong>{nextUp ? nextUp.topic : t("Nothing due right now")}</strong>
-          <span>{nextUp ? `${t(nextUp.subject)} · ${dueToday} ${t("due today")}` : t("Pick a subject to start the schedule")}</span>
-          {late > 0 && <em className="rd-sidebar-late">{late} {countWord(late, isArabic, { enOne: "question", enOther: "questions", ar: { one: "سؤال متأخر", two: "سؤالين متأخرين", few: "أسئلة متأخرة", many: "سؤال متأخر" } })}</em>}
-        </Link></div>
-    </aside>
-    {mobileNav && <button className="rd-nav-backdrop" aria-label={t("Close navigation")} onClick={() => setMobileNav(false)} />}
+      <div className="ed-mast-right">
+        <LanguageToggle />
+        <Link to="/profile" className="ed-avatar" aria-label={t("Your profile")}>{initials}</Link>
+      </div>
+    </header>
 
-    <main className="rd-main">
-      <header className="rd-topbar"><button className="rd-menu-button" onClick={() => setMobileNav(true)} aria-label={t("Open menu")}><LayoutDashboard size={20}/></button><div className="rd-search"><Search size={18}/><input ref={searchInputRef} aria-label={t("Search your subjects")} placeholder={t("Search your subjects…")} value={searchText} onChange={(e) => setSearchText(e.target.value)}/></div><LanguageToggle /><Link to="/profile" className="rd-home-avatar" aria-label={t("Your profile")}>{initials}</Link></header>
+    <main className="ed-main">
+      <div className="ed-left">
+        {error && <div className="ed-inline-error"><CircleHelp size={16} />{error}<button onClick={() => setError(null)} aria-label={t("Dismiss")}><X size={14} /></button></div>}
+        <p className="ed-kicker">{kicker}</p>
 
-      <div className="rd-home">
-        {error && <div className="rd-inline-error"><CircleHelp size={17}/>{error}<button onClick={() => setError(null)} aria-label={t("Dismiss")}><X size={15}/></button></div>}
+        {nothingAtAll ? (
+          <div className="ed-none">
+            <p>{examLabel
+              ? tn("Nothing is scheduled yet. The next dated thing on your account is {date}.", { date: examLabel })
+              : t("Nothing is scheduled yet. Nothing on your account carries a date.")}</p>
+            <p className="ed-none-sub">{t("A lecture you upload becomes the first thing on the schedule.")}</p>
+            <div className="ed-actions">
+              <Link className="ed-cta" to="/upload-ocr">{t("Upload a lecture")} <ArrowRight size={16} /></Link>
+            </div>
+          </div>
+        ) : <>
+          <div className="ed-big">
+            <span className="ed-num" dir="ltr">{headlineCount}</span>
+            <p className="ed-biglabel">{cleanDay ? t("cards due tomorrow") : t("cards due today")}</p>
+          </div>
 
-        <h1 className="rd-home-name">{user.firstName}</h1>
-        {context ? (
-          <p className="rd-home-context">{context}</p>
-        ) : (
-          <p className="rd-home-context rd-home-setup">
-            {t("Your faculty and year are not set yet.")} <Link to="/curriculum">{t("Finish setup")}</Link>
-          </p>
-        )}
+          {!cleanDay && late > 0 && <p className="ed-late">
+            <b dir="ltr">{late}</b> {t("of them are more than two days late")}
+          </p>}
 
-        {searchText.trim() ? <section className="rd-home-search">
-          <h2>{t("Search results")}</h2>
-          {searchMatches.length === 0 ? <p className="rd-home-empty">{tn("No tracked subject matches “{q}”.", { q: searchText.trim() })}</p> : searchMatches.map((item)=>{const Icon=subjectIcon(item.subject);const tone=accuracyTone(item.accuracy,item.questionsSolved);return <Link key={item.subject} to="/curriculum" className="rd-home-row"><span className={`rd-subject-chip tone-${tone}`}><Icon size={16}/></span><span><strong>{t(item.subject)}</strong><small>{hasEnoughForPercent(item.questionsSolved) ? tn("{n} answered · {a}% accuracy", { n: item.questionsSolved, a: item.accuracy }) : item.questionsSolved === 1 ? t("1 answer so far") : tn("{n} answers so far", { n: item.questionsSolved })}</small></span><ChevronRight size={17}/></Link>;})}
-        </section> : <>
-          <ExamDate onLoad={onOutlook} />
+          <div className="ed-actions">
+            <Link className="ed-cta" to="/recall">
+              {cleanDay
+                ? tn("Start tomorrow's {n}", { n: tomorrowItems })
+                : late > 0 ? tn("Review the {n} late first", { n: late }) : tn("Start today's {n}", { n: todayItems })}
+              <ArrowRight size={16} />
+            </Link>
+            <Link className="ed-ghost" to="/review-schedule">
+              {cleanDay ? tn("See all {n} due tomorrow", { n: tomorrowItems }) : tn("See all {n} due today", { n: todayItems })}
+            </Link>
+          </div>
 
-          <section className="rd-next-card">
-            <span className="rd-next-kicker">{t("PICK UP WHERE YOU LEFT OFF")}</span>
-            <h2>{nextUp ? `${t(nextUp.subject)}${dueToday > 0 ? ` · ${dueToday} ${t(dueToday === 1 ? "card due today" : "cards due today")}` : ""}` : t("Start with one recall session")}</h2>
-            <p>{nextUp ? `${t("Next up this week is")} ${nextUp.topic}. ${t("Ten minutes of recall now moves it up the schedule.")}` : t("Answer a few questions and this card will tell you exactly what to do next.")}</p>
-            <span className="rd-next-when">{tn("Today at {time}", { time: suggestedTime })}</span>
-            <Link className="rd-next-primary" to="/recall">{t("Start today’s recall")} <ArrowRight size={17}/></Link>
-            {nextUp ? <Link className="rd-next-secondary" to="/ai-tutor" state={{ mode: "tutor", message: `Explain ${nextUp.topic} in ${nextUp.subject} and test me on it.`, context: `Subject: ${nextUp.subject}\nTopic: ${nextUp.topic}\nCourse level: ${profile.year || "medical student"}.` }}>{tn("Ask the tutor about {topic}", { topic: nextUp.topic })}</Link> : <Link className="rd-next-secondary" to="/upload-ocr">{t("Upload a lecture instead")}</Link>}
-          </section>
+          {weakest && <section className="ed-subject">
+            <span className="ed-label">{t("WEAKEST SUBJECT")}</span>
+            <div className="ed-subject-row">
+              <strong>{t(weakest.subject)}</strong>
+              <span dir="ltr">{weakest.accuracy}%</span>
+              <span>{tn("{n} answers so far", { n: weakest.questionsSolved })}</span>
+            </div>
+            <div className="ed-subject-bar"><i style={{ width: `${Math.max(2, Math.min(100, weakest.accuracy))}%` }} /></div>
+          </section>}
 
-          {/* One state or the other, never both: a failed load is not the same
-              sentence as an account with nothing in it yet. */}
-          {payloadIncomplete ? (
-            <p className="rd-home-first" role="status">
-              {t("Some of your numbers did not load. The rest of the page still works - reload when you can.")}
-            </p>
-          ) : hasActivity ? (
-            <section className="rd-home-strip" aria-label={t("Your numbers")}>
-              <div><strong>{accuracy}%</strong><span>{t("ACCURACY")}</span></div>
-              <div><strong>{dueToday}</strong><span>{t("DUE TODAY")}</span></div>
-              <div><strong>{asNumber(stats.dayStreak)}</strong><span>{t("DAY STREAK")}</span></div>
-            </section>
-          ) : (
-            <p className="rd-home-first">{t("No numbers yet. Your first recall session fills them in.")}</p>
-          )}
+          {week.length > 0 && <section className="ed-week">
+            <span className="ed-label">{t("THE NEXT SEVEN DAYS")}</span>
+            <div className="ed-bars">
+              {week.map((day, index) => {
+                const count = day.reviewItems ?? 0;
+                const lateShare = index === 0 && !cleanDay ? Math.min(count, late) : 0;
+                const normalShare = Math.max(0, count - lateShare);
+                return <div className={`ed-bar ${index === 0 ? "is-today" : ""}`} key={day.date || index}>
+                  <div className="ed-bar-track">
+                    {normalShare > 0 && <div className="ed-bar-fill" style={{ height: `${(normalShare / tallest) * 70}px` }} />}
+                    {lateShare > 0 && <div className="ed-bar-late" style={{ height: `${(lateShare / tallest) * 70}px` }} />}
+                  </div>
+                  <span className="ed-bar-count" dir="ltr">{count}</span>
+                  <span className="ed-bar-day">{t(day.label)}</span>
+                </div>;
+              })}
+            </div>
+          </section>}
 
-          {Array.isArray(plan?.days) && plan!.days.length > 0 && plan!.days.some((day: any) => (day.blocks?.length ?? 0) > 0 || (day.reviewItems ?? 0) > 0) && (
-            <section className="rd-home-week">
-              <div className="rd-home-keep-head">
-                <h2>{t("This week")}</h2>
-                <span className="rd-week-note">{plan!.examDate ? `${t("Exam")}: ${plan!.examDate}` : ""}</span>
-              </div>
-              <div className="rd-week">
-                {plan!.days.slice(0, 7).map((day: any, index: number) => {
-                  const blocks: Array<{ subject: string }> = day.blocks || [];
-                  const subjects: string[] = Array.from(new Set(blocks.map((b) => b.subject).filter(Boolean)));
-                  return (
-                    <article className={`rd-week-card ${index === 0 ? "is-today" : ""}`} key={day.date || index}>
-                      <span className="rd-week-day">{t(day.label)}</span>
-                      <span className="rd-week-count">{day.reviewItems || blocks.length}<small>{countWord(day.reviewItems || blocks.length, isArabic, { enOne: "item", enOther: "items", ar: { one: "عنصر", two: "عنصرين", few: "عناصر", many: "عنصر" } })}</small></span>
-                      {subjects.length > 0 ? (
-                        <div className="rd-week-subjects">
-                          {subjects.slice(0, 3).map((name) => {
-                            const Icon = subjectIcon(name);
-                            return <span className="rd-week-subject" key={name}><Icon size={11} />{t(name)}</span>;
-                          })}
-                        </div>
-                      ) : (
-                        <span className="rd-week-empty">{t("Nothing scheduled")}</span>
-                      )}
-                      {day.minutes ? <span className="rd-week-empty">{day.minutes} {t("min")}</span> : null}
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          <section className="rd-home-keep">
-            <div className="rd-home-keep-head"><h2>{t("Keep going")}</h2><Link to="/ai-tutor">{t("All tools")} <ChevronRight size={15}/></Link></div>
-            <Link className="rd-home-row" to="/mistakes"><span><strong>{t("Mistake bank")}</strong><small>{openMistakes > 0 ? tn("{n} wrong answers waiting", { n: openMistakes }) : t("No wrong answers waiting. Missed questions land here.")}</small></span><ChevronRight size={17}/></Link>
-            <Link className="rd-home-row" to="/upload-ocr"><span><strong>{t("Upload a lecture")}</strong><small>{t("PDF, photo or text")}</small></span><ChevronRight size={17}/></Link>
+          <section className="ed-plan">
+            <div className="ed-plan-head">
+              <h2>{t("Today's plan")}</h2>
+              <Link to="/review-schedule">{t("Open the schedule")}</Link>
+            </div>
+            {todayBlocks.length === 0
+              ? <p className="ed-plan-empty">{t("Nothing on the plan for today.")}</p>
+              : <div className="ed-plan-items">
+                {todayBlocks.slice(0, 6).map((block, index) => <Link className="ed-plan-item" to="/recall" key={`${block.subject}-${block.topic}-${index}`}>
+                  <b>{t(block.subject)}</b>
+                  <small>{block.topic}</small>
+                  <em>{todayMinutes ? `${Math.round(todayMinutes / Math.max(1, todayBlocks.length))} ${t("min")}` : ""}</em>
+                </Link>)}
+              </div>}
           </section>
         </>}
 
-        <p className="rd-home-foot">{t("Everything else is in the menu: exams, progress, review schedule, plans.")}</p>
-        <div className="rd-footer-line"><span>{t("RECALLDOSE · Your knowledge, connected.")}</span></div>
+        <p className="ed-foot">{t("RECALLDOSE · YOUR KNOWLEDGE, CONNECTED")}</p>
       </div>
+
+      <aside className="ed-rail">
+        {examLabel && <div className="ed-rail-row">
+          <span className="ed-label">{t("EXAM")}</span>
+          <strong>{examLabel}</strong>
+          {plan?.daysLeft !== null && plan?.daysLeft !== undefined && <span>{tn("{n} days left", { n: plan.daysLeft })}</span>}
+        </div>}
+        <div className="ed-rail-row">
+          <span className="ed-label">{t("ACCURACY")}</span>
+          <strong className="ed-rail-num" dir="ltr">{accuracy}%</strong>
+          <span>{tn("{n} answers recorded", { n: answered })}</span>
+        </div>
+        <div className="ed-rail-row">
+          <span className="ed-label">{t("MISTAKE BANK")}</span>
+          <strong className="ed-rail-num" dir="ltr">{openMistakes}</strong>
+          <span>{t("wrong answers waiting")}</span>
+        </div>
+        {nextUp && <div className="ed-rail-row">
+          <span className="ed-label">{t("NEXT TOPIC")}</span>
+          <strong>{nextUp.topic}</strong>
+          <span>{t(nextUp.subject)}</span>
+        </div>}
+      </aside>
     </main>
   </div>;
 }
