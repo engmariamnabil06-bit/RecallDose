@@ -412,7 +412,7 @@ export async function generateDrugCards(material: string, count = 4, language: "
   const instruction = `Write ${count} cards from the material, one per drug, structure or concept it actually teaches.
 Return JSON only: {"flashcards":[{"name":"","className":"","uses":"","sideEffects":"","memoryLine":"","memoryNote":"","front":"","back":"","quote":""}]}
 How each field is written:
-- "name": the drug, structure or concept, in ${inArabic ? "Arabic" : "English"}.
+- "name": the drug, structure or concept, copied exactly as the material writes it - a drug name stays in Latin script even when the card is in Arabic, because a transliterated drug name is a different word she cannot check. Only use Arabic script when the material itself does.
 - "className": its class or category, in English as the term is taught.
 - "uses": what it is for, from the material only.
 - "sideEffects": what it costs, with the English terms kept.
