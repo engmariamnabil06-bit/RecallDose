@@ -144,7 +144,7 @@ export default function PastPapers() {
       />
       <Upload size={18} aria-hidden="true" />
       <span>{busy === "upload" ? t("Reading the paper…") : t("Upload an old paper - photo or PDF")}</span>
-      <small>{t("PDF, photo or text")} · {tn("Up to {m} MB", { m: 4 })}</small>
+      <small>{t("PDF, photo or text")} · {tn("Up to {m} MB", { m: 12 })}</small>
     </label>
 
     {error && <p className="insight-error" role="alert">{error}</p>}

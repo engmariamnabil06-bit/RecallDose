@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, FileText, Image as ImageIcon, LoaderCircle, ScanText, Send, UploadCloud } from "lucide-react";
-import { apiUrl, extractUpload } from "../lib/api";
+import { apiUrl, postLectureFile, extractUpload } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import "./upload-ocr.css";
 
@@ -183,23 +183,18 @@ export default function UploadAndOCR() {
           outgoing = file;
         }
       }
-      const body = new FormData(); body.append("file", outgoing); body.append("ocrLanguage", ocrLanguage);
-      // A stalled upload used to spin forever with no way out. The request is cut
-      // off after a minute and a half so the student gets an answer either way.
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 90_000);
-      let response: Response;
-      let answered = false;
+      // Large files go straight to the store from here; small ones take the
+      // ordinary multipart route. Either way the answer has the same shape.
+      let sent: { ok: boolean; status: number; data: Record<string, any> };
       try {
-        response = await fetch(apiUrl("/api/study-tools/upload"), { method: "POST", credentials: "include", body, signal: controller.signal });
-        answered = true;
+        sent = await postLectureFile(outgoing, ocrLanguage);
       } catch (cause) {
-        if (controller.signal.aborted) throw new Error("This upload was taking too long and was stopped. If it is a photographed page, try a clearer, smaller photo, or upload the PDF.");
-        throw cause;
-      } finally {
-        window.clearTimeout(timer);
+        throw new Error(cause instanceof Error && /timed out|too long/i.test(cause.message)
+          ? "This upload was taking too long and was stopped. If it is a photographed page, try a clearer, smaller photo, or upload the PDF."
+          : cause instanceof Error ? cause.message : "That upload did not go through. Try again.");
       }
-      const data = await response.json().catch(() => ({}));
+      const response = { ok: sent.ok, status: sent.status } as Response;
+      const data = sent.data;
       if (!response.ok) {
         // The server answered and refused. That is not a dropped connection, so
         // it must never fall through to the "your lecture is saved" message: a

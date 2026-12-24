@@ -17,6 +17,8 @@ import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { DB_FILE_LIMIT, blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
+import { head as blobHead } from "@vercel/blob";
+import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { refuse, uploadGate, consumeAiUse, startTrialClock } from "../plans/entitlements.js";
 import { generateDrugCards } from "../ai/study-ai.js";
 import { quoteAppearsIn } from "./grounding.js";
@@ -781,6 +783,124 @@ router.get("/uploads/:id/text", async (req, res) => {
     const text = note ? String(note.content ?? "") : "";
     return res.json({ id: record.id, originalName: record.originalName, extractedText: text, hasText: Boolean(text) });
   } catch (error) { console.error("read extracted upload text", error); return res.status(500).json({ message: "Could not read the saved text for this upload. Try uploading the file again." }); }
+});
+
+/**
+ * The browser uploads the file itself.
+ *
+ * The host refuses request bodies over about 4.5 MB, so a twelve-megabyte
+ * lecture can never travel through this function no matter how the server is
+ * written. Instead the browser asks here for a short-lived permission to write
+ * one path in the store, sends the bytes straight there, and tells us the
+ * pathname afterwards. The bytes never pass through the API.
+ */
+router.get("/uploads/direct-path", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!blobConfigured()) return res.status(503).json({ message: "Direct upload is not available on this deployment." });
+  const ext = String(req.query.ext || "").toLowerCase();
+  if (!allowedExtensions.has(ext)) return res.status(400).json({ message: "Upload a PDF, PNG, JPG, WEBP, TXT or MD file." });
+  const fileId = crypto.randomUUID();
+  return res.json({ fileId, pathname: originalPathname(user.id, fileId, ext) });
+});
+
+router.post("/uploads/direct", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!blobConfigured()) return res.status(503).json({ message: "Direct upload is not available on this deployment." });
+  try {
+    const result = await handleUpload({
+      body: req.body as HandleUploadBody,
+      request: req,
+      onBeforeGenerateToken: async (pathname) => {
+        // One student can only ever write inside their own folder, and only the
+        // file kinds this product accepts.
+        if (!pathname.startsWith(`recalldose/lectures/${user.id}/`)) throw new Error("That path does not belong to you.");
+        const ext = path.extname(pathname).toLowerCase();
+        if (!allowedExtensions.has(ext)) throw new Error("Upload a PDF, PNG, JPG, WEBP, TXT or MD file.");
+        return {
+          allowedContentTypes: [
+            "application/pdf", "image/png", "image/jpeg", "image/webp",
+            "text/plain", "text/markdown", "application/octet-stream",
+          ],
+          maximumSizeInBytes: MAX_FILE_BYTES,
+          addRandomSuffix: false,
+          allowOverwrite: true,
+        };
+      },
+      onUploadCompleted: async () => {
+        // The browser tells us the pathname in its own request, so nothing is
+        // recorded here: a callback that wrote rows could run twice.
+      },
+    });
+    return res.json(result);
+  } catch (error) {
+    return res.status(400).json({ message: error instanceof Error ? error.message : "That upload could not be started." });
+  }
+});
+
+router.post("/uploads/from-blob", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!blobConfigured()) return res.status(503).json({ message: "Direct upload is not available on this deployment." });
+  const pathname = typeof req.body?.pathname === "string" ? req.body.pathname : "";
+  const originalName = path.basename(typeof req.body?.originalName === "string" ? req.body.originalName : "").slice(0, 255);
+  if (!pathname.startsWith(`recalldose/lectures/${user.id}/`)) {
+    return res.status(400).json({ message: "That file does not belong to you." });
+  }
+  const ext = path.extname(pathname).toLowerCase();
+  const recordId = path.basename(pathname, ext);
+  if (!allowedExtensions.has(ext) || !safeId(recordId)) {
+    return res.status(400).json({ message: "Upload a PDF, PNG, JPG, WEBP, TXT or MD file." });
+  }
+  let info: { size: number; contentType?: string } | null = null;
+  try {
+    info = await blobHead(pathname);
+  } catch {
+    info = null;
+  }
+  if (!info) return res.status(404).json({ message: "The file did not arrive in the store. Try the upload again." });
+  if (info.size > MAX_FILE_BYTES) return res.status(413).json({ message: "This file is larger than the 12 MB upload limit. Choose a smaller file." });
+  if (info.size === 0) return res.status(400).json({ message: "The selected file is empty (0 bytes)." });
+  if (refuse(res, await uploadGate(user.id, info.size))) return;
+  try {
+    await db.orm.public.File.create({
+      id: recordId,
+      originalName: originalName || `lecture${ext}`,
+      storageKey: `upload-${recordId}`,
+      mimeType: info.contentType || "application/octet-stream",
+      extension: ext,
+      sizeBytes: BigInt(info.size),
+      sha256: "",
+      type: ext === ".pdf" ? "PDF" : [".txt", ".md"].includes(ext) ? "TXT" : "OTHER",
+      status: "PROCESSING",
+      processingError: null,
+      uploadedAt: Temporal.Now.instant(),
+      processedAt: null,
+    });
+    await db.orm.public.FileAccess.create({ fileId: recordId, userId: user.id });
+  } catch (error) {
+    console.error("direct upload save failed", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ message: "The file arrived but could not be saved to your account. Please try again in a moment." });
+  }
+  return res.status(202).json({
+    upload: {
+      id: recordId,
+      originalName: originalName || `lecture${ext}`,
+      status: "PROCESSING",
+      sizeBytes: info.size,
+      extractedText: "",
+      extractionMethod: "",
+      extractionPending: true,
+      hasText: false,
+      figures: 0,
+      figuresPending: false,
+      originalKept: true,
+      originalNoteCode: "SAVED",
+      originalNote: "Your file is saved with your notes, and you can download it again from this page.",
+      note: "Your file is saved. Reading its text now.",
+    },
+  });
 });
 
 router.post("/upload", async (req, res) => {

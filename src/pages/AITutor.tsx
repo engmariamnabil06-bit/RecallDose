@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Activity, ArrowLeft, Atom, BookMarked, BookOpen, Brain, ClipboardList, Languages, MessageSquareText, Pill, Send, Sparkles, Stethoscope, Target, WandSparkles, Microscope, FlaskConical, Dna, type LucideIcon } from "lucide-react";
-import { apiUrl, extractUpload } from "../lib/api";
+import { apiUrl, postLectureFile, extractUpload } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import FormattedMessage from "../components/FormattedMessage";
 import VoiceControls from "../components/VoiceControls";
@@ -79,10 +79,9 @@ export default function AITutor(){
    if(!file||attaching) return;
    setAttaching(true); setAttachNote("");
    try{
-     const body=new FormData(); body.append("file",file);
-     const response=await fetch(apiUrl("/api/study-tools/upload"),{method:"POST",credentials:"include",body});
-     const payload=await response.json().catch(()=>({}));
-     if(!response.ok) throw new Error(payload.message||"That file could not be read.");
+     const sent=await postLectureFile(file);
+     const payload=sent.data;
+     if(!sent.ok) throw new Error(payload.message||"That file could not be read.");
      // The upload stores the file; the text is read in its own request.
      if(payload?.upload?.extractionPending){
        const read=await extractUpload(payload.upload.id);

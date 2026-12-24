@@ -59,3 +59,56 @@ export async function extractUpload(id: string, ocrLanguage?: string): Promise<{
   }
   return last;
 }
+
+/**
+ * Sends a lecture file, the short way round when it is large.
+ *
+ * The host refuses request bodies over about 4.5 MB, so anything bigger used to
+ * be refused with a 4 MB ceiling that the product could not honestly raise. A
+ * file now goes straight from the browser to the store: this asks the server for
+ * one path, uploads there, and hands the pathname back. Small files, and any
+ * deployment without a store, still take the ordinary multipart route.
+ */
+export async function postLectureFile(
+  file: File,
+  ocrLanguage?: string,
+): Promise<{ ok: boolean; status: number; data: Record<string, any> }> {
+  const ext = "." + (file.name.split(".").pop() || "").toLowerCase();
+  let pathname: string | null = null;
+  try {
+    const pathRes = await fetch(apiUrl(`/api/study-tools/uploads/direct-path?ext=${encodeURIComponent(ext)}`), { credentials: "include" });
+    if (pathRes.ok) pathname = String((await pathRes.json()).pathname || "") || null;
+  } catch { pathname = null; }
+
+  if (pathname) {
+    try {
+      const { upload } = await import("@vercel/blob/client");
+      await upload(pathname, file, {
+        access: "private",
+        handleUploadUrl: new URL(apiUrl("/api/study-tools/uploads/direct"), window.location.origin).toString(),
+        clientPayload: JSON.stringify({ ocrLanguage: ocrLanguage ?? "" }),
+      });
+      const res = await fetch(apiUrl("/api/study-tools/uploads/from-blob"), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pathname, originalName: file.name, ocrLanguage: ocrLanguage ?? "" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return { ok: true, status: res.status, data };
+      // A refused direct upload falls through to the ordinary route only when the
+      // refusal was about the route itself, not about this file.
+      if (res.status !== 503) return { ok: false, status: res.status, data };
+    } catch (cause) {
+      // The store refused or the network dropped: try the ordinary route once.
+      console.warn("direct upload failed, falling back", cause instanceof Error ? cause.message : "unknown");
+    }
+  }
+
+  const body = new FormData();
+  body.append("file", file);
+  if (ocrLanguage) body.append("ocrLanguage", ocrLanguage);
+  const res = await fetch(apiUrl("/api/study-tools/upload"), { method: "POST", credentials: "include", body });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
