@@ -14,11 +14,82 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RecallDose" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <style>
+      /* Boot screen: painted from the HTML itself, before any CSS or JS
+         arrives, so a refresh never shows a blank dark rectangle. It is
+         removed by the app once the first screen has rendered. */
+      #boot-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        background: #090A0F;
+        font-family: Manrope, Inter, system-ui, -apple-system, sans-serif;
+        transition: opacity 380ms ease;
+      }
+      #boot-screen.boot-out { opacity: 0; pointer-events: none; }
+      #boot-screen .boot-mark {
+        width: 58px;
+        height: 58px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #7C6CFF, #4CC9F0);
+        color: #ffffff;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1;
+        box-shadow: 0 0 34px rgba(91, 157, 255, 0.22);
+      }
+      #boot-screen .boot-infinity { width: 58px; height: 44px; overflow: visible; }
+      #boot-screen .boot-infinity .base { fill: none; stroke: rgba(255,255,255,.15); stroke-width: .55; stroke-linecap: round; }
+      #boot-screen .boot-infinity .run {
+        fill: none;
+        stroke: #CFE3FF;
+        stroke-width: .55;
+        stroke-linecap: round;
+        stroke-dasharray: 8 100;
+        animation: boot-run 1.7s linear infinite;
+      }
+      #boot-screen .boot-word {
+        font-size: 10px;
+        letter-spacing: .34em;
+        color: #8D91A0;
+        text-transform: uppercase;
+      }
+      @keyframes boot-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -47; } }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-screen .boot-infinity .run { animation: none; stroke-dasharray: none; stroke: rgba(207,227,255,.5); }
+        #boot-screen { transition: none; }
+      }
+    </style>
     <title>Recalldose — Medical learning that stays with you</title>
   </head>
 
   <body id="top">
+    <div id="boot-screen" role="status" aria-label="Loading RecallDose">
+      <div class="boot-mark" aria-hidden="true">R</div>
+      <svg class="boot-infinity" viewBox="4 6 16 12" aria-hidden="true">
+        <path class="base" d="M4 12 C4 6 10 6 12 12 C14 18 20 18 20 12 C20 6 14 6 12 12 C10 18 4 18 4 12 Z" />
+        <path class="run" d="M4 12 C4 6 10 6 12 12 C14 18 20 18 20 12 C20 6 14 6 12 12 C10 18 4 18 4 12 Z" />
+      </svg>
+      <div class="boot-word">Recalldose</div>
+    </div>
     <div id="root"></div>
+
+    <script>
+      // If the app never mounts, the screen still leaves rather than trapping
+      // the page behind it.
+      window.__rdBootStart = Date.now();
+      setTimeout(function () {
+        var el = document.getElementById("boot-screen");
+        if (el) { el.className = "boot-out"; setTimeout(function () { el.remove(); }, 420); }
+      }, 8000);
+    </script>
 
     <script type="module" src="/src/main.tsx"></script>
   </body>

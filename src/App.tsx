@@ -64,6 +64,7 @@ import "./styles/insights.css";
 import "./styles/workspace-consistency.css";
 import CapsuleCursor from "./components/CapsuleCursor";
 import { loadTeacherVoice } from "./lib/teacher-voice";
+import { finishBoot } from "./lib/boot";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
 
 const LandingPage = () => {
@@ -104,6 +105,9 @@ function App() {
   // The student's teacher is fetched once, before anything speaks, so the first
   // card or answer already uses their own voice instead of the default one.
   useEffect(() => { void loadTeacherVoice(); }, []);
+  // The boot screen lives in index.html so it survives before the bundle does.
+  // Once this tree has rendered, it has done its job.
+  useEffect(() => { finishBoot(); }, []);
   return (
     <BrowserRouter>
       <CapsuleCursor />
