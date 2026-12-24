@@ -87,6 +87,8 @@ const ARABIC: Record<string, string> = {
   "Nothing on the plan for today.": "مفيش حاجة في خطة النهاردة.",
   "{n} answers recorded": "{n} إجابة متسجلة",
   "wrong answers waiting": "إجابات غلط مستنية",
+  "WEAK SPOTS": "نقاط ضعف",
+  "topics to revisit": "مواضيع ترجع لها",
   "NEXT TOPIC": "الموضوع الجاي",
   "RECALLDOSE · YOUR KNOWLEDGE, CONNECTED": "ريكولدوز · معرفتك مترابطة",
   "Answered {answered} of {total}": "جاوبت {answered} من {total}",

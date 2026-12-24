@@ -173,7 +173,11 @@ export default function Dashboard() {
   const answered = asNumber(stats.correctAnswers) + asNumber(stats.wrongAnswers);
   const accuracy = answered > 0 ? Math.round((asNumber(stats.correctAnswers) / answered) * 100) : 0;
   const dueToday = plan?.days?.[0]?.reviewItems ?? 0;
-  const openMistakes = asNumber(stats.weakSpots) || mistakes.filter((item) => !item.resolved).length;
+  const allMistakes = Array.isArray((dashboard as unknown as { allMistakes?: unknown[] }).allMistakes)
+    ? ((dashboard as unknown as { allMistakes: Array<{ resolved?: boolean }> }).allMistakes).filter((item) => !item.resolved).length
+    : mistakes.filter((item) => !item.resolved).length;
+  const openMistakes = allMistakes;
+  const weakSpotCount = asNumber(stats.weakSpots);
   // Nothing has happened on this account yet: show the one thing worth doing
   // rather than a row of zeros that reads as a broken page.
   const hasActivity = answered > 0 || openMistakes > 0 || dueToday > 0 || asNumber(stats.dayStreak) > 0;
@@ -273,9 +277,10 @@ export default function Dashboard() {
                 const lateShare = index === 0 && !cleanDay ? Math.min(count, late) : 0;
                 const normalShare = Math.max(0, count - lateShare);
                 return <div className={`ed-bar ${index === 0 ? "is-today" : ""}`} key={day.date || index}>
-                  <div className="ed-bar-track">
+                  <div className={`ed-bar-track ${count === 0 ? "is-empty" : ""}`}>
                     {normalShare > 0 && <div className="ed-bar-fill" style={{ height: `${(normalShare / tallest) * 70}px` }} />}
                     {lateShare > 0 && <div className="ed-bar-late" style={{ height: `${(lateShare / tallest) * 70}px` }} />}
+                    {count === 0 && <span className="ed-bar-zero" aria-hidden="true" />}
                   </div>
                   <span className="ed-bar-count" dir="ltr">{count}</span>
                   <span className="ed-bar-day">{t(day.label)}</span>
@@ -324,6 +329,11 @@ export default function Dashboard() {
           <strong className="ed-rail-num" dir="ltr">{openMistakes}</strong>
           <span>{t("wrong answers waiting")}</span>
         </div>
+        {weakSpotCount > 0 && <div className="ed-rail-row">
+          <span className="ed-label">{t("WEAK SPOTS")}</span>
+          <strong className="ed-rail-num" dir="ltr">{weakSpotCount}</strong>
+          <span>{t("topics to revisit")}</span>
+        </div>}
         {nextUp && <div className="ed-rail-row">
           <span className="ed-label">{t("NEXT TOPIC")}</span>
           <strong>{nextUp.topic}</strong>
