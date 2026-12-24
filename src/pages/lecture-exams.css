@@ -46,3 +46,5 @@
 @keyframes lx-spin { to { transform: rotate(360deg); } }
 @media (max-width: 600px) { .lx-page { padding: 0 13px 40px; } .lx-top { height: 64px; } .lx-shell { margin-top: 30px; } .lx-panel { padding: 16px; } }
 @media (max-width: 540px) { .lx-brand b { display: none; } }
+
+.lx-row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}

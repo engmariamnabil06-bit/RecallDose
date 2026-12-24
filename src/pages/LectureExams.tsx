@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Check, ClipboardList, LoaderCircle, Play, RefreshCw, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Check, ClipboardList, LoaderCircle, Network, Play, RefreshCw, X } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import ExamQuestionNav from "../components/ExamQuestionNav";
@@ -14,6 +14,8 @@ type Result = { correct: number; total: number; percent: number; breakdown: Arra
 
 export default function LectureExams() {
   const { t, tn } = useLanguage();
+  const navigate = useNavigate();
+  const [mapBusy, setMapBusy] = useState("");
   const [sets, setSets] = useState<SetRow[]>([]);
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [fileId, setFileId] = useState("");
@@ -56,6 +58,27 @@ export default function LectureExams() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("Could not build an exam from that lecture."));
     } finally { setBusy(""); }
+  }
+
+  /** A mind map for this lecture, reachable from where the questions are. */
+  async function openMap(lectureFileId: string) {
+    if (mapBusy) return;
+    setMapBusy(lectureFileId);
+    try {
+      const response = await fetch(apiUrl("/api/mindmaps"), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileId: lectureFileId }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || "The map could not be built from this lecture.");
+      navigate(`/maps/${payload.id}`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The map could not be built from this lecture.");
+    } finally {
+      setMapBusy("");
+    }
   }
 
   async function start(setId: string) {
@@ -203,7 +226,10 @@ export default function LectureExams() {
                   {sets.map((set) => (
                     <article key={set.id}>
                       <div><strong>{set.lectureName}</strong><small>{set.bestPercent !== null ? tn("{n} questions · {s} sittings · best {p}%", { n: set.questionCount, s: set.attempts, p: set.bestPercent }) : tn("{n} questions · {s} sittings", { n: set.questionCount, s: set.attempts })}</small></div>
-                      <button className="lx-secondary" onClick={() => void start(set.id)} disabled={busy !== ""}><Play size={15}/> {busy === set.id ? t("Starting…") : set.attempts ? t("Sit it again") : t("Sit the exam")}</button>
+                      <div className="lx-row-actions">
+                        <button className="lx-secondary" onClick={() => void openMap(set.fileId)} disabled={mapBusy !== ""}><Network size={15}/> {mapBusy === set.fileId ? t("Building the map…") : t("Mind map")}</button>
+                        <button className="lx-secondary" onClick={() => void start(set.id)} disabled={busy !== ""}><Play size={15}/> {busy === set.id ? t("Starting…") : set.attempts ? t("Sit it again") : t("Sit the exam")}</button>
+                      </div>
                     </article>
                   ))}
                 </div>

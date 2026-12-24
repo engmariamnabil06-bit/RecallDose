@@ -122,3 +122,16 @@
   .ed-bar-day{display:none}
   .ed-bar-day-short{display:block;font-size:11px}
 }
+
+/* The menu names every feature, because a page that hides them reads as a page
+   that lost them. It opens over the page and closes on the scrim or a choice. */
+.ed-menu-button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--border,rgba(255,255,255,.07));border-radius:10px;background:rgba(255,255,255,.03);color:var(--text,#F5F5F7);font:inherit;font-size:13px;cursor:pointer}
+.ed-menu-button:hover{background:rgba(255,255,255,.06)}
+.ed-menu-scrim{position:fixed;inset:0;z-index:40;background:rgba(5,6,12,.6);border:0;cursor:default}
+.ed-menu{position:fixed;z-index:41;top:66px;inset-inline-start:40px;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;padding:18px;border:1px solid var(--border,rgba(255,255,255,.09));border-radius:16px;background:#0d0f17;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.ed-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8D91A0)}
+.ed-menu-head button{background:none;border:0;color:var(--muted,#8D91A0);cursor:pointer}
+.ed-menu-group{display:grid;gap:2px;padding:10px 0;border-top:1px solid rgba(255,255,255,.05)}
+.ed-menu-group a{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:9px;color:var(--text,#F5F5F7);font-size:14px;text-decoration:none}
+.ed-menu-group a:hover{background:rgba(255,255,255,.05)}
+@media (max-width:900px){.ed-menu{inset-inline-start:12px;top:58px;width:calc(100vw - 24px)}}

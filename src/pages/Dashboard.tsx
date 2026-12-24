@@ -5,7 +5,7 @@ import { useLanguage, LanguageToggle } from "../lib/i18n";
 import {
   Activity, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight,
   ClipboardList, CloudUpload, CreditCard, FileText, GraduationCap, Home, LayoutDashboard,
-  LogOut, Pill, Search, ShieldCheck, Sparkles, X, Zap, ArrowRight, CircleHelp, Microscope, Library,
+  LogOut, Pill, Search, ShieldCheck, Sparkles, X, Zap, ArrowRight, CircleHelp, Microscope, Library, Menu,
 } from "lucide-react";
 import "./dashboard-refresh.css";
 import "./editorial-home.css";
@@ -68,6 +68,7 @@ export default function Dashboard() {
   const [signingOut, setSigningOut] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   // The date card reads the outlook once; the rail reuses the late count from it
   // instead of asking the server a second time.
   const [late, setLate] = useState(0);
@@ -214,13 +215,36 @@ export default function Dashboard() {
         <Link to="/recall">{t("Practice")}</Link>
         <Link to="/exams">{t("Exams")}</Link>
         <Link to="/progress">{t("Progress")}</Link>
-        <Link to="/study-tools">{t("Tools")}</Link>
+        <button type="button" className="ed-menu-button" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+          <Menu size={16} /> {t("All features")}
+        </button>
       </nav>
       <div className="ed-mast-right">
         <LanguageToggle />
         <Link to="/profile" className="ed-avatar" aria-label={t("Your profile")}>{initials}</Link>
       </div>
     </header>
+
+    {menuOpen && <>
+      <button type="button" className="ed-menu-scrim" aria-label={t("Close menu")} onClick={() => setMenuOpen(false)} />
+      <div className="ed-menu" role="dialog" aria-label={t("All features")}>
+        <div className="ed-menu-head">
+          <span>{t("All features")}</span>
+          <button type="button" onClick={() => setMenuOpen(false)} aria-label={t("Close menu")}><X size={16} /></button>
+        </div>
+        {[...navGroups, { label: "WORKSPACE", items: [
+          { label: "Upload & OCR", to: "/upload-ocr", icon: CloudUpload },
+          { label: "Oral exam", to: "/oral-exam", icon: Microscope },
+          { label: "Question resources", to: "/question-resources", icon: Library },
+          { label: "Plans & Membership", to: "/plans", icon: CreditCard },
+        ] }].map((group) => <div className="ed-menu-group" key={group.label}>
+          <span className="ed-label">{t(group.label)}</span>
+          {group.items.map(({ label, to, icon: Icon }: { label: string; to: string; icon: typeof Home }) => (
+            <Link key={label} to={to} onClick={() => setMenuOpen(false)}><Icon size={16} />{t(label)}</Link>
+          ))}
+        </div>)}
+      </div>
+    </>}
 
     <main className="ed-main">
       <div className="ed-left">
