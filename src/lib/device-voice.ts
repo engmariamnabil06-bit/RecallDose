@@ -48,3 +48,38 @@ export function deviceVoiceFor(text: string, teacherName?: string | null): Speec
   // the words, just with an accent, which is better than silence.
   return voices.find(voice => voice.default) ?? voices[0] ?? null;
 }
+
+/**
+ * What will actually speak, said in words the page can show.
+ *
+ * The picker offers four teachers, but a phone or a laptop only has the voices
+ * its own engine installed, and those are never named Salma or Laith. Until now
+ * that mismatch was silent: the student changed the teacher, heard the same
+ * voice, and was told nothing. This resolves the voice once and reports it, so
+ * the page can say the truth instead of implying the teacher always speaks.
+ */
+export type SpokenVoice = {
+  /** The voice that will speak, when there is one. */
+  voice: SpeechSynthesisVoice | null;
+  /** Its name, for the page to print. */
+  name: string | null;
+  /** Its language tag, for the page to print. */
+  lang: string | null;
+  /** True only when the device voice is the teacher the student picked. */
+  isTeacher: boolean;
+  /** A sentence the page can show, in plain English; the page translates it. */
+  status: "teacher" | "other-voice" | "no-voices" | "no-speech";
+};
+
+export function resolveSpokenVoice(text: string, teacherName?: string | null): SpokenVoice {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return { voice: null, name: null, lang: null, isTeacher: false, status: "no-speech" };
+  }
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return { voice: null, name: null, lang: null, isTeacher: false, status: "no-voices" };
+  const voice = deviceVoiceFor(text, teacherName);
+  if (!voice) return { voice: null, name: null, lang: null, isTeacher: false, status: "no-voices" };
+  const wanted = (teacherName ?? "").toLowerCase();
+  const isTeacher = Boolean(wanted) && `${voice.name ?? ""} ${voice.voiceURI ?? ""}`.toLowerCase().includes(wanted);
+  return { voice, name: voice.name ?? null, lang: voice.lang ?? null, isTeacher, status: isTeacher ? "teacher" : "other-voice" };
+}
