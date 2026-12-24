@@ -3,6 +3,17 @@ import { Link } from "react-router-dom";
 import { ArrowUp, ArrowUpRight, GraduationCap, HeartPulse, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 
+/**
+ * The site address, in one place.
+ *
+ * She is making a site email and will send it, and she asked us not to put her
+ * personal Gmail on the page. So this stays empty for now: the footer shows the
+ * mail icon and the label with no address, and no mailto. Filling this string is
+ * the whole change - the address beside the label and the mailto link follow
+ * from it, and nothing else in the footer has to be touched.
+ */
+const SITE_EMAIL = "";
+
 const Footer = () => {
   const { t } = useLanguage();
   const footerRef = useRef<HTMLElement>(null);
@@ -89,10 +100,18 @@ const Footer = () => {
               <MessageCircle size={14} strokeWidth={1.9} aria-hidden="true" />
               <span>{t("Talk to us on WhatsApp")}</span>
             </a>
-            <a className="footer-contact-link" href="mailto:eng.mariam.nabil06@gmail.com">
-              <Mail size={14} strokeWidth={1.9} aria-hidden="true" />
-              <span>{t("Send an email")}</span>
-            </a>
+            {SITE_EMAIL ? (
+              <a className="footer-contact-link" href={`mailto:${SITE_EMAIL}`}>
+                <Mail size={14} strokeWidth={1.9} aria-hidden="true" />
+                <span>{t("Send an email")}</span>
+                <span className="footer-contact-address" dir="ltr">{SITE_EMAIL}</span>
+              </a>
+            ) : (
+              <span className="footer-contact-link footer-contact-link--waiting">
+                <Mail size={14} strokeWidth={1.9} aria-hidden="true" />
+                <span>{t("Send an email")}</span>
+              </span>
+            )}
           </div>
         </div>
 

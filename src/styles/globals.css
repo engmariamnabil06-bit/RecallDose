@@ -13559,3 +13559,8 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
     height: 56px;
   }
 }
+
+/* The address beside "Send an email". It appears the moment SITE_EMAIL has a
+   value; until then the item is the icon and the label, with no address. */
+.footer-contact-address{color:#7d8194;font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.footer-contact-link--waiting{color:#c9cbdb;cursor:default}
