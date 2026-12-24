@@ -69,6 +69,8 @@ const ARABIC: Record<string, string> = {
   "Progress": "تقدمك",
   "Tools": "أدوات",
   "cards due tomorrow": "كروت مستحقة بكرة",
+  "questions due today": "أسئلة مستحقة النهاردة",
+  "questions due tomorrow": "أسئلة مستحقة بكرة",
   "of them are more than two days late": "منهم متأخرين أكتر من يومين",
   "Nothing is scheduled yet. The next dated thing on your account is {date}.": "مفيش حاجة متظبطة لسه. أقرب حاجة ليها تاريخ في حسابك: {date}.",
   "Nothing is scheduled yet. Nothing on your account carries a date.": "مفيش حاجة متظبطة لسه. مفيش حاجة في حسابك عليها تاريخ.",

@@ -232,7 +232,7 @@ export default function Dashboard() {
         ) : <>
           <div className="ed-big">
             <span className="ed-num" dir="ltr">{headlineCount}</span>
-            <p className="ed-biglabel">{cleanDay ? t("cards due tomorrow") : t("cards due today")}</p>
+            <p className="ed-biglabel">{cleanDay ? t("questions due tomorrow") : t("questions due today")}</p>
           </div>
 
           {!cleanDay && late > 0 && <p className="ed-late">
@@ -275,6 +275,10 @@ export default function Dashboard() {
                   </div>
                   <span className="ed-bar-count" dir="ltr">{count}</span>
                   <span className="ed-bar-day">{t(day.label)}</span>
+                  {/* A phone column is too narrow for "Saturday": the short
+                      label is the date itself, which cannot be mistaken for
+                      another day. Today keeps its word. */}
+                  <span className="ed-bar-day ed-bar-day-short">{index === 0 ? t(day.label) : (day.date || "").slice(8).replace(/^0/, "")}</span>
                 </div>;
               })}
             </div>
