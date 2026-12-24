@@ -71,15 +71,19 @@ export default function Dashboard() {
   // The date card reads the outlook once; the rail reuses the late count from it
   // instead of asking the server a second time.
   const [late, setLate] = useState(0);
-  // The late count comes from the same outlook the plan is built from, read once
-  // here so the page and the plan cannot disagree about it.
+  // The late count is read from the review schedule itself - the same list the
+  // plan's due count comes from - so the page and the plan cannot disagree about
+  // it. Late means a review whose due date passed more than two days ago.
   useEffect(() => {
     let active = true;
     void (async () => {
       try {
-        const res = await fetch(apiUrl("/api/planner/outlook"), { credentials: "include" });
+        const res = await fetch(apiUrl("/api/review-schedule"), { credentials: "include" });
         const data = await res.json().catch(() => ({}));
-        if (active && res.ok) setLate(Number(data.late ?? 0) || 0);
+        if (!active || !res.ok) return;
+        const items = Array.isArray(data.items) ? data.items as Array<{ dueAt?: string; status?: string }> : [];
+        const cutoff = Date.now() - 2 * 24 * 60 * 60 * 1000;
+        setLate(items.filter((item) => item.dueAt && Date.parse(item.dueAt) < cutoff).length);
       } catch { /* the page still works without it */ }
     })();
     return () => { active = false; };
