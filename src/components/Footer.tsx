@@ -12,7 +12,7 @@ import { useLanguage } from "../lib/i18n";
  * the whole change - the address beside the label and the mailto link follow
  * from it, and nothing else in the footer has to be touched.
  */
-const SITE_EMAIL = "";
+const SITE_EMAIL = "recalldose@gmail.com";
 
 const Footer = () => {
   const { t } = useLanguage();
