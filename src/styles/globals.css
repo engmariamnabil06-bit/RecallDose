@@ -13208,6 +13208,33 @@ button:focus-visible, a:focus-visible { outline:2px solid #8bc5ff; outline-offse
 .session-choices-upload{margin:12px 0 0;font-size:11.5px;line-height:1.6;color:#a9a7c4}
 .session-choices-upload a{color:#b9b6ff;font-weight:700}
 
+/* The faculty step: a calm panel in the page, not an error page. */
+.session-step{width:min(680px,100%);margin:0 auto;padding:30px 32px 24px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.02);text-align:start}
+.session-step-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.18em;color:#80B8FF}
+.session-step-eyebrow::before{content:"";width:20px;height:1px;background:#83BDFF}
+.session-step h1{margin:16px 0 0;color:#fff;font-size:clamp(22px,2.6vw,29px);line-height:1.25;letter-spacing:-.025em;font-weight:800}
+.session-step-line{margin:10px 0 0;max-width:54ch;color:#918c9d;font-size:14.5px;line-height:1.75}
+.session-step-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin:22px 0 0}
+.session-faculty{display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:100%;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.03);color:#f2f1fa;font-family:inherit;text-align:start;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.session-faculty:hover:not(:disabled){border-color:rgba(131,189,255,.55);background:rgba(131,189,255,.08)}
+.session-faculty[data-busy="true"]{border-color:#83BDFF;background:rgba(131,189,255,.12)}
+.session-faculty:disabled{opacity:.5;cursor:default}
+.session-faculty-name{font-size:13.5px;font-weight:800}
+.session-faculty-count{font-size:11.5px;color:#918c9d}
+.session-step-note{margin:14px 0 0;color:#918c9d;font-size:12.5px;line-height:1.7}
+.session-step-note a{color:#b9b6ff;font-weight:700;text-decoration:none}
+.session-step-note a:hover{text-decoration:underline}
+.session-step-foot{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.06)}
+.session-step-back{color:#aaa5b8;font-size:13px;font-weight:700;text-decoration:none}
+.session-step-back:hover{color:#fff}
+.recall-session-inner--step{display:grid;align-content:center;justify-items:center;min-height:100vh;padding:40px 0}
+@media (max-width:700px){
+  .session-step{padding:22px 18px 18px}
+  .recall-session-inner--step{padding:20px 0}
+  .session-step-list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+
+
 
 /* Why a student was sent to sign in, so a working page never looks broken. */
 .auth-session-note{margin:0 0 14px;padding:10px 12px;border-radius:12px;border:1px solid rgba(151,135,255,.35);background:rgba(151,135,255,.12);color:#dcdaf3;font-size:12.5px;line-height:1.6}

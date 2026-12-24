@@ -6,8 +6,14 @@ const MAX_QUESTION_COUNT = 10;
 
 type CreateRecallSessionOptions = {
   dailyDoseId?: string | null;
-  /** Faculty chosen for this session only; the saved profile is not touched. */
+  /** A faculty chosen for this session, usually from the faculty step. */
   facultyName?: string | null;
+  /**
+   * Save the chosen faculty on the profile. Set only when the student picked
+   * it themselves, so the choice carries into the next session instead of
+   * being asked again.
+   */
+  rememberFaculty?: boolean;
   /** Optional curriculum block, so a student can practise a single block. */
   block?: string | null;
 };
@@ -185,6 +191,15 @@ export async function createRecallSession(
 
     if (chosen?.id) {
       facultyId = chosen.id;
+
+      if (options.rememberFaculty) {
+        await db.orm.public.Profile
+          .where({ id: profile.id })
+          .update({
+            facultyId: chosen.id,
+            faculty: chosen.name,
+          });
+      }
     }
   }
 

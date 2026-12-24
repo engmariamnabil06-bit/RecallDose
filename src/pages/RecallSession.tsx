@@ -53,7 +53,7 @@ type AnswerResult = {
 };
 
 const RecallSession = () => {
-  const { t } = useLanguage();
+  const { t, tn } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const dailyDoseId = searchParams.get("dailyDoseId");
@@ -326,6 +326,49 @@ const RecallSession = () => {
     setError(null);
   };
 
+  // The faculty step is a choice, not a wall: picking a faculty saves it to
+  // the profile and starts the session in the same tap.
+  const startSessionWithFaculty = async (faculty: string) => {
+    setSwitchingFaculty(faculty);
+    setError(null);
+
+    try {
+      const response = await fetch(apiUrl("/api/recall/session"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          count: 5,
+          faculty,
+          rememberFaculty: true,
+          ...(dailyDoseId ? { dailyDoseId } : {}),
+          ...(blockParam ? { block: blockParam } : {}),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || t("Could not start recall session."));
+      }
+
+      setSessionData(data);
+      const firstUnanswered = data.questions.findIndex(
+        (question: RecallQuestion) => !question.answered
+      );
+      setCurrentQuestionIndex(firstUnanswered < 0 ? 0 : firstUnanswered);
+      setError(null);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : t("Could not start recall session.")
+      );
+    } finally {
+      setSwitchingFaculty(null);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="recall-session-page">
@@ -345,99 +388,89 @@ const RecallSession = () => {
     );
   }
 
-  const facultyIssue = Boolean(error && /faculty/i.test(error));
+  const needsFaculty = Boolean(error && /needs a faculty/i.test(error));
+  const facultyHasNoQuestions = Boolean(
+    error && /no recall questions|no academic subjects/i.test(error)
+  );
+  const facultyStep = needsFaculty || facultyHasNoQuestions;
 
   if (error && !sessionData) {
     return (
       <div className="recall-session-page">
-        <div className="recall-session-inner">
-          <div className="session-error">
-            <span className="feature-eyebrow">
+        <div className="recall-session-inner recall-session-inner--step">
+          <div className="session-step">
+            <span className="session-step-eyebrow">
               {t("RECALL ENGINE")}
             </span>
 
-            <h1>{t(t("We couldn't start your session."))}</h1>
+            {facultyStep ? (
+              <>
+                <h1>
+                  {t(
+                    needsFaculty
+                      ? "Pick your faculty to start."
+                      : "There are no questions for your faculty yet."
+                  )}
+                </h1>
 
-            <p>{facultyIssue ? t("Your profile needs a faculty before a recall session can start.") : error}</p>
+                <p className="session-step-line">
+                  {t(
+                    needsFaculty
+                      ? "We save it to your profile, then start the session with the questions ready for it."
+                      : "Pick a faculty that has questions ready, or upload a lecture and we write the questions from it."
+                  )}
+                </p>
 
-            {facultyIssue && (
-              <p>{t("Set your faculty or program in your profile, save it, then start the session again.")}</p>
+                {otherFaculties === null && (
+                  <p className="session-step-note">
+                    {t("Checking which faculties have questions ready…")}
+                  </p>
+                )}
+
+                {otherFaculties !== null && otherFaculties.length > 0 && (
+                  <div className="session-step-list">
+                    {otherFaculties.map((entry) => (
+                      <button
+                        key={entry.faculty}
+                        type="button"
+                        className="session-faculty"
+                        data-busy={switchingFaculty === entry.faculty}
+                        disabled={switchingFaculty !== null}
+                        onClick={() => startSessionWithFaculty(entry.faculty)}
+                      >
+                        <span className="session-faculty-name">
+                          {t(entry.faculty)}
+                        </span>
+                        <span className="session-faculty-count">
+                          {switchingFaculty === entry.faculty
+                            ? t("Starting…")
+                            : tn("{n} questions", { n: entry.questions })}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {otherFaculties !== null && otherFaculties.length > 0 && (
+                  <p className="session-step-note">
+                    {t("Your faculty isn't listed?")}{" "}
+                    <Link to="/upload-ocr">{t("Upload a lecture")}</Link>{" "}
+                    {t("and RecallDose writes the questions from it.")}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <h1>{t("We couldn't start your session.")}</h1>
+                <p className="session-step-line">{t(error)}</p>
+              </>
             )}
 
-            {otherFaculties && (
-              <div className="session-choices">
-                <p className="session-choices-title">
-                  {t("Questions are ready for these faculties right now:")}
-                </p>
-                <div className="session-choices-list">
-                  {otherFaculties.map((entry) => (
-                    <button
-                      key={entry.faculty}
-                      type="button"
-                      className="session-choice"
-                      disabled={switchingFaculty !== null}
-                      onClick={async () => {
-                        setSwitchingFaculty(entry.faculty);
-                        try {
-                          const response = await fetch(apiUrl("/api/recall/session"), {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            credentials: "include",
-                            body: JSON.stringify({
-                              count: 5,
-                              faculty: entry.faculty,
-                              ...(dailyDoseId ? { dailyDoseId } : {}),
-                              ...(blockParam ? { block: blockParam } : {}),
-                            }),
-                          });
-                          const data = await response.json();
-                          if (!response.ok) {
-                            throw new Error(data.message || t("Could not start recall session."));
-                          }
-                          setSessionData(data);
-                          const firstUnanswered = data.questions.findIndex(
-                            (question: RecallQuestion) => !question.answered
-                          );
-                          setCurrentQuestionIndex(firstUnanswered < 0 ? 0 : firstUnanswered);
-                          setError(null);
-                        } catch (cause) {
-                          setError(
-                            cause instanceof Error
-                              ? cause.message
-                              : t("Could not start recall session.")
-                          );
-                        } finally {
-                          setSwitchingFaculty(null);
-                        }
-                      }}
-                    >
-                      <strong>{t(entry.faculty)}</strong>
-                      <small>
-                        {entry.questions} {t(entry.questions === 1 ? "question" : "questions")}
-                      </small>
-                    </button>
-                  ))}
-                </div>
-                <p className="session-choices-upload">
-                  {t("Want questions for your own subject?")}{" "}
-                  <Link to="/upload-ocr">{t("Upload your lecture")}</Link>{" "}
-                  {t("and RecallDose writes questions from it.")}
-                </p>
-              </div>
-            )}
-
-            <Link
-              to={facultyIssue ? "/profile" : "/recall"}
-              className="feature-primary-button"
-            >
-              {facultyIssue ? t("Open my profile →") : t("Back to Recall")}
-            </Link>
-
-            {facultyIssue && (
-              <Link to="/recall" className="feature-back">
-                ← Back to Recall
+            <div className="session-step-foot">
+              <Link to="/recall" className="session-step-back">
+                {t("Back to Recall")}
               </Link>
-            )}
+            </div>
           </div>
         </div>
       </div>

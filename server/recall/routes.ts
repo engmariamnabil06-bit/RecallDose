@@ -103,6 +103,7 @@ router.post("/session", async (req, res) => {
             req.body.faculty.trim().length > 0
               ? req.body.faculty.trim()
               : null,
+          rememberFaculty: req.body?.rememberFaculty === true,
           block:
             typeof req.body?.block === "string" &&
             req.body.block.trim().length > 0
