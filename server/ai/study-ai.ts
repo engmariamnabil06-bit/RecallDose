@@ -416,7 +416,7 @@ How each field is written:
 - "className": its class or category, in English as the term is taught.
 - "uses": what it is for, from the material only.
 - "sideEffects": what it costs, with the English terms kept.
-- "memoryLine": one short hook that makes it stick, written ${inArabic ? "in Egyptian Arabic the way a student would say it out loud" : "in plain English a student would say out loud"}, keeping any term that is the term itself. You write this as a memory aid; it is not a fact from the lecture.
+- "memoryLine": one short hook a student would actually repeat out loud - a funny line, a rhyme, or a quotable phrase in her own register, ${inArabic ? "Egyptian Arabic the way friends joke with each other, not a formal sentence and not a summary of the lecture" : "plain English with a bit of wit, not a summary sentence"}. Keep any term that is the term itself. Aim for something that earns a laugh or a nod, not a restatement: if it could appear in a textbook margin, it is too flat. You write this as a memory aid; it is not a fact from the lecture.
 - "memoryNote": one short line saying plainly that the hook is a memory aid and not a fact from the lecture${inArabic ? ', for example: "الجملة دي للتذكير بس، مش معلومة من المحاضرة."' : "."}
 - Every field is in ${inArabic ? "Arabic except the class name and the English medical terms kept inside the Arabic sentence" : "English"}.
 - "quote": the sentence from the material, copied word for word, that states what this card is about. A card without such a sentence is not written at all.
