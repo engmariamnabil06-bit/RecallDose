@@ -126,7 +126,7 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
  * same student is a hit, an edited lecture regenerates, and Arabic never reuses
  * an English artifact. Bump the version when a prompt changes shape.
  */
-const CARD_PROMPT_VERSION = "drug-cards-v4";
+const CARD_PROMPT_VERSION = "drug-cards-v5";
 
 function lectureKey(userId: string, kind: string, material: string, extra = "", language = "ar"): string {
   const normalised = material.replace(/\s+/g, " ").trim().toLowerCase();
