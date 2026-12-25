@@ -6,9 +6,11 @@ const MedicalAtmosphere = () => {
   useEffect(() => {
     const selector = [
       ".rd-feature-card", ".rd-journey-step", ".exam-feature", ".rd-study-demo",
-      ".rd-lecture-window", ".insight-panel", ".insight-stat", ".pharma-stat",
-      ".pharma-workspace", ".st-panel", ".plans-card", ".rd-stat-card",
-      ".rd-continue-card", ".rd-today-card", ".rd-question-card",
+      ".rd-lecture-window", ".rd-bank-sidebar", ".rd-bank-content", ".rd-bank-topic",
+      ".rd-station-card", ".rd-faq-item", ".rd-lecture-output", ".insight-panel",
+      ".insight-stat", ".pharma-stat", ".pharma-workspace", ".st-panel",
+      ".plans-card", ".rd-stat-card", ".rd-continue-card", ".rd-today-card",
+      ".rd-question-card",
     ].join(",");
 
     if (!("IntersectionObserver" in window)) return;
