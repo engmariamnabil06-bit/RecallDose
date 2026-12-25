@@ -1,238 +1,105 @@
-import { useEffect, useRef, useState } from "react";
-import { Sparkles, Timer, Target, ChartNoAxesCombined } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck,
+  RotateCcw, Target, Timer, TrendingUp,
+} from "lucide-react";
+
+const stages = [
+  { number: "01", label: "Build a set", title: "Start with a focused session.", description: "Choose an area and build practice from the questions available in your workspace.", icon: ClipboardCheck },
+  { number: "02", label: "Fix your misses", title: "Turn the debrief into a targeted set.", description: "A mock exam shows where answers need another look. Use the lowest-scoring topics to build the next practice set.", icon: Target },
+  { number: "03", label: "Follow your plan", title: "Keep the next step clear.", description: "Use recorded activity, saved exam dates and review scheduling to decide what to practise next.", icon: CalendarClock },
+];
+
+const sampleSystems = [
+  { name: "Renal", correct: "15 / 25", percent: 60 },
+  { name: "Respiratory", correct: "16 / 25", percent: 64 },
+  { name: "Endocrine", correct: "18 / 25", percent: 72 },
+  { name: "Cardiovascular", correct: "19 / 25", percent: 76 },
+];
 
 const ExamSimulator = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-
-    if (!section) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      {
-        threshold: 0.15,
-      }
-    );
-
-    observer.observe(section);
-
-    return () => observer.disconnect();
-  }, []);
+  const [activeStage, setActiveStage] = useState(0);
+  const [questionCount, setQuestionCount] = useState("20");
+  const [studyMode, setStudyMode] = useState("Study");
+  const [selectedTopic, setSelectedTopic] = useState("Physiology");
+  const current = stages[activeStage];
+  const Icon = current.icon;
 
   return (
-    <section
-      ref={sectionRef}
-      className={`exam-section ${
-        isVisible ? "exam-visible" : ""
-      }`}
-      id="exams"
-    >
+    <section className="exam-section rd-exam-section" id="exams">
       <div className="exam-container">
-
-        {/* Heading */}
-        <div className="exam-heading">
-          <span className="section-eyebrow">
-            EXAM SIMULATOR
-          </span>
-
-          <h2>
-            Practice like
-            <span>it's the real thing.</span>
-          </h2>
-
-          <p>
-            Test your knowledge under pressure.
-            <br />
-            Build confidence before the real exam.
-          </p>
+        <div className="exam-heading rd-exam-heading">
+          <span className="section-eyebrow">FROM PRACTICE TO PROGRESS</span>
+          <h2>Walk into exam week<span> with a clearer plan.</span></h2>
+          <p>A useful study cycle is more than a score: practise, understand your misses, then use them to shape the next session.</p>
         </div>
 
-        {/* Main Exam Preview */}
-        <div className="exam-preview">
-
-          <div className="exam-preview-glow"></div>
-
-          {/* Header */}
-          <div className="exam-header">
-
-            <div className="exam-title-area">
-              <div className="exam-icon">
-                <Sparkles size={20} strokeWidth={1.8} aria-hidden="true" />
-              </div>
-
-              <div>
-                <span>MOCK EXAM</span>
-
-                <h3>
-                  Pharmacology
-                </h3>
-              </div>
-            </div>
-
-            <div className="exam-live">
-              <span></span>
-              Ready
-            </div>
-
+        <div className="rd-exam-flow">
+          <div className="rd-exam-flow-nav" role="tablist" aria-label="Study cycle stages">
+            {stages.map((stage,index) => {
+              const StageIcon = stage.icon;
+              return <button type="button" key={stage.number} className={activeStage===index?"is-active":""} aria-selected={activeStage===index} role="tab" onClick={() => setActiveStage(index)}>
+                <span>{stage.number}</span><i><StageIcon size={17}/></i><b>{stage.label}</b><ArrowRight className="rd-flow-chevron" size={15}/>
+              </button>;
+            })}
           </div>
 
-          {/* Exam Body */}
-          <div className="exam-body">
-
-            {/* Main Info */}
-            <div className="exam-main-info">
-
-              <span className="exam-category">
-                CARDIOVASCULAR SYSTEM
-              </span>
-
-              <h4>
-                Test your understanding.
-              </h4>
-
-              <p>
-                Questions designed to challenge
-                your recall, reasoning, and
-                clinical thinking.
-              </p>
-
-              <div className="exam-tags">
-                <span>MCQ</span>
-                <span>Clinical Cases</span>
-                <span>Exam Mode</span>
+          <div className="exam-preview rd-exam-preview">
+            <div className="exam-header">
+              <div className="exam-title-area">
+                <div className="exam-icon"><Icon size={20} strokeWidth={1.8}/></div>
+                <div><span>RECALLDOSE STUDY CYCLE · {current.number}</span><h3>{current.title}</h3></div>
               </div>
-
+              <div className="exam-live"><span/> INTERACTIVE PREVIEW</div>
             </div>
 
-            {/* Stats */}
-            <div className="exam-stats">
-
-              <div className="exam-stat">
-                <span className="exam-stat-icon">
-                  ?
-                </span>
-
-                <div>
-                  <strong>20</strong>
-                  <span>Questions</span>
-                </div>
+            {activeStage===0 && <div className="rd-exam-config">
+              <div className="rd-exam-config-copy"><span className="exam-category">BUILD YOUR SESSION</span><h4>Choose what to strengthen.</h4><p>{current.description}</p></div>
+              <div className="rd-exam-controls">
+                <label>Study area<select value={selectedTopic} onChange={(event)=>setSelectedTopic(event.target.value)}><option>Physiology</option><option>Anatomy</option><option>Pharmacology</option><option>Pathology</option><option>Biochemistry</option></select></label>
+                <label>Question count<select value={questionCount} onChange={(event)=>setQuestionCount(event.target.value)}><option value="5">5 questions</option><option value="10">10 questions</option><option value="20">20 questions</option></select></label>
+                <label>Practice style<select value={studyMode} onChange={(event)=>setStudyMode(event.target.value)}><option>Study</option><option>Timed</option></select></label>
               </div>
+              <div className="rd-exam-config-footer"><span><ClipboardCheck size={15}/> {selectedTopic} · {questionCount} questions · {studyMode} mode</span><Link to="/exams">Build a real session <ArrowRight size={15}/></Link></div>
+            </div>}
 
-              <div className="exam-stat">
-                <span className="exam-stat-icon timer-icon">
-                  ⏱
-                </span>
-
-                <div>
-                  <strong>30</strong>
-                  <span>Minutes</span>
-                </div>
+            {activeStage===1 && <div className="rd-mock-debrief">
+              <div className="rd-mock-debrief-head">
+                <div><span>ILLUSTRATIVE MOCK EXAM</span><b>Sample paper · System breakdown</b></div>
+                <div className="rd-mock-score"><strong>68%</strong><small>correct</small></div>
               </div>
-
-              <div className="exam-stat">
-                <span className="exam-stat-icon target-icon">
-                  ◉
-                </span>
-
-                <div>
-                  <strong>3</strong>
-                  <span>Difficulty levels</span>
-                </div>
+              <div className="rd-mock-system-list">
+                {sampleSystems.map((system) => <div className="rd-mock-system" key={system.name}><span>{system.name}</span><div><i style={{width:system.percent+"%"}}/></div><b>{system.correct}</b></div>)}
               </div>
+              <div className="rd-fixit-block">
+                <div className="rd-fixit-heading"><span><Target size={16}/> FIX-IT SET</span><small>Built from the sample paper's missed topics</small></div>
+                <div className="rd-fixit-topics"><span>Renal</span><span>Respiratory</span><span>Endocrine</span></div>
+                <div className="rd-fixit-actions"><Link to="/mistakes">Open Mistake Bank <ArrowRight size={14}/></Link><Link to="/weak-spots">Review weak spots <ArrowRight size={14}/></Link></div>
+              </div>
+              <p className="rd-sample-data-note"><CheckCircle2 size={14}/> Example values only — real results come from your completed attempts.</p>
+            </div>}
 
-            </div>
+            {activeStage===2 && <div className="rd-exam-plan">
+              <div className="rd-plan-intro"><span className="rd-plan-calendar"><CalendarClock size={22}/></span><div><small>YOUR NEXT STEP</small><h4>Make review manageable.</h4><p>{current.description}</p></div></div>
+              <div className="rd-plan-timeline">
+                <div><span>01</span><b>Today</b><p>Complete your Daily Dose.</p></div>
+                <div><span>02</span><b>Next review</b><p>Revisit a topic from saved mistakes.</p></div>
+                <div><span>03</span><b>Before the exam</b><p>Check your progress and practise again.</p></div>
+              </div>
+              <div className="rd-exam-config-footer"><span><BookOpenCheck size={15}/> Your schedule is personal to your saved activity.</span><Link to="/review-schedule">Open review schedule <ArrowRight size={15}/></Link></div>
+            </div>}
 
+            <div className="rd-exam-panel-switch"><button type="button" disabled={activeStage===0} onClick={()=>setActiveStage((value)=>Math.max(0,value-1))}>Previous step</button><span>{activeStage+1} / 3</span><button type="button" disabled={activeStage===2} onClick={()=>setActiveStage((value)=>Math.min(2,value+1))}>Next step <ArrowRight size={14}/></button></div>
           </div>
-
-          {/* Footer */}
-          <div className="exam-footer">
-
-            <div className="exam-footer-info">
-              <div className="exam-progress-mini">
-                <span></span>
-              </div>
-
-              <p>
-                Simulate the pressure.
-                <strong> Master the recall.</strong>
-              </p>
-            </div>
-
-            <button className="exam-button">
-              Start Exam
-              <span>→</span>
-            </button>
-
-          </div>
-
         </div>
 
-        {/* Feature Cards */}
         <div className="exam-features">
-
-          <div className="exam-feature">
-            <div className="exam-feature-icon">
-              <Timer size={20} strokeWidth={1.8} aria-hidden="true" />
-            </div>
-
-            <div>
-              <h3>Timed Exams</h3>
-
-              <p>
-                Practice managing your time
-                just like the real exam.
-              </p>
-            </div>
-          </div>
-
-          <div className="exam-feature">
-            <div className="exam-feature-icon">
-              <Target size={20} strokeWidth={1.8} aria-hidden="true" />
-            </div>
-
-            <div>
-              <h3>Exam Style</h3>
-
-              <p>
-                MCQs and clinical cases built
-                around active recall.
-              </p>
-            </div>
-          </div>
-
-          <div className="exam-feature">
-            <div className="exam-feature-icon">
-              <ChartNoAxesCombined size={20} strokeWidth={1.8} aria-hidden="true" />
-            </div>
-
-            <div>
-              <h3>Performance Analysis</h3>
-
-              <p>
-                Know exactly where you are
-                strong and where you need work.
-              </p>
-            </div>
-          </div>
-
+          <div className="exam-feature"><div className="exam-feature-icon"><Timer size={20}/></div><div><h3>Focused practice</h3><p>Build a study session around a chosen topic and level.</p></div></div>
+          <div className="exam-feature"><div className="exam-feature-icon"><Target size={20}/></div><div><h3>Understand every miss</h3><p>Review your answers before choosing what to practise again.</p></div></div>
+          <div className="exam-feature"><div className="exam-feature-icon"><TrendingUp size={20}/></div><div><h3>A next step you can follow</h3><p>Connect mistakes, daily practice and your review schedule.</p></div></div>
         </div>
-
-        {/* Bottom */}
-        <div className="exam-bottom">
-          <span>
-            Don't wait for the exam to find your weak spots.
-          </span>
-
-          <strong>
-            Find them here.
-          </strong>
-        </div>
-
+        <div className="exam-bottom rd-exam-bottom"><span>Your next session starts with one clear step.</span><Link to="/review-schedule">Plan your next review <ArrowRight size={15}/></Link></div>
       </div>
     </section>
   );

@@ -111,7 +111,7 @@ const DrRecall = () => {
 
         {/* Heading */}
         <div className="dr-recall-heading">
-          <span className="section-eyebrow">MEET DR. RECALL</span>
+          <span className="section-eyebrow">MEET DR. RECALL · INTERACTIVE PREVIEW</span>
 
           <h2>
             Your AI study partner
@@ -153,7 +153,7 @@ const DrRecall = () => {
 
             <div className="dr-ai-online">
               <span></span>
-              ONLINE
+              INTERACTIVE PREVIEW
             </div>
           </div>
 
@@ -252,30 +252,30 @@ const DrRecall = () => {
               </p>
             </div>
 
-            <button className="memory-save">
+            <a href="/study-tools" className="memory-save">
               <span>＋</span>
-              Save
-            </button>
+              Open study tools
+            </a>
 
           </div>
 
           {/* Actions */}
           <div className="dr-actions">
 
-            <button className="dr-secondary-action">
+            <a href="/ai-tutor" className="dr-secondary-action">
               <span>↻</span>
-              Explain Again
-            </button>
+              Explore AI Tutor
+            </a>
 
-            <button className="dr-secondary-action">
+            <a href="/study-tools" className="dr-secondary-action">
               <span>✦</span>
-              Create Memory Trick
-            </button>
+              Build flashcards
+            </a>
 
-            <button className="dr-primary-action">
-              Give Me Another Question
+            <a href="/dr-recall" className="dr-primary-action">
+              Open Recall Twin
               <span>→</span>
-            </button>
+            </a>
 
           </div>
 
