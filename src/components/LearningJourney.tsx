@@ -90,9 +90,9 @@ const JourneyPreview = ({ activeStep }: { activeStep: number }) => {
   if (activeStep === 1) {
     return (
       <div className="rd-preview-window rd-preview-exam-date">
-        <div className="rd-preview-window-bar"><span /><span /><span /><b>YOUR EXAM PLAN</b></div>
+        <div className="rd-preview-window-bar"><span /><span /><span /><b>EXAMPLE EXAM PLAN</b></div>
         <div className="rd-preview-date-heading">
-          <div><small>UPCOMING EXAM</small><strong>Build toward your date.</strong></div>
+          <div><small>SAMPLE EXAM DATE</small><strong>Build toward your date.</strong></div>
           <span><CalendarDays size={20}/></span>
         </div>
         <div className="rd-preview-calendar">
@@ -112,7 +112,7 @@ const JourneyPreview = ({ activeStep }: { activeStep: number }) => {
   if (activeStep === 2) {
     return (
       <div className="rd-preview-window rd-preview-ai">
-        <div className="rd-preview-window-bar"><span /><span /><span /><b>ACTIVE RECALL SESSION</b></div>
+        <div className="rd-preview-window-bar"><span /><span /><span /><b>QUESTION PRACTICE PREVIEW</b></div>
         <div className="rd-preview-ai-context"><span className="rd-preview-ai-avatar"><BrainCircuit size={17} /></span><div><strong>Medical study</strong><small>Questions from your chosen topic</small></div><span className="rd-preview-ai-status">PRACTICE</span></div>
         <div className="rd-preview-prompt">Which receptor mediates vagal slowing at the sinoatrial node?</div>
         <div className="rd-preview-answer">
@@ -130,7 +130,7 @@ const JourneyPreview = ({ activeStep }: { activeStep: number }) => {
   return (
     <div className="rd-preview-window rd-preview-review">
       <div className="rd-preview-window-bar"><span /><span /><span /><b>YOUR NEXT REVIEW</b></div>
-      <div className="rd-preview-review-head"><div><small>RECALL INSIGHTS</small><strong>Focus your next session</strong></div><span className="rd-preview-review-icon"><Target size={19} /></span></div>
+      <div className="rd-preview-review-head"><div><small>EXAMPLE RECALL INSIGHTS</small><strong>Focus your next session</strong></div><span className="rd-preview-review-icon"><Target size={19} /></span></div>
       <div className="rd-preview-review-row"><span><i className="lavender" /> Renal physiology</span><b>Review again</b></div>
       <div className="rd-preview-review-row"><span><i className="mauve" /> Pharmacology</span><b>Practice</b></div>
       <div className="rd-preview-review-row"><span><i className="soft" /> Anatomy</span><b>Keep it fresh</b></div>
