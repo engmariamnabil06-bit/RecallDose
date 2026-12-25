@@ -3540,3 +3540,154 @@ body:has(.rd-navbar) .rd-theme-floating {
     transition:none !important;
   }
 }
+
+
+/* Admin overview inherits the same premium card language as membership. */
+.plan-card {
+  min-width:0;
+  padding:clamp(18px,2.5vw,27px);
+  border:1px solid var(--rd-border);
+  border-radius:20px;
+  color:var(--rd-text);
+  background:linear-gradient(145deg,var(--rd-elevated),var(--rd-panel));
+  box-shadow:var(--rd-shadow);
+  transition:transform .25s ease,border-color .25s ease;
+}
+.plan-card:hover { transform:translateY(-4px); border-color:var(--rd-accent); }
+.plan-card h2 { color:var(--rd-text); }
+.plan-card p,.plan-card small,.plan-card li { color:var(--rd-muted); }
+.plan-card strong,.plan-card b { color:var(--rd-accent); }
+
+/* Dashboard: shared navigation, metrics and activity panels in either mode. */
+:root[data-theme="dark"] .rd-app {
+  background:
+    radial-gradient(ellipse at 54% -10%,rgba(179,166,217,.1),transparent 39%),
+    var(--rd-bg);
+  color:var(--rd-text);
+}
+:root[data-theme="dark"] .rd-sidebar { background:rgba(20,16,31,.97); border-color:var(--rd-border); }
+:root[data-theme="dark"] .rd-topbar { background:rgba(20,16,31,.88); border-color:var(--rd-border); }
+:root[data-theme="dark"] .rd-brand,
+:root[data-theme="dark"] .rd-top-user,
+:root[data-theme="dark"] .rd-profile-mini,
+:root[data-theme="dark"] .rd-stat-value,
+:root[data-theme="dark"] .rd-card-heading h2,
+:root[data-theme="dark"] .rd-section-title h2,
+:root[data-theme="dark"] .rd-continue-copy strong,
+:root[data-theme="dark"] .rd-subject-card strong { color:var(--rd-text); }
+:root[data-theme="dark"] .rd-search,
+:root[data-theme="dark"] .rd-notification-pop,
+:root[data-theme="dark"] .rd-today-card,
+:root[data-theme="dark"] .rd-stat-card,
+:root[data-theme="dark"] .rd-continue-card,
+:root[data-theme="dark"] .rd-quick-action,
+:root[data-theme="dark"] .rd-subject-card,
+:root[data-theme="dark"] .rd-progress-panel {
+  background:linear-gradient(145deg,var(--rd-panel-soft),var(--rd-panel));
+  border-color:var(--rd-border);
+}
+:root[data-theme="dark"] .rd-nav-item { color:#C9C0D9; }
+:root[data-theme="dark"] .rd-nav-item svg,
+:root[data-theme="dark"] .rd-section-title>a,
+:root[data-theme="dark"] .rd-momentum-copy a { color:var(--rd-accent); }
+:root[data-theme="dark"] .rd-nav-item:hover,
+:root[data-theme="dark"] .rd-nav-active { color:var(--rd-text); background:rgba(179,166,217,.12); }
+:root[data-theme="dark"] .rd-hero-main {
+  background:radial-gradient(ellipse at 48% 22%,rgba(179,166,217,.16),transparent 50%),linear-gradient(140deg,#29223D,#14101F 75%);
+  border-color:var(--rd-border);
+}
+:root[data-theme="dark"] .rd-hero-main h1 span {
+  background:linear-gradient(100deg,#F2EFF8,#B3A6D9 50%,#A06A93);
+  color:transparent;
+  background-clip:text;
+  -webkit-background-clip:text;
+}
+:root[data-theme="dark"] .rd-typed-line { color:#D8CFEA; }
+:root[data-theme="dark"] .rd-primary-btn,
+:root[data-theme="dark"] .rd-plan-btn { color:#2B2140; background:linear-gradient(120deg,#B3A6D9,#A06A93); }
+:root[data-theme="dark"] .rd-pro-card { background:linear-gradient(145deg,#29223D,#1D1830); border-color:var(--rd-border); }
+:root[data-theme="dark"] .rd-ring { background:conic-gradient(from -90deg,#B3A6D9 var(--score),#393047 var(--score)); }
+:root[data-theme="dark"] .rd-ring:before { background:#1D1830; }
+:root[data-theme="dark"] .rd-progress-track { background:rgba(179,166,217,.13); }
+:root[data-theme="dark"] .rd-progress-track>span { background:linear-gradient(90deg,#B3A6D9,#A06A93); }
+:root[data-theme="dark"] .rd-quote { background:linear-gradient(105deg,#29223D,#1D1830 70%,#14101F); border-color:var(--rd-border); }
+:root[data-theme="light"] .plan-card {
+  background:linear-gradient(145deg,#FFFFFF,#EDE8F6);
+  border-color:rgba(43,33,64,.13);
+  color:#2B2140;
+  box-shadow:0 20px 55px rgba(65,49,91,.09);
+}
+:root[data-theme="light"] .plan-card h2,
+:root[data-theme="light"] .plan-card strong,
+:root[data-theme="light"] .plan-card b { color:#2B2140; }
+:root[data-theme="light"] .plan-card p,
+:root[data-theme="light"] .plan-card small,
+:root[data-theme="light"] .plan-card li { color:#6E6584; }
+:root[data-theme="light"] .rd-sidebar {
+  background:#EDE8F6;
+  border-right-color:rgba(43,33,64,.13);
+}
+:root[data-theme="light"] .rd-pro-card {
+  background:linear-gradient(145deg,#FFFFFF,#EDE8F6);
+  border-color:rgba(43,33,64,.13);
+}
+:root[data-theme="light"] .rd-ring:before { background:#FFFFFF; }
+:root[data-theme="light"] .rd-ring { background:conic-gradient(from -90deg,#7A60B8 var(--score),#DCD4E9 var(--score)); }
+:root[data-theme="light"] .rd-search input { color:#2B2140; }
+:root[data-theme="light"] .rd-notification-pop,
+:root[data-theme="light"] .rd-search { background:#FFFFFF; color:#2B2140; border-color:rgba(43,33,64,.13); }
+:root[data-theme="light"] .rd-hero-main {
+  background:radial-gradient(ellipse at 50% 20%,rgba(179,166,217,.24),transparent 52%),linear-gradient(140deg,#FFFFFF,#EDE8F6);
+  border-color:rgba(43,33,64,.13);
+}
+:root[data-theme="light"] .rd-primary-btn,
+:root[data-theme="light"] .rd-plan-btn { color:#FFFFFF; background:linear-gradient(120deg,#7A60B8,#A06A93); }
+:root[data-theme="light"] .rd-quote { color:#2B2140; background:linear-gradient(105deg,#EDE8F6,#FFFFFF); border-color:rgba(43,33,64,.13); }
+:root[data-theme="light"] .rd-quote strong { color:#2B2140; }
+:root[data-theme="light"] .rd-quote p { color:#6E6584; }
+
+/* Distinct section openers: faint clinical linework around—not behind—the copy. */
+:where(.ai-heading,.at-heading,.oe-heading,.plans-hero,.curriculum-hero,.st-heading,.uo-heading,.qr-heading,.lx-heading,.pharma-intro,.insight-page-heading,.feature-header) {
+  position:relative;
+}
+:where(.ai-heading,.at-heading,.oe-heading,.plans-hero,.curriculum-hero,.st-heading,.uo-heading,.qr-heading,.lx-heading,.pharma-intro,.insight-page-heading,.feature-header)::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:clamp(130px,18vw,245px);
+  aspect-ratio:1;
+  right:-1%;
+  top:-8%;
+  border-radius:50%;
+  pointer-events:none;
+  opacity:.16;
+  background:
+    radial-gradient(circle at 50% 50%,transparent 54%,var(--rd-accent) 55%,transparent 56%),
+    radial-gradient(circle at 50% 50%,transparent 70%,var(--rd-mauve) 71%,transparent 72%);
+  mask-image:linear-gradient(135deg,#000 25%,transparent 82%);
+}
+:where(.ai-heading,.at-heading,.oe-heading,.plans-hero,.curriculum-hero,.st-heading,.uo-heading,.qr-heading,.lx-heading,.pharma-intro,.insight-page-heading,.feature-header)::before {
+  content:"";
+  position:absolute;
+  right:4%;
+  top:25%;
+  width:clamp(44px,7vw,90px);
+  height:clamp(44px,7vw,90px);
+  border:1px solid color-mix(in srgb,var(--rd-accent) 23%,transparent);
+  border-radius:38% 62% 55% 45% / 46% 40% 60% 54%;
+  transform:rotate(28deg);
+  opacity:.24;
+  pointer-events:none;
+}
+:where(.ai-heading,.at-heading,.oe-heading,.plans-hero,.curriculum-hero,.st-heading,.uo-heading,.qr-heading,.lx-heading,.pharma-intro,.insight-page-heading,.feature-header)>* {
+  position:relative;
+  z-index:1;
+}
+
+/* Better Arabic/English mixed-direction reading without changing page content. */
+:where(.ai-page,.at-page,.oe-page,.plans-page,.curriculum-page,.st-page,.uo-page,.qr-page,.lx-page,.insight-page,.legal-page,.ae-page,.aq-page) {
+  overflow-wrap:anywhere;
+}
+:where(.ai-page,.at-page,.oe-page,.plans-page,.curriculum-page,.st-page,.uo-page,.qr-page,.lx-page,.insight-page,.legal-page,.ae-page,.aq-page) :is(h1,h2,h3,p,small,label) {
+  text-wrap:pretty;
+}

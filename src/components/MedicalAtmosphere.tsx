@@ -29,7 +29,8 @@ const MedicalAtmosphere = () => (
       <circle cx="54" cy="18" r="7" fill="#B3A6D9"/><circle cx="224" cy="402" r="7" fill="#A06A93"/>
     </svg>
     <svg className="rd-medical-molecule" viewBox="0 0 260 220" fill="none">
-      <g stroke="url(#rdHeartStroke)" strokeWidth="2"><path d="M45 112L105 53L174 82L215 151L140 187L78 164L45 112Z"/><path d="M105 53L140 187M174 82L78 164M45 112L215 151"/></g>
+      <defs><linearGradient id="rdMoleculeStroke" x1="30" y1="20" x2="230" y2="200" gradientUnits="userSpaceOnUse"><stop stopColor="#B3A6D9"/><stop offset="1" stopColor="#A06A93"/></linearGradient></defs>
+      <g stroke="url(#rdMoleculeStroke)" strokeWidth="2"><path d="M45 112L105 53L174 82L215 151L140 187L78 164L45 112Z"/><path d="M105 53L140 187M174 82L78 164M45 112L215 151"/></g>
       <g fill="#B3A6D9" stroke="#14101F" strokeWidth="5"><circle cx="45" cy="112" r="12"/><circle cx="105" cy="53" r="12"/><circle cx="174" cy="82" r="12"/><circle cx="215" cy="151" r="12"/><circle cx="140" cy="187" r="12"/><circle cx="78" cy="164" r="12"/></g>
     </svg>
   </div>
