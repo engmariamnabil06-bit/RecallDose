@@ -27,6 +27,7 @@ const Navbar = () => {
           <a href="#features" onClick={closeMenu}>{t("Platform")}</a>
           <a href="#plans" onClick={closeMenu}>{t("Plans")}</a>
           <a href="#faq" onClick={closeMenu}>{t("FAQ")}</a>
+          <div className="rd-nav-menu-extras"><LanguageToggle /></div>
         </nav>
 
         <div className="nav-actions rd-nav-actions">

@@ -93,6 +93,8 @@ body {
   font-size: 13px;
 }
 
+.rd-nav-menu-extras { display: none; }
+
 .rd-nav-links {
   gap: clamp(18px, 2.5vw, 34px);
 }
@@ -683,6 +685,7 @@ body {
 
 .rd-floating-note {
   position: absolute;
+  pointer-events: none;
   z-index: 4;
   display: flex;
   align-items: center;
@@ -698,8 +701,8 @@ body {
 }
 
 .rd-floating-note-top {
-  top: 9%;
-  left: -2%;
+  top: -4%;
+  left: -7%;
 }
 
 .rd-floating-note-bottom {
@@ -1469,14 +1472,15 @@ body {
     top: calc(100% + 10px);
     right: 0;
     left: 0;
-    display: flex;
+    display: flex!important;
     flex-direction: column;
     align-items: stretch;
-    gap: 0;
+    gap: 0!important;
     padding: 9px;
     border: 1px solid rgba(179,166,217,.2);
     border-radius: 20px;
-    background: rgba(29,24,48,.97);
+    background: #1D1830!important;
+    z-index: 60;
     box-shadow: 0 18px 48px rgba(0,0,0,.32);
     backdrop-filter: blur(20px);
   }
@@ -1494,6 +1498,11 @@ body {
     margin-left: auto;
     gap: 11px;
   }
+
+  /* The language control moves into the open menu so it never crowds the
+     wordmark on a narrow screen. */
+  .rd-nav-actions .lang-toggle { display: none; }
+  .rd-nav-links.is-open .rd-nav-menu-extras { display: flex; padding: 10px 6px 4px; }
 
   .hero.rd-hero {
     min-height: auto;
@@ -4226,4 +4235,15 @@ body:has(.rd-page-progress) .rd-global-scroll-progress { display:none; }
 :root[data-theme="dark"] .rd-journey-nav button.is-active {
   color:#F2EFF8;
   background:rgba(179,166,217,.12);
+}
+
+/* The chosen exam date, spelled out, so dd/mm and mm/dd can never be confused. */
+.rd-date-readable {
+  display: block;
+  margin-top: 7px;
+  color: var(--rd-muted);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: .02em;
 }

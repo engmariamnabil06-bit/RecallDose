@@ -55,7 +55,7 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
     <div className="rd-journey-screen rd-screen-date">
       <div className="rd-screen-top"><span className="rd-screen-live"><i /> YOUR EXAM PLAN</span><span>02 / 04</span></div>
       <div className="rd-screen-heading"><span className="rd-screen-icon"><CalendarDays size={22}/></span><div><small>SET YOUR TARGET</small><strong>When is your exam?</strong><p>Choose a date to focus your preparation.</p></div></div>
-      <label className="rd-date-control"><span>EXAM DATE</span><input type="date" value={examDate} min={new Date().toISOString().slice(0,10)} onChange={(event) => setExamDate(event.target.value)}/></label>
+      <label className="rd-date-control"><span>EXAM DATE</span><input type="date" lang="en-GB" value={examDate} min={new Date().toISOString().slice(0,10)} onChange={(event) => setExamDate(event.target.value)}/>{examDate && <em className="rd-date-readable">{new Date(examDate + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}</em>}</label>
       <div className="rd-countdown-card"><span className="rd-countdown-number">{daysUntil >= 0 ? daysUntil : "—"}</span><span><strong>{daysUntil === 1 ? "day until your exam" : "days until your exam"}</strong><small>{daysUntil < 0 ? "Choose a future date" : "A clear target for the next study session."}</small></span><CalendarDays size={25}/></div>
       <div className="rd-date-plan-links"><Link to="/daily-dose">Plan today's dose <ArrowRight size={14}/></Link><Link to="/review-schedule">Open review schedule <ArrowRight size={14}/></Link></div>
       <div className="rd-screen-foot"><ShieldCheck size={14}/> Your date is a planning aid, not a guarantee of readiness.</div>
