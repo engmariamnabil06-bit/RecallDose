@@ -34,8 +34,110 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Build frontend
-        run: npm run build
+      - name: Build frontend for local preview
+        run: npm run build -- --base=./
+
+      - name: Prepare local preview launcher
+        run: |
+          cat > preview-server.cjs <<'EOF'
+          const http = require("node:http");
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const root = path.resolve(__dirname, "dist");
+          const mime = {
+            ".html": "text/html; charset=utf-8",
+            ".js": "text/javascript; charset=utf-8",
+            ".mjs": "text/javascript; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
+            ".json": "application/json; charset=utf-8",
+            ".svg": "image/svg+xml",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".webp": "image/webp",
+            ".ico": "image/x-icon",
+            ".woff": "font/woff",
+            ".woff2": "font/woff2",
+            ".ttf": "font/ttf",
+            ".mp4": "video/mp4"
+          };
+          http.createServer((req, res) => {
+            if (!["GET", "HEAD"].includes(req.method)) {
+              res.writeHead(405); return res.end("Method not allowed");
+            }
+            let pathname;
+            try { pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname); }
+            catch { res.writeHead(400); return res.end("Bad request"); }
+            let target = path.resolve(root, "." + pathname);
+            if (target !== root && !target.startsWith(root + path.sep)) {
+              res.writeHead(403); return res.end("Forbidden");
+            }
+            const send = (file) => {
+              fs.stat(file, (statError, stat) => {
+                if (statError || !stat.isFile()) {
+                  if (path.extname(pathname)) { res.writeHead(404); return res.end("Not found"); }
+                  return send(path.join(root, "index.html"));
+                }
+                res.writeHead(200, {
+                  "Content-Type": mime[path.extname(file).toLowerCase()] || "application/octet-stream",
+                  "Cache-Control": "no-cache",
+                  "X-Content-Type-Options": "nosniff"
+                });
+                if (req.method === "HEAD") return res.end();
+                fs.createReadStream(file).pipe(res);
+              });
+            };
+            fs.stat(target, (error, stat) => {
+              if (!error && stat.isDirectory()) target = path.join(target, "index.html");
+              send(target);
+            });
+          }).listen(4173, "127.0.0.1", () => {
+            console.log("RecallDose preview is ready at http://127.0.0.1:4173");
+            console.log("Keep this window open while viewing the site.");
+          });
+          EOF
+
+          cat > start-preview.bat <<'EOF'
+          @echo off
+          cd /d "%~dp0"
+          where node >nul 2>nul
+          if errorlevel 1 (
+            echo Node.js 22 is required to run this local preview.
+            echo Install it from https://nodejs.org/
+            pause
+            exit /b 1
+          )
+          start "" http://127.0.0.1:4173
+          node preview-server.cjs
+          pause
+          EOF
+
+          cat > PREVIEW-README.txt <<'EOF'
+          RecallDose — Local Frontend Preview
+
+          1. Extract this ZIP to a folder.
+          2. Make sure Node.js 22 is installed.
+          3. Double-click start-preview.bat.
+          4. Open http://127.0.0.1:4173 in your browser.
+
+          Keep the command window open while using the preview.
+          Press Ctrl+C to stop the local server.
+
+          This package contains the built frontend only. Screens that need the
+          live RecallDose API, a logged-in account, file storage or the database
+          will still need the original backend and its private environment
+          configuration. No .env file or credentials are included.
+          EOF
+
+          zip -qr RecallDose-preview.zip dist preview-server.cjs start-preview.bat PREVIEW-README.txt
+
+      - name: Upload local frontend preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: RecallDose-local-preview
+          path: RecallDose-preview.zip
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Typecheck server
         run: npm run typecheck:server
