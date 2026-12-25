@@ -4091,3 +4091,139 @@ body:has(.rd-page-progress) .rd-global-scroll-progress { display:none; }
     filter:none !important;
   }
 }
+
+
+/* Four-stage exam journey: stage, date, today's practice, then the missed topics. */
+.rd-journey-nav { grid-template-columns:1fr; }
+.rd-preview-academic {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-top:20px;
+  padding:12px;
+  border:1px solid #E2DAED;
+  border-radius:13px;
+  background:#FFFFFF;
+}
+.rd-preview-academic-icon {
+  display:grid;
+  width:42px;
+  height:42px;
+  flex:none;
+  place-items:center;
+  border-radius:12px;
+  color:#2B2140;
+  background:#B3A6D9;
+}
+.rd-preview-academic>div { display:grid; gap:4px; min-width:0; }
+.rd-preview-academic small { color:#7A60B8; font-size:7px; font-weight:900; letter-spacing:.12em; }
+.rd-preview-academic strong { color:#2B2140; font-size:9px; }
+.rd-preview-academic>div>span { color:#847C99; font-size:8px; line-height:1.45; }
+.rd-preview-date-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:22px 2px 17px;
+}
+.rd-preview-date-heading>div { display:grid; gap:5px; }
+.rd-preview-date-heading small { color:#7A60B8; font-size:8px; font-weight:900; letter-spacing:.13em; }
+.rd-preview-date-heading strong { color:#2B2140; font:800 17px Manrope,sans-serif; letter-spacing:-.03em; }
+.rd-preview-date-heading>span {
+  display:grid;
+  width:40px;
+  height:40px;
+  place-items:center;
+  border-radius:12px;
+  color:#2B2140;
+  background:#B3A6D9;
+}
+.rd-preview-calendar {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px;
+  border:1px solid #E3DBEB;
+  border-radius:14px;
+  background:#FFFFFF;
+}
+.rd-preview-calendar>div:first-child {
+  display:grid;
+  width:65px;
+  min-height:78px;
+  flex:none;
+  place-items:center;
+  align-content:center;
+  gap:3px;
+  border:1px solid #D9CFE9;
+  border-radius:11px;
+  background:#F3EFF9;
+}
+.rd-preview-calendar>div:first-child small { color:#A06A93; font-size:8px; font-weight:900; letter-spacing:.12em; }
+.rd-preview-calendar>div:first-child strong { color:#2B2140; font:900 27px Manrope,sans-serif; line-height:1; }
+.rd-preview-calendar>div:first-child span { color:#847C99; font-size:6px; font-weight:900; letter-spacing:.08em; }
+.rd-preview-calendar-copy { display:grid; gap:6px; flex:1; min-width:0; }
+.rd-preview-calendar-copy b { color:#2B2140; font-size:10px; }
+.rd-preview-calendar-copy>span,.rd-preview-calendar-copy>small { color:#847C99; font-size:8px; }
+.rd-preview-calendar-copy i { display:block; height:5px; overflow:hidden; border-radius:99px; background:#EDE8F6; }
+.rd-preview-calendar-copy i span { display:block; width:62%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#B3A6D9,#A06A93); }
+.rd-preview-dose {
+  display:grid;
+  gap:7px;
+  margin-top:12px;
+  padding:13px;
+  border:1px solid #DCD2EA;
+  border-radius:13px;
+  background:#EDE8F6;
+}
+.rd-preview-dose>span { display:flex; align-items:center; gap:7px; color:#7A60B8; font-size:8px; font-weight:900; letter-spacing:.09em; }
+.rd-preview-dose strong { color:#2B2140; font-size:10px; }
+.rd-preview-dose p { margin:0; color:#6E6584; font-size:8px; line-height:1.55; }
+.rd-preview-choice {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-top:7px;
+  padding:9px 10px;
+  border:1px solid #DCD4E8;
+  border-radius:9px;
+  color:#4B405E;
+  background:#F8F6FC;
+  font-size:9px;
+}
+.rd-preview-choice>b {
+  display:grid;
+  width:21px;
+  height:21px;
+  flex:none;
+  place-items:center;
+  border-radius:7px;
+  color:#6E6584;
+  background:#EDE8F6;
+  font-size:8px;
+}
+.rd-preview-choice.is-correct {
+  border-color:#B7CDBB;
+  color:#355A43;
+  background:#EDF5EF;
+}
+.rd-preview-choice.is-correct>b {
+  color:#FFFFFF;
+  background:#6A997A;
+}
+.rd-preview-choice.is-correct>svg { margin-left:auto; color:#5F8B6E; }
+@media(max-width:900px) {
+  .rd-journey-nav { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .rd-journey-nav button { grid-template-columns:1fr; gap:5px; text-align:center; justify-items:center; }
+}
+@media(max-width:560px) {
+  .rd-journey-nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rd-journey-nav button { min-height:59px; padding:7px 5px; }
+  .rd-journey-nav button b { font-size:8px; line-height:1.35; }
+  .rd-preview-academic strong { font-size:8px; }
+  .rd-preview-calendar-copy>small { font-size:7px; }
+}
+:root[data-theme="dark"] .rd-journey-nav button.is-active {
+  color:#F2EFF8;
+  background:rgba(179,166,217,.12);
+}
