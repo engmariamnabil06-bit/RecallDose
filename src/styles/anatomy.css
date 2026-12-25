@@ -337,3 +337,130 @@ main > section.craft-pinned > .craft-pinned-sticky {
     transform: none !important;
   }
 }
+
+/* -------------------------------------------------------- product bands --- */
+main > section.craft-showcase {
+  display: grid;
+  gap: clamp(56px, 8vw, 120px);
+  padding-block: var(--craft-pad);
+  overflow: hidden;
+}
+
+.craft-show {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  width: 100%;
+  max-width: var(--craft-wide);
+  margin-inline: auto;
+  padding-inline: clamp(22px, 4vw, 44px);
+}
+
+.craft-show--flip .craft-show-copy {
+  order: 2;
+}
+
+.craft-show-copy h2 {
+  margin: 16px 0 14px;
+}
+
+.craft-show-copy p {
+  margin: 0;
+  max-width: 46ch;
+  color: color-mix(in srgb, var(--rd-text) 68%, transparent);
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.65;
+}
+
+.craft-show-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.craft-show-points li {
+  padding: 7px 12px;
+  border: 1px solid var(--craft-line-2);
+  border-radius: 999px;
+  font-family: var(--craft-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rd-text) 74%, transparent);
+}
+
+.craft-show-screen {
+  position: relative;
+  margin: 0;
+}
+
+.craft-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--craft-line-2);
+  border-radius: 18px;
+  background: var(--craft-panel);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
+  transform: translateZ(0);
+}
+
+.craft-frame-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--craft-line);
+}
+
+.craft-frame-bar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--craft-line-2);
+}
+
+.craft-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.craft-frame-phone {
+  position: absolute;
+  right: -12px;
+  bottom: -28px;
+  width: clamp(96px, 12vw, 150px);
+  overflow: hidden;
+  border: 1px solid var(--craft-line-2);
+  border-radius: 20px;
+  background: var(--craft-panel);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+}
+
+.craft-frame-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .craft-show {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .craft-show--flip .craft-show-copy {
+    order: 0;
+  }
+
+  .craft-frame-phone {
+    display: none;
+  }
+
+  .craft-show-copy h2 {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+}

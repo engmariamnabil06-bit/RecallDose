@@ -72,6 +72,7 @@ import LandingMotion from "./components/landing/LandingMotion";
 import MarqueeBand from "./components/landing/MarqueeBand";
 import AnatomyBand from "./components/landing/AnatomyBand";
 import PinnedRun from "./components/landing/PinnedRun";
+import ProductShowcase from "./components/landing/ProductShowcase";
 
 import "./styles/globals.css";
 import "./styles/insights.css";
@@ -118,6 +119,7 @@ const LandingPage = () => {
           ]}
         />
         <AnatomyBand />
+        <ProductShowcase />
         <PinnedRun />
         <LearningJourney />
         <ExamSimulator />
