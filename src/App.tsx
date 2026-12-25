@@ -1,24 +1,27 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { apiUrl } from "./lib/api";
 import {
   BrowserRouter,
   Routes,
   Route,
+  useNavigate,
 } from "react-router-dom";
+import { apiUrl } from "./lib/api";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import Problem from "./components/Problem";
-import Method from "./components/Method";
-import DailyDose from "./components/DailyDose";
 import ExamSimulator from "./components/ExamSimulator";
 import WeakSpots from "./components/WeakSpots";
-import MistakeBank from "./components/MistakeBank";
-import Progress from "./components/Progress";
 import DrRecall from "./components/DrRecall";
 import FinalCTA from "./components/FinalCTA";
 import Footer from "./components/Footer";
+import PlansPreview from "./components/PlansPreview";
+import FeatureSuite from "./components/FeatureSuite";
+import LearningJourney from "./components/LearningJourney";
+import StudyModeShowcase from "./components/StudyModeShowcase";
+import LectureWorkflow from "./components/LectureWorkflow";
+import FAQSection from "./components/FAQSection";
+import QuestionBankPreview from "./components/QuestionBankPreview";
+import ClinicalPracticePreview from "./components/ClinicalPracticePreview";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -35,7 +38,6 @@ import PharmaMemoryLab from "./pages/PharmaMemoryLab";
 import AITutor from "./pages/AITutor";
 import Plans from "./pages/Plans";
 import AdminOverview from "./pages/AdminOverview";
-import AdminRetention from "./pages/AdminRetention";
 import LegalPage from "./pages/LegalPage";
 import CurriculumExplorer from "./pages/CurriculumExplorer";
 import StudyTools from "./pages/StudyTools";
@@ -58,14 +60,24 @@ import {
 import LectureExams from "./pages/LectureExams";
 import MindMap from "./pages/MindMap";
 import SharedQuestion from "./pages/SharedQuestion";
+import AdminRetention from "./pages/AdminRetention";
 
-import "./styles/globals.css";
-import "./styles/insights.css";
-import "./styles/workspace-consistency.css";
+import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
+import MedicalAtmosphere from "./components/MedicalAtmosphere";
 import CapsuleCursor from "./components/CapsuleCursor";
 import { loadTeacherVoice } from "./lib/teacher-voice";
 import { finishBoot } from "./lib/boot";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
+
+import "./styles/globals.css";
+import "./styles/insights.css";
+import "./styles/workspace-consistency.css";
+import "./styles/recall-dose-experience.css";
+import "./styles/brand-theme.css";
+import "./styles/home-experience.css";
+import "./styles/site-system.css";
+import "./styles/full-product-experience.css";
+import "./styles/product-pages-complete.css";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not
@@ -82,20 +94,21 @@ const LandingPage = () => {
   return (
     <div className="app">
       <Navbar />
-
       <main>
         <Hero />
-        <Problem />
-        <Method />
-        <DailyDose />
+        <LearningJourney />
         <ExamSimulator />
+        <QuestionBankPreview />
+        <StudyModeShowcase />
+        <LectureWorkflow />
+        <ClinicalPracticePreview />
+        <FeatureSuite />
         <WeakSpots />
-        <MistakeBank />
-        <Progress />
         <DrRecall />
+        <PlansPreview />
+        <FAQSection />
         <FinalCTA />
       </main>
-
       <Footer />
     </div>
   );
@@ -106,122 +119,59 @@ function App() {
   // card or answer already uses their own voice instead of the default one.
   useEffect(() => { void loadTeacherVoice(); }, []);
   // The boot screen lives in index.html so it survives before the bundle does.
-  // Once this tree has rendered, it has done its job.
   useEffect(() => { finishBoot(); }, []);
   return (
-    <BrowserRouter>
-      <CapsuleCursor />
-      <RouteErrorBoundary>
-      <Routes>
+    <ThemeProvider>
+      <BrowserRouter>
+        <CapsuleCursor />
+        <RouteErrorBoundary>
+        <MedicalAtmosphere />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/plans" element={<Plans />} />
+          <Route path="/admin" element={<AdminRoute><AdminOverview /></AdminRoute>} />
+          <Route path="/admin/overview" element={<AdminRoute><AdminOverview /></AdminRoute>} />
+          <Route path="/admin/retention" element={<AdminRoute><AdminRetention /></AdminRoute>} />
+          <Route path="/terms" element={<LegalPage />} />
+          <Route path="/privacy" element={<LegalPage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/curriculum" element={<ProtectedRoute><CurriculumExplorer /></ProtectedRoute>} />
+          <Route path="/ai-tutor" element={<ProtectedRoute><AITutor /></ProtectedRoute>} />
+          <Route path="/study-tools" element={<ProtectedRoute><StudyTools /></ProtectedRoute>} />
+          <Route path="/upload-ocr" element={<ProtectedRoute><UploadAndOCR /></ProtectedRoute>} />
+          <Route path="/advanced-tutor" element={<ProtectedRoute><AdvancedTutor /></ProtectedRoute>} />
+          <Route path="/oral-exam" element={<ProtectedRoute><OralExam /></ProtectedRoute>} />
+          <Route path="/question-resources" element={<ProtectedRoute><QuestionResources /></ProtectedRoute>} />
+          <Route path="/admin/questions" element={<AdminRoute><AdminQuestionBank /></AdminRoute>} />
+          <Route path="/admin/exams" element={<AdminRoute><AdminExamBuilder /></AdminRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/recall" element={<ProtectedRoute><Recall /></ProtectedRoute>} />
+          <Route path="/pharma-memory" element={<ProtectedRoute><PharmaMemoryLab /></ProtectedRoute>} />
+          <Route path="/daily-dose" element={<ProtectedRoute><DailyDosePage /></ProtectedRoute>} />
+          <Route path="/progress" element={<ProtectedRoute><ProgressPage /></ProtectedRoute>} />
+          <Route path="/weak-spots" element={<ProtectedRoute><WeakSpotsPage /></ProtectedRoute>} />
+          <Route path="/mistakes" element={<ProtectedRoute><MistakesPage /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/dr-recall" element={<ProtectedRoute><RecallTwinPage /></ProtectedRoute>} />
+          <Route path="/exams" element={<ProtectedRoute><ExamsPage /></ProtectedRoute>} />
+          <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
+          <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
+          <Route path="/recall/session" element={<ProtectedRoute><RecallSession /></ProtectedRoute>} />
+          <Route path="/maps/:id" element={<ProtectedRoute><MindMap /></ProtectedRoute>} />
+          {/* One shared question, open to anyone holding the link. Deliberately
+              outside ProtectedRoute: a sign-up wall before the visitor has
+              answered defeats the point of the link. */}
+          <Route path="/q/:token" element={<SharedQuestion />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        </RouteErrorBoundary>
 
-        <Route
-          path="/"
-          element={<LandingPage />}
-        />
-
-        <Route path="/plans" element={<Plans />} />
-        <Route path="/admin" element={<AdminRoute><AdminOverview /></AdminRoute>} />
-        <Route path="/admin/overview" element={<AdminRoute><AdminOverview /></AdminRoute>} />
-        <Route path="/admin/retention" element={<AdminRoute><AdminRetention /></AdminRoute>} />
-        <Route path="/terms" element={<LegalPage />} />
-        <Route path="/privacy" element={<LegalPage />} />
-        <Route
-          path="/login"
-          element={<Login />}
-        />
-
-        <Route
-          path="/register"
-          element={<Register />}
-        />
-
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/curriculum" element={<ProtectedRoute><CurriculumExplorer /></ProtectedRoute>} />
-        <Route path="/ai-tutor" element={<ProtectedRoute><AITutor /></ProtectedRoute>} />
-        <Route path="/study-tools" element={<ProtectedRoute><StudyTools /></ProtectedRoute>} />
-        <Route path="/upload-ocr" element={<ProtectedRoute><UploadAndOCR /></ProtectedRoute>} />
-        <Route path="/advanced-tutor" element={<ProtectedRoute><AdvancedTutor /></ProtectedRoute>} />
-        <Route path="/oral-exam" element={<ProtectedRoute><OralExam /></ProtectedRoute>} />
-        <Route path="/question-resources" element={<ProtectedRoute><QuestionResources /></ProtectedRoute>} />
-        <Route path="/admin/questions" element={<AdminRoute><AdminQuestionBank /></AdminRoute>} />
-        <Route path="/admin/exams" element={<AdminRoute><AdminExamBuilder /></AdminRoute>} />
-
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-  path="/recall"
-  element={
-    <ProtectedRoute>
-      <Recall />
-    </ProtectedRoute>
-  }
-/>
-<Route
-          path="/pharma-memory"
-          element={
-            <ProtectedRoute>
-              <PharmaMemoryLab />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/daily-dose"
-          element={<ProtectedRoute><DailyDosePage /></ProtectedRoute>}
-        />
-        <Route
-          path="/progress"
-          element={<ProtectedRoute><ProgressPage /></ProtectedRoute>}
-        />
-        <Route
-          path="/weak-spots"
-          element={<ProtectedRoute><WeakSpotsPage /></ProtectedRoute>}
-        />
-        <Route
-          path="/mistakes"
-          element={<ProtectedRoute><MistakesPage /></ProtectedRoute>}
-        />
-        <Route
-          path="/profile"
-          element={<ProtectedRoute><ProfilePage /></ProtectedRoute>}
-        />
-        <Route
-          path="/dr-recall"
-          element={<ProtectedRoute><RecallTwinPage /></ProtectedRoute>}
-        />
-        <Route
-          path="/exams"
-          element={<ProtectedRoute><ExamsPage /></ProtectedRoute>}
-        />
-        <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
-        <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
-        <Route path="/maps/:id" element={<ProtectedRoute><MindMap /></ProtectedRoute>} />
-<Route
-  path="/recall/session"
-  element={
-    <ProtectedRoute>
-      <RecallSession />
-    </ProtectedRoute>
-  }
-/>
-        {/* One shared question, open to anyone holding the link. It is
-            deliberately outside ProtectedRoute: a sign-up wall before the
-            visitor has answered defeats the point of the link. */}
-        <Route path="/q/:token" element={<SharedQuestion />} />
-        <Route path="*" element={<NotFound />} />
-
-      </Routes>
-      </RouteErrorBoundary>
-    </BrowserRouter>
+        <ThemeToggleButton className="rd-theme-floating" compact />
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

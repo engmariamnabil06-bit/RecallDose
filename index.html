@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B1425" />
-    <meta name="description" content="A personalized medical learning platform built around active recall, spaced review, and smarter practice." />
+    <meta name="theme-color" content="#14101F" />
+    <meta name="description" content="RecallDose is an integrated medical learning workspace for active recall, exam practice, lecture-based study tools and AI-assisted learning." />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
@@ -14,6 +14,18 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RecallDose" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+      // The theme is set before the first paint, so a dark-palette visit never
+      // flashes a light page on the way in.
+      try {
+        const savedTheme = localStorage.getItem("rd-theme");
+        const theme = savedTheme === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
     <style>
       /* Boot screen: painted from the HTML itself, before any CSS or JS
          arrives, so a refresh never shows a blank dark rectangle. It is
@@ -27,7 +39,7 @@
         align-items: center;
         justify-content: center;
         gap: 22px;
-        background: #090A0F;
+        background: #14101F;
         font-family: Manrope, Inter, system-ui, -apple-system, sans-serif;
         transition: opacity 380ms ease;
       }
@@ -38,18 +50,18 @@
         border-radius: 17px;
         display: grid;
         place-items: center;
-        background: linear-gradient(135deg, #7C6CFF, #4CC9F0);
-        color: #ffffff;
+        background: #B3A6D9;
+        color: #14101F;
         font-size: 28px;
         font-weight: 800;
         line-height: 1;
-        box-shadow: 0 0 34px rgba(91, 157, 255, 0.22);
+        box-shadow: 0 0 34px rgba(179, 166, 217, 0.26);
       }
       #boot-screen .boot-infinity { width: 58px; height: 44px; overflow: visible; }
-      #boot-screen .boot-infinity .base { fill: none; stroke: rgba(255,255,255,.15); stroke-width: .55; stroke-linecap: round; }
+      #boot-screen .boot-infinity .base { fill: none; stroke: rgba(179,166,217,.22); stroke-width: .55; stroke-linecap: round; }
       #boot-screen .boot-infinity .run {
         fill: none;
-        stroke: #CFE3FF;
+        stroke: #CFC4EC;
         stroke-width: .55;
         stroke-linecap: round;
         stroke-dasharray: 8 100;
@@ -58,16 +70,16 @@
       #boot-screen .boot-word {
         font-size: 10px;
         letter-spacing: .34em;
-        color: #8D91A0;
+        color: #847C99;
         text-transform: uppercase;
       }
       @keyframes boot-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -47; } }
       @media (prefers-reduced-motion: reduce) {
-        #boot-screen .boot-infinity .run { animation: none; stroke-dasharray: none; stroke: rgba(207,227,255,.5); }
+        #boot-screen .boot-infinity .run { animation: none; stroke-dasharray: none; stroke: rgba(207,196,236,.55); }
         #boot-screen { transition: none; }
       }
     </style>
-    <title>Recalldose — Medical learning that stays with you</title>
+    <title>RecallDose — A smarter way to learn medicine</title>
   </head>
 
   <body id="top">

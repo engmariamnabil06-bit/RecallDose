@@ -1,21 +1,21 @@
-:root{--rd-bg:#0b0d16;--rd-panel:#141722;--rd-panel-soft:#111420;--rd-border:rgba(255,255,255,.09);--rd-lavender:#c0c9ee;--rd-blue:#a2aadb;--rd-violet:#898ac4;--rd-text:#f5f5fb;--rd-muted:#a6a9bb}
+:root{--rd-bg:#14101F;--rd-panel:#14101F;--rd-panel-soft:#14101F;--rd-border:rgba(255,255,255,.09);--rd-lavender:#F2EFF8;--rd-blue:#B3A6D9;--rd-violet:#847C99;--rd-text:#F2EFF8;--rd-muted:#a6a9bb}
 .ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.ae-page,.aq-page,.pharma-page{background:radial-gradient(ellipse at 14% 0%,rgba(162,170,219,.15),transparent 38%),radial-gradient(ellipse at 88% 10%,rgba(137,138,196,.10),transparent 32%),var(--rd-bg);color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,sans-serif}
 .ai-topbar,.at-top,.uo-top,.plans-top{border-bottom:1px solid var(--rd-border);min-height:68px}
-.ai-brand span,.at-top b,.uo-brand span,.plans-brand>span{background:linear-gradient(135deg,var(--rd-lavender),var(--rd-violet));color:#141522}
+.ai-brand span,.at-top b,.uo-brand span,.plans-brand>span{background:linear-gradient(135deg,var(--rd-lavender),var(--rd-violet));color:#14101F}
 .ai-back,.at-top>a,.uo-top>a,.plans-top>a{color:var(--rd-lavender);text-decoration:none}
 .ai-chat,.at-chat,.uo-panel,.plans-card,.plans-payments{background:linear-gradient(150deg,rgba(24,27,42,.96),rgba(15,18,29,.98));border-color:var(--rd-border)}
 .ai-compose,.at-compose,.uo-panel{border-color:var(--rd-border)}
-.ai-compose button,.at-compose-foot button,.uo-primary,.plans-action-secondary{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#11131c}
+.ai-compose button,.at-compose-foot button,.uo-primary,.plans-action-secondary{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#14101F}
 .ai-mode-grid button.active,.at-tabs button.active{border-color:var(--rd-blue);background:rgba(162,170,219,.16)}
 .ai-mode-icon,.uo-file-icons span,.uo-list article>svg{color:var(--rd-lavender)}
 .at-turn-content{min-width:0;flex:1;overflow-wrap:anywhere}
-.at-turn-content>p{white-space:pre-wrap;color:#e7e8f0;font-size:13px;line-height:1.75;margin:2px 0}
+.at-turn-content>p{white-space:pre-wrap;color:#F2EFF8;font-size:13px;line-height:1.75;margin:2px 0}
 .ai-message-text{white-space:normal}
 .uo-drop{border-color:rgba(162,170,219,.42);background:rgba(162,170,219,.05)}
 .uo-drop:hover{border-color:var(--rd-lavender);background:rgba(162,170,219,.09)}
 .plans-card{border-radius:20px}
 .plans-card.plans-featured{border-color:var(--rd-blue)}
-.plans-popular{background:var(--rd-lavender);color:#171725}
+.plans-popular{background:var(--rd-lavender);color:#1D1830}
 .auth-page{background:radial-gradient(ellipse at 15% 0%,rgba(162,170,219,.16),transparent 38%),var(--rd-bg)}
 .auth-typed-title{display:inline-block;min-height:1.18em;vertical-align:baseline;margin-left:0!important}
 .auth-greeting-icon{display:inline-flex;vertical-align:middle;margin-left:9px;color:var(--rd-lavender);filter:drop-shadow(0 0 10px rgba(162,170,219,.24))}
@@ -24,8 +24,8 @@
 .auth-welcome h1{min-height:1.2em}
 .auth-input-icon,.input-icon{color:var(--rd-lavender)}
 .input-icon svg,.password-toggle svg{display:block}
-.password-toggle{color:#aeb4d4}
-.password-toggle:hover{color:#e2e7ff}
+.password-toggle{color:#847C99}
+.password-toggle:hover{color:#F2EFF8}
 .footer-education-note{display:block;max-width:270px;margin-top:12px;color:#9298ad;font-size:10px;line-height:1.6}
 @media(max-width:720px){.ai-topbar,.at-top,.uo-top,.plans-top{min-height:62px}.ai-shell,.at-shell,.uo-shell{margin-top:32px}}
 
@@ -35,19 +35,19 @@
 .ae-heading p,.aq-heading p,.st-heading p,.qr-heading p,.curriculum-hero p,.pharma-intro p{color:var(--rd-muted)}
 .ae-panel,.aq-panel,.st-panel,.qr-panel,.curriculum-results,.pharma-workspace{background:linear-gradient(150deg,rgba(24,27,42,.96),rgba(15,18,29,.98));border:1px solid var(--rd-border);box-shadow:none;color:var(--rd-text)}
 .ae-panel h2,.aq-panel h2,.st-panel h2,.qr-panel h2,.curriculum-results h2,.pharma-workspace h2{color:var(--rd-text)}
-.ae-form label,.aq-form label,.st-form label{color:#d7daeb}
-.ae-form input,.ae-form textarea,.ae-form select,.ae-question-search,.aq-form input,.aq-form textarea,.aq-form select,.st-form input,.st-form textarea,.st-form select{background:#0b0e18;border-color:var(--rd-border);color:var(--rd-text)}
-.ae-question-picker,.ae-question-option,.ae-item,.aq-question-option,.st-note-item,.st-flashcard{background:#111521;border-color:var(--rd-border);color:var(--rd-text)}
-.ae-picker-head strong,.ae-question-option strong,.ae-item h3,.st-note-item h3{color:#eef0ff}
-.ae-picker-head span,.ae-question-option small,.ae-item p,.ae-meta,.st-note-item p{color:#a5aac0}
-.ae-primary,.ae-actions button,.st-primary,.qr-primary{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#151622}
-.ae-actions button,.ae-cancel,.ae-picker-head button{border-color:var(--rd-border);background:#1d2234;color:#dce0f4}
+.ae-form label,.aq-form label,.st-form label{color:#F2EFF8}
+.ae-form input,.ae-form textarea,.ae-question-search,.aq-form input,.aq-form textarea,.st-form input,.st-form textarea,.st-form select{background:#14101F;border-color:var(--rd-border);color:var(--rd-text)}
+.ae-question-picker,.ae-question-option,.ae-item,.aq-question-option,.st-note-item,.st-flashcard{background:#14101F;border-color:var(--rd-border);color:var(--rd-text)}
+.ae-picker-head strong,.ae-question-option strong,.ae-item h3,.st-note-item h3{color:#F2EFF8}
+.ae-picker-head span,.ae-question-option small,.ae-item p,.ae-meta,.st-note-item p{color:#847C99}
+.ae-primary,.ae-actions button,.st-primary,.qr-primary{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#14101F}
+.ae-actions button,.ae-cancel,.ae-picker-head button{border-color:var(--rd-border);background:#1D1830;color:#F2EFF8}
 .ae-live{background:#17382f;color:#9be7c4}.ae-draft{background:#40351e;color:#f0d59a}
 .ae-notice{background:#17382f;color:#9be7c4}.ae-error{background:#401f2b;color:#ffb5c0}
 .ae-question-option{cursor:default}.ae-question-preview{display:block}
 .ae-question-preview>span{display:grid;gap:5px}
-.ae-question-picker{background:#101522;border-color:var(--rd-border)}
-.ae-editing-note,.ae-empty{background:#1a2031;color:#adb4d0}
+.ae-question-picker{background:#14101F;border-color:var(--rd-border)}
+.ae-editing-note,.ae-empty{background:#1D1830;color:#847C99}
 .ae-warning{background:#40351e!important;color:#f2d59c!important}
 .footer-education-note{max-width:280px}
 
@@ -57,107 +57,19 @@
 .curriculum-top,.pharma-topbar{border-bottom-color:var(--rd-border)}
 .curriculum-top>a,.pharma-back{color:var(--rd-lavender)}
 .curriculum-config,.curriculum-results,.pharma-stats,.pharma-workspace,.pharma-rating-block{background:linear-gradient(150deg,rgba(24,27,42,.96),rgba(15,18,29,.98));border-color:var(--rd-border);color:var(--rd-text);box-shadow:none}
-.curriculum-config select,.curriculum-config input,.curriculum-search,.pharma-category,.pharma-flashcard,.pharma-key-point,.pharma-mnemonic{background:#0b0e18;border-color:var(--rd-border);color:var(--rd-text)}
+.curriculum-config select,.curriculum-config input,.curriculum-search,.pharma-category,.pharma-flashcard,.pharma-key-point,.pharma-mnemonic{background:#14101F;border-color:var(--rd-border);color:var(--rd-text)}
 .curriculum-config label>span,.curriculum-results-head h2,.pharma-intro h1,.pharma-card-heading h2{color:var(--rd-text)}
-.curriculum-subjects article,.pharma-stat,.pharma-preview-pill{background:#111521;border-color:var(--rd-border);color:var(--rd-text)}
-.curriculum-subjects strong,.pharma-stat strong,.pharma-question-face h3,.pharma-answer-face h3{color:#eef0ff}
-.curriculum-save-row button,.pharma-primary-btn,.pharma-rating-actions button{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#151622;border-color:transparent}
+.curriculum-subjects article,.pharma-stat,.pharma-preview-pill{background:#14101F;border-color:var(--rd-border);color:var(--rd-text)}
+.curriculum-subjects strong,.pharma-stat strong,.pharma-question-face h3,.pharma-answer-face h3{color:#F2EFF8}
+.curriculum-save-row button,.pharma-primary-btn,.pharma-rating-actions button{background:linear-gradient(120deg,var(--rd-lavender),var(--rd-violet));color:#14101F;border-color:transparent}
 .curriculum-note,.pharma-sidebar-note{background:rgba(162,170,219,.08);border-color:var(--rd-border);color:var(--rd-lavender)}
-.pharma-brand-mark{background:linear-gradient(135deg,var(--rd-lavender),var(--rd-violet));color:#141522;border-color:transparent}
+.pharma-brand-mark{background:linear-gradient(135deg,var(--rd-lavender),var(--rd-violet));color:#14101F;border-color:transparent}
 .pharma-section-label,.pharma-card-topline,.pharma-preview-pill{color:var(--rd-lavender)}
-.pharma-outline-btn,.pharma-card-footer button{background:#1c2234;border-color:var(--rd-border);color:#dce2fa}
-.pharma-disclaimer{border-color:var(--rd-border);background:#111521;color:var(--rd-muted)}
+.pharma-outline-btn,.pharma-card-footer button{background:#1D1830;border-color:var(--rd-border);color:#F2EFF8}
+.pharma-disclaimer{border-color:var(--rd-border);background:#14101F;color:var(--rd-muted)}
 .at-compose-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .at-compose-heading label{margin:0}
-.at-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--rd-border);border-radius:9px;background:#1b2031;color:#cbd2f3;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer}
+.at-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--rd-border);border-radius:9px;background:#1D1830;color:#F2EFF8;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer}
 .at-reset:hover{border-color:var(--rd-blue);color:#fff}
 .at-reset:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:560px){.pharma-page{padding-inline:14px}.at-compose-heading{align-items:flex-start;flex-wrap:wrap}}
-
-/* Selects read as the same field as the inputs beside them, not a native
-   white control. The chevron is drawn in CSS so no image is fetched. */
-.ae-form select,.aq-form select,.st-form select{
-  appearance:none;
-  -webkit-appearance:none;
-  width:100%;
-  padding:12px 34px 12px 12px;
-  border-radius:10px;
-  border:1px solid var(--rd-border);
-  background-color:#0b0e18;
-  color:var(--rd-text);
-  font:inherit;
-  cursor:pointer;
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23a6a9bb' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;
-  background-position:right 12px center;
-}
-.ae-form select:hover,.aq-form select:hover,.st-form select:hover{border-color:rgba(151,135,255,.5)}
-.ae-form select:focus-visible,.aq-form select:focus-visible,.st-form select:focus-visible{
-  outline:2px solid #8b8ff0;
-  outline-offset:1px;
-  border-color:#8b8ff0;
-}
-.ae-form select option,.aq-form select option,.st-form select option{background:#0b0e18;color:#f5f5fb}
-@media(max-width:650px){
-  .ae-form select,.aq-form select,.st-form select{font-size:16px;min-height:46px;padding:10px 34px 10px 12px}
-}
-.progress-illustration-note{max-width:620px;margin:14px auto 26px;font-size:11.5px;line-height:1.7;color:#8b8fa8;text-align:center}
-.field-optional{font-size:10.5px;font-weight:600;color:#8b8fa8}
-/* Design pass: one type scale and one accent system across the inner pages. */
-.insight-page[data-accent] { --page-accent: #8f7bff; }
-.insight-page[data-accent="rose"] { --page-accent: #ff7d97; }
-.insight-page[data-accent="teal"] { --page-accent: #46c8b0; }
-.insight-page[data-accent="amber"] { --page-accent: #f0b849; }
-.insight-page[data-accent="indigo"] { --page-accent: #7c8cff; }
-.insight-page[data-accent="sky"] { --page-accent: #5cb7f0; }
-.insight-page[data-accent="slate"] { --page-accent: #9aa3c0; }
-.insight-page[data-accent="lime"] { --page-accent: #9fd356; }
-.insight-page[data-accent]::before {
-  content: ""; position: fixed; inset: 0 0 auto 0; height: 320px; pointer-events: none; z-index: 0;
-  background: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--page-accent) 16%, transparent), transparent 70%);
-}
-.insight-page[data-accent] .feature-eyebrow { color: var(--page-accent); }
-.insight-page[data-accent] .feature-eyebrow::before { background: var(--page-accent); }
-.insight-page-heading h1 { font-size: clamp(25px, 2.6vw, 34px) !important; line-height: 1.25 !important; margin: 8px 0 10px !important; }
-.insight-page-heading p { font-size: 14px !important; line-height: 1.7 !important; max-width: 62ch; }
-.insight-page-heading { margin-bottom: 18px !important; }
-.st-page h1, .uo-page h1, .at-page h1, .ai-page h1, .plans-page h1, .pharma-page h1 { font-size: clamp(25px, 2.6vw, 34px) !important; line-height: 1.25 !important; }
-.st-page p, .uo-page p, .at-page p, .ai-page p { font-size: 13.5px; }
-/* An empty div is usually decoration, not dead space: the hero orbits, halos and
-   pulse dots are all empty. Hiding them removed the moving circles from the
-   landing page. Real dead space is fixed where it is created instead. */
-/* The name is a greeting, not a headline: it should not push the work down. */
-.rd-home-name { font-size: 21px !important; margin: 2px 0 2px !important; }
-.rd-home-context { font-size: 12px !important; margin-bottom: 12px !important; }
-.rd-next-card { margin-top: 4px !important; }
-.insight-bar-zero{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:10px;letter-spacing:.2px;color:#9aa0b8;z-index:1}
-.lx-invite{border:1px dashed rgba(255,255,255,.16);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.lx-invite p{margin:0;font-size:13px;color:#a8adbd;line-height:1.7}
-.insight-more{display:inline-flex;align-items:center;gap:6px;margin:10px 0 2px;padding:9px 13px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.04);color:#d8dbf0;font-size:12px;font-weight:700;cursor:pointer}
-.insight-more:hover{border-color:rgba(255,255,255,.28)}
-/* The hero scene on a phone: the orbit keeps moving, but the cards stop crowding
-   the core and nothing hangs off the edge. */
-@media (max-width: 600px) {
-  .hero-scene { min-height: 380px; }
-  .scene-orbit { top: 50%; left: 50%; }
-  .scene-orbit-a { width: 84%; transform: translate(-50%, -50%) rotate(-24deg); }
-  .scene-orbit-b { width: 62%; transform: translate(-50%, -50%) rotate(42deg); }
-  .scene-core { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-  .scene-card { max-width: 46%; min-width: 0; padding: 9px 10px; gap: 7px; }
-  .scene-card strong { white-space: normal; line-height: 1.25; }
-  .scene-card-top { top: 2%; left: 0; }
-  .scene-card-right { top: 54%; right: 0; }
-  .scene-card-bottom { display: none; }
-}
-/* The sidebar ends with something useful instead of an empty gap under the plan card. */
-.rd-sidebar-next{display:block;margin-top:10px;padding:11px 12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:linear-gradient(160deg,rgba(146,87,255,.14),rgba(12,13,27,.85));text-decoration:none}
-.rd-sidebar-next small{display:block;font-size:9px;letter-spacing:1.3px;font-weight:800;color:#a9a4d6}
-.rd-sidebar-next strong{display:block;margin-top:4px;font-size:12.5px;color:#f2f1ff;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rd-sidebar-next span{display:block;margin-top:3px;font-size:10.5px;color:#8b8fa8}
-.rd-sidebar-next:hover{border-color:rgba(151,135,255,.5)}
-@media (max-width:900px){.rd-sidebar-next{display:none}}
-.st-scope-warning{border:1px solid rgba(240,184,73,.45);background:rgba(240,184,73,.08);border-radius:14px;padding:14px 16px;margin:12px 0}
-.st-scope-warning strong{display:block;font-size:13px;color:#f6d79a;margin-bottom:6px}
-.st-scope-warning p{margin:0 0 6px;font-size:12.5px;color:#cfd3e6;line-height:1.7}
-.st-scope-note{color:#9aa0b8}
-.st-scope-actions{display:flex;gap:10px;align-items:center;margin-top:8px}

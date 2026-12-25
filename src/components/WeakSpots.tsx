@@ -103,10 +103,10 @@ const WeakSpots = () => {
         {/* Heading */}
         <div className="weak-spots-heading">
           <span className="section-eyebrow">
-            {t("PERFORMANCE ANALYSIS")}
+            {t("SAMPLE PERFORMANCE VIEW")}
           </span>
 
-          <h2>{t("Don't just see your score.")}<span>{t("Understand it.")}</span>
+          <h2>{t("See what needs attention.")}<span>{t("Then decide what to practise.")}</span>
           </h2>
 
           <p>{t("Every exam tells you more than a number.")}<br />{t("Recalldose shows you exactly where your knowledge stands.")}</p>

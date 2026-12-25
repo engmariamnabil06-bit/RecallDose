@@ -145,7 +145,7 @@ const DrRecall = () => {
 
         {/* Heading */}
         <div className="dr-recall-heading">
-          <span className="section-eyebrow">{t("MEET DR. RECALL")}</span>
+          <span className="section-eyebrow">{t("MEET DR. RECALL · INTERACTIVE PREVIEW")}</span>
 
           <h2>{t("Your AI study partner")}<span>{t("for smarter recall.")}</span>
           </h2>
@@ -177,7 +177,7 @@ const DrRecall = () => {
             </div>
 
             <div className="dr-ai-online">
-              <span></span>{t("ONLINE")}</div>
+              <span></span>{t("INTERACTIVE PREVIEW")}</div>
           </div>
 
           {/* Conversation */}
