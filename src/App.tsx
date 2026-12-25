@@ -52,6 +52,7 @@ import {
 import LectureExams from "./pages/LectureExams";
 
 import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
+import MedicalAtmosphere from "./components/MedicalAtmosphere";
 
 import "./styles/globals.css";
 import "./styles/insights.css";
@@ -81,6 +82,7 @@ function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
+        <MedicalAtmosphere />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/plans" element={<Plans />} />
