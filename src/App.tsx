@@ -15,6 +15,7 @@ import PlansPreview from "./components/PlansPreview";
 import FeatureSuite from "./components/FeatureSuite";
 import LearningJourney from "./components/LearningJourney";
 import StudyModeShowcase from "./components/StudyModeShowcase";
+import LectureWorkflow from "./components/LectureWorkflow";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -61,6 +62,7 @@ import "./styles/workspace-consistency.css";
 import "./styles/recall-dose-experience.css";
 import "./styles/brand-theme.css";
 import "./styles/home-experience.css";
+import "./styles/site-system.css";
 
 const LandingPage = () => {
   return (
@@ -72,6 +74,7 @@ const LandingPage = () => {
         <LearningJourney />
         <ExamSimulator />
         <StudyModeShowcase />
+        <LectureWorkflow />
         <WeakSpots />
         <DrRecall />
         <PlansPreview />

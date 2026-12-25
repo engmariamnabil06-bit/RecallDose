@@ -1,11 +1,21 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpenCheck, CalendarClock, ClipboardCheck, RotateCcw, Target, Timer, TrendingUp } from "lucide-react";
+import {
+  ArrowRight, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck,
+  RotateCcw, Target, Timer, TrendingUp,
+} from "lucide-react";
 
 const stages = [
-  { number: "01", label: "Practise", title: "Start with a focused set.", description: "Choose the area you want to work on and build a practice session from the questions available in your workspace.", icon: ClipboardCheck },
-  { number: "02", label: "Fix your misses", title: "Understand what went wrong.", description: "Review incorrect answers, read the explanation and return to the concept that needs another retrieval check.", icon: Target },
-  { number: "03", label: "Plan the next review", title: "Keep the next step clear.", description: "Use your recorded activity, saved exam dates and review schedule to decide what to practise next.", icon: CalendarClock },
+  { number: "01", label: "Build a set", title: "Start with a focused session.", description: "Choose an area and build practice from the questions available in your workspace.", icon: ClipboardCheck },
+  { number: "02", label: "Fix your misses", title: "Turn the debrief into a targeted set.", description: "A mock exam shows where answers need another look. Use the lowest-scoring topics to build the next practice set.", icon: Target },
+  { number: "03", label: "Follow your plan", title: "Keep the next step clear.", description: "Use recorded activity, saved exam dates and review scheduling to decide what to practise next.", icon: CalendarClock },
+];
+
+const sampleSystems = [
+  { name: "Renal", correct: "15 / 25", percent: 60 },
+  { name: "Respiratory", correct: "16 / 25", percent: 64 },
+  { name: "Endocrine", correct: "18 / 25", percent: 72 },
+  { name: "Cardiovascular", correct: "19 / 25", percent: 76 },
 ];
 
 const ExamSimulator = () => {
@@ -36,7 +46,6 @@ const ExamSimulator = () => {
           </div>
 
           <div className="exam-preview rd-exam-preview">
-            <div className="exam-preview-glow"/>
             <div className="exam-header">
               <div className="exam-title-area">
                 <div className="exam-icon"><Icon size={20} strokeWidth={1.8}/></div>
@@ -55,27 +64,30 @@ const ExamSimulator = () => {
               <div className="rd-exam-config-footer"><span><ClipboardCheck size={15}/> {selectedTopic} · {questionCount} questions · {studyMode} mode</span><Link to="/exams">Build a real session <ArrowRight size={15}/></Link></div>
             </div>}
 
-            {activeStage===1 && <div className="rd-exam-review">
-              <div className="rd-review-sample-label"><span>ILLUSTRATIVE REVIEW</span><small>Example topics only · not live student analytics</small></div>
-              <div className="rd-review-sample-grid">
-                <div className="rd-review-score"><span>FOCUS NEXT</span><strong>Review</strong><small>Understand the reason behind each miss.</small></div>
-                <div className="rd-review-topic-list">
-                  <div><span><i/> Renal physiology</span><b>Revisit</b></div>
-                  <div><span><i/> Drug mechanisms</span><b>Practise</b></div>
-                  <div><span><i/> Cell signalling</span><b>Review</b></div>
-                </div>
+            {activeStage===1 && <div className="rd-mock-debrief">
+              <div className="rd-mock-debrief-head">
+                <div><span>ILLUSTRATIVE MOCK EXAM</span><b>Sample paper · System breakdown</b></div>
+                <div className="rd-mock-score"><strong>68%</strong><small>correct</small></div>
               </div>
-              <div className="rd-exam-config-footer"><span><RotateCcw size={15}/> Your real list uses your recorded answers.</span><Link to="/mistakes">Open Mistake Bank <ArrowRight size={15}/></Link></div>
+              <div className="rd-mock-system-list">
+                {sampleSystems.map((system) => <div className="rd-mock-system" key={system.name}><span>{system.name}</span><div><i style={{width:system.percent+"%"}}/></div><b>{system.correct}</b></div>)}
+              </div>
+              <div className="rd-fixit-block">
+                <div className="rd-fixit-heading"><span><Target size={16}/> FIX-IT SET</span><small>Built from the sample paper's missed topics</small></div>
+                <div className="rd-fixit-topics"><span>Renal</span><span>Respiratory</span><span>Endocrine</span></div>
+                <div className="rd-fixit-actions"><Link to="/mistakes">Open Mistake Bank <ArrowRight size={14}/></Link><Link to="/weak-spots">Review weak spots <ArrowRight size={14}/></Link></div>
+              </div>
+              <p className="rd-sample-data-note"><CheckCircle2 size={14}/> Example values only — real results come from your completed attempts.</p>
             </div>}
 
             {activeStage===2 && <div className="rd-exam-plan">
               <div className="rd-plan-intro"><span className="rd-plan-calendar"><CalendarClock size={22}/></span><div><small>YOUR NEXT STEP</small><h4>Make review manageable.</h4><p>{current.description}</p></div></div>
               <div className="rd-plan-timeline">
                 <div><span>01</span><b>Today</b><p>Complete your Daily Dose.</p></div>
-                <div><span>02</span><b>Next review</b><p>Revisit a topic from your saved mistakes.</p></div>
+                <div><span>02</span><b>Next review</b><p>Revisit a topic from saved mistakes.</p></div>
                 <div><span>03</span><b>Before the exam</b><p>Check your progress and practise again.</p></div>
               </div>
-              <div className="rd-exam-config-footer"><span><BookOpenCheck size={15}/> Your schedule is personal to your saved study activity.</span><Link to="/review-schedule">Open review schedule <ArrowRight size={15}/></Link></div>
+              <div className="rd-exam-config-footer"><span><BookOpenCheck size={15}/> Your schedule is personal to your saved activity.</span><Link to="/review-schedule">Open review schedule <ArrowRight size={15}/></Link></div>
             </div>}
 
             <div className="rd-exam-panel-switch"><button type="button" disabled={activeStage===0} onClick={()=>setActiveStage((value)=>Math.max(0,value-1))}>Previous step</button><span>{activeStage+1} / 3</span><button type="button" disabled={activeStage===2} onClick={()=>setActiveStage((value)=>Math.min(2,value+1))}>Next step <ArrowRight size={14}/></button></div>
@@ -87,7 +99,6 @@ const ExamSimulator = () => {
           <div className="exam-feature"><div className="exam-feature-icon"><Target size={20}/></div><div><h3>Understand every miss</h3><p>Review your answers before choosing what to practise again.</p></div></div>
           <div className="exam-feature"><div className="exam-feature-icon"><TrendingUp size={20}/></div><div><h3>A next step you can follow</h3><p>Connect mistakes, daily practice and your review schedule.</p></div></div>
         </div>
-
         <div className="exam-bottom rd-exam-bottom"><span>Your next session starts with one clear step.</span><Link to="/review-schedule">Plan your next review <ArrowRight size={15}/></Link></div>
       </div>
     </section>
