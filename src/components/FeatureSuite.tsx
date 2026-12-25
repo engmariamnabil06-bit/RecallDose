@@ -89,6 +89,16 @@ const features: Feature[] = [
   },
   {
     number: "07",
+    eyebrow: "A FOCUSED TASK EACH DAY",
+    title: "Daily Dose & exam planner",
+    description: "Get a daily practice task shaped by unresolved weak spots and saved upcoming exam dates, so the next session has a clear purpose.",
+    href: "/daily-dose",
+    linkLabel: "See your Daily Dose",
+    icon: Target,
+    className: "rd-feature-lilac",
+  },
+  {
+    number: "08",
     eyebrow: "LEARN FROM EVERY MISS",
     title: "Recall Twin & progress",
     description: "Revisit mistakes, spot topics that need attention and connect review activity with your study progress.",

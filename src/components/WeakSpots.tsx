@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 const topics = [
   {
@@ -100,18 +101,19 @@ const WeakSpots = () => {
         {/* Heading */}
         <div className="weak-spots-heading">
           <span className="section-eyebrow">
-            PERFORMANCE ANALYSIS
+            SAMPLE PERFORMANCE VIEW
           </span>
 
           <h2>
-            Don't just see your score.
-            <span>Understand it.</span>
+            See what needs attention.
+            <span>Then decide what to practise.</span>
           </h2>
 
           <p>
             Every exam tells you more than a number.
             <br />
-            Recalldose shows you exactly where your knowledge stands.
+            This is an illustrative preview. Your own workspace uses your recorded practice,
+            saved mistakes and weak spots to show where another review may help.
           </p>
         </div>
 
@@ -124,7 +126,7 @@ const WeakSpots = () => {
           <div className="analytics-header">
             <div>
               <span className="analytics-label">
-                LAST MOCK EXAM
+                ILLUSTRATIVE STUDY DATA
               </span>
 
               <h3>
@@ -134,7 +136,7 @@ const WeakSpots = () => {
 
             <div className="analytics-date">
               <span className="online-dot"></span>
-              Analysis complete
+              Sample view
             </div>
           </div>
 
@@ -308,10 +310,10 @@ const WeakSpots = () => {
 
             </div>
 
-            <button className="insight-button">
-              Practice this topic
+            <Link to="/recall" className="insight-button">
+              Practise this topic
               <span>→</span>
-            </button>
+            </Link>
 
           </div>
 
@@ -421,6 +423,8 @@ const WeakSpots = () => {
           </div>
 
         </div>
+
+        <p className="rd-sample-disclaimer">Example analytics only — figures shown here are illustrative, not a student's live account data.</p>
 
         {/* Bottom Statement */}
         <div className="weak-spots-bottom">
