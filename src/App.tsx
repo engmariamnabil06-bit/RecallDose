@@ -59,6 +59,8 @@ import "./styles/globals.css";
 import "./styles/insights.css";
 import "./styles/workspace-consistency.css";
 import "./styles/recall-dose-experience.css";
+import "./styles/brand-theme.css";
+import "./styles/home-experience.css";
 
 const LandingPage = () => {
   return (
