@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Timer, Target, ChartNoAxesCombined } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Sparkles, Timer, Target, ChartNoAxesCombined, ArrowRight } from "lucide-react";
 
 const ExamSimulator = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -7,232 +8,112 @@ const ExamSimulator = () => {
 
   useEffect(() => {
     const section = sectionRef.current;
-
     if (!section) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      {
-        threshold: 0.15,
-      }
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.15 },
     );
 
     observer.observe(section);
-
     return () => observer.disconnect();
   }, []);
 
   return (
     <section
       ref={sectionRef}
-      className={`exam-section ${
-        isVisible ? "exam-visible" : ""
-      }`}
+      className={"exam-section rd-exam-section " + (isVisible ? "exam-visible" : "")}
       id="exams"
     >
       <div className="exam-container">
-
-        {/* Heading */}
-        <div className="exam-heading">
-          <span className="section-eyebrow">
-            EXAM SIMULATOR
-          </span>
-
+        <div className="exam-heading rd-exam-heading">
+          <span className="section-eyebrow">PRACTICE WITH PURPOSE</span>
           <h2>
-            Practice like
-            <span>it's the real thing.</span>
+            Prepare with a clearer
+            <span>picture of your progress.</span>
           </h2>
-
           <p>
-            Test your knowledge under pressure.
-            <br />
-            Build confidence before the real exam.
+            Build practice around available questions and your study material.
+            Review the result, then use what you missed to guide the next session.
           </p>
         </div>
 
-        {/* Main Exam Preview */}
-        <div className="exam-preview">
-
-          <div className="exam-preview-glow"></div>
-
-          {/* Header */}
+        <div className="exam-preview rd-exam-preview">
+          <div className="exam-preview-glow" />
           <div className="exam-header">
-
             <div className="exam-title-area">
               <div className="exam-icon">
                 <Sparkles size={20} strokeWidth={1.8} aria-hidden="true" />
               </div>
-
               <div>
-                <span>MOCK EXAM</span>
-
-                <h3>
-                  Pharmacology
-                </h3>
+                <span>EXAM PRACTICE PREVIEW</span>
+                <h3>Build your next practice set</h3>
               </div>
             </div>
-
-            <div className="exam-live">
-              <span></span>
-              Ready
-            </div>
-
+            <div className="exam-live"><span /> READY TO START</div>
           </div>
 
-          {/* Exam Body */}
           <div className="exam-body">
-
-            {/* Main Info */}
             <div className="exam-main-info">
-
-              <span className="exam-category">
-                CARDIOVASCULAR SYSTEM
-              </span>
-
-              <h4>
-                Test your understanding.
-              </h4>
-
+              <span className="exam-category">YOUR TOPIC · YOUR STUDY CONTEXT</span>
+              <h4>Choose what you need to strengthen.</h4>
               <p>
-                Questions designed to challenge
-                your recall, reasoning, and
-                clinical thinking.
+                Practise with MCQs, review explanations and use uploaded lecture
+                material when you need a closer match to your course.
               </p>
-
               <div className="exam-tags">
-                <span>MCQ</span>
-                <span>Clinical Cases</span>
-                <span>Exam Mode</span>
+                <span>Question practice</span>
+                <span>Lecture-aware</span>
+                <span>Review mistakes</span>
               </div>
-
             </div>
 
-            {/* Stats */}
-            <div className="exam-stats">
-
+            <div className="exam-stats rd-exam-stats">
               <div className="exam-stat">
-                <span className="exam-stat-icon">
-                  ?
-                </span>
-
-                <div>
-                  <strong>20</strong>
-                  <span>Questions</span>
-                </div>
+                <span className="exam-stat-icon"><Target size={17}/></span>
+                <div><strong>Choose</strong><span>Your topic</span></div>
               </div>
-
               <div className="exam-stat">
-                <span className="exam-stat-icon timer-icon">
-                  ⏱
-                </span>
-
-                <div>
-                  <strong>30</strong>
-                  <span>Minutes</span>
-                </div>
+                <span className="exam-stat-icon timer-icon"><Timer size={17}/></span>
+                <div><strong>Timed</strong><span>Practice mode</span></div>
               </div>
-
               <div className="exam-stat">
-                <span className="exam-stat-icon target-icon">
-                  ◉
-                </span>
-
-                <div>
-                  <strong>3</strong>
-                  <span>Difficulty levels</span>
-                </div>
+                <span className="exam-stat-icon target-icon"><ChartNoAxesCombined size={17}/></span>
+                <div><strong>Review</strong><span>Your performance</span></div>
               </div>
-
             </div>
-
           </div>
 
-          {/* Footer */}
           <div className="exam-footer">
-
             <div className="exam-footer-info">
-              <div className="exam-progress-mini">
-                <span></span>
-              </div>
-
-              <p>
-                Simulate the pressure.
-                <strong> Master the recall.</strong>
-              </p>
+              <div className="exam-progress-mini"><span /></div>
+              <p>Practise. Understand. <strong>Return stronger.</strong></p>
             </div>
-
-            <button className="exam-button">
-              Start Exam
-              <span>→</span>
-            </button>
-
+            <Link className="exam-button" to="/exams">
+              Start exam practice <ArrowRight size={17}/>
+            </Link>
           </div>
-
         </div>
 
-        {/* Feature Cards */}
         <div className="exam-features">
-
           <div className="exam-feature">
-            <div className="exam-feature-icon">
-              <Timer size={20} strokeWidth={1.8} aria-hidden="true" />
-            </div>
-
-            <div>
-              <h3>Timed Exams</h3>
-
-              <p>
-                Practice managing your time
-                just like the real exam.
-              </p>
-            </div>
+            <div className="exam-feature-icon"><Timer size={20}/></div>
+            <div><h3>Exam-style practice</h3><p>Build a focused session around your topic and selected difficulty.</p></div>
           </div>
-
           <div className="exam-feature">
-            <div className="exam-feature-icon">
-              <Target size={20} strokeWidth={1.8} aria-hidden="true" />
-            </div>
-
-            <div>
-              <h3>Exam Style</h3>
-
-              <p>
-                MCQs and clinical cases built
-                around active recall.
-              </p>
-            </div>
+            <div className="exam-feature-icon"><Target size={20}/></div>
+            <div><h3>Lecture-aware preparation</h3><p>Provide a source lecture or past paper when you need to mirror its style.</p></div>
           </div>
-
           <div className="exam-feature">
-            <div className="exam-feature-icon">
-              <ChartNoAxesCombined size={20} strokeWidth={1.8} aria-hidden="true" />
-            </div>
-
-            <div>
-              <h3>Performance Analysis</h3>
-
-              <p>
-                Know exactly where you are
-                strong and where you need work.
-              </p>
-            </div>
+            <div className="exam-feature-icon"><ChartNoAxesCombined size={20}/></div>
+            <div><h3>Performance review</h3><p>Use your answers and mistakes to decide what deserves another look.</p></div>
           </div>
-
         </div>
 
-        {/* Bottom */}
-        <div className="exam-bottom">
-          <span>
-            Don't wait for the exam to find your weak spots.
-          </span>
-
-          <strong>
-            Find them here.
-          </strong>
+        <div className="exam-bottom rd-exam-bottom">
+          <span>Don't leave your weak spots until exam day.</span>
+          <Link to="/review-schedule">Plan your next review <ArrowRight size={15}/></Link>
         </div>
-
       </div>
     </section>
   );

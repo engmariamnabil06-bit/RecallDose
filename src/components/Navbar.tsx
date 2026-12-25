@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ThemeToggleButton } from "./ThemeProvider";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,6 +26,7 @@ const Navbar = () => {
         </nav>
 
         <div className="nav-actions rd-nav-actions">
+          <ThemeToggleButton className="rd-theme-nav-toggle" compact />
           <a href="/login" className="login-link">Log in</a>
           <a href="/register" className="nav-button">
             Start your journey <ArrowUpRight size={15} />
