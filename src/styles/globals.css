@@ -102,7 +102,7 @@ a {
 
   background: rgba(9, 10, 15, 0.72);
 
-  backdrop-filter: blur(18px);
+  backdrop-filter: none;
 
   border-bottom: 1px solid var(--border);
 }

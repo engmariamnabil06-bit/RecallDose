@@ -70,6 +70,8 @@ import { finishBoot } from "./lib/boot";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
 import LandingMotion from "./components/landing/LandingMotion";
 import MarqueeBand from "./components/landing/MarqueeBand";
+import AnatomyBand from "./components/landing/AnatomyBand";
+import PinnedRun from "./components/landing/PinnedRun";
 
 import "./styles/globals.css";
 import "./styles/insights.css";
@@ -81,6 +83,7 @@ import "./styles/site-system.css";
 import "./styles/full-product-experience.css";
 import "./styles/product-pages-complete.css";
 import "./styles/craft.css";
+import "./styles/anatomy.css";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not
@@ -114,6 +117,8 @@ const LandingPage = () => {
             "Parasitology",
           ]}
         />
+        <AnatomyBand />
+        <PinnedRun />
         <LearningJourney />
         <ExamSimulator />
         <QuestionBankPreview />

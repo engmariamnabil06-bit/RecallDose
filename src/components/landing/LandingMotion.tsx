@@ -62,31 +62,33 @@ export default function LandingMotion() {
       return;
     }
 
-    // A scroll pass rather than an IntersectionObserver: a fast flick can make
-    // the observer skip an element entirely, which would leave that block
-    // invisible. This checks every marked block against the viewport on each
-    // frame, so nothing can be scrolled past unseen.
-    let pending = marked.slice();
-    let frame = 0;
-    const reveal = () => {
-      frame = 0;
+    // Reveal once, then stop: an IntersectionObserver does no per-frame work,
+    // and the timer is only a safety net for blocks a fast flick skipped.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.01 }
+    );
+    marked.forEach((block) => observer.observe(block));
+    const sweep = () => {
       const limit = window.innerHeight * 0.94;
-      pending = pending.filter((block) => {
-        if (block.getBoundingClientRect().top > limit) return true;
-        block.classList.add("is-in");
-        return false;
+      marked.forEach((block) => {
+        if (block.classList.contains("is-in")) return;
+        if (block.getBoundingClientRect().top <= limit) {
+          block.classList.add("is-in");
+          observer.unobserve(block);
+        }
       });
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(reveal);
-    };
-    reveal();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
     const safety = window.setInterval(() => {
-      schedule();
-      if (!pending.length) window.clearInterval(safety);
-    }, 400);
+      sweep();
+      if (marked.every((block) => block.classList.contains("is-in"))) window.clearInterval(safety);
+    }, 900);
 
     // Pointer sheen on the big surfaces.
     const sheenTargets = Array.from(
@@ -103,7 +105,8 @@ export default function LandingMotion() {
       target.style.setProperty("--mx", `${((event.clientX - rect.left) / rect.width) * 100}%`);
       target.style.setProperty("--my", `${((event.clientY - rect.top) / rect.height) * 100}%`);
     };
-    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    if (finePointer) document.addEventListener("pointermove", onPointerMove, { passive: true });
 
     // Scroll state: navbar, hero parallax.
     const glows = Array.from(document.querySelectorAll<HTMLElement>(".rd-hero-glow"));
@@ -114,7 +117,7 @@ export default function LandingMotion() {
         scrollFrame = 0;
         const y = window.scrollY;
         document.body.classList.toggle("is-scrolled", y > 14);
-        if (y < window.innerHeight * 1.4) {
+        if (finePointer && y < window.innerHeight * 1.4) {
           glows.forEach((glow, index) => {
             const depth = index === 0 ? 0.09 : -0.06;
             glow.style.transform = `translate3d(0, ${y * depth}px, 0)`;
@@ -127,11 +130,9 @@ export default function LandingMotion() {
 
     return () => {
       document.removeEventListener("pointermove", onPointerMove);
+      observer.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
       window.clearInterval(safety);
-      if (frame) cancelAnimationFrame(frame);
       if (scrollFrame) cancelAnimationFrame(scrollFrame);
       document.body.classList.remove("is-scrolled");
       marked.forEach((block) => block.removeAttribute("data-craft-reveal"));

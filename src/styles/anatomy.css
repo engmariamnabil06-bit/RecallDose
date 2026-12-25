@@ -1,0 +1,339 @@
+/* ---------------------------------------------------------------- kicker --- */
+.craft-kicker {
+  display: inline-block;
+  font-family: var(--craft-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 82%, var(--rd-text));
+}
+
+/* ---------------------------------------------------------- anatomy band --- */
+main > section.craft-anatomy {
+  overflow: hidden;
+  padding-block: clamp(64px, 7vw, 104px) clamp(24px, 3vw, 40px);
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgba(179, 166, 217, 0.13), transparent 70%),
+    radial-gradient(40% 50% at 82% 40%, rgba(160, 106, 147, 0.12), transparent 70%),
+    var(--craft-ink);
+}
+
+main > section.craft-anatomy > .craft-anatomy-head {
+  max-width: 780px;
+  text-align: center;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+.craft-anatomy-head h2 {
+  margin: 18px 0 16px;
+}
+
+.craft-anatomy-head p {
+  margin: 0 auto;
+  max-width: 60ch;
+  color: color-mix(in srgb, var(--rd-text) 66%, transparent);
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.65;
+}
+
+main > section.craft-anatomy > .craft-anatomy-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(4px, 1.6vw, 28px);
+  width: 100%;
+  max-width: 1460px;
+  margin-top: clamp(28px, 4vw, 56px);
+  padding-inline: clamp(10px, 3vw, 40px);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.craft-plate {
+  position: relative;
+  margin: 0;
+  padding: clamp(12px, 1.6vw, 22px);
+  border-radius: 20px;
+  /* The plates are semi-transparent line art drawn for paper. On a violet page
+     they disappear, so each one sits on its own pale atlas page: dark ink on
+     light ground, at full size, not a ghost in the background. */
+  background: linear-gradient(180deg, #f6f3fb, #e6dff1);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.craft-plate:nth-child(even) {
+  padding-bottom: clamp(14px, 3vw, 54px);
+}
+
+.craft-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: clamp(180px, 30vw, 380px);
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.08);
+  opacity: 1;
+  transition: filter 700ms var(--craft-ease), opacity 700ms var(--craft-ease), transform 700ms var(--craft-ease);
+}
+
+.craft-plate:hover {
+  box-shadow: 0 34px 70px rgba(179, 166, 217, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.craft-plate:hover img {
+  transform: translateY(-4px) scale(1.015);
+}
+
+.craft-plate figcaption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -22px;
+  text-align: center;
+  font-family: var(--craft-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rd-text) 42%, transparent);
+}
+
+/* Light mode: the plates are drawn light-on-transparent, so on a light page
+   they need the darker edge, not a brighter fill. */
+:root[data-theme="light"] .craft-plate {
+  background: #ffffff;
+  box-shadow: 0 24px 44px rgba(43, 33, 64, 0.16), inset 0 0 0 1px rgba(43, 33, 64, 0.06);
+}
+
+/* ----------------------------------------------------------- pinned run --- */
+main > section.craft-pinned {
+  height: 360vh;
+  padding: 0;
+  background: linear-gradient(180deg, var(--craft-ink), color-mix(in srgb, var(--craft-ink) 88%, #000));
+}
+
+main > section.craft-pinned > .craft-pinned-sticky {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  height: 100vh;
+  max-width: var(--craft-wide);
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+.craft-pinned-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(78vh, 720px);
+}
+
+.craft-pinned-plate {
+  grid-area: 1 / 1;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.94) translateY(18px);
+  filter: grayscale(1) contrast(1.08);
+  background: linear-gradient(180deg, #f6f3fb, #e6dff1);
+  border-radius: 24px;
+  padding: clamp(16px, 2vw, 30px);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5);
+  transition: opacity 620ms var(--craft-ease), transform 820ms var(--craft-ease);
+}
+
+.craft-pinned-plate.is-on {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.craft-pinned-halo {
+  position: absolute;
+  inset: 6% 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(179, 166, 217, 0.22), transparent 62%);
+  filter: blur(30px);
+  z-index: -1;
+}
+
+.craft-pinned-copy {
+  display: grid;
+  gap: 18px;
+  align-content: center;
+}
+
+.craft-pinned-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.craft-pinned-track span {
+  position: relative;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--craft-line-2);
+  overflow: hidden;
+}
+
+.craft-pinned-track span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--fill, 0%);
+  background: var(--craft-lilac);
+  transition: width 220ms linear;
+}
+
+.craft-pinned-step {
+  display: none;
+}
+
+.craft-pinned-step.is-on {
+  display: block;
+  animation: craft-step-in 560ms var(--craft-ease) both;
+}
+
+@keyframes craft-step-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.craft-pinned-tag {
+  display: block;
+  font-family: var(--craft-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--craft-lilac) 78%, var(--rd-text));
+  margin-bottom: 10px;
+}
+
+.craft-pinned-step h3 {
+  margin: 0 0 12px;
+  font-family: Manrope, Inter, system-ui, sans-serif;
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.craft-pinned-step p {
+  margin: 0;
+  max-width: 44ch;
+  color: color-mix(in srgb, var(--rd-text) 68%, transparent);
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.65;
+}
+
+.craft-pinned-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--craft-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--rd-text) 46%, transparent);
+}
+
+.craft-pinned-count i {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: var(--craft-line-2);
+}
+
+/* --------------------------------------------------------------- phones --- */
+@media (max-width: 900px) {
+  main > section.craft-anatomy > .craft-anatomy-rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 10px;
+    margin-top: 24px;
+  }
+
+  .craft-plate:nth-child(even) {
+    padding-bottom: 0;
+  }
+
+  .craft-plate:nth-child(4) {
+    display: none;
+  }
+
+  .craft-plate img {
+    max-height: 180px;
+  }
+
+  /* No pin on a phone: a sticky 100vh stage plus a scroll listener is exactly
+     the cost that makes the page feel heavy on Android. The same four steps
+     become a plain stacked sequence with one plate above them. */
+  main > section.craft-pinned {
+    height: auto;
+  }
+
+  main > section.craft-pinned > .craft-pinned-sticky {
+    position: static;
+    display: block;
+    height: auto;
+    padding-block: var(--craft-pad);
+  }
+
+  .craft-pinned-stage {
+    height: auto;
+    margin-bottom: 26px;
+  }
+
+  .craft-pinned-plate {
+    display: none;
+  }
+
+  .craft-pinned-plate:first-of-type {
+    display: block;
+    position: static;
+    max-height: 240px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .craft-pinned-track,
+  .craft-pinned-count {
+    display: none;
+  }
+
+  .craft-pinned-copy {
+    gap: 20px;
+  }
+
+  .craft-pinned-step {
+    display: block;
+    padding: 18px 20px;
+    border: 1px solid var(--craft-line);
+    border-radius: var(--craft-r-card);
+    background: var(--craft-panel);
+  }
+
+  .craft-pinned-step + .craft-pinned-step {
+    margin-top: 12px;
+  }
+
+  .craft-pinned-step.is-on {
+    animation: none;
+  }
+
+  .craft-pinned-step h3 {
+    font-size: clamp(22px, 6.6vw, 30px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-plate,
+  .craft-plate img,
+  .craft-pinned-plate {
+    transition: none;
+    transform: none !important;
+  }
+}

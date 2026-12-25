@@ -119,6 +119,9 @@ const Footer = () => {
 
         <div className="footer-bottom">
           <span>{t("©")} {new Date().getFullYear()} RecallDose. {t("All rights reserved.")}</span>
+          <span className="footer-licence">
+            {t("Anatomy illustrations by Servier Medical Art, licensed CC BY 4.0.")}
+          </span>
           <span className="footer-credit">{t("Learn Smarter. Understand Deeper. Remember Longer.")}</span>
           <a href="#top" className="footer-back-top">{t("Back to top")} <ArrowUp size={15} strokeWidth={1.8} aria-hidden="true" /></a>
         </div>
