@@ -24,6 +24,7 @@ const Navbar = () => {
           <a href="#question-bank" onClick={closeMenu}>Question preview</a>
           <a href="#exams" onClick={closeMenu}>Exam practice</a>
           <a href="#plans" onClick={closeMenu}>Plans</a>
+          <a href="#faq" onClick={closeMenu}>FAQ</a>
         </nav>
 
         <div className="nav-actions rd-nav-actions">
