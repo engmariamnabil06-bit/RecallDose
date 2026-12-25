@@ -16,6 +16,7 @@ import FeatureSuite from "./components/FeatureSuite";
 import LearningJourney from "./components/LearningJourney";
 import StudyModeShowcase from "./components/StudyModeShowcase";
 import LectureWorkflow from "./components/LectureWorkflow";
+import FAQSection from "./components/FAQSection";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -70,14 +71,15 @@ const LandingPage = () => {
       <Navbar />
       <main>
         <Hero />
-        <FeatureSuite />
         <LearningJourney />
         <ExamSimulator />
+        <FeatureSuite />
         <StudyModeShowcase />
         <LectureWorkflow />
         <WeakSpots />
         <DrRecall />
         <PlansPreview />
+        <FAQSection />
         <FinalCTA />
       </main>
       <Footer />
