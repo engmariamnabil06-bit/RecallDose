@@ -679,4 +679,15 @@ main > section.hero + section {
   .craft-band-set span {
     font-size: 10.5px;
   }
+
+  /* Phone: shorter travel, no blur, tighter stagger. A long soft fade on a
+     narrow screen reads as a dim card rather than a card arriving. */
+  main section[class] [data-craft-reveal] {
+    transform: translate3d(0, 22px, 0);
+    filter: none;
+    transition:
+      opacity 480ms var(--craft-ease),
+      transform 560ms var(--craft-ease);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
 }
