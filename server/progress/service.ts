@@ -2,6 +2,9 @@ import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { recordStudyActivity } from "../activity/service.js";
 
+/** The bucket an answer lands in when its question carries no subject. */
+export const GENERAL_SUBJECT = "General";
+
 type UpdateProgressInput = {
   userId: string;
   subject: string | null;
@@ -21,9 +24,11 @@ export async function updateProgress(
 
   await recordStudyActivity({ userId, answered: true, isCorrect });
 
-  if (!subject) {
-    return null;
-  }
+  // A question can arrive without a subject (material a student uploaded that
+  // was never filed under one). The answer still happened, so it still gets a
+  // progress row: returning early here is what left students with mistakes
+  // recorded and an answer count of zero.
+  const progressSubject = subject && subject.trim() ? subject : GENERAL_SUBJECT;
 
   const now = Temporal.Now.instant();
 
@@ -31,7 +36,7 @@ export async function updateProgress(
     await db.orm.public.Progress
       .where({
         userId,
-        subject,
+        subject: progressSubject,
         topic: topic ?? null,
       })
       .first();
@@ -39,7 +44,7 @@ export async function updateProgress(
   if (!existingProgress) {
     return await db.orm.public.Progress.create({
       userId,
-      subject,
+      subject: progressSubject,
       topic: topic ?? null,
       questionsSeen: 1,
       questionsSolved: 1,
