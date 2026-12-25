@@ -17,6 +17,8 @@ import LearningJourney from "./components/LearningJourney";
 import StudyModeShowcase from "./components/StudyModeShowcase";
 import LectureWorkflow from "./components/LectureWorkflow";
 import FAQSection from "./components/FAQSection";
+import QuestionBankPreview from "./components/QuestionBankPreview";
+import ClinicalPracticePreview from "./components/ClinicalPracticePreview";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -73,9 +75,11 @@ const LandingPage = () => {
         <Hero />
         <LearningJourney />
         <ExamSimulator />
-        <FeatureSuite />
+        <QuestionBankPreview />
         <StudyModeShowcase />
         <LectureWorkflow />
+        <ClinicalPracticePreview />
+        <FeatureSuite />
         <WeakSpots />
         <DrRecall />
         <PlansPreview />

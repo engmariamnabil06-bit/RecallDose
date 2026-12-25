@@ -19,10 +19,10 @@ const Navbar = () => {
           id="rd-primary-navigation"
           aria-label="Main navigation"
         >
+          <a href="#how-it-works" onClick={closeMenu}>How it works</a>
+          <a href="#question-bank" onClick={closeMenu}>Study areas</a>
+          <a href="#clinical-practice" onClick={closeMenu}>Oral practice</a>
           <a href="#features" onClick={closeMenu}>Platform</a>
-          <a href="#how-it-works" onClick={closeMenu}>Learning path</a>
-          <a href="#question-bank" onClick={closeMenu}>Question preview</a>
-          <a href="#exams" onClick={closeMenu}>Exam practice</a>
           <a href="#plans" onClick={closeMenu}>Plans</a>
           <a href="#faq" onClick={closeMenu}>FAQ</a>
         </nav>
