@@ -1,59 +1,226 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, BrainCircuit, BookOpenCheck, Stethoscope, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Activity,
+  ArrowRight,
+  BrainCircuit,
+  BookOpenCheck,
+  Check,
+  RotateCcw,
+  Sparkles,
+  Stethoscope,
+} from "lucide-react";
 
 import InstallApp from "./InstallApp";
+import "../styles/recall-dose-experience.css";
 
 const headline = "Hey, future doctor.";
-const encouragement = "You don't have to remember everything today. Just keep showing up, one recall at a time.";
 
-function useTypewriter(text: string, speed = 72) {
-  const [value, setValue] = useState("");
+const questionOptions = [
+  { id: "A", label: "β₁ adrenergic receptor" },
+  { id: "B", label: "M₂ muscarinic receptor" },
+  { id: "C", label: "M₃ muscarinic receptor" },
+  { id: "D", label: "Nicotinic receptor" },
+];
+
+const Hero = () => {
+  const [typedHeadline, setTypedHeadline] = useState("");
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTypedHeadline(headline);
+      return;
+    }
+
     let position = 0;
     const timer = window.setInterval(() => {
       position += 1;
-      setValue(text.slice(0, position));
-      if (position >= text.length) window.clearInterval(timer);
-    }, speed);
+      setTypedHeadline(headline.slice(0, position));
+      if (position >= headline.length) window.clearInterval(timer);
+    }, 62);
+
     return () => window.clearInterval(timer);
-  }, [text, speed]);
-  return value;
-}
+  }, []);
 
-function TypewriterLine({ text, className = "" }: { text: string; className?: string }) {
-  const typed = useTypewriter(text, 30);
-  return <span className={`typewriter-line ${className}`} aria-label={text}>{typed}<span className="typewriter-caret" aria-hidden="true" /></span>;
-}
+  useEffect(() => {
+    const updateProgress = () => {
+      const pageHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = pageHeight > 0 ? Math.min(1, window.scrollY / pageHeight) : 0;
+      progressRef.current?.style.setProperty("--scroll-progress", String(progress));
+    };
 
-const Hero = () => (
-  <section className="hero hero-modern" id="top">
-    <div className="hero-grid-glow" aria-hidden="true" />
-    <div className="hero-content hero-copy">
-      <span className="hero-eyebrow"><span className="eyebrow-pulse" /> YOUR DAILY DOSE OF MEDICAL RECALL</span>
-      <h1><TypewriterLine text={headline} /></h1>
-      <p className="hero-description hero-motivation"><TypewriterLine text={encouragement} /></p>
-      <p className="hero-subtext">A calmer way to learn medicine, remember what matters, and walk into every exam with more confidence.</p>
-      <div className="hero-flow" aria-label="Learning journey">
-        <span><BookOpenCheck size={15} /> Learn</span><i>·</i><span><BrainCircuit size={15} /> Recall</span><i>·</i><span><Sparkles size={15} /> Master</span>
-      </div>
-      <div className="hero-actions">
-        <a href="/register" className="primary-button">Start your journey <ArrowRight size={18} /></a>
-        <p>Already have an account? <a href="/login">Log in</a></p>
-      </div>
-      <InstallApp />
-      <div className="hero-trustline"><span className="trust-dot" /> Built for curious minds in medicine</div>
-    </div>
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
 
-    <div className="hero-visual hero-scene" aria-label="Recalldose learning system illustration">
-      <div className="scene-orbit scene-orbit-a" /><div className="scene-orbit scene-orbit-b" />
-      <div className="scene-halo" />
-      <div className="scene-core"><div className="scene-core-icon"><Stethoscope size={34} strokeWidth={1.5} /></div><span className="scene-core-kicker">YOUR MEMORY,</span><strong>IN TRAINING</strong><small>RECALLDOSE SYSTEM</small></div>
-      <div className="scene-card scene-card-top"><span className="scene-card-icon violet"><BrainCircuit size={18} /></span><span><small>ACTIVE RECALL</small><strong>Make it stick</strong></span><span className="scene-card-spark" aria-hidden="true">✧</span></div>
-      <div className="scene-card scene-card-right"><span className="scene-card-icon cyan"><BookOpenCheck size={18} /></span><span><small>DAILY PRACTICE</small><strong>One step closer</strong></span><span className="scene-status"><i /> LIVE</span></div>
-      <div className="scene-card scene-card-bottom"><span className="scene-mini-bars"><i /><i /><i /><i /><i /></span><span><small>YOUR PROGRESS</small><strong>Small wins add up.</strong></span></div>
-      <div className="scene-orbit-label label-left">LEARN <b>↗</b></div><div className="scene-orbit-label label-right">REMEMBER <b>✳</b></div>
-    </div>
-  </section>
-);
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
+
+  const answeredCorrectly = selectedAnswer === "B";
+
+  return (
+    <>
+      <div className="rd-page-progress" ref={progressRef} aria-hidden="true" />
+      <section className="hero hero-modern rd-hero" id="top">
+        <div className="rd-hero-grid" aria-hidden="true" />
+        <div className="rd-hero-glow rd-hero-glow-one" aria-hidden="true" />
+        <div className="rd-hero-glow rd-hero-glow-two" aria-hidden="true" />
+
+        <div className="hero-content hero-copy rd-hero-copy">
+          <span className="hero-eyebrow rd-hero-eyebrow">
+            <span className="eyebrow-pulse" />
+            YOUR DAILY DOSE OF MEDICAL RECALL
+          </span>
+
+          <h1 className="rd-hero-title">
+            <span className="rd-title-overline">A smarter way to learn medicine</span>
+            <span className="rd-title-main">
+              {typedHeadline}
+              <span className="typewriter-caret" aria-hidden="true" />
+            </span>
+          </h1>
+
+          <p className="rd-hero-lead">
+            Learn with intention. Recall with confidence.
+          </p>
+          <p className="hero-subtext rd-hero-description">
+            One connected learning space for medical and health-science students —
+            bringing active recall, exam practice, progress insights and AI-assisted
+            study tools into your daily routine.
+          </p>
+
+          <div className="hero-actions rd-hero-actions">
+            <a href="/register" className="primary-button rd-primary-button">
+              Start your journey <ArrowRight size={18} />
+            </a>
+            <a href="#features" className="rd-secondary-button">
+              Explore the platform
+            </a>
+          </div>
+
+          <div className="rd-hero-signin">
+            Already have an account? <a href="/login">Log in</a>
+          </div>
+
+          <div className="rd-hero-pills" aria-label="RecallDose learning features">
+            <span><BrainCircuit size={15} /> Active recall</span>
+            <span><Sparkles size={15} /> AI-assisted study</span>
+            <span><Activity size={15} /> Progress insights</span>
+          </div>
+
+          <InstallApp />
+
+          <div className="hero-trustline rd-hero-trustline">
+            <span className="trust-dot" />
+            Built for curious minds in medicine
+          </div>
+        </div>
+
+        <div className="hero-visual rd-hero-visual" aria-label="Interactive RecallDose sample question">
+          <div className="rd-visual-orbit rd-visual-orbit-one" aria-hidden="true" />
+          <div className="rd-visual-orbit rd-visual-orbit-two" aria-hidden="true" />
+          <div className="rd-visual-spark rd-visual-spark-one" aria-hidden="true">✦</div>
+          <div className="rd-visual-spark rd-visual-spark-two" aria-hidden="true">✧</div>
+
+          <div className="rd-question-card">
+            <div className="rd-question-topline">
+              <div className="rd-question-brand">
+                <span className="rd-question-brand-icon"><Stethoscope size={17} /></span>
+                <span>RECALLDOSE <small>LEARNING PREVIEW</small></span>
+              </div>
+              <span className="rd-question-step">SAMPLE · 01</span>
+            </div>
+
+            <div className="rd-question-meta">
+              <span><Activity size={13} /> PHYSIOLOGY</span>
+              <span>ACTIVE RECALL</span>
+            </div>
+
+            <h2>Quick recall check</h2>
+            <p className="rd-question-prompt">
+              When vagal activity increases, which receptor directly slows the
+              sinoatrial node?
+            </p>
+
+            <div className="rd-question-options">
+              {questionOptions.map((option) => {
+                const isSelected = selectedAnswer === option.id;
+                const optionClass = isSelected
+                  ? option.id === "B" ? "is-correct" : "is-wrong"
+                  : "";
+
+                return (
+                  <button
+                    type="button"
+                    key={option.id}
+                    className={"rd-question-option " + optionClass}
+                    onClick={() => setSelectedAnswer(option.id)}
+                    aria-pressed={isSelected}
+                  >
+                    <span className="rd-option-letter">{option.id}</span>
+                    <span>{option.label}</span>
+                    {isSelected && option.id === "B" && <Check size={17} />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedAnswer && (
+              <div
+                className={"rd-question-feedback " + (answeredCorrectly ? "feedback-correct" : "feedback-review")}
+                role="status"
+                aria-live="polite"
+              >
+                <strong>{answeredCorrectly ? "Exactly right." : "Good attempt — review the mechanism."}</strong>
+                <p>
+                  Acetylcholine released by vagal postganglionic fibres acts on M₂
+                  muscarinic receptors in the sinoatrial node, slowing pacemaker
+                  activity.
+                </p>
+              </div>
+            )}
+
+            <div className="rd-question-footer">
+              <span><BookOpenCheck size={14} /> Understand it. Then remember it.</span>
+              <button
+                type="button"
+                onClick={() => setSelectedAnswer(null)}
+                aria-label="Reset sample question"
+                title="Try again"
+              >
+                <RotateCcw size={15} /> Reset
+              </button>
+            </div>
+          </div>
+
+          <div className="rd-floating-note rd-floating-note-top">
+            <span className="rd-floating-note-icon"><BrainCircuit size={17} /></span>
+            <span><small>SMART PRACTICE</small><strong>Built around recall</strong></span>
+          </div>
+          <div className="rd-floating-note rd-floating-note-bottom">
+            <span className="rd-floating-note-icon mauve"><Sparkles size={17} /></span>
+            <span><small>YOUR NEXT STEP</small><strong>Learn · Practice · Improve</strong></span>
+          </div>
+        </div>
+
+        <div className="rd-hero-bottom">
+          <span className="rd-hero-bottom-label">A learning journey that moves with you</span>
+          <nav className="rd-stage-links" aria-label="Explore the learning journey">
+            <a href="#how-it-works">01 <span>How it works</span></a>
+            <a href="#exams">02 <span>Exam practice</span></a>
+            <a href="#plans">03 <span>Membership</span></a>
+          </nav>
+          <a href="#features" className="rd-scroll-cue">
+            SCROLL TO EXPLORE <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </section>
+    </>
+  );
+};
 
 export default Hero;
