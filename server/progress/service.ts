@@ -1,9 +1,9 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { recordStudyActivity } from "../activity/service.js";
+import { GENERAL_SUBJECT } from "./backfill.js";
 
-/** The bucket an answer lands in when its question carries no subject. */
-export const GENERAL_SUBJECT = "General";
+export { GENERAL_SUBJECT };
 
 type UpdateProgressInput = {
   userId: string;
