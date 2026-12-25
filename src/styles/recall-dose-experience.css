@@ -3129,7 +3129,7 @@ body:has(.rd-navbar) .rd-theme-floating {
   --rd-panel-soft:#241D37;
   --rd-elevated:#29223D;
   --rd-text:#F2EFF8;
-  --rd-muted:#A69CB8;
+  --rd-muted:#847C99;
   --rd-accent:#B3A6D9;
   --rd-mauve:#A06A93;
   --rd-border:rgba(179,166,217,.18);
@@ -3690,4 +3690,126 @@ body:has(.rd-navbar) .rd-theme-floating {
 }
 :where(.ai-page,.at-page,.oe-page,.plans-page,.curriculum-page,.st-page,.uo-page,.qr-page,.lx-page,.insight-page,.legal-page,.ae-page,.aq-page) :is(h1,h2,h3,p,small,label) {
   text-wrap:pretty;
+}
+
+
+/* Full headline ink sweep: every main heading responds, even when it has no inner span. */
+:where(
+  .rd-hero h1,
+  .rd-suite-heading h2,
+  .rd-journey-heading h2,
+  .rd-exam-heading h2,
+  .problem-heading h2,
+  .method-heading h2,
+  .daily-dose-heading h2,
+  .exam-heading h2,
+  .weak-spots-heading h2,
+  .mistake-bank-heading h2,
+  .progress-heading h2,
+  .dr-recall-heading h2,
+  .home-plans-heading h2,
+  .final-cta-container h2,
+  .ai-heading h1,
+  .at-heading h1,
+  .oe-heading h1,
+  .plans-hero h1,
+  .curriculum-hero h1,
+  .st-heading h1,
+  .uo-heading h1,
+  .qr-heading h1,
+  .lx-heading h1,
+  .pharma-intro h1,
+  .ae-heading h1,
+  .aq-heading h1,
+  .legal-card h1,
+  .insight-page-heading h1,
+  .feature-header h1,
+  .auth-welcome h1
+):hover {
+  background:linear-gradient(100deg,var(--rd-text) 0%,var(--rd-accent) 22%,var(--rd-mauve) 48%,#B3A6D9 74%,var(--rd-text) 100%);
+  background-size:260% auto;
+  color:transparent !important;
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:rdColourTravel 3.4s linear infinite;
+}
+:where(
+  .rd-hero h1,
+  .rd-suite-heading h2,
+  .rd-journey-heading h2,
+  .rd-exam-heading h2,
+  .problem-heading h2,
+  .method-heading h2,
+  .daily-dose-heading h2,
+  .exam-heading h2,
+  .weak-spots-heading h2,
+  .mistake-bank-heading h2,
+  .progress-heading h2,
+  .dr-recall-heading h2,
+  .home-plans-heading h2,
+  .final-cta-container h2,
+  .ai-heading h1,
+  .at-heading h1,
+  .oe-heading h1,
+  .plans-hero h1,
+  .curriculum-hero h1,
+  .st-heading h1,
+  .uo-heading h1,
+  .qr-heading h1,
+  .lx-heading h1,
+  .pharma-intro h1,
+  .ae-heading h1,
+  .aq-heading h1,
+  .legal-card h1,
+  .insight-page-heading h1,
+  .feature-header h1,
+  .auth-welcome h1
+):hover :is(span,em,strong) {
+  color:transparent !important;
+  background:linear-gradient(100deg,var(--rd-text),var(--rd-accent),var(--rd-mauve),var(--rd-text));
+  background-size:220% auto;
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:rdColourTravel 3.4s linear infinite;
+}
+:root[data-theme="light"] :where(
+  .rd-hero h1,
+  .rd-suite-heading h2,
+  .rd-journey-heading h2,
+  .rd-exam-heading h2,
+  .problem-heading h2,
+  .method-heading h2,
+  .daily-dose-heading h2,
+  .exam-heading h2,
+  .weak-spots-heading h2,
+  .mistake-bank-heading h2,
+  .progress-heading h2,
+  .dr-recall-heading h2,
+  .home-plans-heading h2,
+  .final-cta-container h2,
+  .ai-heading h1,
+  .at-heading h1,
+  .oe-heading h1,
+  .plans-hero h1,
+  .curriculum-hero h1,
+  .st-heading h1,
+  .uo-heading h1,
+  .qr-heading h1,
+  .lx-heading h1,
+  .pharma-intro h1,
+  .ae-heading h1,
+  .aq-heading h1,
+  .legal-card h1,
+  .insight-page-heading h1,
+  .feature-header h1,
+  .auth-welcome h1
+):hover {
+  background:linear-gradient(100deg,#2B2140 0%,#7A60B8 26%,#A06A93 54%,#B3A6D9 78%,#2B2140 100%);
+  background-size:260% auto;
+  color:transparent !important;
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
 }
