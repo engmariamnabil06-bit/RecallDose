@@ -30,18 +30,18 @@
   color-scheme: light;
   --rd-bg: #F8F6FC;
   --rd-panel: #EDE8F6;
-  --rd-panel-strong: #FFFFFF;
+  --rd-panel-strong: #F8F6FC;
   --rd-accent: #7A60B8;
   --rd-mauve: #A06A93;
   --rd-text: #2B2140;
   --rd-muted: #6E6584;
   --rd-border: rgba(43,33,64,.14);
-  --rd-field: #FFFFFF;
+  --rd-field: #F8F6FC;
   --rd-button-text: #F8F6FC;
   --rd-shadow: 0 22px 58px rgba(65,49,91,.09);
   --bg: #F8F6FC;
   --surface: #EDE8F6;
-  --surface-elevated: #FFFFFF;
+  --surface-elevated: #F8F6FC;
   --primary: #7A60B8;
   --secondary: #A06A93;
   --text: #2B2140;
@@ -833,7 +833,7 @@ body:has(.rd-navbar) .rd-theme-floating { display:none!important; }
 
 /* Colour swatches for both approved schemes, without introduced blue/cyan tones. */
 :root[data-theme="light"] :where(.rd-feature-card,.rd-journey-screen,.rd-exam-preview,.rd-study-demo,.rd-lecture-window,.auth-card,.ai-chat,.at-chat,.oe-panel,.plans-card,.st-panel,.uo-panel,.qr-card,.lx-panel,.insight-panel,.legal-card,.ae-panel,.aq-panel,.pharma-workspace,.question-container,.session-summary-card,.plan-card,.rd-stat-card,.rd-continue-card,.rd-quick-action,.rd-subject-card,.rd-progress-panel,.rd-today-card,.rd-pro-card,.rd-hero-main) {
-  background:linear-gradient(145deg,#FFFFFF,#EDE8F6)!important;
+  background:linear-gradient(145deg,#F8F6FC,#EDE8F6)!important;
   border-color:rgba(43,33,64,.14)!important;
   color:#2B2140!important;
 }
@@ -902,4 +902,18 @@ body:has(.rd-navbar) .rd-theme-floating { display:none!important; }
   .rd-question-card { padding:19px!important; }
   .footer-main { grid-template-columns:1fr 1fr!important; }
   .footer-brand { grid-column:1/-1; }
+}
+
+
+/* Scroll-reveal: sections enter with the same restrained editorial motion. */
+@media(prefers-reduced-motion:no-preference) {
+  html.rd-motion-ready .rd-scroll-reveal {
+    opacity:0;
+    transform:translate3d(0,19px,0);
+    transition:opacity .68s cubic-bezier(.2,.75,.2,1),transform .68s cubic-bezier(.2,.75,.2,1);
+  }
+  html.rd-motion-ready .rd-scroll-reveal.rd-is-visible {
+    opacity:1;
+    transform:translate3d(0,0,0);
+  }
 }

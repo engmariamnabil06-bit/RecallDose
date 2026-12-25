@@ -93,7 +93,7 @@ const FeatureSuite = () => {
             {visibleFeatures.map((feature, index) => {
               const Icon = feature.icon;
               return (
-                <Link to={feature.href} className="rd-feature-card" key={feature.number} style={{ ["--rd-card-index" as string]: index }}>
+                <Link to={feature.href} className="rd-feature-card" key={feature.number}>
                   <div className="rd-feature-card-top">
                     <span className="rd-feature-number">{feature.number}</span>
                     <span className="rd-feature-icon"><Icon size={22} strokeWidth={1.65} /></span>

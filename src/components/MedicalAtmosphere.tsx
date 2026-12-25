@@ -4,6 +4,53 @@ const MedicalAtmosphere = () => {
   const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const selector = [
+      ".rd-feature-card", ".rd-journey-step", ".exam-feature", ".rd-study-demo",
+      ".rd-lecture-window", ".insight-panel", ".insight-stat", ".pharma-stat",
+      ".pharma-workspace", ".st-panel", ".plans-card", ".rd-stat-card",
+      ".rd-continue-card", ".rd-today-card", ".rd-question-card",
+    ].join(",");
+
+    if (!("IntersectionObserver" in window)) return;
+    document.documentElement.classList.add("rd-motion-ready");
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("rd-is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
+
+    const attach = (node: Node) => {
+      if (!(node instanceof Element)) return;
+      if (node.matches(selector) && !node.classList.contains("rd-scroll-reveal")) {
+        node.classList.add("rd-scroll-reveal");
+        observer.observe(node);
+      }
+      node.querySelectorAll(selector).forEach((element) => {
+        if (!element.classList.contains("rd-scroll-reveal")) {
+          element.classList.add("rd-scroll-reveal");
+          observer.observe(element);
+        }
+      });
+    };
+
+    attach(document.body);
+    const mutations = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach(attach));
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      mutations.disconnect();
+      observer.disconnect();
+      document.documentElement.classList.remove("rd-motion-ready");
+    };
+  }, []);
+
+  useEffect(() => {
     const updateProgress = () => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
