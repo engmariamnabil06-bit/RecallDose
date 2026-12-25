@@ -14,6 +14,7 @@ import Footer from "./components/Footer";
 import PlansPreview from "./components/PlansPreview";
 import FeatureSuite from "./components/FeatureSuite";
 import LearningJourney from "./components/LearningJourney";
+import StudyModeShowcase from "./components/StudyModeShowcase";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -68,6 +69,7 @@ const LandingPage = () => {
         <FeatureSuite />
         <LearningJourney />
         <ExamSimulator />
+        <StudyModeShowcase />
         <WeakSpots />
         <DrRecall />
         <PlansPreview />
