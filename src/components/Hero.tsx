@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Activity,
   ArrowRight,
@@ -14,6 +14,7 @@ import InstallApp from "./InstallApp";
 import "../styles/recall-dose-experience.css";
 
 const headline = "Hey, future doctor.";
+const headlineWords = headline.split(" ");
 
 const questionOptions = [
   { id: "A", label: "β₁ adrenergic receptor", explanation: "β₁ receptors carry sympathetic stimulation and increase heart rate. They do not mediate the vagal slowing described here." },
@@ -23,25 +24,8 @@ const questionOptions = [
 ];
 
 const Hero = () => {
-  const [typedHeadline, setTypedHeadline] = useState("");
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const progressRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTypedHeadline(headline);
-      return;
-    }
-
-    let position = 0;
-    const timer = window.setInterval(() => {
-      position += 1;
-      setTypedHeadline(headline.slice(0, position));
-      if (position >= headline.length) window.clearInterval(timer);
-    }, 62);
-
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -79,9 +63,15 @@ const Hero = () => {
 
           <h1 className="rd-hero-title">
             <span className="rd-title-overline">A smarter way to learn medicine</span>
-            <span className="rd-title-main">
-              {typedHeadline}
-              <span className="typewriter-caret" aria-hidden="true" />
+            <span className="rd-title-main" aria-label={headline}>
+              {headlineWords.map((word, index) => (
+                <span className="craft-word" aria-hidden="true" key={word + index}>
+                  <span style={{ "--d": 220 + index * 110 } as CSSProperties}>
+                    {word}
+                    {index < headlineWords.length - 1 ? "\u00A0" : ""}
+                  </span>
+                </span>
+              ))}
             </span>
           </h1>
 
@@ -96,7 +86,8 @@ const Hero = () => {
 
           <div className="hero-actions rd-hero-actions">
             <a href="/register" className="primary-button rd-primary-button">
-              Start your journey <ArrowRight size={18} />
+              Start your journey
+              <span className="craft-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
             </a>
             <a href="#features" className="rd-secondary-button">
               Explore the platform

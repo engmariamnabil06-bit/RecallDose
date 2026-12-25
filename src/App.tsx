@@ -68,6 +68,8 @@ import CapsuleCursor from "./components/CapsuleCursor";
 import { loadTeacherVoice } from "./lib/teacher-voice";
 import { finishBoot } from "./lib/boot";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
+import LandingMotion from "./components/landing/LandingMotion";
+import MarqueeBand from "./components/landing/MarqueeBand";
 
 import "./styles/globals.css";
 import "./styles/insights.css";
@@ -78,6 +80,7 @@ import "./styles/home-experience.css";
 import "./styles/site-system.css";
 import "./styles/full-product-experience.css";
 import "./styles/product-pages-complete.css";
+import "./styles/craft.css";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not
@@ -93,9 +96,24 @@ const LandingPage = () => {
   }, [navigate]);
   return (
     <div className="app">
+      <LandingMotion />
       <Navbar />
       <main>
         <Hero />
+        <MarqueeBand
+          label="Subjects in the RecallDose curriculum map"
+          items={[
+            "Human Anatomy",
+            "Histology",
+            "Embryology",
+            "Medical Physiology",
+            "Biochemistry",
+            "Genetics",
+            "Immunology",
+            "Medical Microbiology",
+            "Parasitology",
+          ]}
+        />
         <LearningJourney />
         <ExamSimulator />
         <QuestionBankPreview />
