@@ -69,6 +69,10 @@
 }
 html,body,#root { min-height:100%; background:var(--bg)!important; color:var(--text); }
 body { color:var(--text)!important; }
+.app,.rd-app,:where(.auth-page,.feature-page,.recall-session-page,.pharma-page,.ai-page,.at-page,.oe-page,.plans-page,.curriculum-page,.st-page,.uo-page,.qr-page,.lx-page,.insight-page,.legal-page,.ae-page,.aq-page) {
+  position:relative;
+  z-index:5;
+}
 .app { background:var(--bg)!important; color:var(--text)!important; }
 
 /* Navigation and shared controls. */
