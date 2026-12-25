@@ -16,10 +16,10 @@ import "../styles/recall-dose-experience.css";
 const headline = "Hey, future doctor.";
 
 const questionOptions = [
-  { id: "A", label: "β₁ adrenergic receptor" },
-  { id: "B", label: "M₂ muscarinic receptor" },
-  { id: "C", label: "M₃ muscarinic receptor" },
-  { id: "D", label: "Nicotinic receptor" },
+  { id: "A", label: "β₁ adrenergic receptor", explanation: "β₁ receptors carry sympathetic stimulation and increase heart rate. They do not mediate the vagal slowing described here." },
+  { id: "B", label: "M₂ muscarinic receptor", explanation: "Correct. Acetylcholine from vagal postganglionic fibres activates M₂ receptors in the sinoatrial node and slows pacemaker activity." },
+  { id: "C", label: "M₃ muscarinic receptor", explanation: "M₃ receptors are better known for effects on smooth muscle and glands. The main inhibitory cardiac muscarinic receptor is M₂." },
+  { id: "D", label: "Nicotinic receptor", explanation: "Nicotinic receptors are found at autonomic ganglia. The sinoatrial node responds to acetylcholine at postganglionic M₂ receptors." },
 ];
 
 const Hero = () => {
@@ -61,6 +61,7 @@ const Hero = () => {
   }, []);
 
   const answeredCorrectly = selectedAnswer === "B";
+  const selectedOption = questionOptions.find((option) => option.id === selectedAnswer);
 
   return (
     <>
@@ -175,12 +176,8 @@ const Hero = () => {
                 role="status"
                 aria-live="polite"
               >
-                <strong>{answeredCorrectly ? "Exactly right." : "Good attempt — review the mechanism."}</strong>
-                <p>
-                  Acetylcholine released by vagal postganglionic fibres acts on M₂
-                  muscarinic receptors in the sinoatrial node, slowing pacemaker
-                  activity.
-                </p>
+                <strong>{answeredCorrectly ? "Exactly right — M₂ is the answer." : "Not quite — the best answer is B, M₂ muscarinic."}</strong>
+                <p>{selectedOption?.explanation}</p>
               </div>
             )}
 

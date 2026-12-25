@@ -20,7 +20,8 @@ const Navbar = () => {
           aria-label="Main navigation"
         >
           <a href="#features" onClick={closeMenu}>Platform</a>
-          <a href="#how-it-works" onClick={closeMenu}>How it works</a>
+          <a href="#how-it-works" onClick={closeMenu}>Learning path</a>
+          <a href="#question-bank" onClick={closeMenu}>Question preview</a>
           <a href="#exams" onClick={closeMenu}>Exam practice</a>
           <a href="#plans" onClick={closeMenu}>Plans</a>
         </nav>

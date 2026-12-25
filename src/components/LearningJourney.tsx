@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, BookOpen, BrainCircuit, CalendarDays, Check, ClipboardCheck,
-  FileText, GraduationCap, Lightbulb, RotateCcw, ScanText, ShieldCheck, Target,
+  ArrowRight, CalendarDays, Check, FileText, GraduationCap, RotateCcw,
+  ShieldCheck, Target,
 } from "lucide-react";
 
 const journeySteps = [
@@ -14,10 +14,10 @@ const journeySteps = [
 
 const subjects = ["Medicine", "Dentistry", "Pharmacy", "Physiotherapy", "Nursing", "Veterinary Medicine", "Applied Health Sciences"];
 const questionOptions = [
-  { id: "A", label: "β₁ adrenergic receptor" },
-  { id: "B", label: "M₂ muscarinic receptor" },
-  { id: "C", label: "M₃ muscarinic receptor" },
-  { id: "D", label: "Nicotinic receptor" },
+  { id: "A", label: "β₁ adrenergic receptor", why: "β₁ receptors increase heart rate through sympathetic stimulation; they do not mediate vagal slowing." },
+  { id: "B", label: "M₂ muscarinic receptor", why: "Correct. Vagal acetylcholine activates M₂ receptors in the sinoatrial node and slows pacemaker activity." },
+  { id: "C", label: "M₃ muscarinic receptor", why: "M₃ receptors mainly mediate smooth-muscle and gland effects. M₂ is the inhibitory cardiac subtype." },
+  { id: "D", label: "Nicotinic receptor", why: "Nicotinic receptors act at autonomic ganglia. The sinoatrial node responds to postganglionic acetylcholine at M₂ receptors." },
 ];
 
 function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, daysUntil, selectedAnswer, setSelectedAnswer, activeMiss, setActiveMiss }: {
