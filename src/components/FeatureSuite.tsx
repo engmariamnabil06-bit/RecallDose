@@ -140,10 +140,10 @@ const features: Feature[] = [
   {
     number: "12",
     eyebrow: "TURN MISSES INTO NEXT STEPS",
-    title: "Mistake Bank & review schedule",
-    description: "Return to unanswered concepts, inspect repeated mistakes and use your saved review schedule to decide what to practise next.",
+    title: "Mistake Bank",
+    description: "Keep incorrect answers and repeated misses together, understand why an answer was wrong and turn each mistake into a focused practice opportunity.",
     href: "/mistakes",
-    linkLabel: "Review your mistakes",
+    linkLabel: "Open Mistake Bank",
     icon: Target,
     className: "rd-feature-surface",
   },
