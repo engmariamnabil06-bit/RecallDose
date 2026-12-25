@@ -4009,7 +4009,7 @@ body:has(.rd-navbar) .rd-theme-floating {
 .rd-global-scroll-progress::after {
   content:"";
   display:block;
-  width:calc(var(--rd-scroll-progress,0) * 100%);
+  width:var(--rd-scroll-progress,0%);
   height:100%;
   border-radius:0 99px 99px 0;
   background:linear-gradient(90deg,#B3A6D9,#A06A93,#7A60B8);

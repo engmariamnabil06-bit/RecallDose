@@ -7,7 +7,7 @@ const MedicalAtmosphere = () => {
     const updateProgress = () => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-      progressRef.current?.style.setProperty("--rd-scroll-progress", String(progress));
+      progressRef.current?.style.setProperty("--rd-scroll-progress", `${progress * 100}%`);
     };
 
     updateProgress();
