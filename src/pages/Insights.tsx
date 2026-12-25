@@ -372,7 +372,7 @@ export function ProgressPage() {
       {data && (
         <>
           <section className="insight-stat-grid">
-            <article className="insight-stat"><span>{t("Recall accuracy")}</span><strong>{data.stats.recallStrength}%</strong><small>{tn("{n} correct answers", { n: data.stats.correctAnswers })}</small></article>
+            <article className="insight-stat"><span>{t("Recall accuracy")}</span>{hasEnoughForPercent(data.stats.questionsRecalled) ? (<><strong>{data.stats.recallStrength}%</strong><small>{tn("{n} correct answers", { n: data.stats.correctAnswers })}</small></>) : (<><strong>{data.stats.questionsRecalled}</strong><small>{data.stats.questionsRecalled === 1 ? t("1 answer so far") : tn("{n} answers so far", { n: data.stats.questionsRecalled })}</small></>)}</article>
             <article className="insight-stat"><span>{t("Questions answered")}</span><strong>{data.stats.questionsRecalled}</strong><small>{t("Across all recorded topics")}</small></article>
             <article className="insight-stat"><span>{t("Recall sessions completed")}</span><strong>{data.sessions.completed}</strong><small>{tn("{n} recall sessions started", { n: data.sessions.total })}</small></article>
             <article className="insight-stat"><span>{t("Active weak spots")}</span><strong>{data.stats.weakSpots}</strong><small>{t("Topics to revisit")}</small></article>
