@@ -21,3 +21,18 @@
 @media (max-width:640px){.fd-stage{height:380px}.fd-front h3{font-size:23px}}
 @media (max-width:380px){.fd-stage{height:250px}.fd-face{padding:16px}.fd-front h3{font-size:20px}.fd-back p{font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.fd-card{transition:none}}
+
+/* Light theme: the deck's faces were written as dark cards with light text.
+   Here they become light surfaces with the same two-tone split (front violet
+   tint, back mauve tint) so the deck sits on the page instead of floating over it. */
+:root[data-theme="light"] .fd-front { background: linear-gradient(160deg, rgba(107,79,168,.14), #FFFFFF); border-color: rgba(43,33,64,.12); }
+:root[data-theme="light"] .fd-back { background: linear-gradient(160deg, rgba(160,106,147,.13), #F3EFF9); border-color: rgba(43,33,64,.12); }
+:root[data-theme="light"] .fd-front h3 { color: #2B2140; }
+:root[data-theme="light"] .fd-kicker { color: #6B4FA8; }
+:root[data-theme="light"] .fd-class { color: #544868; }
+:root[data-theme="light"] .fd-back p { color: #2B2140; }
+:root[data-theme="light"] .fd-hint { color: #544868; }
+:root[data-theme="light"] .fd-memory { background: rgba(138,90,0,.1); border-color: rgba(138,90,0,.28); color: #6B4A00 !important; }
+:root[data-theme="light"] .fd-nav { border-color: rgba(43,33,64,.14); background: #FFFFFF; color: #2B2140; }
+:root[data-theme="light"] .fd-count { color: #544868; }
+:root[data-theme="light"] .fd-card:focus-visible { outline-color: #6B4FA8; }

@@ -141,7 +141,7 @@ export default function PharmaMemoryLab() {
       <section className="pharma-stats" aria-label={t("Study summary")}>
         <article className="pharma-stat"><span className="pharma-stat-icon"><Layers3 size={18}/></span><div><strong>{cards.length.toString().padStart(2,"0")}</strong><small>{t("Saved cards")}</small></div></article>
         <article className="pharma-stat"><span className="pharma-stat-icon"><Clock3 size={18}/></span><div><strong>{dueCount.toString().padStart(2,"0")}</strong><small>{t("Due for review")}</small></div></article>
-        <article className="pharma-stat"><span className="pharma-stat-icon"><Check size={18}/></span><div><strong>{cards.reduce((sum,item)=>sum+item.reviewCount,0).toString().padStart(2,"0")}</strong><small>{t("Reviews recorded")}</small></div></article>
+        <article className="pharma-stat"><span className="pharma-stat-icon"><Check size={18}/></span><div><strong>{cards.reduce((sum,item)=>sum+(Number(item.reviewCount)||0),0).toString().padStart(2,"0")}</strong><small>{t("Reviews recorded")}</small></div></article>
       </section>
       <section className="pharma-workspace">
         <aside className="pharma-sidebar">

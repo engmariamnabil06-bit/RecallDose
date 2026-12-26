@@ -611,3 +611,35 @@ html[data-theme="light"] .auth-card {
   background: color-mix(in srgb, #FFFFFF 64%, transparent) !important;
   box-shadow: 0 40px 110px -60px rgba(107, 79, 168, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
 }
+
+/* ===== Light theme: the last hardcoded dark surfaces in the feature pages ====
+   These four were written with literal dark hex values before the pages had a
+   light theme. Each override here swaps the literal for the light token set, so
+   the page reads as one surface instead of a dark card on a light page. */
+:root[data-theme="light"] :is(.pharma-flashcard, .pharma-flashcard.is-revealed) {
+  --rd-elevated: #FFFFFF;
+  --rd-panel: #F3EFF9;
+  background: linear-gradient(145deg, #FFFFFF, #F3EFF9) !important;
+  border-color: var(--rd-border) !important;
+}
+:root[data-theme="light"] .pharma-question-icon { background: #EDE8F6 !important; border-color: var(--rd-border) !important; }
+:root[data-theme="light"] :is(.pharma-mnemonic, .pharma-topic-chip) {
+  background: #F3EFF9 !important;
+  border-color: var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+:root[data-theme="light"] :is(.pharma-question-face p, .pharma-card-footer, .pharma-fun-label, .pharma-key-point p, .pharma-mnemonic p) { color: var(--rd-muted) !important; }
+:root[data-theme="light"] :is(.pharma-card-topline, .pharma-card-topline span:last-child, .pharma-key-point strong, .pharma-text-btn) { color: #6B4FA8 !important; }
+:root[data-theme="light"] .pharma-card-topline { border-bottom-color: var(--rd-border) !important; }
+:root[data-theme="light"] .pharma-card-footer { border-top-color: var(--rd-border) !important; }
+
+:root[data-theme="light"] :is(.curriculum-term, .curriculum-term-head) { background: #FFFFFF !important; color: var(--rd-text) !important; }
+:root[data-theme="light"] :is(.curriculum-page select, .curriculum-config select, .curriculum-config input) {
+  background: #FFFFFF !important;
+  color: var(--rd-text) !important;
+  border-color: var(--rd-border) !important;
+}
+
+:root[data-theme="light"] .qr-group { background: #F3EFF9 !important; border-color: var(--rd-border) !important; color: var(--rd-text) !important; }
+
+:root[data-theme="light"] .uo-drop input[type="file"] { color: var(--rd-text) !important; }
