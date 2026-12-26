@@ -100,10 +100,6 @@ export default function Login({ embedded = false }: { embedded?: boolean }) {
           <div className="auth-card-mark" aria-hidden="true"><RdMark size={22} /></div>
 
           <div className="auth-welcome">
-            <span className="auth-eyebrow">
-              {t("WELCOME BACK")}
-            </span>
-
             <h1 aria-label={t("Welcome back.")} aria-live="off">
               <span className="auth-typed-title">{t("Welcome back.")}</span>
               <span className="auth-greeting-icon"><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>

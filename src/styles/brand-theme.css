@@ -885,6 +885,8 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
     background: transparent;
     color: var(--rd-muted);
     font: 800 12px/1 Manrope, sans-serif;
+    white-space: nowrap;
+    flex: 1 1 auto;
     cursor: pointer;
     transition: background .2s ease, color .2s ease;
   }

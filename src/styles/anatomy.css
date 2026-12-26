@@ -2224,3 +2224,11 @@ html[data-theme="light"] .ed-shell .ed-cta {
 :root[data-theme="light"] .footer :is(.footer-column a, .footer-brand p, .footer-tagline, .footer-education-note, .footer-column p) {
   color: #544868 !important;
 }
+
+/* Phone: the bar carries one menu. The horizontal section row is the desktop
+   entry point; on a phone the burger already holds the same three sections and
+   the whole feature list, so the row is taken out rather than wrapped. */
+@media (max-width: 900px) {
+  .ed-mast .ed-nav { display: none !important; }
+  .ed-mast .ed-nav-more { display: none !important; }
+}
