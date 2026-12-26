@@ -18,6 +18,7 @@ import { apiUrl } from "../lib/api";
 import PastPapers from "../components/PastPapers";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
 import "../components/subject-visual.css";
 import ExamQuestionNav from "../components/ExamQuestionNav";
@@ -328,7 +329,7 @@ function PageShell({
   const accent = pageAccent(pathname);
   return (
     <main className={withMast ? "insight-page ed-shell" : "insight-page"} data-accent={accent}>
-      {withMast && <AppMast />}
+      {withMast && <><><AppMast /><AppRail /></><AppRail /></>}
       <div className="insight-page-inner">
         {!withMast && <div className="insight-page-topbar">
           <Link to="/dashboard" className="feature-back">

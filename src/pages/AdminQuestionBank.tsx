@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { ArrowLeft, BookOpenCheck, CheckCircle2, ClipboardList, PenLine, Plus, ShieldCheck } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import "./admin-question-bank.css";
@@ -157,7 +158,7 @@ export default function AdminQuestionBank() {
   }
 
   return <main className="aq-page ed-shell">
-      <AppMast />
+      <><AppMast /><AppRail /></>
     <div className="admin-crumbs"><Link to="/dashboard"><ArrowLeft size={16}/> Dashboard</Link><Link to="/admin/exams">Exam Builder →</Link></div>
     <div className="aq-shell">
       <section className="aq-heading"><span className="aq-kicker"><BookOpenCheck size={16}/> CONTENT QUALITY WORKSPACE</span><h1>Question bank <em>review.</em></h1><p>Create source-linked questions, check their answers, and approve them before they become available to learners.</p></section>

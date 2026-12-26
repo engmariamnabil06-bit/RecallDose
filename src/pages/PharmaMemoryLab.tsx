@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Layers3, RotateCcw, Sparkles, Target, X } from "lucide-react";
 import FlashDeck from "../components/FlashDeck";
 import { Link } from "react-router-dom";
@@ -123,7 +124,7 @@ export default function PharmaMemoryLab() {
   }
 
   return <main className="pharma-page ed-shell">
-      <AppMast />
+      <><AppMast /><AppRail /></>
     <div className="pharma-shell">
       <header className="pharma-topbar">
         <Link to="/dashboard" className="pharma-back"><ArrowLeft size={17}/> {t("Dashboard")}</Link>

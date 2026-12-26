@@ -5,6 +5,7 @@ import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import ExamQuestionNav from "../components/ExamQuestionNav";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import "./lecture-exams.css";
 
 type SetRow = { id: string; lectureName: string; fileId: string; questionCount: number; attempts: number; bestPercent: number | null; createdAt: string };
@@ -139,7 +140,7 @@ export default function LectureExams() {
 
   return (
     <main className="lx-page ed-shell">
-      <AppMast />
+      <><AppMast /><AppRail /></>
       <section className="lx-shell">
         <div className="lx-heading">
           <span className="lx-kicker"><ClipboardList size={15}/> {t("YOUR OWN LECTURES")}</span>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Ear, GraduationCap, Mic, MicOff, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { apiUrl } from "../lib/api";
@@ -484,7 +485,7 @@ export default function OralExam() {
 
   return (
     <main className="oe-page ed-shell" dir={language === "ar" ? "rtl" : "ltr"} lang={language}>
-      <AppMast />
+      <><AppMast /><AppRail /></>
       <header className="oe-top">
         <Link to="/dashboard"><ArrowLeft size={16} /> {language === "ar" ? "الرئيسية" : "Dashboard"}</Link>
         <span className="oe-brand"><b>R</b> RECALLDOSE</span>

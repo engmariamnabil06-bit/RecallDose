@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import "../styles/mindmap.css";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { useLanguage } from "../lib/i18n";
 
 type Spec = { title: string; center: string; centerEn?: string; branches: { heading: string; body: string; tags?: string[] }[] };
@@ -11,7 +12,7 @@ const api = (path: string) => `${(import.meta as unknown as { env: Record<string
 
 /** The row is on every state of this page, including the empty ones. */
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="ed-shell mm-shell"><AppMast />{children}</div>;
+  return <div className="ed-shell mm-shell"><><AppMast /><AppRail /></>{children}</div>;
 }
 
 export default function MindMap() {

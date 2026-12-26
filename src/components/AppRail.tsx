@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   BookMarked, Brain, ChartNoAxesCombined, ClipboardList, CreditCard, Home,
@@ -29,6 +30,15 @@ const railItems = [
 export default function AppRail({ initials }: { initials?: string }) {
   const { t } = useLanguage();
   const { pathname } = useLocation();
+
+  // The rail is the desktop navigation, so the shell it sits in gives up the
+  // top row and makes room on the left. The page does not have to know: the
+  // nearest shell picks up the class for as long as the rail is mounted.
+  useEffect(() => {
+    const shell = document.querySelector<HTMLElement>(".ed-shell");
+    shell?.classList.add("has-rail");
+    return () => { shell?.classList.remove("has-rail"); };
+  }, []);
   const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
 
   return <nav className="ed-rail-nav" aria-label={t("Sections")}>

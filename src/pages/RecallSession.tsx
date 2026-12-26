@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 import ShareQuestion from "../components/ShareQuestion";
@@ -374,7 +375,7 @@ const RecallSession = () => {
   if (isLoading) {
     return (
       <div className="recall-session-page ed-shell">
-        <AppMast />
+        <><AppMast /><AppRail /></>
         <div className="recall-session-inner">
           <div className="session-loading">
             <span className="session-loading-line"></span>

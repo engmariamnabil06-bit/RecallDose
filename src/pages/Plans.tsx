@@ -9,6 +9,7 @@ import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import Footer from "../components/Footer";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import "./plans.css";
 
 type Membership = {
@@ -171,7 +172,7 @@ export default function Plans() {
   return (
     <>
     <main className="plans-page ed-shell">
-      <AppMast />
+      <><AppMast /><AppRail /></>
 
       <section className="plans-hero">
         <span className="plans-eyebrow"><WalletCards size={15} /> {t("MEMBERSHIP & PLANS")}</span>
