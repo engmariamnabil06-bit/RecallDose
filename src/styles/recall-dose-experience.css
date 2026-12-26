@@ -1278,6 +1278,31 @@ body {
     #14101F;
 }
 
+/* Light theme: the auth screens follow the site theme instead of staying
+   night-lilac. Without this the page kept the dark tokens while the card took
+   the light-theme overrides, so labels and typed text went white on white. */
+:root[data-theme="light"] .auth-page {
+  --rd-bg:#F8F6FC;
+  --rd-panel:#EDE8F6;
+  --rd-panel-soft:#F3EFF9;
+  --rd-panel-strong:#F8F6FC;
+  --rd-border:rgba(43,33,64,.14);
+  --rd-lavender:#7A60B8;
+  --rd-blue:#7A60B8;
+  --rd-violet:#A06A93;
+  --rd-text:#2B2140;
+  --rd-muted:#6E6584;
+  --rd-field:#FFFFFF;
+  --rd-ink:#FFFFFF;
+  --rd-button-text:#FFFFFF;
+  color:#2B2140;
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(179,166,217,.24), transparent 36%),
+    radial-gradient(ellipse at 88% 88%, rgba(160,106,147,.10), transparent 34%),
+    #F8F6FC;
+}
+:root[data-theme="light"] .auth-page :is(.auth-stars,.auth-stars-layer) { display:none; }
+
 .ai-page,
 .at-page,
 .uo-page,
