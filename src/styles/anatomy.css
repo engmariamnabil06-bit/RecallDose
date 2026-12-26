@@ -1770,3 +1770,5 @@ body:has(.ed-shell) .rd-theme-floating { display: none !important; }
   .ed-shell--b .ed-rail { display: block !important; }
   .ed-shell--b .ed-rail-row { display: flex; flex-direction: column; gap: 3px; }
 }
+html[data-theme="light"] .ed-dose .ed-biglabel { color: #443c5c !important; }
+html[data-theme="light"] .ed-foot { color: #5f5675 !important; opacity: 1; }
