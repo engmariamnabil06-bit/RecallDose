@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 import LoopLoader from "./LoopLoader";
+import RdMark from "./RdMark";
 
 type User = {
   id: string;
@@ -73,6 +74,7 @@ const ProtectedRoute = ({
   if (isChecking) {
     return (
       <div className="route-loading">
+        <RdMark size={40} className="route-mark" />
         <LoopLoader size={96} label="Loading" />
       </div>
     );

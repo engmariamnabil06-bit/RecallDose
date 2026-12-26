@@ -13245,10 +13245,21 @@ button:focus-visible, a:focus-visible { outline:2px solid #A06A93; outline-offse
 .route-loading {
   min-height: 62vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 16px;
   color: #b3a6d9;
 }
+
+/* The mark sits above the loop on the loading screen, the same order as the
+   boot screen in index.html. */
+.route-loading .route-mark {
+  color: #cfc4ec;
+  opacity: .92;
+}
+
+html[data-theme="light"] .route-loading .route-mark { color: #6b4fa8; }
 
 html[data-theme="light"] .route-loading { color: #6f5fa8; }
 
