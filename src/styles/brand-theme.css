@@ -381,3 +381,56 @@ body { color:var(--text)!important; }
     transition-duration:.01ms!important;
   }
 }
+
+/* ===== Sign-in screens on the shared row =================================
+   The row carries the brand and the theme switch, so the page starts under it
+   and the card keeps its own shape. */
+.auth-page { padding-top: 104px !important; }
+.auth-page .auth-container { margin-top: 0 !important; }
+.auth-page .auth-lang { top: 92px !important; right: 24px !important; }
+.auth-page .auth-primary-button {
+  background: var(--rd-accent) !important;
+  background-image: none !important;
+  color: #14101F !important;
+}
+html[data-theme="light"] .auth-page .auth-primary-button { background: #6B4FA8 !important; color: #ffffff !important; }
+
+/* The sign-in button carried a lilac gradient whose light end is unreadable;
+   it takes the site's solid accent, as the dashboard CTA does. */
+body .auth-page .auth-primary-button,
+body .auth-page .auth-primary-button:hover,
+body .auth-page .auth-primary-button:focus {
+  background: var(--rd-accent) !important;
+  background-image: none !important;
+  color: #14101F !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body .auth-page .auth-primary-button,
+html[data-theme="light"] body .auth-page .auth-primary-button:hover {
+  background: #6B4FA8 !important;
+  color: #ffffff !important;
+}
+/* The language switch sat in the page's flow and drifted to the middle under
+   the row; it belongs in the top corner, out of the card's way. */
+body .auth-page { position: relative; }
+body .auth-page .auth-lang {
+  position: absolute !important;
+  top: 96px !important;
+  right: 24px !important;
+  left: auto !important;
+  transform: none !important;
+  z-index: 3;
+}
+
+/* A white sheen sits on the button's ::before, which is what made it read as a
+   pale gradient rather than the solid accent. */
+body .auth-page .auth-primary-button::before,
+body .auth-page .auth-primary-button:hover::before { background: none !important; opacity: 0 !important; }
+
+html[data-theme="light"] body .auth-page .auth-primary-button,
+html[data-theme="dark"] body .auth-page .auth-primary-button {
+  background-image: none !important;
+  background-color: var(--rd-accent) !important;
+}
+html[data-theme="light"] body .auth-page .auth-primary-button { background-color: #6B4FA8 !important; color: #ffffff !important; }
+body .auth-page .auth-primary-button > * { background-image: none !important; background-color: transparent !important; }

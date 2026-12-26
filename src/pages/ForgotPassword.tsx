@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import AppMast from "../components/AppMast";
 import RdMark from "../components/RdMark";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import { Link } from "react-router-dom";
@@ -53,17 +54,12 @@ export default function ForgotPassword() {
 
   return (
     <div className="auth-page">
-      <div className="auth-glow auth-glow-purple"></div>
-      <div className="auth-glow auth-glow-blue"></div>
+      <AppMast />
 
       {/* The switch belongs on every screen, not only inside the app: a student
           who cannot read English has to be able to change it before signing in. */}
       <div className="auth-lang"><LanguageToggle /></div>
       <div className="auth-container">
-        <Link to="/" className="auth-logo">
-          <span className="auth-logo-mark" aria-hidden="true"><RdMark size={24} /></span>
-          <span>RECALLDOSE</span>
-        </Link>
 
         <section className="auth-card forgot-card">
           <div className="forgot-icon" aria-hidden="true">✦</div>

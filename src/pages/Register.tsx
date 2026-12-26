@@ -1,4 +1,5 @@
 import { Building2, Eye, EyeOff, GraduationCap, Landmark, LockKeyhole, Mail, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
+import AppMast from "../components/AppMast";
 import RdMark from "../components/RdMark";
 import LoopLoader from "../components/LoopLoader";
 import { FormEvent, useEffect, useState } from "react";
@@ -333,16 +334,7 @@ const Register = () => {
 
   return (
     <div className="auth-page">
-      <div className="auth-stars" aria-hidden="true">
-        <span className="auth-stars-layer auth-stars-near" />
-        <span className="auth-stars-layer auth-stars-far" />
-      </div>
-
-      {/* Stars */}
-
-      {/* Glow */}
-      <div className="auth-glow auth-glow-purple"></div>
-      <div className="auth-glow auth-glow-blue"></div>
+      <AppMast />
 
       {/* The switch belongs on every screen, not only inside the app: a student
           who cannot read English has to be able to change it before signing in. */}
@@ -351,14 +343,6 @@ const Register = () => {
       <div className="auth-container">
 
         {/* Logo */}
-        <a
-          href="/"
-          className="auth-logo"
-        >
-          <span className="auth-logo-mark" aria-hidden="true"><RdMark size={24} /></span>
-
-          <span>RECALLDOSE</span>
-        </a>
 
         <div className="auth-card register-card">
 
