@@ -1789,61 +1789,76 @@ html[data-theme="light"] .ed-foot { color: #5f5675 !important; opacity: 1; }
 /* The loading screen is the mark and the loop on a quiet surface. The anatomy
    atmosphere (heart, helix, molecule) belongs to the marketing pages, not here. */
 body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
-/* ===== NAV TREATMENTS (?nav=1..4) — comparison sheet only ================ */
-.ed-nav-pill{
-  display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;
-  background:var(--rd-accent,#B3A6D9);color:#171225;font-size:13px;font-weight:700;
-  text-decoration:none;white-space:nowrap;
-}
-@media (max-width: 900px) {
-  .ed-shell--nav1 .ed-mast,
-  .ed-shell--nav2 .ed-mast,
-  .ed-shell--nav3 .ed-mast,
-  .ed-shell--nav4 .ed-mast { flex-wrap: nowrap; padding: 14px 18px; }
+/* ===== NAV — the approved structure ======================================
+   Phone: the row carries the brand and the avatar only; Practice, Exams and
+   Progress live in a fixed bar at the bottom, above the home bar.
+   Desktop: one row, links inline, theme toggle and avatar at the end. */
+.ed-shell { --rd-safe-bottom: env(safe-area-inset-bottom, 0px); }
 
-  /* 1 — one row, everything behind the menu */
-  .ed-shell--nav1 .ed-nav a { display: none; }
-  .ed-shell--nav1 .ed-theme-toggle { display: none; }
-  .ed-shell--nav1 .ed-menu-button { font-size: 0; padding: 9px 11px; }
-
-  /* 2 — the three links stay, the rest moves into the avatar */
-  .ed-shell--nav2 .ed-nav { order: 2; width: auto; overflow: visible; gap: 13px; margin-inline-start: 10px; }
-  .ed-shell--nav2 .ed-nav a { font-size: 12.5px; }
-  .ed-shell--nav2 .ed-menu-button { display: none; }
-  .ed-shell--nav2 .ed-theme-toggle { display: none; }
-  .ed-shell--nav2 .ed-mast-right { margin-inline-start: auto; }
-
-  /* 3 — the mark alone */
-  .ed-shell--nav3 .ed-word { display: none; }
-  .ed-shell--nav3 .ed-nav a { display: none; }
-  .ed-shell--nav3 .ed-theme-toggle { display: none; }
-  .ed-shell--nav3 .ed-avatar { display: none; }
-  .ed-shell--nav3 .ed-menu-button { font-size: 0; padding: 9px 11px; }
-
-  /* 4 — one filled action in the row */
-  .ed-shell--nav4 .ed-nav a { display: none; }
-  .ed-shell--nav4 .ed-theme-toggle { display: none; }
-  .ed-shell--nav4 .ed-menu-button { font-size: 0; padding: 9px 11px; }
-  .ed-shell--nav4 .ed-nav-pill { padding: 8px 12px; font-size: 12.5px; }
+/* The brand mark is the footer's tile, so the two never show different logos. */
+.ed-shell .ed-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #B3A6D9, #A06A93);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(179, 166, 217, 0.22);
 }
-@media (min-width: 901px) {
-  .ed-shell--nav2 .ed-theme-toggle { display: none; }
-  .ed-shell--nav4 .ed-nav-pill { margin-inline-start: 4px; }
-}
-@media (max-width: 900px) {
-  .ed-shell--nav1 .ed-mast,
-  .ed-shell--nav2 .ed-mast,
-  .ed-shell--nav3 .ed-mast,
-  .ed-shell--nav4 .ed-mast { gap: 10px; padding: 14px 16px; }
-  .ed-shell--nav2 .ed-word { font-size: 12px; letter-spacing: .10em; }
-  .ed-shell--nav2 .ed-mark { width: 24px; height: 24px; }
-  .ed-shell--nav2 .ed-nav { gap: 10px; }
-  .ed-shell--nav2 .ed-nav a { font-size: 11.5px; }
-  .ed-shell--nav2 .ed-avatar { width: 28px; height: 28px; }
-  .ed-shell--nav4 .ed-word { font-size: 12px; letter-spacing: .10em; }
-  .ed-shell--nav4 .ed-nav-pill { font-size: 11.5px; padding: 7px 10px; }
-}
-@media (max-width: 900px) {
-  /* nav2 keeps the links between the brand and the avatar, not after it */
-  .ed-shell--nav2 .ed-nav { order: 0; }
+.ed-shell .ed-mark-art { display: block; }
+
+.ed-tabbar { display: none; }
+
+@media (max-width: 720px) {
+  .ed-shell { padding-bottom: calc(74px + var(--rd-safe-bottom)) !important; }
+
+  .ed-shell .ed-mast {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+  .ed-shell .ed-nav { display: none; }
+  .ed-mast-right { margin-inline-start: auto; gap: 0; }
+  .ed-mast-right .ed-theme-toggle { display: none; }
+
+  .ed-tabbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 8px 6px calc(8px + var(--rd-safe-bottom));
+    background: color-mix(in srgb, var(--rd-panel, #1D1830) 94%, transparent);
+    border-top: 1px solid var(--rd-border, rgba(255, 255, 255, 0.07));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .ed-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 4px 5px;
+    color: var(--rd-muted, #8D91A0);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+  .ed-tab:hover, .ed-tab:focus-visible { color: var(--rd-text, #F5F5F7); }
+  .ed-tab.is-active { color: var(--rd-accent, #B3A6D9); font-weight: 800; }
+  /* The active tab sits in a tint of the accent, so it reads at a glance and
+     never relies on colour alone: the pill is a shape too. */
+  .ed-tab.is-active::before {
+    content: "";
+    position: absolute;
+    inset: -1px 14px -1px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 22%, transparent);
+    border: 1px solid color-mix(in srgb, var(--rd-accent, #B3A6D9) 42%, transparent);
+  }
+  .ed-tab:focus-visible { outline: 2px solid var(--rd-accent, #B3A6D9); outline-offset: -2px; border-radius: 8px; }
 }

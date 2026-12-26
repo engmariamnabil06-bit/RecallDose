@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { ThemeToggleButton } from "../components/ThemeProvider";
+import RdMark from "../components/RdMark";
 import {
   Activity, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight,
   ClipboardList, CloudUpload, CreditCard, FileText, GraduationCap, Home, LayoutDashboard,
@@ -59,10 +60,10 @@ const navGroups = [
 export default function Dashboard() {
   const { t, tn, isArabic } = useLanguage();
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
   const dirB = searchParams.get("dir") === "b";
   // Design exploration: ?nav=1..4 renders alternate mast treatments for the
   // nav comparison sheet. No effect on the shipped dashboard.
-  const navV = Number(searchParams.get("nav") || 0);
   const weekdayLabel = (day: { date?: string; label?: string }, index: number) => {
     if (index === 0) return t(day.label || "Today");
     const raw = (day.date || "").slice(0, 10);
@@ -225,9 +226,9 @@ export default function Dashboard() {
   const examLabel = plan?.examDate ? new Date(plan.examDate + "T00:00:00Z").toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }) : null;
   const weakest = dashboard.weakestSubject;
 
-  return <div className={`ed-shell ${dirB ? "ed-shell--b" : ""} ${navV ? `ed-shell--nav${navV}` : ""}`}>
+  return <div className={`ed-shell ${dirB ? "ed-shell--b" : ""}`}>
     <header className="ed-mast">
-      <Link to="/dashboard" className="ed-brand"><span className="ed-mark">R</span><span className="ed-word">RecallDose</span></Link>
+      <Link to="/dashboard" className="ed-brand"><span className="ed-mark"><RdMark size={16} className="ed-mark-art" /></span><span className="ed-word">RecallDose</span></Link>
       <nav className="ed-nav">
         <Link to="/recall">{t("Practice")}</Link>
         <Link to="/exams">{t("Exams")}</Link>
@@ -237,11 +238,26 @@ export default function Dashboard() {
         </button>
       </nav>
       <div className="ed-mast-right">
-        {navV === 4 && <Link className="ed-nav-pill" to="/recall">{tn("Start today's {n}", { n: todayItems })}</Link>}
         <ThemeToggleButton className="ed-theme-toggle" compact />
         <Link to="/profile" className="ed-avatar" aria-label={t("Your profile")}>{initials}</Link>
       </div>
     </header>
+
+    {/* Phone: the three places a student goes, always one tap away. The row
+        above keeps the brand and the avatar, nothing else. */}
+    <nav className="ed-tabbar" aria-label={t("Main")}>
+      {([
+        { to: "/recall", label: "Practice", Icon: Brain },
+        { to: "/exams", label: "Exams", Icon: GraduationCap },
+        { to: "/progress", label: "Progress", Icon: ChartNoAxesCombined },
+      ] as const).map(({ to, label, Icon }) => {
+        const active = pathname === to || pathname.startsWith(`${to}/`);
+        return <Link key={to} to={to} className={`ed-tab${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined}>
+          <Icon size={19} strokeWidth={active ? 2.4 : 2} />
+          <span>{t(label)}</span>
+        </Link>;
+      })}
+    </nav>
 
     {menuOpen && <>
       <button type="button" className="ed-menu-scrim" aria-label={t("Close menu")} onClick={() => setMenuOpen(false)} />
