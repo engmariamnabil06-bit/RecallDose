@@ -36,7 +36,11 @@ const Footer = () => {
         <div className="footer-main">
           <div className="footer-brand">
             <Link to="/" className="footer-logo">
-              <span className="footer-logo-mark">R</span>
+              <span className="footer-logo-mark"><svg className="logo-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M18.6 7.2A8 8 0 1 0 18.6 16.8" />
+            <path d="M18.6 16.8 15.4 14.4" />
+            <path d="M18.6 16.8 21.6 13.8" />
+          </svg></span>
               <span>RECALLDOSE</span>
             </Link>
             {/* Her layout and her words, 22 Dec: the statement, the tagline, then

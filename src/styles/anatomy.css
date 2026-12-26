@@ -710,3 +710,16 @@ main > section.craft-anatomy > .craft-anatomy-body {
     order: -1;
   }
 }
+
+/* ------------------------------------------------------------- loop mark --- */
+.logo-mark .logo-loop,
+.footer-logo-mark .logo-loop {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.footer-logo-mark .logo-loop {
+  width: 20px;
+  height: 20px;
+}
