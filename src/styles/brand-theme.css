@@ -572,14 +572,14 @@ html body :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .c
 .auth-container { position: relative; z-index: 1; }
 .auth-card {
   position: relative;
-  background: color-mix(in srgb, var(--rd-panel) 58%, transparent) !important;
+  background: color-mix(in srgb, var(--rd-panel) 34%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--rd-accent) 26%, transparent) !important;
   border-radius: 26px !important;
   box-shadow:
     0 40px 110px -50px rgba(20, 16, 31, 0.9),
     inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.15);
-  backdrop-filter: blur(22px) saturate(1.15);
+  -webkit-backdrop-filter: blur(36px) saturate(1.25);
+  backdrop-filter: blur(36px) saturate(1.25);
 }
 .auth-card::after {
   content: "";
@@ -608,7 +608,7 @@ html body :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .c
 
 html[data-theme="light"] .auth-page::before { opacity: 0.62; filter: blur(22px) saturate(1.1); }
 html[data-theme="light"] .auth-card {
-  background: color-mix(in srgb, #FFFFFF 64%, transparent) !important;
+  background: color-mix(in srgb, #FFFFFF 42%, transparent) !important;
   box-shadow: 0 40px 110px -60px rgba(107, 79, 168, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
 }
 
@@ -643,3 +643,28 @@ html[data-theme="light"] .auth-card {
 :root[data-theme="light"] .qr-group { background: #F3EFF9 !important; border-color: var(--rd-border) !important; color: var(--rd-text) !important; }
 
 :root[data-theme="light"] .uo-drop input[type="file"] { color: var(--rd-text) !important; }
+
+/* The glass has to have something behind it to be glass. This is the violet
+   light the panel sits in: it is what shows through the transparency. */
+.auth-page::before {
+  content: "";
+  position: fixed;
+  inset: -10% -5%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 46% at 26% 28%, color-mix(in srgb, var(--rd-accent) 42%, transparent), transparent 70%),
+    radial-gradient(38% 42% at 76% 66%, color-mix(in srgb, var(--rd-mauve) 34%, transparent), transparent 72%);
+  filter: blur(10px);
+  opacity: .9;
+  animation: authDrift 26s ease-in-out infinite alternate;
+}
+@keyframes authDrift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to   { transform: translate3d(3%, 2%, 0) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) { .auth-page::before { animation: none; } }
+
+/* One theme control per screen: where the row already carries the toggle, the
+   floating corner copy is a second control for the same thing, so it goes. */
+body:has(.auth-page) .rd-theme-floating { display: none !important; }
