@@ -169,3 +169,35 @@ html[data-theme="light"] .plans-page.ed-shell :is(.plans-action-secondary, .plan
 }
 html[data-theme="light"] .plans-page.ed-shell .plans-card-eyebrow { color: var(--rd-accent) !important; }
 html[data-theme="light"] .plans-page.ed-shell .plans-popular { color: #ffffff !important; }
+
+/* ===== Owner overview =====================================================
+   The numbers sit in `.plan-card`, which the global card rule styles for a
+   different page: huge headings and 9px lines. On the row they get the same
+   panel and the same reading scale as everything else. */
+.plans-page.ed-shell .plans-grid {
+  grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
+  align-items: start;
+}
+.plans-page.ed-shell .plan-card {
+  background: var(--rd-panel) !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 20px !important;
+  padding: 22px 24px !important;
+  box-shadow: none !important;
+}
+.plans-page.ed-shell .plan-card h2 {
+  font-size: 13px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--rd-muted) !important;
+  margin: 0 0 12px !important;
+  font-weight: 800 !important;
+}
+.plans-page.ed-shell .plan-card h2:not(:first-child) { margin-top: 26px !important; }
+.plans-page.ed-shell .plan-card ul { margin: 0 !important; padding: 0 !important; list-style: none !important; }
+.plans-page.ed-shell .plan-card li {
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+  color: var(--rd-text) !important;
+  padding: 3px 0;
+}

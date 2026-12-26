@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AppMast from "../components/AppMast";
 import { apiUrl } from "../lib/api";
 import Footer from "../components/Footer";
 import "./plans.css";
@@ -43,7 +44,8 @@ export default function AdminRetention() {
   }, []);
 
   return (
-    <main className="plans-page">
+    <main className="plans-page ed-shell">
+      <AppMast />
       <section className="plans-hero">
         <div className="retention-back"><Link to="/admin/overview" className="plans-back">Back to overview</Link></div>
         <span className="plans-eyebrow">OWNER VIEW</span>

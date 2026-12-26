@@ -367,7 +367,7 @@ export function ProgressPage() {
   const { data, loading, error } = useApiData<DashboardPayload>("/api/dashboard");
 
   return (
-    <PageShell
+    <PageShell withMast
       eyebrow={t("YOUR PROGRESS")}
       title={t("Evidence of what you remember.")}
       description={t("These figures come from your saved recall answers, not demo counters.")}
@@ -407,7 +407,7 @@ export function WeakSpotsPage() {
   const { data, loading, error } = useApiData<DashboardPayload>("/api/dashboard");
 
   return (
-    <PageShell
+    <PageShell withMast
       eyebrow={t("MEMORY MAP")}
       title={t("Topics that need another pass.")}
       description={t("Weak spots are based on your recorded accuracy and repeated wrong answers.")}
@@ -718,7 +718,7 @@ export function DailyDosePage() {
   }
 
   return (
-    <PageShell
+    <PageShell withMast
       eyebrow={t("DAILY DOSE")}
       title={t("A focused session for today.")}
       description={t("Your dose is selected from the learning data currently recorded for your account.")}
@@ -766,7 +766,7 @@ export function RecallTwinPage() {
   }, null, 2) : "";
 
   return (
-    <PageShell
+    <PageShell withMast
       eyebrow={t("RECALL TWIN")}
       title={t("A clearer picture of your recall.")}
       description={t("Your learning profile combines saved performance with transparent study-priority indicators. Ask AI to turn it into a personal action plan.")}
@@ -1214,7 +1214,7 @@ export function ExamsPage() {
   function leaveExam() { setExam(null); setAttemptId(null); setQuestions([]); setAnswers({}); setCurrentQuestion(0); setStartedAt(null); setResult(null); setError(null); setSuccess(null); setHistoryRefresh((n) => n + 1); }
 
   return (
-    <PageShell eyebrow={t("EXAM SIMULATOR")} title={result ? t("Your exam result.") : exam ? exam.title : t("Practice under exam conditions.")} description={result ? t("Each written answer is marked against the points the question asks for, and you can ask for one to be marked again.") : exam ? t("Choice answers save as you select them; written answers save when you press Save answer. Submit when you are ready.") : t("Timed exams use published exam records and active questions in the database. No demo scores are shown.")}>
+    <PageShell withMast eyebrow={t("EXAM SIMULATOR")} title={result ? t("Your exam result.") : exam ? exam.title : t("Practice under exam conditions.")} description={result ? t("Each written answer is marked against the points the question asks for, and you can ask for one to be marked again.") : exam ? t("Choice answers save as you select them; written answers save when you press Save answer. Submit when you are ready.") : t("Timed exams use published exam records and active questions in the database. No demo scores are shown.")}>
       {error && <p className="insight-error" role="alert">{error}</p>}
       {success && <p className="insight-success" role="status">{success}</p>}
       {result ? <section className="insight-panel"><div className="insight-stat-grid">{choiceCount > 0 && <article className="insight-stat"><span>{writtenCount > 0 ? "Choice score" : "Score"}</span><strong>{result.score}%</strong></article>}{writtenCount > 0 && <article className="insight-stat"><span>Written</span><strong>{markedWritten.length ? `${writtenAwarded} / ${writtenMax} points` : "Marking…"}</strong></article>}<article className="insight-stat"><span>Correct</span><strong>{result.correctAnswers}</strong></article><article className="insight-stat"><span>Incorrect</span><strong>{result.wrongAnswers}</strong></article><article className="insight-stat"><span>Skipped</span><strong>{result.skippedAnswers}</strong></article></div><p>{writtenCount > 0 && choiceCount > 0 ? "The percentage covers the choice questions only; your written answers are marked on their points below. " : ""}Review every answer below. Incorrect and skipped questions are also added to your Smart Mistake Bank.</p>
@@ -1314,7 +1314,7 @@ export function ReviewSchedulePage() {
   }
 
   return (
-    <PageShell
+    <PageShell withMast
       eyebrow={t("SPACED REPETITION")}
       title={t("Review at the right time.")}
       description={t("A transparent schedule based on saved mistakes. Intervals are rule-based, not AI predictions.")}

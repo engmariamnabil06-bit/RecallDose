@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import AppMast from "../components/AppMast";
 import { ArrowLeft, ClipboardList, Clock3, Edit3, PlayCircle, ShieldCheck, Shuffle } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import "./admin-exam-builder.css";
@@ -179,8 +180,9 @@ export default function AdminExamBuilder() {
   }
 
   return (
-    <main className="ae-page">
-      <header className="ae-top"><Link to="/dashboard"><ArrowLeft size={16} /> Dashboard</Link><Link to="/admin/questions">Question Bank →</Link><span><ShieldCheck size={16} /> ADMIN WORKSPACE</span></header>
+    <main className="ae-page ed-shell">
+      <AppMast />
+      <div className="admin-crumbs"><Link to="/dashboard"><ArrowLeft size={16} /> Dashboard</Link><Link to="/admin/questions">Question Bank →</Link></div>
       <div className="ae-shell">
         <section className="ae-heading"><span><ClipboardList size={16} /> EXAM BUILDER</span><h1>Build a smart exam.</h1><p>Choose a subject and topic. Every attempt draws a fresh random set of up to 20 active, approved questions that match your filters.</p></section>
         {error && <p className="ae-error" role="alert">{error}</p>}
