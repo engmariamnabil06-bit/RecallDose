@@ -828,3 +828,32 @@ main > section.craft-anatomy .craft-anatomy-rail {
 .craft-plate:nth-child(2) { width: clamp(205px, 21.5vw, 335px); }
 .craft-plate:nth-child(3) { width: clamp(210px, 22vw, 345px); }
 .craft-plate:nth-child(4) { width: clamp(130px, 13.5vw, 210px); }
+
+/* Even the four drawings: one shared height, widths in the plates' own aspect
+   ratios, pulled off the edges. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  --ph: clamp(215px, 23vw, 300px);
+  padding-inline: clamp(2px, 0.6vw, 10px);
+}
+
+.craft-plate:nth-child(1) { left: 0; width: calc(var(--ph) * 0.748); bottom: -5%; }
+.craft-plate:nth-child(2) { left: 25%; width: calc(var(--ph) * 0.829); bottom: 2%; }
+.craft-plate:nth-child(3) { left: 50%; width: calc(var(--ph) * 0.937); bottom: -3%; }
+.craft-plate:nth-child(4) { right: 1%; left: auto; width: calc(var(--ph) * 0.531); bottom: 7%; }
+
+.craft-plate-art {
+  aspect-ratio: auto;
+  height: var(--ph);
+}
+
+/* Fit the four inside the left column: one height, four widths, no overflow
+   under the panel. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  --ph: clamp(150px, 14.6vw, 190px);
+  overflow: visible;
+}
+
+.craft-plate:nth-child(1) { left: 0; width: calc(var(--ph) * 0.748); bottom: -4%; }
+.craft-plate:nth-child(2) { left: 27%; width: calc(var(--ph) * 0.829); bottom: 5%; }
+.craft-plate:nth-child(3) { left: 53%; width: calc(var(--ph) * 0.937); bottom: 0%; }
+.craft-plate:nth-child(4) { right: 0; left: auto; width: calc(var(--ph) * 0.531); bottom: 9%; }
