@@ -1839,10 +1839,10 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
     padding: 12px 18px;
     border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.07));
     border-radius: 16px;
-    background: color-mix(in srgb, var(--rd-panel, #1D1830) 86%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 12px 32px rgba(8, 6, 16, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    /* The page's own colour, not a second surface: the hairline and the soft
+       shadow are what lift it off the page. */
+    background: var(--rd-bg, #14101F);
+    box-shadow: 0 14px 34px rgba(8, 6, 16, 0.28);
   }
   html[data-theme="light"] .ed-shell .ed-mast {
     box-shadow: 0 12px 30px rgba(43, 33, 64, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.7);
