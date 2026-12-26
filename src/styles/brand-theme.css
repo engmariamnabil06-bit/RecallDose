@@ -747,7 +747,7 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
 /* Auth split, round two: the halves are balanced and the panel reads as glass
    on the light surface too. The sign-in column centres against the taller
    create-account column, so neither side leaves a dead area. */
-.auth-split-cols { align-items: center; }
+.auth-split-cols { align-items: start; }
 @media (max-width: 900px) { .auth-split-cols { align-items: start; } }
 
 :root[data-theme="light"] .auth-container.auth-panel .auth-split {
@@ -796,4 +796,71 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
 }
 :root[data-theme="light"] .auth-panel-half--signup::before {
   background: linear-gradient(180deg, transparent, rgba(107,79,168,.28) 18%, rgba(107,79,168,.28) 82%, transparent) !important;
+}
+
+/* Auth split, round three: match the reference's density and hierarchy.
+   One heading and one short line per half, a small outlined action on the
+   sign-in side, a filled full-width action on the create-account side, and a
+   card that hugs its content instead of running the full height. */
+.auth-split .auth-header { display: none !important; }
+.auth-split .auth-welcome { margin-bottom: 18px !important; }
+.auth-split .auth-welcome h1 { font-size: clamp(22px, 2vw, 27px) !important; }
+.auth-split .auth-welcome > p { font-size: 12px !important; line-height: 1.6 !important; margin-top: 6px !important; }
+.auth-container.auth-panel .auth-split { padding: clamp(20px, 2.4vw, 30px) !important; }
+.auth-split .auth-form,
+.auth-split form { gap: 12px !important; }
+.auth-split .auth-field { margin-bottom: 10px !important; }
+.auth-split .auth-card-mark { width: 34px !important; height: 34px !important; }
+
+/* Sign-in: the small outlined pill the reference uses. */
+.auth-split .auth-panel-half--login .auth-primary-button {
+  width: auto !important;
+  align-self: flex-start !important;
+  padding: 11px 22px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 62%, transparent) !important;
+  color: var(--rd-accent) !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+}
+.auth-split .auth-panel-half--login .auth-primary-button:hover {
+  background: color-mix(in srgb, var(--rd-accent) 14%, transparent) !important;
+  color: var(--rd-text) !important;
+}
+:root[data-theme="light"] .auth-split .auth-panel-half--login .auth-primary-button {
+  border-color: rgba(107,79,168,.55) !important;
+  color: #4A3573 !important;
+}
+:root[data-theme="light"] .auth-split .auth-panel-half--login .auth-primary-button:hover {
+  background: rgba(107,79,168,.10) !important;
+  color: #2B2140 !important;
+}
+
+/* Create account: filled, full width, as in the reference. */
+.auth-split .auth-panel-half--signup .auth-primary-button {
+  width: 100% !important;
+  border-radius: 999px !important;
+  padding: 13px 20px !important;
+}
+
+/* The light-theme primary rule is !important, so the outlined sign-in action
+   needs to outrank it by scope, not just by order. */
+:root[data-theme="light"] .auth-container.auth-panel .auth-split .auth-panel-half--login .auth-primary-button {
+  background: transparent !important;
+  background-image: none !important;
+  color: #4A3573 !important;
+  border: 1px solid rgba(107,79,168,.55) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] .auth-container.auth-panel .auth-split .auth-panel-half--login .auth-primary-button:hover {
+  background: rgba(107,79,168,.10) !important;
+  color: #2B2140 !important;
+}
+:root[data-theme="dark"] .auth-container.auth-panel .auth-split .auth-panel-half--login .auth-primary-button {
+  background: transparent !important;
+  background-image: none !important;
+  color: #D8CFF0 !important;
+  border: 1px solid rgba(179,166,217,.5) !important;
+  box-shadow: none !important;
 }
