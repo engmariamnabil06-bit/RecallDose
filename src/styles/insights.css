@@ -870,3 +870,110 @@ html[data-theme="light"] .insight-page.ed-shell .feature-primary-button { backgr
 /* The rule above the explanation was a hardcoded night colour: invisible on the
    dark panel, a black line on the light one. */
 .insight-page.ed-shell .insight-explanation { border-top-color: var(--rd-border) !important; }
+
+/* ===== Profile page on the shared row =====================================
+   The form's own colours were written for the night surface: dark inputs on a
+   light page. Everything here reads from the theme tokens instead. */
+.insight-page.ed-shell .insight-profile,
+.insight-page.ed-shell .insight-viva,
+.insight-page.ed-shell .insight-danger {
+  background: var(--rd-panel) !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+}
+.insight-page.ed-shell .insight-profile h2,
+.insight-page.ed-shell .insight-profile > div:nth-child(2) h2,
+.insight-page.ed-shell .insight-danger h2,
+.insight-page.ed-shell .insight-viva-head strong { color: var(--rd-text) !important; }
+.insight-page.ed-shell .insight-profile p,
+.insight-page.ed-shell .insight-profile dt,
+.insight-page.ed-shell .insight-viva-when,
+.insight-page.ed-shell .insight-viva-score { color: var(--rd-muted) !important; }
+.insight-page.ed-shell .insight-profile dd { color: var(--rd-text) !important; }
+.insight-page.ed-shell .insight-profile dl > div { border-color: var(--rd-border) !important; }
+.insight-page.ed-shell .insight-profile-form label { color: var(--rd-text) !important; }
+.insight-page.ed-shell .insight-profile-form input {
+  background: color-mix(in srgb, var(--rd-text) 4%, transparent) !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+  border-radius: 11px !important;
+}
+.insight-page.ed-shell .insight-profile-form input::placeholder { color: var(--rd-muted) !important; opacity: 0.8; }
+.insight-page.ed-shell .insight-profile-form input:focus {
+  outline: 2px solid var(--rd-accent) !important;
+  outline-offset: 1px;
+}
+.insight-page.ed-shell .insight-profile-avatar {
+  background: color-mix(in srgb, var(--rd-accent) 18%, transparent) !important;
+  color: var(--rd-accent) !important;
+}
+.insight-page.ed-shell .insight-profile-actions .feature-secondary-button {
+  background: transparent !important;
+  border-color: var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+.insight-page.ed-shell .insight-profile-actions .feature-secondary-button:hover:not(:disabled) {
+  background: transparent !important;
+  border-color: var(--rd-accent) !important;
+  color: var(--rd-accent) !important;
+}
+/* The destructive action keeps the one colour reserved for "this is wrong". */
+.insight-page.ed-shell .insight-danger-button,
+.insight-page.ed-shell .insight-danger-button:disabled {
+  border-color: color-mix(in srgb, #A06A93 50%, transparent) !important;
+  color: #A06A93 !important;
+  background: transparent !important;
+}
+html[data-theme="light"] .insight-page.ed-shell .insight-danger-button,
+html[data-theme="light"] .insight-page.ed-shell .insight-danger-button:disabled { color: #8A4F76 !important; border-color: #8A4F7673 !important; }
+
+/* Notes and secondary copy inside a row page are text, not banners: the global
+   panel rule was drawing a border and 9px type around every one of them. */
+.insight-page.ed-shell .insight-note {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+  color: var(--rd-muted) !important;
+}
+/* One heading scale for the blocks on this page. */
+.insight-page.ed-shell .insight-panel h2,
+.insight-page.ed-shell .insight-danger h2 {
+  font-size: 20px !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.01em !important;
+  margin: 0 0 14px !important;
+  color: var(--rd-text) !important;
+}
+.insight-page.ed-shell .insight-profile > div:nth-child(2) h2 {
+  font-size: 26px !important;
+  letter-spacing: -0.02em !important;
+  margin: 0 0 4px !important;
+}
+/* The actions row was landing in the grid's second column, beside the facts. */
+.insight-page.ed-shell .insight-profile-actions {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.insight-page.ed-shell .insight-profile dl > div {
+  background: color-mix(in srgb, var(--rd-text) 4%, transparent) !important;
+}
+
+/* A note that sits directly on the page aligns with the cards, not the gutter. */
+.insight-page.ed-shell .insight-page-inner > .insight-note {
+  margin: 12px 0 0;
+}
+@media (max-width: 720px) {
+  .insight-page.ed-shell .insight-page-inner > .insight-note { margin: 12px 0 0; }
+}
+
+/* Status chips and inline messages were tinted for the night surface; on the
+   light one they read as pale ghosts. Same meanings, readable versions. */
+html[data-theme="light"] .insight-page.ed-shell .insight-viva-band.is-excellent { color: #27694A !important; border-color: #27694A59 !important; }
+html[data-theme="light"] .insight-page.ed-shell .insight-viva-band.is-good { color: var(--rd-text) !important; border-color: var(--rd-border) !important; }
+html[data-theme="light"] .insight-page.ed-shell .insight-viva-band.is-borderline { color: #8A5A00 !important; border-color: #8A5A0059 !important; }
+html[data-theme="light"] .insight-page.ed-shell .insight-viva-band.is-needs-work { color: #8A4F76 !important; border-color: #8A4F7659 !important; }
+html[data-theme="light"] .insight-page.ed-shell .insight-success { color: #27694A !important; }
+html[data-theme="light"] .insight-page.ed-shell .insight-error { color: #8A2F45 !important; }

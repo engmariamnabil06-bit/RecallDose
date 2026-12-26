@@ -919,7 +919,7 @@ export function ProfilePage() {
   }
 
   return (
-    <PageShell eyebrow={t("YOUR ACCOUNT")} title={t("Your learning profile.")} description={t("Keep your academic context current so your learning space can be organized around your program.")}>
+    <PageShell withMast eyebrow={t("YOUR ACCOUNT")} title={t("Your learning profile.")} description={t("Keep your academic context current so your learning space can be organized around your program.")}>
       <LoadState loading={loading} error={error} />
       <IncompleteNotice data={data} />
       {data?.user && <>
