@@ -1098,3 +1098,56 @@ main > section.craft-anatomy .craft-anatomy-rail {
 @media (max-width: 700px) {
   .footer-wordmark span { font-size: 15.4vw; }
 }
+
+/* =====================================================
+   AUTH FORM CRAFT — fields, selects, switch line
+===================================================== */
+
+/* Text and placeholders were running under the leading icon on both auth
+   pages; a late shorthand kept winning. This rule sits last and covers the
+   select wrappers too. */
+.auth-card .input-wrapper input,
+.auth-card .input-wrapper select,
+.auth-card .select-wrapper input,
+.auth-card .select-wrapper select {
+  padding-left: 48px;
+  padding-right: 46px;
+}
+
+.auth-card select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+}
+
+.auth-card .select-wrapper {
+  position: relative;
+}
+
+.auth-card .register-card .auth-switch,
+.auth-card .auth-switch {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--rd-text) 10%, transparent);
+  font-size: 12.5px;
+}
+
+.auth-card .auth-switch a {
+  color: var(--craft-lilac);
+}
+
+.auth-card .auth-switch a:hover {
+  color: #DCD3F3;
+}
+
+html[data-theme="light"] .auth-card .auth-switch a { color: #6f5fa8; }
+
+/* The creator line and the closing tagline were stacked at the foot of the
+   page with no separation. */
+.auth-creator { margin-top: 26px; }
+.auth-card + .auth-creator + * { margin-top: 6px; }
+
+/* auth field inset — beat the !important shorthand so placeholder clears the icon */
+.auth-card .input-wrapper:has(.input-icon) input,
+.auth-card .input-wrapper:has(.input-icon) select { padding-left: 46px !important; }
+.auth-card .input-wrapper:has(button) input { padding-right: 44px !important; }
