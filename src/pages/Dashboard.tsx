@@ -61,6 +61,8 @@ export default function Dashboard() {
   const { t, tn, isArabic } = useLanguage();
   const [searchParams] = useSearchParams();
   const { pathname } = useLocation();
+  const [featuresOpen, setFeaturesOpen] = useState(false);
+  const sectionClass = (to: string) => (pathname === to || pathname.startsWith(`${to}/`) ? "is-active" : undefined);
   const dirB = searchParams.get("dir") === "b";
   // Design exploration: ?nav=1..4 renders alternate mast treatments for the
   // nav comparison sheet. No effect on the shipped dashboard.
@@ -87,6 +89,12 @@ export default function Dashboard() {
   const [mobileNav, setMobileNav] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen || typeof window === "undefined" || window.innerWidth > 720) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [menuOpen]);
   // The date card reads the outlook once; the rail reuses the late count from it
   // instead of asking the server a second time.
   const [late, setLate] = useState(0);
@@ -230,42 +238,52 @@ export default function Dashboard() {
     <header className="ed-mast">
       <Link to="/dashboard" className="ed-brand"><span className="ed-mark"><RdMark size={16} className="ed-mark-art" /></span><span className="ed-word">RecallDose</span></Link>
       <nav className="ed-nav">
-        <Link to="/recall">{t("Practice")}</Link>
-        <Link to="/exams">{t("Exams")}</Link>
-        <Link to="/progress">{t("Progress")}</Link>
-        <button type="button" className="ed-menu-button" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-          <Menu size={16} /> {t("All features")}
-        </button>
+        <Link to="/recall" className={sectionClass("/recall")}>{t("Practice")}</Link>
+        <Link to="/exams" className={sectionClass("/exams")}>{t("Exams")}</Link>
+        <Link to="/progress" className={sectionClass("/progress")}>{t("Progress")}</Link>
       </nav>
       <div className="ed-mast-right">
         <ThemeToggleButton className="ed-theme-toggle" compact />
-        <Link to="/profile" className="ed-avatar" aria-label={t("Your profile")}>{initials}</Link>
+        {/* Everything that is not one of the three sections lives behind the
+            avatar, on desktop and on phone alike. */}
+        <button
+          type="button"
+          className="ed-avatar"
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          aria-label={t("Your account and all features")}
+          onClick={() => setMenuOpen((open) => !open)}
+        >{initials}</button>
+        <button
+          type="button"
+          className="ed-burger"
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? t("Close menu") : t("Open menu")}
+          onClick={() => setMenuOpen((open) => !open)}
+        >{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
-    </header>
-
-    {/* Phone: the three places a student goes, always one tap away. The row
-        above keeps the brand and the avatar, nothing else. */}
-    <nav className="ed-tabbar" aria-label={t("Main")}>
-      {([
-        { to: "/recall", label: "Practice", Icon: Brain },
-        { to: "/exams", label: "Exams", Icon: GraduationCap },
-        { to: "/progress", label: "Progress", Icon: ChartNoAxesCombined },
-      ] as const).map(({ to, label, Icon }) => {
-        const active = pathname === to || pathname.startsWith(`${to}/`);
-        return <Link key={to} to={to} className={`ed-tab${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined}>
-          <Icon size={19} strokeWidth={active ? 2.4 : 2} />
-          <span>{t(label)}</span>
-        </Link>;
-      })}
-    </nav>
-
     {menuOpen && <>
       <button type="button" className="ed-menu-scrim" aria-label={t("Close menu")} onClick={() => setMenuOpen(false)} />
-      <div className="ed-menu" role="dialog" aria-label={t("All features")}>
+      <div className="ed-menu" role="dialog" aria-label={t("Menu")}>
         <div className="ed-menu-head">
-          <span>{t("All features")}</span>
+          <span>{t("Menu")}</span>
           <button type="button" onClick={() => setMenuOpen(false)} aria-label={t("Close menu")}><X size={16} /></button>
         </div>
+        <div className="ed-menu-sections">
+          <Link to="/recall" className={sectionClass("/recall")} onClick={() => setMenuOpen(false)}>{t("Practice")}</Link>
+          <Link to="/exams" className={sectionClass("/exams")} onClick={() => setMenuOpen(false)}>{t("Exams")}</Link>
+          <Link to="/progress" className={sectionClass("/progress")} onClick={() => setMenuOpen(false)}>{t("Progress")}</Link>
+        </div>
+        <button
+          type="button"
+          className="ed-menu-accordion"
+          aria-expanded={featuresOpen}
+          onClick={() => setFeaturesOpen((open) => !open)}
+        >
+          <span>{t("All features")}</span>
+          <ChevronDown size={16} className={featuresOpen ? "is-open" : undefined} />
+        </button>
+        <div className={`ed-menu-groups${featuresOpen ? " is-open" : ""}`}>
         {[...navGroups, { label: "WORKSPACE", items: [
           { label: "Upload & OCR", to: "/upload-ocr", icon: CloudUpload },
           { label: "Oral exam", to: "/oral-exam", icon: Microscope },
@@ -277,8 +295,20 @@ export default function Dashboard() {
             <Link key={label} to={to} onClick={() => setMenuOpen(false)}><Icon size={16} />{t(label)}</Link>
           ))}
         </div>)}
+        </div>
+        <span className="ed-menu-theme">
+          <span>{t("Theme")}</span>
+          <ThemeToggleButton className="ed-theme-toggle" compact />
+        </span>
+        <Link className="ed-menu-profile" to="/profile" onClick={() => setMenuOpen(false)}>
+          <span className="ed-menu-avatar">{initials}</span>
+          <span>{t("Your profile")}</span>
+          <ChevronRight size={16} />
+        </Link>
       </div>
     </>}
+    </header>
+
 
     <main className="ed-main">
       <div className="ed-left">
