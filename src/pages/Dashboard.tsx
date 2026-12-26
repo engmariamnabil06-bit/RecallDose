@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiUrl } from "../lib/api";
-import { useLanguage, LanguageToggle } from "../lib/i18n";
+import { useLanguage } from "../lib/i18n";
+import { ThemeToggleButton } from "../components/ThemeProvider";
 import {
   Activity, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight,
   ClipboardList, CloudUpload, CreditCard, FileText, GraduationCap, Home, LayoutDashboard,
@@ -231,7 +232,7 @@ export default function Dashboard() {
         </button>
       </nav>
       <div className="ed-mast-right">
-        <LanguageToggle />
+        <ThemeToggleButton className="ed-theme-toggle" compact />
         <Link to="/profile" className="ed-avatar" aria-label={t("Your profile")}>{initials}</Link>
       </div>
     </header>

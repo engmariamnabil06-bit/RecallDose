@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 import ShareQuestion from "../components/ShareQuestion";
 import { useLanguage } from "../lib/i18n";
+import { ThemeToggleButton } from "../components/ThemeProvider";
 
 type RecallOption = {
   id: string;
@@ -563,7 +564,10 @@ const RecallSession = () => {
             <span className="rs-mark" aria-hidden="true">R</span>
             <span className="rs-word">RecallDose</span>
           </Link>
-          <Link to="/dashboard" className="rs-mast-back">{t("Dashboard")}</Link>
+          <span className="rs-mast-actions">
+            <ThemeToggleButton className="rs-theme-toggle" compact />
+            <Link to="/dashboard" className="rs-mast-back">{t("Dashboard")}</Link>
+          </span>
         </div>
 
         <header className="recall-session-header">

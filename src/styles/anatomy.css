@@ -1500,3 +1500,62 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
 @media (max-width: 720px) {
   .recall-session-page .session-summary-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+/* Theme toggle lives in the nav, beside the avatar, and is the same control
+   family as the rest of the nav actions. The floating copy is retired at phone
+   width wherever a nav toggle exists, so nothing can sit on top of content. */
+.ed-mast-right { display: flex; align-items: center; gap: 10px; }
+.rs-mast-actions { display: flex; align-items: center; gap: 12px; }
+.ed-theme-toggle, .rs-theme-toggle {
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--rd-border);
+  background: color-mix(in srgb, var(--rd-text) 5%, transparent);
+  color: var(--rd-text);
+  padding: 0;
+}
+.ed-theme-toggle:hover, .rs-theme-toggle:hover,
+.ed-theme-toggle:focus-visible, .rs-theme-toggle:focus-visible {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+  background: color-mix(in srgb, var(--rd-accent) 10%, transparent);
+}
+.ed-theme-toggle .rd-theme-toggle-icon, .rs-theme-toggle .rd-theme-toggle-icon {
+  display: grid; place-items: center; width: 16px; height: 16px; color: inherit;
+}
+@media (max-width: 720px) {
+  body:has(.ed-mast) .rd-theme-floating,
+  body:has(.rs-mast) .rd-theme-floating { display: none !important; }
+  .ed-shell { padding-bottom: 24px !important; }
+}
+.ed-theme-toggle, .rs-theme-toggle {
+  background: color-mix(in srgb, var(--rd-text) 6%, var(--rd-panel)) !important;
+  background-image: none !important;
+  color: var(--rd-text) !important;
+}
+.ed-theme-toggle .rd-theme-toggle-icon, .rs-theme-toggle .rd-theme-toggle-icon { color: var(--rd-text) !important; }
+.ed-theme-toggle:hover .rd-theme-toggle-icon, .rs-theme-toggle:hover .rd-theme-toggle-icon { color: var(--rd-accent) !important; }
+/* Beat the theme-provider's own [data-theme] rules on specificity. */
+.ed-mast-right .ed-theme-toggle, .rs-mast-actions .rs-theme-toggle {
+  background: color-mix(in srgb, var(--rd-text) 6%, var(--rd-panel)) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: var(--rd-text) !important;
+}
+.rs-mast-actions .rs-theme-toggle .rd-theme-toggle-icon,
+.ed-mast-right .ed-theme-toggle .rd-theme-toggle-icon { color: var(--rd-text) !important; }
+.rs-mast-actions .rs-theme-toggle:hover .rd-theme-toggle-icon,
+.ed-mast-right .ed-theme-toggle:hover .rd-theme-toggle-icon { color: var(--rd-accent) !important; }
+/* The icon span inherits the logo-mark gradient from brand-theme.css; a nav
+   control should be a flat icon, not a tile. */
+.rs-mast-actions .rs-theme-toggle .rd-theme-toggle-icon,
+.ed-mast-right .ed-theme-toggle .rd-theme-toggle-icon {
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 0 !important;
+}
