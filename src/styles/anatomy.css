@@ -723,3 +723,108 @@ main > section.craft-anatomy > .craft-anatomy-body {
   width: 20px;
   height: 20px;
 }
+
+/* ---------------------------------------------- anatomy band, compressed --- */
+main > section.craft-anatomy {
+  padding-block: clamp(44px, 5vw, 76px) clamp(0px, 1vw, 12px);
+}
+
+main > section.craft-anatomy > .craft-anatomy-body {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-rows: auto auto;
+  column-gap: clamp(22px, 3.4vw, 54px);
+  row-gap: clamp(14px, 2vw, 26px);
+  align-items: start;
+}
+
+main > section.craft-anatomy .craft-anatomy-head {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: none;
+  margin: 0;
+  padding-inline: 0;
+  text-align: left;
+}
+
+.craft-anatomy-head h2 {
+  margin: 12px 0 10px;
+  font-size: clamp(26px, 3.1vw, 42px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.craft-anatomy-head p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: clamp(13.5px, 1.15vw, 15.5px);
+  line-height: 1.55;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 1.8vw, 24px);
+}
+
+.craft-anatomy-panel ul {
+  flex: 1;
+}
+
+.craft-anatomy-panel a {
+  padding: 6px 0;
+}
+
+.craft-anatomy-panel-label {
+  font-size: 13.5px;
+}
+
+.craft-anatomy-panel-note {
+  font-size: 11.5px;
+}
+
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: clamp(200px, 21vw, 290px);
+}
+
+/* Panel tightened so the band lands near the reference's height at 1280. */
+main > section.craft-anatomy .craft-anatomy-panel {
+  padding: clamp(12px, 1.3vw, 18px) clamp(14px, 1.5vw, 20px);
+}
+
+main > section.craft-anatomy .craft-anatomy-panel-title {
+  margin-bottom: 8px;
+  font-size: 9.5px;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel a {
+  padding: 4px 0;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel-label {
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel-note {
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel-link {
+  margin-top: 8px;
+  font-size: 10px;
+}
+
+main > section.craft-anatomy .craft-anatomy-rail {
+  min-height: clamp(230px, 24vw, 320px);
+}
+
+.craft-plate:nth-child(1) { width: clamp(190px, 20vw, 315px); }
+.craft-plate:nth-child(2) { width: clamp(205px, 21.5vw, 335px); }
+.craft-plate:nth-child(3) { width: clamp(210px, 22vw, 345px); }
+.craft-plate:nth-child(4) { width: clamp(130px, 13.5vw, 210px); }

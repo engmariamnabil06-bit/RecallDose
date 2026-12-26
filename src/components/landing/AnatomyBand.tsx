@@ -68,6 +68,7 @@ const AnatomyBand = () => {
 
   return (
     <section className="craft-anatomy" id="anatomy" ref={sectionRef}>
+      <div className="craft-anatomy-body">
       <div className="craft-anatomy-head">
         <span className="craft-kicker">THE ANATOMY YOU ARE ACTUALLY EXAMINED ON</span>
         <h2>
@@ -78,7 +79,6 @@ const AnatomyBand = () => {
           getting wrong, the renal tubule you read twice and still could not say out loud.
         </p>
       </div>
-      <div className="craft-anatomy-body">
       <div className="craft-anatomy-rail" aria-hidden="true">
         {PLATES.map((plate) => (
           <figure className="craft-plate" key={plate.src} data-depth={plate.depth}>
