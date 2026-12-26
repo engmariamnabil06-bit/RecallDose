@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { ThemeToggleButton } from "../components/ThemeProvider";
@@ -58,6 +58,8 @@ const navGroups = [
 
 export default function Dashboard() {
   const { t, tn, isArabic } = useLanguage();
+  const [searchParams] = useSearchParams();
+  const dirB = searchParams.get("dir") === "b";
   const weekdayLabel = (day: { date?: string; label?: string }, index: number) => {
     if (index === 0) return t(day.label || "Today");
     const raw = (day.date || "").slice(0, 10);
@@ -220,7 +222,7 @@ export default function Dashboard() {
   const examLabel = plan?.examDate ? new Date(plan.examDate + "T00:00:00Z").toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }) : null;
   const weakest = dashboard.weakestSubject;
 
-  return <div className="ed-shell">
+  return <div className={`ed-shell ${dirB ? "ed-shell--b" : ""}`}>
     <header className="ed-mast">
       <Link to="/dashboard" className="ed-brand"><span className="ed-mark">R</span><span className="ed-word">RecallDose</span></Link>
       <nav className="ed-nav">
@@ -274,10 +276,22 @@ export default function Dashboard() {
             </div>
           </div>
         ) : <>
-          <div className="ed-big">
-            <span className="ed-num" dir="ltr">{headlineCount}</span>
-            <p className="ed-biglabel">{cleanDay ? t("questions due tomorrow") : t("questions due today")}</p>
-          </div>
+          <h1 className="ed-headline">
+            {cleanDay
+              ? tn("{n} questions due tomorrow", { n: tomorrowItems })
+              : tn("{n} questions due today", { n: todayItems })}
+          </h1>
+          <p className="ed-reassure">
+            {cleanDay
+              ? t("Nothing is late. A short review today keeps the week clear.")
+              : t("Your plan picks these from what you have studied, in the order that holds longest.")}
+          </p>
+
+          <section className="ed-dose">
+            <div className="ed-big">
+              <span className="ed-num" dir="ltr">{headlineCount}</span>
+              <p className="ed-biglabel">{cleanDay ? t("questions due tomorrow") : t("questions due today")}</p>
+            </div>
 
           {!cleanDay && late > 0 && <p className="ed-late">
             <b dir="ltr">{late}</b> {t("of them are more than two days late")}
@@ -294,8 +308,10 @@ export default function Dashboard() {
               {cleanDay ? tn("See all {n} due tomorrow", { n: tomorrowItems }) : tn("See all {n} due today", { n: todayItems })}
             </Link>
           </div>
+          </section>
 
-          {weakest && <section className="ed-subject">
+          <div className="ed-cards">
+          {weakest && <section className="ed-subject ed-card">
             <span className="ed-label">{t("WEAKEST SUBJECT")}</span>
             <div className="ed-subject-row">
               <strong>{t(weakest.subject)}</strong>
@@ -305,7 +321,7 @@ export default function Dashboard() {
             <div className="ed-subject-bar"><i style={{ width: `${Math.max(2, Math.min(100, weakest.accuracy))}%` }} /></div>
           </section>}
 
-          {week.length > 0 && <section className="ed-week">
+          {week.length > 0 && <section className="ed-week ed-card">
             <span className="ed-label">{t("THE NEXT SEVEN DAYS")}</span>
             <div className="ed-bars">
               {week.map((day, index) => {
@@ -328,7 +344,7 @@ export default function Dashboard() {
             </div>
           </section>}
 
-          <section className="ed-plan">
+          <section className="ed-plan ed-card">
             <div className="ed-plan-head">
               <h2>{t("Today's plan")}</h2>
               <Link to="/review-schedule">{t("Open the schedule")}</Link>
@@ -343,6 +359,7 @@ export default function Dashboard() {
                 </Link>)}
               </div>}
           </section>
+          </div>
         </>}
 
         <p className="ed-foot">{t("RECALLDOSE · YOUR KNOWLEDGE, CONNECTED")}</p>

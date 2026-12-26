@@ -1587,3 +1587,119 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   .ed-shell .ed-bars .ed-bar, .ed-shell .ed-plan { animation: none !important; }
   .ed-shell a, .ed-shell button, .ed-shell .ed-plan-item { transition: none !important; }
 }
+
+/* ==== DASHBOARD DIRECTION A — "the dose" =================================
+   Follows the reference pattern: display headline, one filled action, the
+   product object beside it, then one row of equal cards. */
+.ed-shell:not(.ed-shell--b) .ed-main { display: block !important; }
+.ed-headline {
+  font-family: Manrope, sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 4.6vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -.032em;
+  color: var(--rd-text);
+  margin: 12px 0 14px;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.ed-reassure { color: var(--rd-muted); font-size: 16px; line-height: 1.55; max-width: 48ch; margin: 0 0 24px; }
+.ed-dose {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  flex-wrap: wrap;
+  border: 1px solid var(--rd-border);
+  border-radius: 20px;
+  padding: 26px clamp(20px, 2.4vw, 30px);
+  background: color-mix(in srgb, var(--rd-text) 3%, var(--rd-panel));
+}
+.ed-dose .ed-big { display: flex; align-items: baseline; gap: 14px; margin: 0 !important; }
+.ed-dose .ed-num { font-size: clamp(56px, 6.4vw, 92px) !important; line-height: .86 !important; }
+.ed-dose .ed-biglabel { font-size: 15px !important; max-width: 12ch; }
+.ed-dose .ed-actions { margin: 0 !important; }
+.ed-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+  align-items: stretch;
+}
+.ed-card {
+  border: 1px solid var(--rd-border);
+  border-radius: 16px;
+  padding: 20px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 !important;
+}
+.ed-card .ed-plan-head { margin-bottom: 4px; }
+.ed-card .ed-plan-head h2 { font-size: 17px; }
+.ed-shell:not(.ed-shell--b) .ed-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--rd-border);
+  border-radius: 16px;
+  margin-top: 18px;
+  padding: 6px 20px;
+  border-inline-start: 1px solid var(--rd-border) !important;
+}
+.ed-shell:not(.ed-shell--b) .ed-rail-row { border-top: 0; padding: 14px 0; }
+
+/* ==== DASHBOARD DIRECTION B — "the week as spine" ========================
+   The week is the page. The dose is a band above it, the rest is a margin. */
+.ed-shell--b .ed-main { display: block !important; }
+.ed-shell--b .ed-kicker { margin-bottom: 6px; }
+.ed-shell--b .ed-headline { font-size: clamp(30px, 3vw, 42px); max-width: 24ch; margin-bottom: 8px; }
+.ed-shell--b .ed-reassure { margin-bottom: 18px; max-width: 56ch; }
+.ed-shell--b .ed-dose { border: 0; padding: 0; background: none; gap: 22px; }
+.ed-shell--b .ed-dose .ed-num { font-size: clamp(44px, 4.4vw, 60px) !important; }
+.ed-shell--b .ed-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 18px;
+}
+.ed-shell--b .ed-week {
+  order: -1;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 0 8px !important;
+  margin: 4px 0 22px !important;
+  border-bottom: 1px solid var(--rd-border) !important;
+}
+.ed-shell--b .ed-week .ed-label { font-size: 10px; letter-spacing: .18em; }
+.ed-shell--b .ed-bars { gap: clamp(8px, 1.6vw, 20px) !important; align-items: end; }
+.ed-shell--b .ed-bar-track { height: 132px !important; }
+.ed-shell--b .ed-bar-count { font-size: 13px !important; }
+.ed-shell--b .ed-bar-day { font-size: 12px !important; }
+.ed-shell--b .ed-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0;
+  border: 0 !important;
+  border-top: 1px solid var(--rd-border) !important;
+  margin-top: 22px;
+  padding: 8px 0 0 !important;
+}
+.ed-shell--b .ed-rail-row { border-top: 0; padding: 12px 0; }
+
+@media (max-width: 900px) {
+  .ed-cards, .ed-shell--b .ed-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .ed-headline { font-size: 32px; }
+  .ed-dose { padding: 18px; border-radius: 16px; gap: 14px; }
+  .ed-dose .ed-num { font-size: 52px !important; }
+  .ed-shell--b .ed-bar-track { height: 96px !important; }
+}
+/* B: the week spans the full width as the page's spine; the two remaining
+   cards sit beneath it as a pair. */
+.ed-shell--b .ed-cards { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 18px !important; }
+.ed-shell--b .ed-week { grid-column: 1 / -1 !important; order: -1 !important; }
+@media (max-width: 900px) {
+  .ed-shell--b .ed-cards { grid-template-columns: 1fr !important; }
+}
+.ed-shell--b .ed-subject.ed-card { display: flex !important; min-height: 132px; }
+.ed-shell--b .ed-plan.ed-card { min-height: 132px; }
