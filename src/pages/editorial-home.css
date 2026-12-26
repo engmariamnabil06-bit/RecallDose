@@ -36,6 +36,7 @@
 }
 .ed-left{display:flex;flex-direction:column;min-width:0}
 .ed-kicker{margin:0 0 26px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#B4A9FF}
+html[data-theme="light"] .ed-kicker{color:#6F5AA8}
 
 .ed-big{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 .ed-num{
@@ -78,9 +79,12 @@
    carries a hairline on the baseline instead of an empty box. */
 .ed-bar-track.is-empty{background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .ed-bar-zero{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.22)}
-.ed-bar-fill{width:100%;background:rgba(124,108,255,.55);border-radius:6px 6px 0 0}
-.ed-bar-late{width:100%;background:var(--error,#FF6B7A);border-radius:0}
-.ed-bar.is-today .ed-bar-fill{background:var(--primary,#7C6CFF)}
+/* One encoding: height is the count, every bar the same lilac. */
+.ed-bar-fill{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);border-radius:6px 6px 0 0}
+.ed-bar-late{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--secondary,#A06A93) 90%,transparent);border-radius:0}
+/* Today is marked by an outline and its label, not by a different colour. */
+.ed-bar.is-today .ed-bar-track{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--primary,#B3A6D9) 72%,transparent)}
+.ed-bar.is-today .ed-bar-day{font-weight:800;color:var(--text,#F5F5F7)}
 .ed-bar-day{font-size:11px;color:var(--muted,#8D91A0);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ed-bar-count{font-size:11px;color:var(--text,#F5F5F7);text-align:center;font-variant-numeric:tabular-nums}
 .ed-bar-day-short{display:none}
