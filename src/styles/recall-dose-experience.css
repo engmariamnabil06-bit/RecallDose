@@ -1970,6 +1970,22 @@ body:has(.rd-navbar) .rd-theme-floating {
 .rd-primary-button:hover {
   color: var(--rd-ink);
 }
+/* Light theme: the nav CTA takes the same light primary treatment as the Log in
+   button, white label on the deep violet gradient (4.57:1 at the gradient end). */
+:root[data-theme="light"] .rd-navbar .rd-nav-actions .nav-button {
+  background: linear-gradient(120deg,#7A60B8,#9C6489)!important;
+  color:#F8F6FC!important;
+  border-color: rgba(107,79,168,.28)!important;
+  box-shadow: 0 8px 22px rgba(107,79,168,.18)!important;
+}
+:root[data-theme="light"] .rd-navbar .rd-nav-actions .nav-button:hover {
+  color:#FFFFFF!important;
+  box-shadow: 0 12px 28px rgba(107,79,168,.26)!important;
+}
+:root[data-theme="light"] .rd-navbar .rd-nav-actions .nav-button:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 16px rgba(107,79,168,.2)!important;
+}
 
 /* Homepage hero — the quiz card is intentionally light in both modes for contrast. */
 .rd-hero {
