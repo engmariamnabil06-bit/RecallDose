@@ -4288,3 +4288,45 @@ body:has(.rd-page-progress) .rd-global-scroll-progress { display:none; }
   font-weight: 600;
   letter-spacing: .02em;
 }
+
+/* ---- Light-theme contrast sweep, 27 Dec -----------------------------------
+   These surfaces still painted the dark theme's pale ink on light panels, so
+   labels vanished. Each one now resolves to the light ink or the light accent.
+   Found by walking every route at 1280 and measuring text against its surface. */
+:root[data-theme="light"] .ai-ask,
+:root[data-theme="light"] .ai-voice-toggle,
+:root[data-theme="light"] .insight-review-status,
+:root[data-theme="light"] .uo-open,
+:root[data-theme="light"] .aq-primary,
+:root[data-theme="light"] .ae-primary {
+  color: #F8F6FC !important;
+}
+:root[data-theme="light"] .aq-primary,
+:root[data-theme="light"] .ae-primary,
+:root[data-theme="light"] .ai-ask {
+  background: linear-gradient(120deg, #7A60B8, #9C6489) !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 20px rgba(107, 79, 168, .18);
+}
+:root[data-theme="light"] .ai-voice-toggle,
+:root[data-theme="light"] .insight-review-status,
+:root[data-theme="light"] .uo-open {
+  background: #FFFFFF !important;
+  border-color: rgba(107, 79, 168, .28) !important;
+  color: #4A3573 !important;
+}
+:root[data-theme="light"] .pharma-section-label {
+  color: #544868 !important;
+}
+:root[data-theme="light"] .auth-eyebrow {
+  color: #544868 !important;
+}
+:root[data-theme="light"] .oe-engine,
+:root[data-theme="light"] .oe-engine small {
+  color: #544868 !important;
+}
+:root[data-theme="light"] .aq-primary:hover,
+:root[data-theme="light"] .ae-primary:hover,
+:root[data-theme="light"] .ai-ask:hover {
+  color: #FFFFFF !important;
+}

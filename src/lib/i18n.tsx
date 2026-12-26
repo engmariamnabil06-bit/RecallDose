@@ -970,6 +970,7 @@ const ARABIC: Record<string, string> = {
   "Updating password…": "بنحدّث الباسورد…",
   "Update password": "تحديث الباسورد",
   "WELCOME BACK": "أهلًا بيك تاني",
+  "Welcome back.": "أهلًا بيك تاني.",
   "Ready for your next recall?": "جاهز للمراجعة الجاية؟",
   "Continue your": "كمّل",
   "medical journey.": "رحلتك في الطب.",

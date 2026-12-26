@@ -743,3 +743,57 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
 .question-option { padding: 14px 22px !important; }
 .rd-question-option { padding: 14px 22px !important; }
 .recall-session-page .question-option { padding: 15px 24px !important; }
+
+/* Auth split, round two: the halves are balanced and the panel reads as glass
+   on the light surface too. The sign-in column centres against the taller
+   create-account column, so neither side leaves a dead area. */
+.auth-split-cols { align-items: center; }
+@media (max-width: 900px) { .auth-split-cols { align-items: start; } }
+
+:root[data-theme="light"] .auth-container.auth-panel .auth-split {
+  background: linear-gradient(155deg, rgba(255,255,255,.78), rgba(255,255,255,.42) 48%, rgba(244,239,252,.54)) !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  box-shadow: 0 32px 80px rgba(74,53,115,.16), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(107,79,168,.08) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+}
+:root[data-theme="light"] .auth-page .auth-input,
+:root[data-theme="light"] .auth-page .auth-field input,
+:root[data-theme="light"] .auth-page .auth-field select {
+  background: rgba(255,255,255,.66) !important;
+  border-color: rgba(107,79,168,.22) !important;
+}
+:root[data-theme="light"] .auth-page .auth-input:focus,
+:root[data-theme="light"] .auth-page .auth-field input:focus,
+:root[data-theme="light"] .auth-page .auth-field select:focus {
+  background: rgba(255,255,255,.92) !important;
+  border-color: rgba(107,79,168,.5) !important;
+}
+
+/* The light glass needs colour behind it, otherwise the blur has nothing to
+   pick up and the panel reads as flat white. Violet blooms sit behind the
+   panel, and the panel tint is lilac rather than white. */
+:root[data-theme="light"] .auth-page::after {
+  content: "";
+  position: absolute;
+  inset: 60px -6% 6% -6%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(38% 44% at 20% 26%, rgba(150, 118, 214, .48), transparent 72%),
+    radial-gradient(34% 40% at 82% 16%, rgba(160, 106, 147, .34), transparent 74%),
+    radial-gradient(30% 36% at 62% 88%, rgba(120, 96, 184, .30), transparent 76%);
+  filter: blur(46px);
+}
+:root[data-theme="light"] .auth-container.auth-panel { position: relative; z-index: 1; }
+:root[data-theme="light"] .auth-container.auth-panel .auth-split {
+  background: linear-gradient(155deg, rgba(255,255,255,.62), rgba(236,229,250,.46) 46%, rgba(219,206,244,.40)) !important;
+  border: 1px solid rgba(255,255,255,.88) !important;
+  box-shadow:
+    0 34px 90px rgba(74,53,115,.18),
+    0 2px 0 rgba(255,255,255,.7) inset,
+    0 0 0 1px rgba(107,79,168,.10) !important;
+}
+:root[data-theme="light"] .auth-panel-half--signup::before {
+  background: linear-gradient(180deg, transparent, rgba(107,79,168,.28) 18%, rgba(107,79,168,.28) 82%, transparent) !important;
+}

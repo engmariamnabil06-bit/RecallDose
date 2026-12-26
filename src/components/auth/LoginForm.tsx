@@ -104,8 +104,8 @@ export default function Login({ embedded = false }: { embedded?: boolean }) {
               {t("WELCOME BACK")}
             </span>
 
-            <h1 aria-label={t("Hey, future doctor.")} aria-live="off">
-              <span className="auth-typed-title">{t("Hey, future doctor.")}</span>
+            <h1 aria-label={t("Welcome back.")} aria-live="off">
+              <span className="auth-typed-title">{t("Welcome back.")}</span>
               <span className="auth-greeting-icon"><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
             </h1>
 

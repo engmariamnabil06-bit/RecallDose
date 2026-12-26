@@ -1077,3 +1077,20 @@ body:has(.rd-navbar) .rd-theme-floating { display:none!important; }
   .footer-main { grid-template-columns:1fr 1fr!important; }
   .footer-brand { grid-column:1/-1; }
 }
+
+/* Light theme: the active tab's number badge was filled with the deep accent,
+   so it read as a heavy dark block on a pale strip. It now takes the light
+   accent tint with accent text, and the resting badges stay quiet. */
+:root[data-theme="light"] .rd-feature-tabs button small {
+  background: #F1EDF9;
+  color: #544868;
+}
+:root[data-theme="light"] .rd-feature-tabs button.is-active small {
+  background: color-mix(in srgb, #6B4FA8 15%, #FFFFFF);
+  color: #4A3573;
+  border: 1px solid color-mix(in srgb, #6B4FA8 26%, transparent);
+}
+:root[data-theme="light"] .rd-feature-tabs button.is-active {
+  background: color-mix(in srgb, #6B4FA8 8%, #FFFFFF);
+  border-color: color-mix(in srgb, #6B4FA8 22%, transparent);
+}
