@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import AppMast from "../components/AppMast";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, BookOpenCheck, FileText, GraduationCap, Send, Sparkles,
@@ -83,7 +84,8 @@ export default function AdvancedTutor() {
   }
 
   return (
-    <main className="at-page">
+    <main className="at-page ed-shell">
+      <AppMast />
       <header className="at-top">
         <Link to="/study-tools"><ArrowLeft size={16} /> {t("Study workspace")}</Link>
         <span><b>R</b> RECALLDOSE AI</span>

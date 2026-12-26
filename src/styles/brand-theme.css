@@ -434,3 +434,85 @@ html[data-theme="dark"] body .auth-page .auth-primary-button {
 }
 html[data-theme="light"] body .auth-page .auth-primary-button { background-color: #6B4FA8 !important; color: #ffffff !important; }
 body .auth-page .auth-primary-button > * { background-image: none !important; background-color: transparent !important; }
+
+/* ===== Feature pages on the shared row ===================================
+   Each of these pages carried its own top strip with the brand in it. The row
+   now carries the brand, so the strip becomes a quiet way back and the page
+   starts under the row. Nothing about the content layout moves. */
+:is(.curriculum-page, .ai-page, .uo-page, .at-page, .oe-page, .qr-page, .pharma-page, .recall-session-page, .feature-page).ed-shell {
+  padding-top: 104px !important;
+}
+:is(.curriculum-page, .ai-page, .uo-page, .at-page, .oe-page, .qr-page, .pharma-page, .recall-session-page).ed-shell
+  :is(.curriculum-top, .ai-topbar, .uo-top, .at-top, .oe-top, .qr-top, .pharma-topbar) {
+  max-width: 1180px !important;
+  margin: 0 auto 20px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  justify-content: flex-start !important;
+}
+:is(.curriculum-page, .ai-page, .uo-page, .at-page, .oe-page, .qr-page, .pharma-page, .recall-session-page).ed-shell
+  :is(.curriculum-top, .ai-topbar, .uo-top, .at-top, .oe-top, .qr-top, .pharma-topbar) [class$="-brand"] {
+  display: none !important;
+}
+:is(.curriculum-page, .ai-page, .uo-page, .at-page, .oe-page, .qr-page, .pharma-page, .recall-session-page).ed-shell
+  :is(.curriculum-top, .ai-topbar, .uo-top, .at-top, .oe-top, .qr-top, .pharma-topbar) a {
+  color: var(--rd-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+:is(.curriculum-page, .ai-page, .uo-page, .at-page, .oe-page, .qr-page, .pharma-page, .recall-session-page).ed-shell
+  :is(.curriculum-top, .ai-topbar, .uo-top, .at-top, .oe-top, .qr-top, .pharma-topbar) a:hover {
+  color: var(--rd-accent) !important;
+}
+
+/* The feature pages' panels carry hardcoded night gradients; on the row they
+   take the theme's surface, and their secondary copy the muted token. */
+:is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .curriculum-page).ed-shell
+  :is(.uo-panel, .at-panel, .at-source, .at-chat, .at-compose, .ai-chat, .ai-compose, .qr-card, .qr-caution, .qr-note, .qr-group, .pharma-panel, .oe-panel, .oe-invite, .curriculum-term) {
+  background: var(--rd-panel) !important;
+  background-image: none !important;
+  border: 1px solid var(--rd-border) !important;
+  box-shadow: none !important;
+}
+:is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .curriculum-page).ed-shell
+  :is(h1, h2, h3, h4, strong, label, legend, dt, dd) { color: var(--rd-text) !important; }
+:is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .curriculum-page).ed-shell
+  :is(p, small, .uo-privacy, .qr-note, .at-note, .ai-note, .oe-note) { color: var(--rd-muted) !important; }
+:is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page).ed-shell
+  :is(input, textarea, select) {
+  background: color-mix(in srgb, var(--rd-text) 4%, transparent) !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+/* The language switch belongs in the strip's right end, not floating. */
+:is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .curriculum-page).ed-shell .lang-toggle {
+  position: static !important;
+  margin-left: auto !important;
+  transform: none !important;
+}
+
+/* The page roots carried their own night fill, which is why the light theme
+   still looked dark on these pages. */
+:is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .curriculum-page, .recall-session-page, .feature-page).ed-shell {
+  background:
+    radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent) 0, transparent 44%),
+    var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+}
+/* The drop zone and the "show all" tile were fixed white. */
+:is(.uo-page, .qr-page, .ai-page, .at-page, .oe-page, .pharma-page, .curriculum-page).ed-shell
+  :is(.uo-drop, .qr-more, .qr-show-all) {
+  background: color-mix(in srgb, var(--rd-text) 4%, transparent) !important;
+  border: 1px dashed var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AppMast from "../components/AppMast";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, GraduationCap, ShieldCheck } from "lucide-react";
 import { apiUrl } from "../lib/api";
@@ -122,7 +123,8 @@ export default function CurriculumExplorer() {
     finally { setSaving(false); }
   }
 
-  return <main className="curriculum-page">
+  return <main className="curriculum-page ed-shell">
+      <AppMast />
     <header className="curriculum-top"><Link to="/dashboard">{isArabic ? <ArrowRight size={16}/> : <ArrowLeft size={16}/>} {t("Dashboard")}</Link><span>{t("RECALLDOSE · CURRICULA")}</span></header>
 
     <section className="curriculum-hero">

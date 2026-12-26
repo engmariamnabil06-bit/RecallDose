@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppMast from "../components/AppMast";
 import { BrainCircuit } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
@@ -51,7 +52,8 @@ const Recall = () => {
   const missingFaculty = faculty === "";
 
   return (
-    <div className="feature-page">
+    <div className="feature-page ed-shell">
+      <AppMast />
       <div className="feature-page-inner">
         <Link to="/dashboard" className="feature-back">
           ← {t("Back to Dashboard")}

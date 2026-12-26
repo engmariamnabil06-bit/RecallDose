@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AppMast from "../components/AppMast";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink, BookOpen, GraduationCap, Library, ShieldCheck, FileQuestion, Microscope } from "lucide-react";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
@@ -126,7 +127,8 @@ export default function QuestionResources() {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const { t } = useLanguage();
   return (
-    <main className="qr-page">
+    <main className="qr-page ed-shell">
+      <AppMast />
       <header className="qr-top">
         <Link to="/study-tools"><ArrowLeft size={16}/> {t("Study workspace")}</Link>
         <span><b>R</b> <em>RECALLDOSE</em></span>
