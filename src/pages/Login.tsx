@@ -1,4 +1,5 @@
 import { CircleAlert, Eye, EyeOff, LockKeyhole, Mail, Stethoscope } from "lucide-react";
+import LoopLoader from "../components/LoopLoader";
 import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
@@ -109,7 +110,7 @@ const Login = () => {
       <div className="auth-container">
 
         <Link to="/" className="auth-logo">
-          <span className="auth-logo-mark">R</span>
+          <span className="auth-logo-mark" aria-hidden="true"><svg viewBox="4 6 16 12" width="22" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12 C4 6 10 6 12 12 C14 18 20 18 20 12 C20 6 14 6 12 12 C10 18 4 18 4 12 Z" /></svg></span>
           <span>RECALLDOSE</span>
         </Link>
 
@@ -272,7 +273,7 @@ const Login = () => {
               {isLoading ? (
                 <>
                   {t("Logging in...")}
-                  <span className="auth-spinner"></span>
+                  <LoopLoader size={18} label="" className="rd-loop-inline" />
                 </>
               ) : (
                 <>

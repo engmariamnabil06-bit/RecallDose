@@ -62,7 +62,7 @@ export default function ResetPassword() {
       <div className="auth-lang"><LanguageToggle /></div>
       <div className="auth-container">
         <Link to="/" className="auth-logo">
-          <span className="auth-logo-mark">R</span>
+          <span className="auth-logo-mark" aria-hidden="true"><svg viewBox="4 6 16 12" width="22" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12 C4 6 10 6 12 12 C14 18 20 18 20 12 C20 6 14 6 12 12 C10 18 4 18 4 12 Z" /></svg></span>
           <span>RECALLDOSE</span>
         </Link>
 

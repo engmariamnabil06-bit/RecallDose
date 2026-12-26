@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import LoopLoader from "./LoopLoader";
 
 type User = {
   id: string;
@@ -71,28 +72,8 @@ const ProtectedRoute = ({
 
   if (isChecking) {
     return (
-      <div className="auth-page">
-        <div className="auth-container">
-          <div className="auth-card">
-            <div className="auth-welcome">
-              <span className="welcome-spark">
-                ✦
-              </span>
-
-              <span className="auth-eyebrow">
-                RECALLDOSE
-              </span>
-
-              <h1>
-                Checking your session...
-              </h1>
-
-              <p>
-                Preparing your medical journey.
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="route-loading">
+        <LoopLoader size={96} label="Loading" />
       </div>
     );
   }

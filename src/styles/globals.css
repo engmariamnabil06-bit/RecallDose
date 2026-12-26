@@ -13190,3 +13190,93 @@ button:focus-visible, a:focus-visible { outline:2px solid #A06A93; outline-offse
   .scene-card small { font-size: 6.5px; letter-spacing: 1.1px; }
   .scene-card-icon { width: 26px; height: 26px; }
 }
+
+
+/* =========================
+   THE ENDLESS LOOP — loading mark
+   One stroke drawing round the figure-eight, no start, no finish.
+   The dash period equals the whole path (pathLength 100), so the
+   animation loops without a seam.
+========================= */
+
+.rd-loop {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+}
+
+.rd-loop svg { overflow: visible; }
+
+.rd-loop-inline { gap: 0; vertical-align: -2px; }
+.rd-loop-inline .rd-loop-label { display: none; }
+
+.rd-loop-base {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.42;
+  stroke-linecap: round;
+  opacity: 0.16;
+}
+
+.rd-loop-run {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  stroke-dasharray: 26 74;
+  animation: rdLoopRun 2.6s linear infinite;
+}
+
+@keyframes rdLoopRun {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+
+.rd-loop-label {
+  font-size: 10px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* Full-page session check: the loop on its own, centred, nothing else. */
+.route-loading {
+  min-height: 62vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b3a6d9;
+}
+
+html[data-theme="light"] .route-loading { color: #6f5fa8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-loop-run { animation: none; stroke-dasharray: none; opacity: 0.75; }
+}
+
+/* =====================================================
+   AUTH IDENTITY — her palette, the loop as the mark
+===================================================== */
+
+/* A late shorthand was pulling the field text under the leading icon. */
+.auth-card .input-wrapper > input,
+.auth-card .input-wrapper > select {
+  padding-left: 46px;
+  padding-right: 46px;
+}
+
+.auth-logo-mark {
+  background: linear-gradient(135deg, #CDC3EC, #B3A6D9);
+  color: #14101F;
+  box-shadow: 0 0 30px rgba(179, 166, 217, 0.28);
+}
+
+.auth-logo-mark svg { display: block; }
+
+.auth-card .remember-me input { accent-color: #B3A6D9; }
+
+.auth-card .password-label a:hover { color: #CDC3EC; }
+
+html[data-theme="light"] .auth-card .password-label a:hover { color: #6f5fa8; }
