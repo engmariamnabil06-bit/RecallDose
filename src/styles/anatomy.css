@@ -1954,18 +1954,24 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
     color: var(--rd-accent, #B3A6D9);
   }
 
+  /* Theme and the profile stay at the foot of the panel; only the list above
+     them scrolls, so both are always one tap away. */
   .ed-shell .ed-menu {
     position: absolute;
     inset-block-start: calc(100% + 8px);
     inset-inline: -1px;
+    display: flex;
+    flex-direction: column;
     width: auto;
     max-height: calc(100dvh - 7rem);
-    overflow-y: auto;
+    overflow: hidden;
     padding: 0;
     border-radius: 16px;
     background: var(--rd-elevated, #1D1830);
     box-shadow: 0 16px 24px rgba(17, 24, 39, 0.06), 0 8px 8px rgba(17, 24, 39, 0.04), 0 0 0 1px var(--rd-border, rgba(255, 255, 255, 0.09));
   }
+  .ed-menu-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .ed-menu-theme, .ed-menu-profile { flex: 0 0 auto; }
   .ed-shell .ed-menu-head { display: none; }
   .ed-shell .ed-menu-scrim { background: transparent; }
 

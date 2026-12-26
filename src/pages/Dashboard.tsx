@@ -269,6 +269,7 @@ export default function Dashboard() {
           <span>{t("Menu")}</span>
           <button type="button" onClick={() => setMenuOpen(false)} aria-label={t("Close menu")}><X size={16} /></button>
         </div>
+        <div className="ed-menu-scroll">
         <div className="ed-menu-sections">
           <Link to="/recall" className={sectionClass("/recall")} onClick={() => setMenuOpen(false)}>{t("Practice")}</Link>
           <Link to="/exams" className={sectionClass("/exams")} onClick={() => setMenuOpen(false)}>{t("Exams")}</Link>
@@ -295,6 +296,7 @@ export default function Dashboard() {
             <Link key={label} to={to} onClick={() => setMenuOpen(false)}><Icon size={16} />{t(label)}</Link>
           ))}
         </div>)}
+        </div>
         </div>
         <span className="ed-menu-theme">
           <span>{t("Theme")}</span>
