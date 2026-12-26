@@ -78,14 +78,23 @@
       }
       /* The site mark sits above the loop: the R with the loop at its foot,
          then the endless loop it belongs to. */
+      /* The mark sits in the same rounded tile the footer uses: lilac-to-mauve
+         gradient, white artwork. It sits above the loop, not instead of it. */
+      #boot-screen .boot-mark-tile {
+        width: 64px; height: 64px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #B3A6D9, #A06A93);
+        box-shadow: 0 0 25px rgba(179, 166, 217, 0.25);
+        margin-bottom: 6px;
+      }
       #boot-screen .boot-mark {
-        width: 44px; height: 44px;
+        width: 36px; height: 36px;
         fill: none;
-        stroke: url(#boot-ink);
+        stroke: #ffffff;
         stroke-width: 2.6;
         stroke-linecap: round;
         stroke-linejoin: round;
-        margin-bottom: 4px;
       }
       #boot-screen .boot-word {
         font-size: 10px;
@@ -104,10 +113,12 @@
 
   <body id="top">
     <div id="boot-screen" role="status" aria-label="Loading RecallDose">
-      <svg class="boot-mark" viewBox="4 3 17.4 17.4" aria-hidden="true">
-        <path d="M7 19.4 V4.6 H11.2 A4.4 4.4 0 0 1 11.2 13.4 H7" />
-        <path d="M11.2 13.4 L15 18.6 C17.8 18.6 19.2 15.8 17 14.6 C15 13.6 13.4 15.4 14.4 17.6" />
-      </svg>
+      <div class="boot-mark-tile">
+        <svg class="boot-mark" viewBox="4 3 17.4 17.4" aria-hidden="true">
+          <path d="M7 19.4 V4.6 H11.2 A4.4 4.4 0 0 1 11.2 13.4 H7" />
+          <path d="M11.2 13.4 L15 18.6 C17.8 18.6 19.2 15.8 17 14.6 C15 13.6 13.4 15.4 14.4 17.6" />
+        </svg>
+      </div>
       <svg class="boot-infinity" viewBox="4 6 16 12" aria-hidden="true">
         <defs>
           <linearGradient id="boot-ink" x1="4" y1="6" x2="20" y2="18" gradientUnits="userSpaceOnUse">

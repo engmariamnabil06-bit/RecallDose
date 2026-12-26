@@ -1789,3 +1789,61 @@ html[data-theme="light"] .ed-foot { color: #5f5675 !important; opacity: 1; }
 /* The loading screen is the mark and the loop on a quiet surface. The anatomy
    atmosphere (heart, helix, molecule) belongs to the marketing pages, not here. */
 body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
+/* ===== NAV TREATMENTS (?nav=1..4) — comparison sheet only ================ */
+.ed-nav-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;
+  background:var(--rd-accent,#B3A6D9);color:#171225;font-size:13px;font-weight:700;
+  text-decoration:none;white-space:nowrap;
+}
+@media (max-width: 900px) {
+  .ed-shell--nav1 .ed-mast,
+  .ed-shell--nav2 .ed-mast,
+  .ed-shell--nav3 .ed-mast,
+  .ed-shell--nav4 .ed-mast { flex-wrap: nowrap; padding: 14px 18px; }
+
+  /* 1 — one row, everything behind the menu */
+  .ed-shell--nav1 .ed-nav a { display: none; }
+  .ed-shell--nav1 .ed-theme-toggle { display: none; }
+  .ed-shell--nav1 .ed-menu-button { font-size: 0; padding: 9px 11px; }
+
+  /* 2 — the three links stay, the rest moves into the avatar */
+  .ed-shell--nav2 .ed-nav { order: 2; width: auto; overflow: visible; gap: 13px; margin-inline-start: 10px; }
+  .ed-shell--nav2 .ed-nav a { font-size: 12.5px; }
+  .ed-shell--nav2 .ed-menu-button { display: none; }
+  .ed-shell--nav2 .ed-theme-toggle { display: none; }
+  .ed-shell--nav2 .ed-mast-right { margin-inline-start: auto; }
+
+  /* 3 — the mark alone */
+  .ed-shell--nav3 .ed-word { display: none; }
+  .ed-shell--nav3 .ed-nav a { display: none; }
+  .ed-shell--nav3 .ed-theme-toggle { display: none; }
+  .ed-shell--nav3 .ed-avatar { display: none; }
+  .ed-shell--nav3 .ed-menu-button { font-size: 0; padding: 9px 11px; }
+
+  /* 4 — one filled action in the row */
+  .ed-shell--nav4 .ed-nav a { display: none; }
+  .ed-shell--nav4 .ed-theme-toggle { display: none; }
+  .ed-shell--nav4 .ed-menu-button { font-size: 0; padding: 9px 11px; }
+  .ed-shell--nav4 .ed-nav-pill { padding: 8px 12px; font-size: 12.5px; }
+}
+@media (min-width: 901px) {
+  .ed-shell--nav2 .ed-theme-toggle { display: none; }
+  .ed-shell--nav4 .ed-nav-pill { margin-inline-start: 4px; }
+}
+@media (max-width: 900px) {
+  .ed-shell--nav1 .ed-mast,
+  .ed-shell--nav2 .ed-mast,
+  .ed-shell--nav3 .ed-mast,
+  .ed-shell--nav4 .ed-mast { gap: 10px; padding: 14px 16px; }
+  .ed-shell--nav2 .ed-word { font-size: 12px; letter-spacing: .10em; }
+  .ed-shell--nav2 .ed-mark { width: 24px; height: 24px; }
+  .ed-shell--nav2 .ed-nav { gap: 10px; }
+  .ed-shell--nav2 .ed-nav a { font-size: 11.5px; }
+  .ed-shell--nav2 .ed-avatar { width: 28px; height: 28px; }
+  .ed-shell--nav4 .ed-word { font-size: 12px; letter-spacing: .10em; }
+  .ed-shell--nav4 .ed-nav-pill { font-size: 11.5px; padding: 7px 10px; }
+}
+@media (max-width: 900px) {
+  /* nav2 keeps the links between the brand and the avatar, not after it */
+  .ed-shell--nav2 .ed-nav { order: 0; }
+}

@@ -60,6 +60,9 @@ export default function Dashboard() {
   const { t, tn, isArabic } = useLanguage();
   const [searchParams] = useSearchParams();
   const dirB = searchParams.get("dir") === "b";
+  // Design exploration: ?nav=1..4 renders alternate mast treatments for the
+  // nav comparison sheet. No effect on the shipped dashboard.
+  const navV = Number(searchParams.get("nav") || 0);
   const weekdayLabel = (day: { date?: string; label?: string }, index: number) => {
     if (index === 0) return t(day.label || "Today");
     const raw = (day.date || "").slice(0, 10);
@@ -222,7 +225,7 @@ export default function Dashboard() {
   const examLabel = plan?.examDate ? new Date(plan.examDate + "T00:00:00Z").toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }) : null;
   const weakest = dashboard.weakestSubject;
 
-  return <div className={`ed-shell ${dirB ? "ed-shell--b" : ""}`}>
+  return <div className={`ed-shell ${dirB ? "ed-shell--b" : ""} ${navV ? `ed-shell--nav${navV}` : ""}`}>
     <header className="ed-mast">
       <Link to="/dashboard" className="ed-brand"><span className="ed-mark">R</span><span className="ed-word">RecallDose</span></Link>
       <nav className="ed-nav">
@@ -234,6 +237,7 @@ export default function Dashboard() {
         </button>
       </nav>
       <div className="ed-mast-right">
+        {navV === 4 && <Link className="ed-nav-pill" to="/recall">{tn("Start today's {n}", { n: todayItems })}</Link>}
         <ThemeToggleButton className="ed-theme-toggle" compact />
         <Link to="/profile" className="ed-avatar" aria-label={t("Your profile")}>{initials}</Link>
       </div>

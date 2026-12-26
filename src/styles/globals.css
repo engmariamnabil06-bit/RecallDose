@@ -13252,14 +13252,19 @@ button:focus-visible, a:focus-visible { outline:2px solid #A06A93; outline-offse
   color: #b3a6d9;
 }
 
-/* The mark sits above the loop on the loading screen, the same order as the
-   boot screen in index.html. */
-.route-loading .route-mark {
-  color: #cfc4ec;
-  opacity: .92;
+/* The mark sits above the loop in the same rounded tile the footer uses:
+   lilac-to-mauve gradient, white artwork. */
+.route-loading .route-mark-tile {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #b3a6d9, #a06a93);
+  box-shadow: 0 0 25px rgba(179, 166, 217, .25);
 }
-
-html[data-theme="light"] .route-loading .route-mark { color: #6b4fa8; }
+.route-loading .route-mark { color: #ffffff; }
 
 html[data-theme="light"] .route-loading { color: #6f5fa8; }
 

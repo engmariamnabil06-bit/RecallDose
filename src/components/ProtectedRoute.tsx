@@ -74,7 +74,7 @@ const ProtectedRoute = ({
   if (isChecking) {
     return (
       <div className="route-loading">
-        <RdMark size={40} className="route-mark" />
+        <span className="route-mark-tile"><RdMark size={30} className="route-mark" /></span>
         <LoopLoader size={96} label="Loading" />
       </div>
     );
