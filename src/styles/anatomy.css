@@ -1812,13 +1812,17 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
   /* The row is the reference's inset rounded bar, so the panel can drop out
      from directly under it at the same width. */
   .ed-shell .ed-mast {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 50;
     flex-wrap: nowrap;
     gap: 10px;
     margin: 12px 16px 0;
     padding: 10px 12px 10px 14px;
     border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
     border-radius: 16px;
-    background: color-mix(in srgb, var(--rd-panel, #1D1830) 86%, transparent);
+    background: var(--rd-panel, #1D1830);
   }
   .ed-shell .ed-nav { display: none; }
   .ed-mast-right { margin-inline-start: auto; gap: 0; }
@@ -1926,6 +1930,8 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
 .ed-menu-theme { display: none; }
 
 @media (max-width: 720px) {
+  .ed-shell { padding-top: 86px; }
+  .ed-shell:not(.ed-shell--b) .ed-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
   .ed-mast-right .ed-avatar { display: none; }
   .ed-burger {
     display: grid;
