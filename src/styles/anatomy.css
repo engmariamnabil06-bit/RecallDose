@@ -1406,3 +1406,19 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   border-color: rgba(60,40,90,.12) !important;
 }
 :root[data-theme="light"] .recall-session-page .rs-mast-back { color: #6B4FA8 !important; }
+
+/* The share chip was authored for the dark ground only; on the pale card it
+   read as a black button dropped on. Same secondary treatment as the other
+   outlined chips on the page. */
+:root[data-theme="light"] .sq-toggle {
+  background: transparent !important;
+  border-color: rgba(60,40,90,.20) !important;
+  color: #6B4FA8 !important;
+}
+:root[data-theme="light"] .sq-toggle svg { color: #6B4FA8 !important; }
+:root[data-theme="light"] .sq-toggle:hover,
+:root[data-theme="light"] .sq-toggle:focus-visible {
+  background: rgba(107,79,168,.08) !important;
+  border-color: rgba(107,79,168,.45) !important;
+  color: #5A3F93 !important;
+}
