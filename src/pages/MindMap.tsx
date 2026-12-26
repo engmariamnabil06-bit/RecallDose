@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import "../styles/mindmap.css";
+import AppMast from "../components/AppMast";
 import { useLanguage } from "../lib/i18n";
 
 type Spec = { title: string; center: string; centerEn?: string; branches: { heading: string; body: string; tags?: string[] }[] };
 type MapRow = { id: string; title: string; lecture: string | null; map: Spec };
 
 const api = (path: string) => `${(import.meta as unknown as { env: Record<string, string> }).env.VITE_API_URL ?? ""}${path}`;
+
+/** The row is on every state of this page, including the empty ones. */
+function Shell({ children }: { children: React.ReactNode }) {
+  return <div className="ed-shell mm-shell"><AppMast />{children}</div>;
+}
 
 export default function MindMap() {
   const { t } = useLanguage();
@@ -28,23 +34,25 @@ export default function MindMap() {
 
   if (error) {
     return (
-      <main className="mm-page">
-        <div className="mm-top"><Link to="/study-tools">{t("Back to lectures")}</Link><bdi dir="ltr">RECALLDOSE</bdi></div>
-        <p>{error}</p>
-      </main>
+      <Shell>
+        <main className="mm-page">
+          <p>{error}</p>
+        </main>
+      </Shell>
     );
   }
   if (!row) {
     return (
-      <main className="mm-page">
-        <div className="mm-top"><bdi dir="ltr">RECALLDOSE</bdi></div>
-        <p>{t("Building your map…")}</p>
-      </main>
+      <Shell>
+        <main className="mm-page">
+          <p>{t("Building your map…")}</p>
+        </main>
+      </Shell>
     );
   }
   return (
+    <Shell>
     <main className="mm-page">
-      <div className="mm-top"><Link to="/study-tools">{t("Back to lectures")}</Link><bdi dir="ltr">RECALLDOSE</bdi></div>
       <div className="mm-head">
         <h1>{row.map.title || row.title}</h1>
         <p>{t("One page from your lecture")} · <bdi>{row.lecture ?? ""}</bdi></p>
@@ -61,5 +69,6 @@ export default function MindMap() {
       ))}
       <p className="mm-note">{t("This map was written by the AI from your lecture. Check it against the original.")}</p>
     </main>
+    </Shell>
   );
 }

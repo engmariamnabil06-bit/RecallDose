@@ -126,3 +126,54 @@
   .mm-branch { padding: 16px; }
   .mm-center { padding: 18px; }
 }
+
+/* ===== Direction A on the mind map ======================================
+   The row from every other page, then the reading sheet: one surface per
+   branch, the centre carrying the only tinted fill, the accent used on the
+   centre, the tags and the quote rule. */
+/* The wash belongs to the full-width wrapper, not to the 820px sheet, and the
+   sheet must not claim a viewport height: a stretched main turned every branch
+   into a 350px box with its text floating in the middle. */
+.mm-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent) 0, transparent 44%),
+    var(--rd-bg);
+}
+.mm-page {
+  padding: 40px 22px 80px;
+  color: var(--rd-text);
+  background: none;
+  min-height: 0;
+}
+.mm-page > * { flex: 0 0 auto; }
+.mm-head h1 { color: var(--rd-text); font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.03em; }
+.mm-head p { color: var(--rd-muted); }
+.mm-center {
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--rd-accent) 10%, var(--rd-panel));
+  border-radius: 16px;
+}
+.mm-center b { color: var(--rd-text); }
+.mm-center span { color: var(--rd-muted); }
+.mm-branch {
+  background: var(--rd-panel);
+  border: 1px solid var(--rd-border);
+  border-radius: 16px;
+}
+.mm-branch h2 { color: var(--rd-text); }
+.mm-branch p { color: var(--rd-text); }
+.mm-tags span {
+  color: var(--rd-accent);
+  background: color-mix(in srgb, var(--rd-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 26%, transparent);
+}
+.mm-note { color: var(--rd-muted); }
+@media (max-width: 720px) {
+  .mm-page { padding: 86px 16px 64px; min-height: 0; }
+}
+
+/* The landing sheet's rhythm rule (`main > section[class]` gets a 76–128px
+   padding block) was leaking into these branches, so every branch was a 350px
+   box with its text floating in the middle. The branches are reading rows. */
+.mm-page > section.mm-branch { padding: 20px 22px !important; }
