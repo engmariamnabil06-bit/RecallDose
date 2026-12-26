@@ -345,6 +345,7 @@ const Register = () => {
         {/* Logo */}
 
         <div className="auth-card register-card">
+          <div className="auth-card-mark" aria-hidden="true"><RdMark size={22} /></div>
 
           {/* Welcome */}
           <div className="auth-welcome">

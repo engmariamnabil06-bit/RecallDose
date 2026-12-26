@@ -107,6 +107,7 @@ const Login = () => {
 
 
         <div className="auth-card">
+          <div className="auth-card-mark" aria-hidden="true"><RdMark size={22} /></div>
 
           <div className="auth-welcome">
             <span className="auth-eyebrow">

@@ -62,6 +62,7 @@ export default function ForgotPassword() {
       <div className="auth-container">
 
         <section className="auth-card forgot-card">
+          <div className="auth-card-mark" aria-hidden="true"><RdMark size={22} /></div>
           <div className="forgot-icon" aria-hidden="true">✦</div>
           <header className="auth-header">
             <span className="auth-eyebrow">{t("ACCOUNT RECOVERY")}</span>
