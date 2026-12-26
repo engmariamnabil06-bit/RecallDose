@@ -244,7 +244,7 @@ export default function Dashboard() {
               : t("Your plan picks these from what you have studied, in the order that holds longest.")}
           </p>
 
-          <section className="ed-dose">
+          <section className="ed-dose" data-reveal>
             <div className="ed-big">
               <span className="ed-num" dir="ltr">{headlineCount}</span>
               <p className="ed-biglabel">{cleanDay ? t("questions due tomorrow") : t("questions due today")}</p>
@@ -265,7 +265,7 @@ export default function Dashboard() {
           </section>
 
           <div className="ed-cards">
-          {weakest && <section className="ed-subject ed-card">
+          {weakest && <section className="ed-subject ed-card" data-reveal data-reveal-delay="80">
             <span className="ed-label">{t("WEAKEST SUBJECT")}</span>
             <div className="ed-subject-row">
               <strong>{t(weakest.subject)}</strong>
@@ -275,7 +275,7 @@ export default function Dashboard() {
             <div className="ed-subject-bar"><i style={{ width: `${Math.max(2, Math.min(100, weakest.accuracy))}%` }} /></div>
           </section>}
 
-          {week.length > 0 && <section className="ed-week ed-card">
+          {week.length > 0 && <section className="ed-week ed-card" data-reveal data-reveal-delay="140">
             <span className="ed-label">{t("THE NEXT SEVEN DAYS")}</span>
             <div className="ed-bars">
               {week.map((day, index) => {

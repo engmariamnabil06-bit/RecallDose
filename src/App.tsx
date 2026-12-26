@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import {
   BrowserRouter,
+  useLocation,
   Routes,
   Route,
   useNavigate,
@@ -63,6 +64,7 @@ import SharedQuestion from "./pages/SharedQuestion";
 import AdminRetention from "./pages/AdminRetention";
 
 import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
+import { useRevealOnRoute } from "./lib/reveal";
 import MedicalAtmosphere from "./components/MedicalAtmosphere";
 import CapsuleCursor from "./components/CapsuleCursor";
 import { loadTeacherVoice } from "./lib/teacher-voice";
@@ -85,6 +87,7 @@ import "./styles/full-product-experience.css";
 import "./styles/product-pages-complete.css";
 import "./styles/craft.css";
 import "./styles/anatomy.css";
+import "./styles/motion.css";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not
@@ -139,6 +142,12 @@ const LandingPage = () => {
   );
 };
 
+function RevealOnRoute() {
+  const location = useLocation();
+  useRevealOnRoute(location.pathname);
+  return null;
+}
+
 function App() {
   // The student's teacher is fetched once, before anything speaks, so the first
   // card or answer already uses their own voice instead of the default one.
@@ -148,6 +157,7 @@ function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
+        <RevealOnRoute />
         <CapsuleCursor />
         <RouteErrorBoundary>
         <MedicalAtmosphere />

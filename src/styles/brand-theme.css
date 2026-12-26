@@ -516,3 +516,13 @@ body .auth-page .auth-primary-button > * { background-image: none !important; ba
   border: 1px dashed var(--rd-border) !important;
   color: var(--rd-text) !important;
 }
+
+/* Each of these pages sets its own night fill on the root with the same weight
+   as a plain class rule, and its own stylesheet loads after this one. One type
+   selector more wins the tie without touching the layout. */
+html body :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .curriculum-page, .recall-session-page, .feature-page).ed-shell {
+  background:
+    radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent) 0, transparent 44%),
+    var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+}

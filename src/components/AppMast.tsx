@@ -103,12 +103,34 @@ export default function AppMast({ initials: known }: { initials?: string } = {})
 
   const sectionClass = (to: string) => (pathname === to || pathname.startsWith(`${to}/`) ? "is-active" : undefined);
 
+  // One indicator for the three sections: it slides to whatever the pointer is
+  // on, and settles back on the active section when the pointer leaves. It is
+  // an absolutely placed layer, so nothing in the row moves.
+  const sectionsRef = useRef<HTMLDivElement | null>(null);
+  const [glow, setGlow] = useState({ x: 0, w: 0, on: false });
+  const moveGlowTo = (target: HTMLElement | null) => {
+    const box = sectionsRef.current;
+    if (!box) return;
+    const link = target ?? (box.querySelector("a.is-active") as HTMLElement | null);
+    if (!link) { setGlow((current) => ({ ...current, on: false })); return; }
+    setGlow({ x: link.offsetLeft, w: link.offsetWidth, on: true });
+  };
+  useEffect(() => {
+    const settle = () => moveGlowTo(null);
+    settle();
+    window.addEventListener("resize", settle);
+    return () => window.removeEventListener("resize", settle);
+  }, [pathname]);
+
   return <header className="ed-mast">
     <Link to="/dashboard" className="ed-brand"><span className="ed-mark"><RdMark size={16} className="ed-mark-art" /></span><span className="ed-word">RecallDose</span></Link>
     <nav className="ed-nav">
-      <Link to="/recall" className={sectionClass("/recall")}>{t("Practice")}</Link>
-      <Link to="/exams" className={sectionClass("/exams")}>{t("Exams")}</Link>
-      <Link to="/progress" className={sectionClass("/progress")}>{t("Progress")}</Link>
+      <div className="ed-nav-sections" ref={sectionsRef} onMouseLeave={() => moveGlowTo(null)}>
+        <span className="ed-nav-glow" aria-hidden="true" data-on={glow.on ? "true" : "false"} style={{ transform: `translateX(${glow.x}px)`, width: `${glow.w}px` }} />
+        <Link to="/recall" className={sectionClass("/recall")} onMouseEnter={(event) => moveGlowTo(event.currentTarget)} onFocus={(event) => moveGlowTo(event.currentTarget)}>{t("Practice")}</Link>
+        <Link to="/exams" className={sectionClass("/exams")} onMouseEnter={(event) => moveGlowTo(event.currentTarget)} onFocus={(event) => moveGlowTo(event.currentTarget)}>{t("Exams")}</Link>
+        <Link to="/progress" className={sectionClass("/progress")} onMouseEnter={(event) => moveGlowTo(event.currentTarget)} onFocus={(event) => moveGlowTo(event.currentTarget)}>{t("Progress")}</Link>
+      </div>
       <div className="ed-nav-more" ref={featuresRef}>
         <button
           type="button"
