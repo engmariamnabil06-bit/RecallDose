@@ -1244,9 +1244,9 @@ html[data-theme="light"] .auth-card input[type="checkbox"]:checked:hover { backg
 /* Light theme: the muted lines were rendering lighter than the token, so the
    date eyebrow and the small print fell under 4.5:1 on the pale ground. */
 html[data-theme="light"] .ed-shell :is(.ed-label, .ed-bar-day, .ed-biglabel, .ed-ghost, .ed-plan-item small, .ed-plan-item em, .ed-plan-empty, .ed-subject-row span) {
-  color: #5F5675 !important;
+  color: #4E4364 !important;
 }
-html[data-theme="light"] .ed-rail-row > span:not(.ed-label) { color: #5F5675 !important; }
+html[data-theme="light"] .ed-rail-row > span:not(.ed-label) { color: #4E4364 !important; }
 
 /* Dark theme: the 55% lilac wash over the dark track read as grey, not lilac. */
 html[data-theme="dark"] .ed-bar-fill,
@@ -1401,12 +1401,12 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   border-color: rgba(107,79,168,.30) !important;
 }
 :root[data-theme="light"] .recall-session-page .question-meta span {
-  color: #5F5675 !important;
+  color: #4E4364 !important;
   border-color: rgba(60,40,90,.16) !important;
   background: rgba(60,40,90,.04) !important;
 }
 :root[data-theme="light"] .recall-session-page .submit-answer-button:disabled {
-  color: #5F5675 !important;
+  color: #4E4364 !important;
   background: rgba(60,40,90,.07) !important;
   border-color: rgba(60,40,90,.12) !important;
 }
@@ -2150,4 +2150,60 @@ html[data-theme="light"] .ed-signup { background: #6B4FA8; color: #ffffff; }
     border-top: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
     border-radius: 0;
   }
+}
+
+/* ===== Light theme: text that reads, measured ===========================
+   The muted token sat at 5.1:1 on the page and 4.5:1 on a panel, and the small
+   labels on the dose card at 3.1:1, so secondary text whispered. Measured after
+   this change: muted 7.8:1 on #F8F6FC and 7.0:1 on #EDE8F6; the accent, which
+   the small caps labels sit on, 5.9:1 and 5.3:1. Body text stays #2B2140 at
+   14:1. */
+:root[data-theme="light"] {
+  --rd-muted: #544868;
+  --rd-accent: #6B4FA8;
+}
+
+/* The older sheets declare the light tokens on these page elements themselves,
+   which beats an inherited value from :root. This states them once, on the
+   pages that carry the new system, with the measured contrast above. */
+:root[data-theme="light"] :where(.st-page.ed-shell, .lx-page.ed-shell, .insight-page.ed-shell, .plans-page.ed-shell, .mm-shell, .ed-shell) {
+  --rd-muted: #544868 !important;
+  --rd-accent: #6B4FA8 !important;
+}
+
+/* The dashboard's main action was white on a lilac gradient whose light end is
+   2.6:1. In light theme it takes the solid deep violet, 6.4:1 with white. */
+html[data-theme="light"] .ed-shell .ed-cta {
+  background: #6B4FA8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+/* Stated per page, because these sheets declare the light tokens on the page
+   element and that beats an inherited root value. */
+:root[data-theme="light"] .st-page.ed-shell,
+:root[data-theme="light"] .lx-page.ed-shell,
+:root[data-theme="light"] .insight-page.ed-shell,
+:root[data-theme="light"] .plans-page.ed-shell,
+:root[data-theme="light"] .mm-shell,
+:root[data-theme="light"] .ed-shell {
+  --rd-muted: #544868 !important;
+  --muted: #544868 !important;
+  --rd-accent: #6B4FA8 !important;
+}
+:root[data-theme="light"] { --muted: #544868; }
+
+/* Secondary text on the finished pages, stated on the elements themselves so no
+   older sheet can leave it at #6E6584 (4.5:1). #544868 measures 7.8:1 on the
+   page and 7.0:1 on a panel. */
+:root[data-theme="light"] .lx-page.ed-shell :is(.lx-note, .lx-heading p, .lx-result-head p, .lx-list small, .lx-why, .lx-quote, .lx-kicker),
+:root[data-theme="light"] .insight-page.ed-shell :is(.insight-note, .insight-explanation, .insight-explanation-source, .insight-page-heading p, .insight-caveat, .insight-panel-title small, .insight-empty p, .insight-state, .insight-mistake p),
+:root[data-theme="light"] .st-page.ed-shell :is(.st-figure-hint, .st-card-credit, .st-form-foot small, .st-note-item p, .st-note-meta, .st-card-bottom, .st-privacy, .st-flip-hint, .st-heading p),
+:root[data-theme="light"] .mm-page :is(.mm-note, .mm-head p, .mm-branch p, .mm-center span),
+:root[data-theme="light"] .plans-page.ed-shell :is(.plans-hero > p, .plans-subtitle, .plans-note, .plans-footnote, .plans-price span, .plans-features > p),
+:root[data-theme="light"] .ed-shell :is(.ed-reassure, .ed-ghost, .ed-biglabel, .ed-kicker, .ed-plan-item small) {
+  color: #544868 !important;
+}
+:root[data-theme="light"] .footer :is(.footer-column a, .footer-brand p, .footer-tagline, .footer-education-note, .footer-column p) {
+  color: #544868 !important;
 }

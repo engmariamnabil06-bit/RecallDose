@@ -8,6 +8,7 @@ import {
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import Footer from "../components/Footer";
+import AppMast from "../components/AppMast";
 import "./plans.css";
 
 type Membership = {
@@ -169,11 +170,8 @@ export default function Plans() {
 
   return (
     <>
-    <main className="plans-page">
-      <header className="plans-top">
-        <Link to="/"><ArrowLeft size={16} /> {t("Back to RecallDose")}</Link>
-        <Link to="/" className="plans-brand" aria-label={t("RecallDose home")}><span>R</span> RECALLDOSE</Link>
-      </header>
+    <main className="plans-page ed-shell">
+      <AppMast />
 
       <section className="plans-hero">
         <span className="plans-eyebrow"><WalletCards size={15} /> {t("MEMBERSHIP & PLANS")}</span>

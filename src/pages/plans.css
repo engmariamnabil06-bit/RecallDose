@@ -52,3 +52,120 @@
 
 /* The notice is Arabic inside an English note: give it its own line and a readable size. */
 .plans-notice{display:block;margin:8px 0;font-size:13px;line-height:1.9;color:#F2EFF8}
+
+/* ===== Direction A on Plans =============================================
+   The shared row, then the page on the site's own surfaces and accent. The
+   plans page is public, so the row's visitor state is the one that shows here
+   when nobody is signed in. */
+.plans-page.ed-shell {
+  background:
+    radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent) 0, transparent 44%),
+    var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+  padding: 0 0 64px !important;
+}
+/* The landing rhythm rule gives every `main > section` a 76–128px padding
+   block, which opened a 200px hole under the hero. These sections carry their
+   own spacing. */
+.plans-page.ed-shell > section { padding: 0 22px !important; box-sizing: border-box; }
+:root[data-theme="light"] .plans-page.ed-shell {
+  --rd-bg: #F8F6FC;
+  --rd-panel: #EDE8F6;
+  --rd-panel-soft: #F3EFF9;
+  --rd-text: #2B2140;
+  --rd-muted: #544868;
+  --rd-accent: #6B4FA8;
+  --rd-border: rgba(43, 33, 64, 0.14);
+}
+.plans-page.ed-shell .plans-hero { margin-top: 46px; }
+.plans-page.ed-shell .plans-eyebrow { color: var(--rd-accent) !important; }
+.plans-page.ed-shell .plans-hero h1,
+.plans-page.ed-shell .plans-hero h1 em { color: var(--rd-text) !important; }
+.plans-page.ed-shell .plans-hero > p { color: var(--rd-muted) !important; }
+.plans-page.ed-shell .plans-cycle { background: var(--rd-panel) !important; border-color: var(--rd-border) !important; }
+.plans-page.ed-shell .plans-cycle button { color: var(--rd-muted) !important; }
+.plans-page.ed-shell .plans-cycle button.active {
+  background: color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
+  color: var(--rd-text) !important;
+}
+.plans-page.ed-shell .plans-card {
+  background: var(--rd-panel) !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 20px !important;
+}
+.plans-page.ed-shell .plans-card.plans-featured {
+  border-color: color-mix(in srgb, var(--rd-accent) 55%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rd-accent) 18%, transparent) !important;
+}
+.plans-page.ed-shell .plans-icon {
+  background: color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
+  color: var(--rd-accent) !important;
+}
+.plans-page.ed-shell .plans-card h2,
+.plans-page.ed-shell .plans-price strong { color: var(--rd-text) !important; }
+.plans-page.ed-shell .plans-subtitle,
+.plans-page.ed-shell .plans-price span,
+.plans-page.ed-shell .plans-note,
+.plans-page.ed-shell .plans-footnote,
+.plans-page.ed-shell .plans-features > p { color: var(--rd-muted) !important; }
+.plans-page.ed-shell .plans-card li { color: var(--rd-text) !important; }
+.plans-page.ed-shell .plans-card li svg { color: var(--rd-accent) !important; }
+.plans-page.ed-shell .plans-price { border-color: var(--rd-border) !important; }
+.plans-page.ed-shell .plans-action {
+  background: var(--rd-accent) !important;
+  background-image: none !important;
+  color: #14101F !important;
+}
+html[data-theme="light"] .plans-page.ed-shell .plans-action { background: #6B4FA8 !important; color: #ffffff !important; }
+.plans-page.ed-shell .plans-action-secondary,
+.plans-page.ed-shell .plans-action-disabled {
+  background: transparent !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+.plans-page.ed-shell .plans-payments {
+  background: var(--rd-panel) !important;
+  border-color: var(--rd-border) !important;
+}
+.plans-page.ed-shell .plans-payments p,
+.plans-page.ed-shell .plans-methods small,
+.plans-page.ed-shell .plans-methods span { color: var(--rd-muted) !important; }
+.plans-page.ed-shell .plans-methods strong { border-color: var(--rd-border) !important; color: var(--rd-text) !important; }
+.plans-page.ed-shell .plans-popular { background: var(--rd-accent) !important; color: #14101F !important; }
+.plans-page.ed-shell .plans-future-group {
+  background: color-mix(in srgb, var(--rd-accent) 8%, transparent) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 20%, transparent) !important;
+}
+@media (max-width: 720px) {
+  .plans-page.ed-shell { padding: 86px 0 48px !important; }
+  .plans-page.ed-shell > section { padding: 0 14px !important; }
+}
+
+/* The trial note's title was a hardcoded pale colour: invisible on the light
+   panel. */
+.plans-page.ed-shell .plans-trial-note :is(strong, b, h2, h3, .plans-trial-title) { color: var(--rd-text) !important; }
+.plans-page.ed-shell .plans-trial-note p,
+.plans-page.ed-shell .plans-trial-note small,
+.plans-page.ed-shell .plans-trial-note span:last-child { color: var(--rd-muted) !important; }
+/* The rest of the page's secondary copy was hardcoded for the dark surface. */
+html[data-theme="light"] .plans-page.ed-shell .plans-trial-note span:last-child,
+html[data-theme="light"] .plans-page.ed-shell .plans-ai-note p,
+html[data-theme="light"] .plans-page.ed-shell .plans-ai-note strong,
+html[data-theme="light"] .plans-page.ed-shell .plans-limit,
+html[data-theme="light"] .plans-page.ed-shell .plans-study-aid,
+html[data-theme="light"] .plans-page.ed-shell .plans-membership-status,
+html[data-theme="light"] .plans-page.ed-shell .plans-benefit-summary span,
+html[data-theme="light"] .plans-page.ed-shell .plans-feature-group h3,
+html[data-theme="light"] .plans-page.ed-shell .plans-footer,
+html[data-theme="light"] .plans-page.ed-shell .plans-footer a { color: var(--rd-muted) !important; }
+html[data-theme="light"] .plans-page.ed-shell .plans-benefit-summary span { border-color: var(--rd-border) !important; background: var(--rd-panel) !important; }
+html[data-theme="light"] .plans-page.ed-shell .plans-action-disabled { color: var(--rd-muted) !important; }
+/* Light theme: the accent fill is for the primary action only, and the two
+   lilac marks that sat at 1.9:1 and 2.9:1 on the light panel. */
+html[data-theme="light"] .plans-page.ed-shell :is(.plans-action-secondary, .plans-action-disabled) {
+  background: transparent !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+html[data-theme="light"] .plans-page.ed-shell .plans-card-eyebrow { color: var(--rd-accent) !important; }
+html[data-theme="light"] .plans-page.ed-shell .plans-popular { color: #ffffff !important; }
