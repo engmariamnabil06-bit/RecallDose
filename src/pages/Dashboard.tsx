@@ -57,6 +57,17 @@ const navGroups = [
 
 export default function Dashboard() {
   const { t, tn, isArabic } = useLanguage();
+  const weekdayLabel = (day: { date?: string; label?: string }, index: number) => {
+    if (index === 0) return t(day.label || "Today");
+    const raw = (day.date || "").slice(0, 10);
+    const parsed = raw ? new Date(`${raw}T12:00:00`) : null;
+    if (parsed && !Number.isNaN(parsed.getTime())) {
+      try {
+        return new Intl.DateTimeFormat(isArabic ? "ar-EG" : "en-US", { weekday: "short" }).format(parsed);
+      } catch { /* fall through to the server's own label */ }
+    }
+    return t(day.label || "");
+  };
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
@@ -307,11 +318,10 @@ export default function Dashboard() {
                     {count === 0 && <span className="ed-bar-zero" aria-hidden="true" />}
                   </div>
                   <span className="ed-bar-count" dir="ltr">{count}</span>
-                  <span className="ed-bar-day">{t(day.label)}</span>
-                  {/* A phone column is too narrow for "Saturday": the short
-                      label is the date itself, which cannot be mistaken for
-                      another day. Today keeps its word. */}
-                  <span className="ed-bar-day ed-bar-day-short">{index === 0 ? t(day.label) : (day.date || "").slice(8).replace(/^0/, "")}</span>
+                  {/* One label at both widths: the weekday's own name, with
+                      Today kept on the first bar. A bare date on the phone was
+                      a second way of saying the same thing. */}
+                  <span className="ed-bar-day">{weekdayLabel(day, index)}</span>
                 </div>;
               })}
             </div>

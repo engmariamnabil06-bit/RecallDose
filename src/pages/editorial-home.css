@@ -87,7 +87,6 @@ html[data-theme="light"] .ed-kicker{color:#6F5AA8}
 .ed-bar.is-today .ed-bar-day{font-weight:800;color:var(--text,#F5F5F7)}
 .ed-bar-day{font-size:11px;color:var(--muted,#8D91A0);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ed-bar-count{font-size:11px;color:var(--text,#F5F5F7);text-align:center;font-variant-numeric:tabular-nums}
-.ed-bar-day-short{display:none}
 
 /* Plan strip */
 .ed-plan{margin-top:36px;padding-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.07))}
@@ -123,8 +122,6 @@ html[data-theme="light"] .ed-kicker{color:#6F5AA8}
   .ed-mast{padding:16px 20px;gap:14px;flex-wrap:wrap}
   .ed-nav{order:3;width:100%;gap:16px;overflow-x:auto}
   .ed-bars{gap:8px}
-  .ed-bar-day{display:none}
-  .ed-bar-day-short{display:block;font-size:11px}
 }
 
 /* The menu names every feature, because a page that hides them reads as a page
