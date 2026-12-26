@@ -2190,13 +2190,16 @@ body:has(.rd-navbar) .rd-theme-floating {
   margin-top: auto;
   padding: 9px 12px;
   border-radius: 999px;
-  color: var(--rd-ink);
+  /* The label was resolving to --rd-ink, which is white in the dark theme, on a
+     pale lilac fill: the pill rendered as a blank block. Dark ink reads on both
+     the resting tint and the hovered accent. */
+  color: #2B2140;
   background: color-mix(in srgb, var(--rd-accent) 18%, var(--rd-panel));
   font-size: 10px;
   font-weight: 850;
   transition: gap .22s ease, background .22s ease;
 }
-.rd-feature-card:hover .rd-feature-link { gap: 11px; background: var(--rd-accent); }
+.rd-feature-card:hover .rd-feature-link { gap: 11px; background: var(--rd-accent); color: #14101F !important; }
 .rd-suite-footnote {
   display: flex;
   align-items: center;
@@ -2762,7 +2765,7 @@ body:has(.rd-navbar) .rd-theme-floating {
 :root[data-theme="light"] .rd-journey-nav button.is-active { color: #2B2140; background: #EDE8F6; border-color: rgba(122,96,184,.28); }
 :root[data-theme="light"] .rd-feature-link,
 :root[data-theme="light"] .rd-journey-step-links a { color: #2B2140; background: #EDE8F6; }
-:root[data-theme="light"] .rd-feature-card:hover .rd-feature-link { background: #B3A6D9; }
+:root[data-theme="light"] .rd-feature-card:hover .rd-feature-link { background: #B3A6D9; color: #2B2140 !important; }
 :root[data-theme="light"] .rd-exam-preview .exam-title-area span,
 :root[data-theme="light"] .rd-exam-preview .exam-category,
 :root[data-theme="light"] .rd-feature-eyebrow,
