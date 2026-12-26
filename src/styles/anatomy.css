@@ -857,3 +857,37 @@ main > section.craft-anatomy .craft-anatomy-rail {
 .craft-plate:nth-child(2) { left: 27%; width: calc(var(--ph) * 0.829); bottom: 5%; }
 .craft-plate:nth-child(3) { left: 53%; width: calc(var(--ph) * 0.937); bottom: 0%; }
 .craft-plate:nth-child(4) { right: 0; left: auto; width: calc(var(--ph) * 0.531); bottom: 9%; }
+
+/* Drawings leave the column and run across the band under both blocks, the
+   way the reference lays them out; the panel sits above their right end. */
+main > section.craft-anatomy .craft-anatomy-panel {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  --ph: clamp(170px, 17vw, 235px);
+  margin-top: clamp(4px, 1vw, 14px);
+}
+
+.craft-plate:nth-child(1) { left: 0; width: calc(var(--ph) * 0.748); bottom: -8%; }
+.craft-plate:nth-child(2) { left: 24%; width: calc(var(--ph) * 0.829); bottom: 4%; }
+.craft-plate:nth-child(3) { left: 47%; width: calc(var(--ph) * 0.937); bottom: -4%; }
+.craft-plate:nth-child(4) { left: 72%; right: auto; width: calc(var(--ph) * 0.531); bottom: 8%; }
+
+/* Drawings sit in the same row as the blocks, anchored to its foot, so the
+   band is as tight as the panel and there is no dead gap above them. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-row: 1;
+  align-self: end;
+  --ph: clamp(185px, 19vw, 265px);
+  margin-top: 0;
+}
+
+.craft-plate:nth-child(1) { left: 0; bottom: -6%; }
+.craft-plate:nth-child(2) { left: 22%; bottom: 1%; }
+.craft-plate:nth-child(3) { left: 45%; bottom: -3%; }
+.craft-plate:nth-child(4) { left: 70%; bottom: 4%; }
