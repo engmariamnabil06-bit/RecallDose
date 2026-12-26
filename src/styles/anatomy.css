@@ -1334,3 +1334,57 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   align-self: flex-start;
   justify-self: start;
 }
+
+/* The exam sitting page reads as part of the product, not an orphan: a mast of
+   its own, a wash from the accent family, and at phone width a question size
+   that fits the screen and a toggle that cannot sit on top of an option. */
+.recall-session-page {
+  background:
+    radial-gradient(ellipse at 84% 6%, color-mix(in srgb, var(--rd-accent) 15%, transparent), transparent 46%),
+    var(--rd-bg) !important;
+}
+.rs-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--rd-border);
+  margin-bottom: 22px;
+}
+.rs-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.rs-mark {
+  display: inline-grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--rd-accent); color: var(--rd-ink);
+  font: 800 14px/1 Manrope, sans-serif;
+}
+.rs-word {
+  color: var(--rd-text); font: 800 15px/1 Manrope, sans-serif;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.rs-mast-back {
+  color: var(--rd-muted); font: 600 12px/1 Manrope, sans-serif;
+  letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+  transition: color 180ms ease;
+}
+.rs-mast-back:hover, .rs-mast-back:focus-visible { color: var(--rd-accent); }
+
+@media (max-width: 720px) {
+  .recall-session-page { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* A fixed control cannot promise to stay clear of a scrolling column, so on
+     this page the toggle joins the flow at the foot instead of floating. */
+  body:has(.recall-session-page) .rd-theme-floating {
+    position: static !important;
+    margin: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)) auto !important;
+    display: grid !important;
+  }
+  .recall-session-page .question-container h1 {
+    font-size: 21px !important;
+    line-height: 1.4 !important;
+    letter-spacing: -.01em !important;
+  }
+  .recall-session-page .question-container { padding: 20px 18px !important; }
+  .recall-session-page .question-option { min-height: 52px; }
+  .rs-mast { padding-top: 14px; margin-bottom: 16px; }
+}

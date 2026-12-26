@@ -551,6 +551,14 @@ const RecallSession = () => {
   return (
     <div className="recall-session-page">
       <div className="recall-session-inner">
+        <div className="rs-mast">
+          <Link to="/dashboard" className="rs-brand" aria-label={t("RecallDose")}>
+            <span className="rs-mark" aria-hidden="true">R</span>
+            <span className="rs-word">RecallDose</span>
+          </Link>
+          <Link to="/dashboard" className="rs-mast-back">{t("Dashboard")}</Link>
+        </div>
+
         <header className="recall-session-header">
           <Link
             to="/recall"
@@ -560,9 +568,7 @@ const RecallSession = () => {
           </Link>
 
           <div className="session-progress-info">
-            <span>
-              {t("QUESTION")} {currentQuestionIndex + 1}
-            </span>
+            <span>{t("QUESTION")}</span>
 
             <span dir="ltr">
               {currentQuestionIndex + 1} /{" "}
