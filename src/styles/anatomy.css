@@ -560,7 +560,7 @@ a:hover :is(h1, h2, h3, h4),
   display: block;
   font-family: Manrope, Inter, system-ui, sans-serif;
   font-weight: 800;
-  font-size: min(16.2vw, 250px);
+  font-size: min(13.6vw, 215px);
   letter-spacing: -0.035em;
   white-space: nowrap;
   text-align: center;
@@ -584,4 +584,33 @@ a:hover :is(h1, h2, h3, h4),
     font-size: 17.4vw;
     -webkit-text-stroke-width: 1.1px;
   }
+}
+
+/* ------------------------------------------------------ footer contact row --- */
+/* These classes had no rules at all, so the WhatsApp link, the email link and
+   the address ran together as one line. */
+.footer-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+
+.footer-contact-address {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
