@@ -977,3 +977,110 @@ html[data-theme="light"] .insight-page.ed-shell .insight-viva-band.is-borderline
 html[data-theme="light"] .insight-page.ed-shell .insight-viva-band.is-needs-work { color: #8A4F76 !important; border-color: #8A4F7659 !important; }
 html[data-theme="light"] .insight-page.ed-shell .insight-success { color: #27694A !important; }
 html[data-theme="light"] .insight-page.ed-shell .insight-error { color: #8A2F45 !important; }
+
+/* Teacher voice picker. The component had no styles at all, so the rows
+   collapsed into running text and the "Hear" buttons landed on top of each
+   other. Four rows, one per teacher, each a radio with its own preview. */
+.teacher-voice .insight-panel-title { align-items: flex-start; gap: 12px; }
+.teacher-voice-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 14px;
+}
+.teacher-voice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 14px 10px 16px;
+  border: 1px solid var(--rd-border, rgba(179, 166, 217, 0.24));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 4%, transparent);
+  transition: border-color .22s ease, background .22s ease, transform .22s ease;
+}
+.teacher-voice-row:hover {
+  border-color: color-mix(in srgb, var(--rd-accent, #B3A6D9) 48%, transparent);
+  background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 8%, transparent);
+}
+.teacher-voice-row.is-current {
+  border-color: color-mix(in srgb, var(--rd-accent, #B3A6D9) 70%, transparent);
+  background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 12%, transparent);
+}
+.teacher-voice-pick {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--rd-text, #F2EFF8);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.teacher-voice-pick strong {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.teacher-voice-pick small {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--rd-accent, #B3A6D9);
+  background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 14%, transparent);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.teacher-voice-dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--rd-text, #F2EFF8) 32%, transparent);
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.teacher-voice-row.is-current .teacher-voice-dot {
+  border-color: var(--rd-accent, #B3A6D9);
+  background: radial-gradient(circle at center, var(--rd-accent, #B3A6D9) 0 42%, transparent 46%);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rd-accent, #B3A6D9) 16%, transparent);
+}
+.teacher-voice-hear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent, #B3A6D9) 40%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-accent, #B3A6D9);
+  font: 800 11px/1 Manrope, sans-serif;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.teacher-voice-hear:hover {
+  color: var(--rd-text, #F2EFF8);
+  border-color: color-mix(in srgb, var(--rd-accent, #B3A6D9) 70%, transparent);
+  background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 12%, transparent);
+}
+.teacher-voice-pick:focus-visible,
+.teacher-voice-hear:focus-visible {
+  outline: 2px solid var(--rd-accent, #B3A6D9);
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .teacher-voice-row { flex-wrap: wrap; gap: 8px; padding: 12px 13px; }
+  .teacher-voice-pick { flex-basis: 100%; }
+  .teacher-voice-hear { margin-inline-start: 27px; }
+}
