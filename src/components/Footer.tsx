@@ -116,6 +116,10 @@ const Footer = () => {
           </div>
         </div>
 
+        <div className="footer-utility">
+          <a href="#top" className="footer-back-top">{t("Back to top")} <ArrowUp size={15} strokeWidth={1.8} aria-hidden="true" /></a>
+        </div>
+
         <div className="footer-divider" />
 
         <div className="footer-bottom">
@@ -126,7 +130,6 @@ const Footer = () => {
             </span>
             <span className="footer-credit">{t("Learn Smarter. Understand Deeper. Remember Longer.")}</span>
           </div>
-          <a href="#top" className="footer-back-top">{t("Back to top")} <ArrowUp size={15} strokeWidth={1.8} aria-hidden="true" /></a>
         </div>
       </div>
 
