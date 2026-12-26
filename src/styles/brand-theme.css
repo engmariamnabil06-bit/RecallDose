@@ -727,3 +727,19 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
 .auth-split > .auth-card-mark { display: grid !important; margin: 0 auto 14px !important; }
 .auth-split .auth-welcome h1,
 .auth-split .auth-greeting { font-size: clamp(24px, 2.4vw, 32px) !important; line-height: 1.15 !important; }
+
+/* On a phone the row is taller (brand, hamburger, then the section links), so
+   the language switch sat on top of the "features" item. It drops below the
+   row and hugs the edge instead. */
+@media (max-width: 720px) {
+  body .auth-page .auth-lang { top: 132px !important; right: 16px !important; }
+}
+
+/* ===== Answer options: room away from the border =========================
+   She read the letter badge and the option text as sitting on the row's edge.
+   The inline padding goes up on every option row - the landing sample and the
+   real practice and exam screens - so the same rhythm holds in both places. */
+.rd-screen-options button { padding: 14px 22px !important; }
+.question-option { padding: 14px 22px !important; }
+.rd-question-option { padding: 14px 22px !important; }
+.recall-session-page .question-option { padding: 15px 24px !important; }
