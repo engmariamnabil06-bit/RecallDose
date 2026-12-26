@@ -794,3 +794,79 @@
     gap: 10px;
   }
 }
+
+/* ===== Direction A on the pages that carry the shared row ================
+   Scoped to `.insight-page.ed-shell`, so a page only takes this when it has
+   opted into the row; the others keep their own accent until their turn. */
+.insight-page.ed-shell {
+  background:
+    radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent) 0, transparent 44%),
+    var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+  padding: 0 0 72px !important;
+}
+/* The row spans the page; the measure belongs to the content. */
+.insight-page.ed-shell .insight-page-inner { padding: 40px 24px 0; box-sizing: border-box; }
+.insight-page.ed-shell .feature-eyebrow { color: var(--rd-accent) !important; }
+.insight-page.ed-shell .insight-page-heading h1 { color: var(--rd-text) !important; }
+.insight-page.ed-shell .insight-page-heading p { color: var(--rd-muted) !important; }
+.insight-page.ed-shell .insight-stat,
+.insight-page.ed-shell .insight-panel,
+.insight-page.ed-shell .insight-weakspot,
+.insight-page.ed-shell .insight-mistake,
+.insight-page.ed-shell .insight-review-item {
+  background: var(--rd-panel) !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+}
+.insight-page.ed-shell .insight-mistake h2,
+.insight-page.ed-shell .insight-panel-title h2,
+.insight-page.ed-shell .insight-stat strong,
+.insight-page.ed-shell .insight-review-item h3 { color: var(--rd-text) !important; }
+.insight-page.ed-shell .insight-mistake p,
+.insight-page.ed-shell .insight-panel-title .insight-note,
+.insight-page.ed-shell .insight-panel-title small,
+.insight-page.ed-shell .insight-note,
+.insight-page.ed-shell .insight-caveat,
+.insight-page.ed-shell .insight-state,
+.insight-page.ed-shell .insight-empty { color: var(--rd-muted) !important; }
+.insight-page.ed-shell .feature-primary-button {
+  background: var(--rd-accent) !important;
+  background-image: none !important;
+  color: #14101F !important;
+  border-radius: 11px !important;
+}
+html[data-theme="light"] .insight-page.ed-shell .feature-primary-button { background: #6B4FA8 !important; color: #ffffff !important; }
+.insight-page.ed-shell .feature-secondary-button,
+.insight-page.ed-shell .insight-more,
+.insight-page.ed-shell .insight-danger-button {
+  background: transparent !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+  border-radius: 11px !important;
+}
+.insight-page.ed-shell .feature-secondary-button:hover,
+.insight-page.ed-shell .insight-more:hover { border-color: var(--rd-accent) !important; color: var(--rd-accent) !important; }
+.insight-page.ed-shell .insight-bar { background: color-mix(in srgb, var(--rd-text) 8%, transparent) !important; }
+.insight-page.ed-shell .insight-bar > span { background: var(--rd-accent) !important; }
+@media (max-width: 720px) {
+  .insight-page.ed-shell { padding: 86px 0 64px !important; }
+  .insight-page.ed-shell .insight-page-inner { padding: 0 16px; }
+}
+
+/* The explanation and its source line read as one quiet block under the answer. */
+.insight-page.ed-shell .insight-explanation { color: var(--rd-muted) !important; }
+.insight-page.ed-shell .insight-explanation-source {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--rd-muted) !important;
+  opacity: 0.85;
+}
+.insight-page.ed-shell .insight-panel-title span { color: var(--rd-accent) !important; letter-spacing: 0.12em; }
+.insight-page.ed-shell .insight-panel-title small { font-size: 12px; }
+
+/* The rule above the explanation was a hardcoded night colour: invisible on the
+   dark panel, a black line on the light one. */
+.insight-page.ed-shell .insight-explanation { border-top-color: var(--rd-border) !important; }

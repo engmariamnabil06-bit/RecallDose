@@ -17,6 +17,7 @@ import {
 import { apiUrl } from "../lib/api";
 import PastPapers from "../components/PastPapers";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
+import AppMast from "../components/AppMast";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
 import "../components/subject-visual.css";
 import ExamQuestionNav from "../components/ExamQuestionNav";
@@ -311,11 +312,14 @@ function PageShell({
   title,
   description,
   children,
+  withMast = false,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   children: ReactNode;
+  /** Pages that have taken the shared row render it instead of the old strip. */
+  withMast?: boolean;
 }) {
   const { t } = useLanguage();
   // Each page gets its own accent from its own route, so two pages stop looking
@@ -323,14 +327,15 @@ function PageShell({
   const { pathname } = useLocation();
   const accent = pageAccent(pathname);
   return (
-    <main className="insight-page" data-accent={accent}>
+    <main className={withMast ? "insight-page ed-shell" : "insight-page"} data-accent={accent}>
+      {withMast && <AppMast />}
       <div className="insight-page-inner">
-        <div className="insight-page-topbar">
+        {!withMast && <div className="insight-page-topbar">
           <Link to="/dashboard" className="feature-back">
             <ArrowLeft size={16} /> {t("Back to Dashboard")}
           </Link>
           <LanguageToggle />
-        </div>
+        </div>}
         <header className="insight-page-heading">
           <span className="feature-eyebrow">{t(eyebrow)}</span>
           <h1>{t(title)}</h1>
@@ -597,6 +602,7 @@ export function MistakesPage() {
 
   return (
     <PageShell
+      withMast
       eyebrow={t("MISTAKE BANK")}
       title={t("Wrong answers worth revisiting.")}
       description={t("Your unresolved mistakes stay visible so you can revisit the underlying concept.")}
