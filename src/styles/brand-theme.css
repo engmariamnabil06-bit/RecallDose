@@ -668,3 +668,62 @@ html[data-theme="light"] .auth-card {
 /* One theme control per screen: where the row already carries the toggle, the
    floating corner copy is a second control for the same thing, so it goes. */
 body:has(.auth-page) .rd-theme-floating { display: none !important; }
+
+/* ===== The auth panel: one card, two halves ==============================
+   Sign in on the left, create an account on the right, both inside the same
+   glass. The halves give up their own card chrome so the panel reads as one
+   surface; the mark sits on the panel, each half keeps its greeting. */
+.auth-panel { width: min(1120px, 100%); }
+.auth-split { width: 100% !important; padding: clamp(22px, 3vw, 40px) !important; }
+.auth-split-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 3.4vw, 56px);
+  align-items: start;
+}
+.auth-panel-half--signup { position: relative; }
+.auth-panel-half--signup::before {
+  content: "";
+  position: absolute;
+  left: calc(clamp(24px, 3.4vw, 56px) / -2);
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: color-mix(in srgb, var(--rd-accent) 26%, transparent);
+}
+/* Inside the panel the halves are columns, not cards. */
+.auth-container.auth-panel .auth-split .auth-card,
+.auth-container.auth-panel .auth-split .auth-card.register-card {
+  width: 100% !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-radius: 0 !important;
+}
+.auth-container.auth-panel .auth-split .auth-card::after { display: none !important; }
+.auth-split .auth-card-mark { margin-bottom: 6px; }
+.auth-split .auth-switch { display: none; }
+.auth-split .auth-divider { display: none; }
+.auth-split .auth-welcome { margin-bottom: 16px; }
+@media (max-width: 900px) {
+  .auth-split-cols { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .auth-panel-half--signup::before {
+    left: 0; right: 0; top: -17px; bottom: auto; width: auto; height: 1px;
+  }
+}
+
+/* The panel is the widest thing on the page; the single-card container width
+   that the login page used would squeeze both halves into slivers. */
+.auth-container.auth-panel {
+  width: min(1180px, calc(100% - 32px)) !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+}
+.auth-split { width: 100% !important; max-width: none !important; }
+.auth-split .auth-panel-half .auth-card-mark { display: none !important; }
+.auth-split > .auth-card-mark { display: grid !important; margin: 0 auto 14px !important; }
+.auth-split .auth-welcome h1,
+.auth-split .auth-greeting { font-size: clamp(24px, 2.4vw, 32px) !important; line-height: 1.15 !important; }
