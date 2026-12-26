@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Check, ClipboardList, LoaderCircle, Network, Play, RefreshCw, X } from "lucide-react";
 import { apiUrl } from "../lib/api";
-import { useLanguage, LanguageToggle } from "../lib/i18n";
+import { useLanguage } from "../lib/i18n";
 import ExamQuestionNav from "../components/ExamQuestionNav";
+import AppMast from "../components/AppMast";
 import "./lecture-exams.css";
 
 type SetRow = { id: string; lectureName: string; fileId: string; questionCount: number; attempts: number; bestPercent: number | null; createdAt: string };
@@ -137,8 +138,8 @@ export default function LectureExams() {
   const unanswered = attempt ? attempt.total - answered : 0;
 
   return (
-    <main className="lx-page">
-      <header className="lx-top"><Link to="/exams"><ArrowLeft size={16}/> {t("Exams")}</Link><span className="lx-brand"><span>R</span> <b>RECALLDOSE</b></span><LanguageToggle /></header>
+    <main className="lx-page ed-shell">
+      <AppMast />
       <section className="lx-shell">
         <div className="lx-heading">
           <span className="lx-kicker"><ClipboardList size={15}/> {t("YOUR OWN LECTURES")}</span>

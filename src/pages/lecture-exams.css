@@ -44,3 +44,99 @@
 .lx-spin { animation: lx-spin 1s linear infinite; }
 @keyframes lx-spin { to { transform: rotate(360deg); } }
 @media (max-width: 600px) { .lx-page { padding: 0 13px 40px; } .lx-top { height: 64px; } .lx-shell { margin-top: 30px; } .lx-panel { padding: 16px; } }
+
+/* ===== Direction A on the lectures page =================================
+   The same page shell, surfaces, type and accent as the dashboard and the
+   flashcards page. The page keeps its own structure: one narrow column, the
+   build row, then the sets. */
+.lx-page.ed-shell {
+  background:
+    radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent) 0, transparent 44%),
+    var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+  padding: 0 0 56px !important;
+}
+.lx-page.ed-shell .lx-shell { padding: 0 24px; box-sizing: border-box; }
+.lx-page.ed-shell .lx-kicker { color: var(--rd-accent) !important; }
+.lx-page.ed-shell .lx-heading h1 { color: var(--rd-text) !important; letter-spacing: -0.03em; }
+.lx-page.ed-shell .lx-heading h1 em { color: var(--rd-accent) !important; }
+.lx-page.ed-shell .lx-heading p { color: var(--rd-muted) !important; }
+.lx-page.ed-shell .lx-panel {
+  background: var(--rd-panel) !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 20px !important;
+}
+.lx-page.ed-shell .lx-panel h2 { color: var(--rd-text) !important; }
+.lx-page.ed-shell .lx-note { color: var(--rd-muted) !important; }
+.lx-page.ed-shell .lx-build select {
+  background: var(--rd-bg) !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+  border-radius: 11px !important;
+}
+.lx-page.ed-shell .lx-primary {
+  background: var(--rd-accent) !important;
+  background-image: none !important;
+  color: #14101F !important;
+  border-radius: 11px !important;
+}
+html[data-theme="light"] .lx-page.ed-shell .lx-primary { background: #6B4FA8 !important; color: #ffffff !important; }
+.lx-page.ed-shell .lx-secondary {
+  background: transparent !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+  border-radius: 11px !important;
+}
+.lx-page.ed-shell .lx-secondary:hover { border-color: var(--rd-accent) !important; color: var(--rd-accent) !important; }
+.lx-page.ed-shell .lx-list article,
+.lx-page.ed-shell .lx-questions > li,
+.lx-page.ed-shell .lx-breakdown > li {
+  border: 1px solid var(--rd-border) !important;
+  background: var(--rd-bg) !important;
+  border-radius: 14px !important;
+}
+.lx-page.ed-shell .lx-list strong,
+.lx-page.ed-shell .lx-questions strong,
+.lx-page.ed-shell .lx-row-head strong { color: var(--rd-text) !important; }
+.lx-page.ed-shell .lx-list small { color: var(--rd-muted) !important; }
+.lx-page.ed-shell .lx-result-head p { color: var(--rd-muted) !important; }
+.lx-page.ed-shell .lx-score { color: var(--rd-accent) !important; }
+.lx-page.ed-shell .lx-options button {
+  background: var(--rd-bg) !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+  border-radius: 11px !important;
+}
+.lx-page.ed-shell .lx-options button span { color: var(--rd-accent) !important; }
+.lx-page.ed-shell .lx-options button.is-picked {
+  border-color: var(--rd-accent) !important;
+  background: color-mix(in srgb, var(--rd-accent) 14%, transparent) !important;
+}
+.lx-page.ed-shell .lx-answer { color: var(--rd-text) !important; }
+.lx-page.ed-shell .lx-why { color: var(--rd-muted) !important; }
+.lx-page.ed-shell .lx-quote {
+  color: var(--rd-muted) !important;
+  border-left: 2px solid color-mix(in srgb, var(--rd-accent) 55%, transparent) !important;
+}
+.lx-page.ed-shell .lx-invite { color: var(--rd-muted) !important; }
+@media (max-width: 720px) {
+  .lx-page.ed-shell { padding-top: 86px !important; }
+}
+
+/* The build row is a select and a button that must fit a 390 screen: without
+   border-box the padding pushed them past the panel and the page scrolled
+   sideways. */
+.lx-page.ed-shell .lx-build { width: 100%; }
+.lx-page.ed-shell .lx-build select,
+.lx-page.ed-shell .lx-build .lx-primary {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* One surface per panel: the hint line reads as text, not as a second card. */
+.lx-page.ed-shell .lx-note {
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
