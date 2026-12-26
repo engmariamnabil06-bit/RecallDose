@@ -526,3 +526,17 @@ html body :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .c
     var(--rd-bg) !important;
   color: var(--rd-text) !important;
 }
+
+/* These page roots define their own dark tokens, so a var(--rd-bg) fill stayed
+   dark in light theme. Declaring the light set on the roots (as the two admin
+   tools already do) is what makes the light theme land. */
+:root[data-theme="light"] :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page,
+  .oe-page, .curriculum-page, .recall-session-page, .feature-page).ed-shell {
+  --rd-bg: #F8F6FC;
+  --rd-panel: #EDE8F6;
+  --rd-panel-soft: #F3EFF9;
+  --rd-text: #2B2140;
+  --rd-muted: #544868;
+  --rd-accent: #6B4FA8;
+  --rd-border: rgba(43, 33, 64, 0.14);
+}
