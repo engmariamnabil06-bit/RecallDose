@@ -288,7 +288,7 @@ const ARABIC: Record<string, string> = {
   "Membership and payment links": "روابط العضوية والدفع",
   "Account and policies": "الحساب والسياسات",
   "Created by": "من عمل",
-  "Egypt's First All-in-One AI-Powered Medical Learning Platform.": "أول منصة تعليم طبي متكاملة بالذكاء الاصطناعي في مصر.",
+  "Egypt's first all-in-one AI-powered platform for medical students.": "أول منصة متكاملة في مصر لتعليم الطب بالذكاء الاصطناعي.",
   "Learn Smarter. Understand Deeper. Remember Longer.": "اتعلّم أذكى. افهم أعمق. افتكر أطول.",
   "Your daily dose of medical recall. A focused learning workspace for medical and health-science students in Egypt.": "جرعتك اليومية من مراجعة الطب. مساحة مذاكرة مركّزة لطلاب الطب والعلوم الصحية في مصر.",
   "One teacher reads your cards, your listen sessions and your viva, in the same voice every time. Change it here whenever you like.": "مدرس واحد هو اللي بيقرا الكروت وجلسات السماع والأسئلة الشفهية، بنفس الصوت كل مرة. غيّره من هنا وقت ما تحب.",

@@ -47,7 +47,7 @@ const Footer = () => {
                 CREATED BY and the name, all in this column under the logo instead of
                 standing alone on the far side of the footer. The old description
                 paragraph is gone because she replaced it with these four lines. */}
-            <p className="footer-statement">{t("Egypt's First All-in-One AI-Powered Medical Learning Platform.")}<br />{t("Learn Smarter. Understand Deeper. Remember Longer.")}</p>
+            <p className="footer-statement">{t("Egypt's first all-in-one AI-powered platform for medical students.")}<br />{t("Learn Smarter. Understand Deeper. Remember Longer.")}</p>
             <h3 className="footer-created">{t("Created by")}</h3>
             {/* Her name is a link to her portfolio, and it has to look like one: the
                 whole name is the hit area, the arrow rides on the same line, and it
