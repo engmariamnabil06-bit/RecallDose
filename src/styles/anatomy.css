@@ -1088,12 +1088,17 @@ main > section.craft-anatomy .craft-anatomy-rail {
 .footer-wordmark {
   line-height: 1;
   overflow: visible;
-  padding-bottom: clamp(26px, 3vw, 46px);
+  margin: clamp(10px, 1.4vw, 20px) 0 0;
+  padding-bottom: clamp(26px, 2.8vw, 42px);
 }
+/* Measured on the reference at 1440: the word's ink is 1113 wide, centred,
+   with 159 either side, and its baseline clears the bottom bar. Ours ran edge
+   to edge and was cut by the page edge. */
 .footer-wordmark span {
-  font-size: min(15.4vw, 240px);
+  font-size: min(12.75vw, 196px);
   transform: none;
-  line-height: 1.14;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 @media (max-width: 700px) {
   .footer-wordmark span { font-size: 15.4vw; }

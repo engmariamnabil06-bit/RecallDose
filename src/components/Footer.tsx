@@ -122,6 +122,14 @@ const Footer = () => {
 
         <div className="footer-divider" />
 
+        {/* The wordmark sits above the bottom bar, inside the measure, the way
+            the reference has it: the whole word visible, nothing cut by the
+            page edge. It carries no information, so it stays out of the
+            accessibility tree. */}
+        <div className="footer-wordmark" aria-hidden="true">
+          <span>RECALLDOSE</span>
+        </div>
+
         <div className="footer-bottom">
           <div className="footer-legal">
             <span>{t("©")} {new Date().getFullYear()} RecallDose. {t("All rights reserved.")}</span>
@@ -133,12 +141,6 @@ const Footer = () => {
         </div>
       </div>
 
-      {/* The wordmark closes the page: outlined and full width, with the whole
-          word readable. It carries no information, so it stays out of the
-          accessibility tree. */}
-      <div className="footer-wordmark" aria-hidden="true">
-        <span>RECALLDOSE</span>
-      </div>
     </footer>
   );
 };
