@@ -1439,3 +1439,64 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
 }
 .recall-session-page .answer-feedback-correct { border-color: color-mix(in srgb, var(--rd-accent) 45%, transparent) !important; }
 .recall-session-page .answer-feedback-incorrect { border-color: color-mix(in srgb, var(--rd-mauve) 45%, transparent) !important; }
+
+/* Answer state carried by a mark, not by colour alone: a tick on the right
+   option, a cross on the wrong one, and a weighted edge on the wrong one. */
+.recall-session-page .option-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.recall-session-page .option-mark-correct { color: var(--rd-accent); }
+.recall-session-page .option-mark-wrong { color: var(--rd-mauve); }
+.recall-session-page .question-option.incorrect {
+  border-left: 3px solid var(--rd-mauve) !important;
+  padding-left: calc(14px - 2px);
+}
+.recall-session-page .question-option.correct {
+  border-left: 3px solid var(--rd-accent) !important;
+  padding-left: calc(14px - 2px);
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Session summary: four equal facts instead of three and an orphan, the score
+   in the accent family rather than a pink gradient, and the primary action on
+   the accent like every other primary in the product. */
+.recall-session-page .session-summary-stats {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+.recall-session-page .session-summary-score strong {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: var(--rd-accent) !important;
+  -webkit-text-fill-color: var(--rd-accent) !important;
+}
+.recall-session-page .session-summary-actions .feature-primary-button,
+.recall-session-page .session-summary-actions a {
+  background: var(--rd-accent) !important;
+  color: var(--rd-ink) !important;
+  border: 1px solid transparent !important;
+  font-weight: 800;
+}
+.recall-session-page .session-summary-actions .feature-secondary-button,
+.recall-session-page .session-summary-actions button {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--rd-text) 22%, transparent) !important;
+  color: var(--rd-text) !important;
+}
+.rs-mast-summary { border-bottom: 0; margin-bottom: 26px; padding-top: 0; }
+@media (max-width: 720px) {
+  .recall-session-page .session-summary-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}

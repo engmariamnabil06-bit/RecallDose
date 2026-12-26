@@ -486,6 +486,13 @@ const RecallSession = () => {
       <div className="recall-session-page">
         <div className="recall-session-inner">
           <main className="question-container session-summary-card">
+            <div className="rs-mast rs-mast-summary">
+              <Link to="/dashboard" className="rs-brand" aria-label={t("RecallDose")}>
+                <span className="rs-mark" aria-hidden="true">R</span>
+                <span className="rs-word">RecallDose</span>
+              </Link>
+              <Link to="/dashboard" className="rs-mast-back">{t("Dashboard")}</Link>
+            </div>
             <span className="feature-eyebrow">{t(t("SESSION COMPLETE"))}</span>
             <h1>{t(t("Your recall, measured."))}</h1>
             <p className="session-summary-intro">{t(t("A focused review is another step toward long-term retention."))}</p>
@@ -654,6 +661,20 @@ const RecallSession = () => {
                     <span className="option-letter">
                       {String.fromCharCode(65 + index)}
                     </span>
+
+                    {/* The mark carries the meaning; the colour only supports
+                        it, so the state survives for a colour-blind reader. */}
+                    {isCorrectOption && (
+                      <span className="option-mark option-mark-correct" aria-hidden="true">✓</span>
+                    )}
+                    {isWrongSelectedOption && (
+                      <span className="option-mark option-mark-wrong" aria-hidden="true">✕</span>
+                    )}
+                    {(isCorrectOption || isWrongSelectedOption) && (
+                      <span className="sr-only">
+                        {isCorrectOption ? t("Correct") : t("Incorrect")}
+                      </span>
+                    )}
 
                     <span className="option-text" dir="auto">
                       {option.text}
