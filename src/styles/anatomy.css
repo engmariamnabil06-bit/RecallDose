@@ -1261,3 +1261,76 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
 @media (max-width: 720px) {
   .ed-shell { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* --- Recall session: the exam sitting page -------------------------------
+   The header row crushed its own label into a sliver, the card left a dead
+   right half, and the option rows sat at the card's own darkness. One accent
+   now, one row, and choices that read as choices. */
+.recall-session-inner { width: min(1180px, calc(100% - 48px)) !important; }
+.recall-session-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;
+  flex-wrap: nowrap !important;
+}
+.recall-session-header .session-back { flex: 0 0 auto; white-space: nowrap; }
+.recall-session-header .session-progress-info {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-size: 10px !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase !important;
+}
+.recall-session-header .session-progress-info span:last-child {
+  color: var(--rd-text) !important;
+  font-weight: 800;
+}
+.recall-session-header .session-progress-bar { flex: 1 1 auto !important; min-width: 90px; }
+.recall-session-page .session-progress-bar > span { background: var(--rd-accent) !important; }
+
+.question-container {
+  max-width: none !important;
+  width: 100% !important;
+}
+.question-container h1 {
+  max-width: 30ch;
+}
+.question-options { display: grid !important; gap: 10px !important; }
+.question-option {
+  background: color-mix(in srgb, var(--rd-text) 5%, var(--rd-panel)) !important;
+  border: 1px solid color-mix(in srgb, var(--rd-text) 12%, transparent) !important;
+  min-height: 56px;
+}
+.question-option .option-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0;
+}
+.submit-answer-button:disabled {
+  opacity: 1 !important;
+  background: color-mix(in srgb, var(--rd-text) 9%, transparent) !important;
+  color: var(--rd-muted) !important;
+  border: 1px solid color-mix(in srgb, var(--rd-text) 10%, transparent) !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+.submit-answer-button:not(:disabled) {
+  background: var(--rd-accent) !important;
+  color: var(--rd-ink) !important;
+  font-weight: 800;
+}
+.recall-session-page .submit-answer-button {
+  width: auto !important;
+  min-width: 210px !important;
+  align-self: flex-start;
+  justify-self: start;
+}
