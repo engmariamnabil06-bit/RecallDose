@@ -13,6 +13,19 @@ const PLATES = [
   { src: "/landing/ink-neuron.png", depth: 0.38 },
 ];
 
+/* The panel beside the drawings carries real product substance: the modules
+   that exist in the build today, each linking to the section that shows it. */
+const MODULES = [
+  { label: "Question bank", note: "Every discipline in the Egyptian curriculum", href: "#question-bank" },
+  { label: "Daily Dose & exam planner", note: "One focused task a day, to your exam date", href: "#how-it-works" },
+  { label: "Exam practice", note: "Timed sittings, then a result you can read", href: "#features" },
+  { label: "Mistake Bank", note: "Every miss comes back until it holds", href: "#features" },
+  { label: "Notes & flashcards", note: "Built from your own lecture", href: "#features" },
+  { label: "Lecture upload & OCR", note: "Your slides, searchable and grounded", href: "#features" },
+  { label: "Medical AI Tutor", note: "Answers that cite your source", href: "#features" },
+  { label: "AI Oral Exam", note: "Practise out loud, marked like a station", href: "#clinical-practice" },
+];
+
 const AnatomyBand = () => {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -65,6 +78,7 @@ const AnatomyBand = () => {
           getting wrong, the renal tubule you read twice and still could not say out loud.
         </p>
       </div>
+      <div className="craft-anatomy-body">
       <div className="craft-anatomy-rail" aria-hidden="true">
         {PLATES.map((plate) => (
           <figure className="craft-plate" key={plate.src} data-depth={plate.depth}>
@@ -74,6 +88,24 @@ const AnatomyBand = () => {
             />
           </figure>
         ))}
+      </div>
+
+      <aside className="craft-anatomy-panel">
+        <p className="craft-anatomy-panel-title">Inside the platform</p>
+        <ul>
+          {MODULES.map((m) => (
+            <li key={m.label}>
+              <a href={m.href}>
+                <span className="craft-anatomy-panel-label">{m.label}</span>
+                <span className="craft-anatomy-panel-note">{m.note}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a className="craft-anatomy-panel-link" href="#features">
+          See everything inside <span aria-hidden="true">→</span>
+        </a>
+      </aside>
       </div>
     </section>
   );
