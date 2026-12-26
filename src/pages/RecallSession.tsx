@@ -539,13 +539,13 @@ const RecallSession = () => {
     100;
 
   const isCorrect =
-    answerResult?.answer.isCorrect ?? false;
+    answerResult?.answer?.isCorrect ?? false;
 
   const correctOption =
     answerResult &&
     currentQuestion.options.find(
       (option) =>
-        option.id === answerResult.question.correctOptionId
+        option.id === answerResult?.question?.correctOptionId
     );
 
   return (
@@ -744,8 +744,7 @@ const RecallSession = () => {
                   </div>
                 ) : (
                   <p dir="auto">
-                    {answerResult?.question
-                      .explanation ||
+                    {answerResult?.question?.explanation ||
                       (isCorrect
                         ? t("Good recall. Keep building on this concept.")
                         : t("This question has been added to your mistake history for review."))}

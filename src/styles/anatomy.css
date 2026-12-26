@@ -1422,3 +1422,20 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   border-color: rgba(107,79,168,.45) !important;
   color: #5A3F93 !important;
 }
+
+/* Post-answer state on the palette: the accent marks what was right, mauve
+   still marks what was wrong, and neither borrows a stray green. */
+.recall-session-page .next-question-button {
+  background: var(--rd-accent) !important;
+  color: var(--rd-ink) !important;
+  font-weight: 800;
+}
+.recall-session-page .question-option.is-correct,
+.recall-session-page .question-option.correct,
+.recall-session-page .question-option.isCorrectSelectedOption {
+  border-color: var(--rd-accent) !important;
+  background: color-mix(in srgb, var(--rd-accent) 16%, var(--rd-panel)) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rd-accent) 20%, transparent) !important;
+}
+.recall-session-page .answer-feedback-correct { border-color: color-mix(in srgb, var(--rd-accent) 45%, transparent) !important; }
+.recall-session-page .answer-feedback-incorrect { border-color: color-mix(in srgb, var(--rd-mauve) 45%, transparent) !important; }
