@@ -1703,3 +1703,70 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
 }
 .ed-shell--b .ed-subject.ed-card { display: flex !important; min-height: 132px; }
 .ed-shell--b .ed-plan.ed-card { min-height: 132px; }
+
+/* The dose object is sized to its content, not stretched to the grid, and the
+   heart line-art stops competing with the headline: it becomes a quiet rule
+   under the mast rather than a watermark behind the type. */
+.ed-dose { width: fit-content; max-width: 100%; }
+.ed-shell .ed-heart, .ed-shell .ed-watermark, .ed-shell .ed-heartline { display: none !important; }
+.ed-shell .ed-main::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 0 0 22px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--rd-accent) 55%, transparent) 0%,
+    color-mix(in srgb, var(--rd-accent) 12%, transparent) 42%,
+    transparent 100%);
+}
+/* The decorative anatomy SVGs are absolute children of the shell and sit right
+   behind the headline. On this page they are taken out rather than tamed: the
+   headline and the dose object are the composition. */
+.ed-shell > svg { display: none !important; }
+/* The anatomy line-art lives in a global atmosphere layer, not inside the
+   shell. On the dashboard it competes with the headline, so it goes. */
+body:has(.ed-shell) .rd-medical-atmosphere { display: none !important; }
+.ed-dose .ed-biglabel { max-width: none !important; white-space: nowrap; font-size: 14px !important; }
+@media (max-width: 720px) { .ed-dose .ed-biglabel { white-space: normal; max-width: 12ch !important; } }
+/* The toggle now lives in the mast on this page; the floating copy is a
+   duplicate button in the same corner. */
+body:has(.ed-shell) .rd-theme-floating { display: none !important; }
+.ed-shell--b .ed-dose .ed-big { gap: 18px; }
+.ed-shell--b .ed-biglabel { margin-inline-start: 2px; }
+.ed-shell:not(.ed-shell--b) .ed-main { padding-top: 26px !important; }
+.ed-shell:not(.ed-shell--b) .ed-headline { font-size: clamp(40px, 4.1vw, 58px); margin: 10px 0 12px; }
+.ed-shell:not(.ed-shell--b) .ed-reassure { margin-bottom: 18px; }
+.ed-shell:not(.ed-shell--b) .ed-dose { padding: 20px clamp(18px, 2.2vw, 26px); }
+.ed-shell:not(.ed-shell--b) .ed-cards { margin-top: 18px; }
+.ed-shell:not(.ed-shell--b) .ed-card { padding: 17px 18px; }
+.ed-shell:not(.ed-shell--b) .ed-rail { margin-top: 14px; padding: 4px 20px; }
+.ed-shell:not(.ed-shell--b) .ed-rail-row { padding: 11px 0; }
+@media (min-width: 1101px) {
+  .ed-shell--b .ed-main {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 236px;
+    column-gap: 44px;
+    align-items: start;
+  }
+  .ed-shell--b .ed-rail {
+    border-top: 0 !important;
+    border-left: 1px solid var(--rd-border) !important;
+    margin-top: 6px !important;
+    padding: 0 0 0 26px !important;
+    position: sticky;
+    top: 24px;
+  }
+  .ed-shell--b .ed-rail-row { border-top: 1px solid var(--rd-border); padding: 12px 0; }
+  .ed-shell--b .ed-rail-row:first-child { border-top: 0; }
+  .ed-shell--b .ed-bar-track { height: 116px !important; }
+  .ed-shell--b .ed-card { padding: 16px 18px; }
+}
+@media (min-width: 1101px) {
+  .ed-shell--b .ed-main { grid-auto-flow: row; }
+  .ed-shell--b .ed-left { grid-column: 1 !important; grid-row: 1 !important; min-width: 0; }
+  .ed-shell--b .ed-rail { grid-column: 2 !important; grid-row: 1 !important; }
+}
+@media (min-width: 1101px) {
+  .ed-shell--b .ed-rail { display: block !important; }
+  .ed-shell--b .ed-rail-row { display: flex; flex-direction: column; gap: 3px; }
+}

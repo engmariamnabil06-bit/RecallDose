@@ -276,10 +276,10 @@ export default function Dashboard() {
             </div>
           </div>
         ) : <>
+          {/* The number belongs to the dose card. The headline carries the
+              promise instead of repeating the same fact a second time. */}
           <h1 className="ed-headline">
-            {cleanDay
-              ? tn("{n} questions due tomorrow", { n: tomorrowItems })
-              : tn("{n} questions due today", { n: todayItems })}
+            {cleanDay ? t("Tomorrow is set.") : t("Today is set.")}
           </h1>
           <p className="ed-reassure">
             {cleanDay
@@ -303,9 +303,6 @@ export default function Dashboard() {
                 ? tn("Start tomorrow's {n}", { n: tomorrowItems })
                 : late > 0 ? tn("Review the {n} late first", { n: late }) : tn("Start today's {n}", { n: todayItems })}
               <ArrowRight size={16} />
-            </Link>
-            <Link className="ed-ghost" to="/review-schedule">
-              {cleanDay ? tn("See all {n} due tomorrow", { n: tomorrowItems }) : tn("See all {n} due today", { n: todayItems })}
             </Link>
           </div>
           </section>
