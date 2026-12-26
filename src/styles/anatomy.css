@@ -1559,3 +1559,31 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   height: 16px !important;
   border-radius: 0 !important;
 }
+
+/* --- Motion primitives -----------------------------------------------------
+   One easing curve, short distances, entrance only. Nothing loops, nothing
+   moves without the reader asking. Reduced motion turns all of it off. */
+@keyframes rd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rd-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rd-bar-grow { from { transform: scaleY(.02); } to { transform: scaleY(1); } }
+
+.ed-shell .ed-mast { animation: rd-fade .34s ease-out both; }
+.ed-shell .ed-hero, .ed-shell .ed-lead { animation: rd-rise .52s cubic-bezier(.22,.61,.36,1) both; }
+.ed-shell .ed-rail { animation: rd-rise .52s .06s cubic-bezier(.22,.61,.36,1) both; }
+.ed-shell .ed-bars .ed-bar { animation: rd-rise .42s cubic-bezier(.22,.61,.36,1) both; }
+.ed-shell .ed-bars .ed-bar:nth-child(1) { animation-delay: .10s; }
+.ed-shell .ed-bars .ed-bar:nth-child(2) { animation-delay: .14s; }
+.ed-shell .ed-bars .ed-bar:nth-child(3) { animation-delay: .18s; }
+.ed-shell .ed-bars .ed-bar:nth-child(4) { animation-delay: .22s; }
+.ed-shell .ed-bars .ed-bar:nth-child(5) { animation-delay: .26s; }
+.ed-shell .ed-bars .ed-bar:nth-child(6) { animation-delay: .30s; }
+.ed-shell .ed-bars .ed-bar:nth-child(7) { animation-delay: .34s; }
+.ed-shell .ed-plan { animation: rd-rise .52s .34s cubic-bezier(.22,.61,.36,1) both; }
+.ed-shell .ed-plan-item { transition: background 180ms ease, padding-inline-start 180ms ease; }
+.ed-shell .ed-plan-item:hover { background: color-mix(in srgb, var(--rd-accent) 7%, transparent); }
+.ed-shell a, .ed-shell button { transition: color 180ms ease, border-color 180ms ease, background 180ms ease, transform 180ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .ed-shell .ed-mast, .ed-shell .ed-hero, .ed-shell .ed-lead, .ed-shell .ed-rail,
+  .ed-shell .ed-bars .ed-bar, .ed-shell .ed-plan { animation: none !important; }
+  .ed-shell a, .ed-shell button, .ed-shell .ed-plan-item { transition: none !important; }
+}
