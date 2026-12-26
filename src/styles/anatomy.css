@@ -891,3 +891,58 @@ main > section.craft-anatomy .craft-anatomy-rail {
 .craft-plate:nth-child(2) { left: 22%; bottom: 1%; }
 .craft-plate:nth-child(3) { left: 45%; bottom: -3%; }
 .craft-plate:nth-child(4) { left: 70%; bottom: 4%; }
+
+/* Rail pushed below the panel's baseline: every drawing fully visible, even
+   intervals across the full width, only the bottom edge cropped. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: end;
+  --ph: clamp(180px, 18.5vw, 255px);
+  margin: 0 0 calc(-1 * clamp(26px, 3.4vw, 52px));
+  padding-inline: 0;
+}
+
+.craft-plate:nth-child(1) { left: 1%; bottom: 0; width: calc(var(--ph) * 0.748); }
+.craft-plate:nth-child(2) { left: 26%; bottom: 6%; width: calc(var(--ph) * 0.829); }
+.craft-plate:nth-child(3) { left: 50%; bottom: 0; width: calc(var(--ph) * 0.937); }
+.craft-plate:nth-child(4) { left: 76%; right: auto; bottom: 8%; width: calc(var(--ph) * 0.531); }
+
+main > section.craft-anatomy {
+  padding-bottom: clamp(28px, 4vw, 64px);
+}
+
+/* Drawings own the left of the band, the panel owns the right: four plates,
+   even intervals, one height, every one fully visible, only the bottom edge
+   cropped by the section. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  --ph: clamp(145px, 14.2vw, 195px);
+  margin: 0 0 calc(-1 * clamp(10px, 1.4vw, 22px));
+  padding-inline: 0;
+}
+
+.craft-plate:nth-child(1) { left: 0; bottom: 0; width: calc(var(--ph) * 0.748); }
+.craft-plate:nth-child(2) { left: 26%; bottom: 5%; width: calc(var(--ph) * 0.829); }
+.craft-plate:nth-child(3) { left: 52%; bottom: 0; width: calc(var(--ph) * 0.937); }
+.craft-plate:nth-child(4) { left: 78%; right: auto; bottom: 7%; width: calc(var(--ph) * 0.531); }
+
+/* Three plates at a size that fills the band's height, in the plates' own
+   proportions, all fully visible above the bottom crop. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: end;
+  --ph: clamp(190px, 19.5vw, 250px);
+  margin: 0 0 calc(-1 * clamp(12px, 1.6vw, 26px));
+  padding-inline: 0;
+}
+
+.craft-plate:nth-child(1) { left: 1%; bottom: 0; width: calc(var(--ph) * 0.748); }
+.craft-plate:nth-child(2) { left: 21%; bottom: 6%; width: calc(var(--ph) * 0.937); }
+.craft-plate:nth-child(3) { left: 42%; bottom: 1%; width: calc(var(--ph) * 0.829); }
+
+/* Keep the third plate clear of the panel's left edge. */
+.craft-plate:nth-child(3) { left: 38%; }

@@ -10,7 +10,6 @@ const PLATES = [
   { src: "/landing/ink-heart.png", depth: 0.14 },
   { src: "/landing/ink-brain.png", depth: 0.3 },
   { src: "/landing/ink-lungs.png", depth: 0.2 },
-  { src: "/landing/ink-neuron.png", depth: 0.38 },
 ];
 
 /* The panel beside the drawings carries real product substance: the modules
