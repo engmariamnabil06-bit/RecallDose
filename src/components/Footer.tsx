@@ -126,6 +126,13 @@ const Footer = () => {
           <a href="#top" className="footer-back-top">{t("Back to top")} <ArrowUp size={15} strokeWidth={1.8} aria-hidden="true" /></a>
         </div>
       </div>
+
+      {/* The wordmark closes the page: outlined, full width, cropped by the
+          bottom edge. It carries no information, so it stays out of the
+          accessibility tree. */}
+      <div className="footer-wordmark" aria-hidden="true">
+        <span>RECALLDOSE</span>
+      </div>
     </footer>
   );
 };

@@ -42,8 +42,8 @@ main > section.craft-anatomy > .craft-anatomy-rail {
   position: relative;
   width: 100%;
   max-width: 1600px;
-  margin: clamp(4px, 1vw, 14px) auto 0;
-  height: clamp(230px, 29vw, 400px);
+  margin: clamp(40px, 6vw, 92px) auto 0;
+  height: clamp(190px, 21vw, 300px);
   padding-inline: 0;
 }
 
@@ -57,10 +57,10 @@ main > section.craft-anatomy > .craft-anatomy-rail {
 
 /* Large, cropped by the bottom edge of the section, spread at differing
    heights: the plates run off the page instead of sitting in a row. */
-.craft-plate:nth-child(1) { left: 3%; bottom: -26%; width: clamp(170px, 18vw, 285px); }
-.craft-plate:nth-child(2) { left: 24%; bottom: -16%; width: clamp(230px, 26vw, 410px); }
-.craft-plate:nth-child(3) { left: 55%; bottom: -22%; width: clamp(240px, 28vw, 440px); }
-.craft-plate:nth-child(4) { right: 1%; bottom: -6%; width: clamp(150px, 17vw, 265px); }
+.craft-plate:nth-child(1) { left: 2%; bottom: -14%; width: clamp(140px, 15vw, 235px); }
+.craft-plate:nth-child(2) { left: 27%; bottom: -10%; width: clamp(150px, 16.5vw, 258px); }
+.craft-plate:nth-child(3) { left: 52%; bottom: -13%; width: clamp(160px, 17.5vw, 275px); }
+.craft-plate:nth-child(4) { right: 4%; bottom: -5%; width: clamp(105px, 11vw, 175px); }
 
 .craft-plate-art {
   display: block;
@@ -246,14 +246,14 @@ main > section.craft-pinned > .craft-pinned-sticky {
 /* --------------------------------------------------------------- phones --- */
 @media (max-width: 900px) {
   main > section.craft-anatomy > .craft-anatomy-rail {
-    height: 190px;
-    margin-top: 14px;
+    height: 140px;
+    margin-top: 34px;
   }
 
-  .craft-plate:nth-child(1) { left: -6%; bottom: -22%; width: 130px; }
-  .craft-plate:nth-child(2) { left: 22%; bottom: -12%; width: 150px; }
-  .craft-plate:nth-child(3) { left: 52%; bottom: -16%; width: 155px; }
-  .craft-plate:nth-child(4) { right: -4%; bottom: -4%; width: 105px; }
+  .craft-plate:nth-child(1) { left: 1%; bottom: -12%; width: 92px; }
+  .craft-plate:nth-child(2) { left: 26%; bottom: -8%; width: 100px; }
+  .craft-plate:nth-child(3) { left: 52%; bottom: -11%; width: 104px; }
+  .craft-plate:nth-child(4) { right: 2%; bottom: -3%; width: 72px; }
 
   /* No pin on a phone: a sticky 100vh stage plus a scroll listener is exactly
      the cost that makes the page feel heavy on Android. The same four steps
@@ -543,4 +543,45 @@ a:hover :is(h1, h2, h3, h4),
 :root[data-theme="light"] a:hover :is(h1, h2, h3, h4),
 :root[data-theme="light"] .craft-show:hover h2 {
   color: #5d468f;
+}
+
+/* -------------------------------------------------------- footer wordmark --- */
+.footer-wordmark {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin-top: clamp(16px, 2.4vw, 36px);
+  line-height: 0.74;
+  pointer-events: none;
+  user-select: none;
+}
+
+.footer-wordmark span {
+  display: block;
+  font-family: Manrope, Inter, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: min(16.2vw, 250px);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  text-align: center;
+  color: transparent;
+  -webkit-text-stroke: 1.6px color-mix(in srgb, var(--craft-lilac) 62%, transparent);
+  background: linear-gradient(180deg, rgba(179, 166, 217, 0.1), rgba(179, 166, 217, 0.02));
+  -webkit-background-clip: text;
+  background-clip: text;
+  transform: translateY(16%);
+}
+
+:root[data-theme="light"] .footer-wordmark span {
+  -webkit-text-stroke: 1.5px rgba(74, 60, 106, 0.42);
+  background: linear-gradient(180deg, rgba(74, 60, 106, 0.09), rgba(74, 60, 106, 0.02));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (max-width: 700px) {
+  .footer-wordmark span {
+    font-size: 17.4vw;
+    -webkit-text-stroke-width: 1.1px;
+  }
 }
