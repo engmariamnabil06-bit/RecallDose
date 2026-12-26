@@ -1847,7 +1847,13 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
   html[data-theme="light"] .ed-shell .ed-mast {
     box-shadow: 0 12px 30px rgba(43, 33, 64, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
-  .ed-shell .ed-nav { gap: 4px; margin-inline-start: 18px; }
+  /* Measured on theirs at 1440: brand at 76, the link group starting at 464
+     (401px inside a 1304 bar, 30.8% of it), actions hard against the right
+     edge. The links are placed at that same offset and the actions take the
+     far edge, rather than being centred between the two. */
+  .ed-shell .ed-mast { justify-content: flex-start; }
+  .ed-shell .ed-nav { gap: 4px; margin-inline-start: 18.7%; }
+  .ed-shell .ed-mast-right { margin-inline-start: auto; }
   .ed-shell .ed-nav a {
     padding: 7px 12px;
     border: 1px solid transparent;
