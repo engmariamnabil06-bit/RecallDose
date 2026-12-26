@@ -56,3 +56,144 @@
 .st-video-result { display: grid; gap: 8px; }
 .st-video-result video { width: 100%; border-radius: 12px; border: 1px solid #2B2140; background: #14101F; }
 .st-video-result a { display: inline-flex; justify-content: center; align-items: center; gap: 8px; background: linear-gradient(105deg, #7A60B8, #A06A93); color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 10px 14px; }
+
+/* ===== Direction A on the flashcards page ================================
+   The same page shell, surfaces, type and accent as the dashboard, so the two
+   read as one product rather than two. Structure stays: this page is a form
+   beside a list, and both keep their jobs. The !importants are load-bearing:
+   the older product-page sheet paints these surfaces with its own gradient and
+   wins on source order otherwise. */
+/* This page was pinned to the night palette by the older workspace block, so
+   the light theme never reached it: the tokens below put it back on the site's
+   own theme, the way the auth screens already are. */
+:root[data-theme="light"] .st-page.ed-shell {
+  --rd-bg: #F8F6FC;
+  --rd-panel: #EDE8F6;
+  --rd-panel-soft: #F3EFF9;
+  --rd-border: rgba(43, 33, 64, 0.14);
+  --rd-text: #2B2140;
+  --rd-muted: #6E6584;
+  --rd-accent: #7A60B8;
+  --rd-field: #FFFFFF;
+  color: #2B2140;
+}
+.st-page.ed-shell {
+  background:
+    radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--rd-accent) 9%, transparent) 0, transparent 44%),
+    var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+  padding: 0 0 56px !important;
+}
+.st-page.ed-shell .st-shell { padding: 0 24px; box-sizing: border-box; }
+.st-page.ed-shell .st-heading h1 {
+  background: none !important;
+  color: var(--rd-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  letter-spacing: -0.03em;
+}
+.st-page.ed-shell .st-heading h1 em { color: var(--rd-accent) !important; -webkit-text-fill-color: currentColor !important; }
+.st-page.ed-shell .st-heading p { color: var(--rd-muted) !important; }
+.st-page.ed-shell .st-eyebrow { color: var(--rd-accent) !important; }
+.st-page.ed-shell .st-tabs button {
+  border: 1px solid var(--rd-border) !important;
+  background: transparent !important;
+  color: var(--rd-muted) !important;
+  border-radius: 12px !important;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.st-page.ed-shell .st-tabs button:hover { color: var(--rd-text) !important; }
+.st-page.ed-shell .st-tabs button.active {
+  background: color-mix(in srgb, var(--rd-accent) 15%, transparent) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 32%, transparent) !important;
+  color: var(--rd-text) !important;
+}
+.st-page.ed-shell .st-panel {
+  background: var(--rd-panel) !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 20px !important;
+}
+.st-page.ed-shell .st-panel-head h2 { color: var(--rd-text) !important; }
+.st-page.ed-shell .st-panel-head h2 svg { color: var(--rd-accent) !important; }
+.st-page.ed-shell .st-panel-head p { color: var(--rd-muted) !important; }
+.st-page.ed-shell .st-import {
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+  background: transparent !important;
+  border-radius: 10px !important;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+.st-page.ed-shell .st-import:hover { border-color: var(--rd-accent) !important; color: var(--rd-accent) !important; }
+.st-page.ed-shell .st-form label { color: var(--rd-muted) !important; }
+.st-page.ed-shell .st-form input,
+.st-page.ed-shell .st-form textarea,
+.st-page.ed-shell .st-form select {
+  background: var(--rd-bg) !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+  border-radius: 11px !important;
+}
+.st-page.ed-shell .st-form input:focus,
+.st-page.ed-shell .st-form textarea:focus,
+.st-page.ed-shell .st-form select:focus {
+  border-color: var(--rd-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent) 20%, transparent) !important;
+}
+.st-page.ed-shell .st-primary {
+  background: var(--rd-accent) !important;
+  background-image: none !important;
+  color: #14101F !important;
+  border-radius: 11px !important;
+}
+html[data-theme="light"] .st-page.ed-shell .st-primary { background: #6B4FA8 !important; color: #ffffff !important; }
+.st-page.ed-shell .st-note-item,
+.st-page.ed-shell .st-lecture-item {
+  border: 1px solid var(--rd-border) !important;
+  background: var(--rd-bg) !important;
+  border-radius: 14px !important;
+}
+.st-page.ed-shell .st-lecture-item strong { color: var(--rd-text) !important; }
+.st-page.ed-shell .st-lecture-item small { color: var(--rd-muted) !important; }
+.st-page.ed-shell .st-note-meta { color: var(--rd-muted) !important; }
+.st-page.ed-shell .st-note-meta span { color: var(--rd-accent) !important; }
+.st-page.ed-shell .st-note-item h3 { color: var(--rd-text) !important; }
+.st-page.ed-shell .st-note-item p { color: var(--rd-muted) !important; }
+.st-page.ed-shell .st-note-actions button,
+.st-page.ed-shell .st-review-controls button,
+.st-page.ed-shell .st-card-bottom button,
+.st-page.ed-shell .st-lecture-actions button {
+  border: 1px solid var(--rd-border) !important;
+  background: transparent !important;
+  color: var(--rd-text) !important;
+  border-radius: 9px !important;
+}
+.st-page.ed-shell .st-note-actions button:hover,
+.st-page.ed-shell .st-review-controls button:hover { border-color: var(--rd-accent) !important; color: var(--rd-accent) !important; }
+.st-page.ed-shell .st-empty { color: var(--rd-muted) !important; }
+.st-page.ed-shell .st-empty svg { color: var(--rd-accent) !important; }
+.st-page.ed-shell .st-empty strong { color: var(--rd-text) !important; }
+.st-page.ed-shell .st-flip-face,
+.st-page.ed-shell .st-flashcard {
+  border: 1px solid var(--rd-border) !important;
+  background: var(--rd-panel) !important;
+  background-image: none !important;
+  border-radius: 18px !important;
+}
+.st-page.ed-shell .st-card-subject { color: var(--rd-accent) !important; }
+.st-page.ed-shell .st-flip-face small,
+.st-page.ed-shell .st-flip-hint,
+.st-page.ed-shell .st-figure-hint,
+.st-page.ed-shell .st-card-bottom,
+.st-page.ed-shell .st-privacy,
+.st-page.ed-shell .st-form-foot small,
+.st-page.ed-shell .st-card-credit { color: var(--rd-muted) !important; }
+.st-page.ed-shell .st-card-credit a { color: var(--rd-text) !important; }
+.st-page.ed-shell .st-card-mnemonic {
+  background: color-mix(in srgb, var(--rd-text) 6%, transparent) !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+
+/* The row is pinned on phone, so the page has to start below it. */
+@media (max-width: 720px) {
+  .st-page.ed-shell { padding-top: 86px !important; }
+}
