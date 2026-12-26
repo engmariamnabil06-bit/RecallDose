@@ -742,6 +742,32 @@ body { background:var(--rd-bg)!important; color:var(--rd-text)!important; }
 .qr-card h2,.qr-card h3 { color:var(--rd-text)!important; font:850 15px Manrope,sans-serif!important; }
 .qr-card p,.qr-card small,.qr-caution { color:var(--rd-muted)!important; font-size:9px!important; line-height:1.7!important; }
 .qr-group { padding:22px!important; margin:17px 0!important; }
+/* The "show all" control is a grid child, so it used to take one card cell and
+   render as a bare grey block in the middle of the cards. It now runs the full
+   row under the cards as a quiet bordered control. */
+.qr-grid > .insight-more {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 11px 18px;
+  border: 1px solid var(--rd-border, rgba(179,166,217,.28));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-accent, #B3A6D9);
+  font: 800 11px/1 Manrope, sans-serif;
+  letter-spacing: .02em;
+  cursor: pointer;
+  transition: color .22s ease, border-color .22s ease, background .22s ease, transform .22s ease;
+}
+.qr-grid > .insight-more:hover {
+  color: var(--rd-text, #F2EFF8);
+  border-color: color-mix(in srgb, var(--rd-accent, #B3A6D9) 55%, transparent);
+  background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 9%, transparent);
+  transform: translateY(-1px);
+}
 .qr-group-heading { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:12px; }
 .qr-group-heading h2 { color:var(--rd-text)!important; font:850 17px Manrope,sans-serif!important; }
 .qr-next-step { padding:16px!important; border-radius:14px!important; background:color-mix(in srgb,var(--rd-accent) 7%,var(--rd-panel))!important; }
