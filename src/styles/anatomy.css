@@ -1169,3 +1169,57 @@ html[data-theme="light"] .auth-eyebrow { color:#8A7BAE !important; }
 .auth-card .password-label { font-size:11px !important; letter-spacing:.01em !important; }
 .auth-card :is(.auth-switch,.auth-footer,.auth-creator) { font-size:11px !important; }
 .auth-card .terms-check { font-size:11px !important; line-height:1.65 !important; }
+
+/* Checkboxes: a real control instead of the native filled square.
+   Unchecked = hairline rounded square on the field surface; checked = lilac fill
+   with a white tick. Corners keep the fields' 11:46 ratio (4px on a 15px box). */
+.auth-card :is(.remember-me,.terms-check) input[type="checkbox"],
+.auth-card input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  width: 15px !important;
+  min-width: 15px !important;
+  height: 15px !important;
+  min-height: 15px !important;
+  padding: 0 !important;
+  margin: 0;
+  display: inline-grid;
+  place-content: center;
+  border: 1px solid color-mix(in srgb, var(--rd-border) 78%, transparent);
+  border-radius: 4px !important;
+  background: var(--rd-field);
+  cursor: pointer;
+  transition: background 140ms cubic-bezier(.4,0,.2,1),
+              border-color 140ms cubic-bezier(.4,0,.2,1);
+}
+.auth-card input[type="checkbox"]::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  transform: scale(0);
+  transition: transform 140ms cubic-bezier(.4,0,.2,1);
+  background: no-repeat center / 9px 9px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4 4.8 9 9.8 3.2' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.auth-card input[type="checkbox"]:hover {
+  border-color: color-mix(in srgb, var(--rd-accent) 62%, transparent);
+}
+.auth-card input[type="checkbox"]:checked {
+  /* the deeper tint so the white tick keeps its contrast on the lilac */
+  background: #8E7FC4 !important;
+  border-color: #8E7FC4 !important;
+}
+.auth-card input[type="checkbox"]:checked::after { transform: scale(1); }
+.auth-card input[type="checkbox"]:checked:hover { background: #7F6FB8 !important; border-color: #7F6FB8 !important; }
+.auth-card input[type="checkbox"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rd-accent) 72%, transparent);
+  outline-offset: 2px;
+}
+html[data-theme="light"] .auth-card input[type="checkbox"] { background: #FFFFFF !important; }
+html[data-theme="light"] .auth-card input[type="checkbox"]:checked { background: #7A60B8 !important; border-color: #7A60B8 !important; }
+html[data-theme="light"] .auth-card input[type="checkbox"]:checked:hover { background: #6B51A8 !important; border-color: #6B51A8 !important; }
+.auth-card .remember-me,
+.auth-card .terms-check { display: inline-flex; align-items: center; gap: 9px; }
+.auth-card .terms-check { align-items: flex-start; }
+.auth-card .terms-check input[type="checkbox"] { margin-top: 2px; }
