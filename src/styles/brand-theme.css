@@ -864,3 +864,45 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   border: 1px solid rgba(179,166,217,.5) !important;
   box-shadow: none !important;
 }
+
+/* Phone: one form at a time, with a two-way switch on the panel. */
+.auth-mobile-switch { display: none; }
+@media (max-width: 900px) {
+  .auth-mobile-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin: 4px 0 18px;
+    padding: 4px;
+    border: 1px solid color-mix(in srgb, var(--rd-accent) 26%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--rd-accent) 7%, transparent);
+  }
+  .auth-mobile-switch button {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 12px;
+    background: transparent;
+    color: var(--rd-muted);
+    font: 800 12px/1 Manrope, sans-serif;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .auth-mobile-switch button.is-active {
+    background: var(--rd-accent);
+    color: var(--rd-button-text);
+  }
+  .auth-split-cols.is-mobile-login .auth-panel-half--signup,
+  .auth-split-cols.is-mobile-signup .auth-panel-half--login { display: none; }
+  .auth-panel-half--signup::before { display: none; }
+}
+:root[data-theme="light"] .auth-mobile-switch button.is-active { background: #6B4FA8; color: #FFFFFF; }
+
+/* Phone: the floating language switch collided with the nav row, so on a
+   narrow screen it moves inside the panel, under the Log in / Create account
+   switch, and the floating copy is hidden. */
+.auth-lang-inline { display: none; }
+@media (max-width: 900px) {
+  .auth-lang-inline { display: flex; justify-content: center; margin-bottom: 10px; }
+  body .auth-page .auth-lang { display: none !important; }
+}
