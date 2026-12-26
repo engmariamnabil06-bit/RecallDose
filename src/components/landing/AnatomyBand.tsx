@@ -7,10 +7,10 @@ import { useEffect, useRef } from "react";
  * as a layer the page moves over rather than a row of stickers.
  */
 const PLATES = [
-  { src: "/landing/anat-heart.png", label: "Cardiovascular", depth: 0.16 },
-  { src: "/landing/anat-brain.png", label: "Neuroanatomy", depth: 0.34 },
-  { src: "/landing/anat-lungs.png", label: "Respiratory", depth: 0.2 },
-  { src: "/landing/anat-neuron.png", label: "Histology", depth: 0.42 },
+  { src: "/landing/line-heart.png", label: "Cardiovascular", depth: 0.16 },
+  { src: "/landing/line-brain.png", label: "Neuroanatomy", depth: 0.34 },
+  { src: "/landing/line-lungs.png", label: "Respiratory", depth: 0.2 },
+  { src: "/landing/line-neuron.png", label: "Histology", depth: 0.42 },
 ];
 
 const AnatomyBand = () => {
@@ -68,7 +68,10 @@ const AnatomyBand = () => {
       <div className="craft-anatomy-rail" aria-hidden="true">
         {PLATES.map((plate) => (
           <figure className="craft-plate" key={plate.src} data-depth={plate.depth}>
-            <img src={plate.src} alt="" loading="lazy" decoding="async" />
+            <span
+              className="craft-plate-art"
+              style={{ WebkitMaskImage: `url(${plate.src})`, maskImage: `url(${plate.src})` }}
+            />
             <figcaption>{plate.label}</figcaption>
           </figure>
         ))}
