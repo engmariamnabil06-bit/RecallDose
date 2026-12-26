@@ -99,6 +99,12 @@ export default function Login({ embedded = false }: { embedded?: boolean }) {
         <div className="auth-card">
           <div className="auth-card-mark" aria-hidden="true"><RdMark size={22} /></div>
 
+          {cameFromSession && (
+            <p className="auth-session-note" role="status">
+              {t("Please sign in to open that page. You will go straight back to it.")}
+            </p>
+          )}
+
           <div className="auth-welcome">
             <h1 aria-label={t("Welcome back.")} aria-live="off">
               <span className="auth-typed-title">{t("Welcome back.")}</span>
@@ -153,11 +159,6 @@ export default function Login({ embedded = false }: { embedded?: boolean }) {
                 />
               </div>
 
-              {cameFromSession && (
-              <p className="auth-session-note" role="status">
-                {t("Please sign in to open that page. You will go straight back to it.")}
-              </p>
-            )}
             {errors.email && (
                 <small className="form-error">
                   {errors.email}

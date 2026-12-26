@@ -908,3 +908,23 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   .auth-lang-inline { display: flex; justify-content: center; margin-bottom: 10px; }
   body .auth-page .auth-lang { display: none !important; }
 }
+
+/* A redirect notice is a message about the page, not a field label. It sits
+   above the card's own heading at body size, on its own tint, so it reads as
+   something the page is telling you rather than part of the form. */
+.auth-session-note {
+  margin: 0 auto 14px;
+  max-width: 34rem;
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 32%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rd-accent) 9%, transparent);
+  color: var(--rd-text);
+  font: 500 12.5px/1.45 Manrope, sans-serif;
+  text-align: center;
+}
+:root[data-theme="light"] .auth-session-note {
+  color: #2B2140;
+  border-color: color-mix(in srgb, #6B4FA8 30%, transparent);
+  background: color-mix(in srgb, #6B4FA8 8%, #FFFFFF);
+}
