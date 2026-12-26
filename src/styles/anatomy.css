@@ -1388,3 +1388,21 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   .recall-session-page .question-option { min-height: 52px; }
   .rs-mast { padding-top: 14px; margin-bottom: 16px; }
 }
+
+/* Light theme on the exam page: the accent is too pale to carry the exit link
+   or the meta pills on a white card, so those take the deeper violet. */
+:root[data-theme="light"] .recall-session-page .session-back {
+  color: #6B4FA8 !important;
+  border-color: rgba(107,79,168,.30) !important;
+}
+:root[data-theme="light"] .recall-session-page .question-meta span {
+  color: #5F5675 !important;
+  border-color: rgba(60,40,90,.16) !important;
+  background: rgba(60,40,90,.04) !important;
+}
+:root[data-theme="light"] .recall-session-page .submit-answer-button:disabled {
+  color: #5F5675 !important;
+  background: rgba(60,40,90,.07) !important;
+  border-color: rgba(60,40,90,.12) !important;
+}
+:root[data-theme="light"] .recall-session-page .rs-mast-back { color: #6B4FA8 !important; }
