@@ -1973,6 +1973,23 @@ html[data-theme="light"] .ed-features-panel { box-shadow: 0 24px 64px -16px rgba
 }
 .ed-signup:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(179, 166, 217, 0.35); }
 html[data-theme="light"] .ed-signup { background: #6B4FA8; color: #ffffff; }
+/* Light theme: the visitor action takes the light primary treatment, so the
+   label stays readable. The computed colour here was resolving to the same
+   violet as the fill, which made the pill read as a blank block. */
+html[data-theme="light"] .ed-mast .ed-signup,
+html[data-theme="light"] .ed-mast .ed-signup:visited {
+  background: linear-gradient(120deg, #7A60B8, #9C6489) !important;
+  color: #F8F6FC !important;
+  box-shadow: 0 8px 20px rgba(107, 79, 168, 0.18);
+}
+html[data-theme="light"] .ed-mast .ed-signup:hover {
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 24px rgba(107, 79, 168, 0.26);
+}
+html[data-theme="light"] .ed-mast .ed-signup:active { transform: translateY(0); }
+html[data-theme="dark"] .ed-mast .ed-signup,
+html[data-theme="dark"] .ed-mast .ed-signup:visited { color: #14101F !important; }
+html[data-theme="dark"] .ed-mast .ed-signup:hover { color: #14101F !important; }
 
 /* The avatar opens the menu, so it is a control now, not a link. */
 .ed-shell .ed-avatar { padding: 0; cursor: pointer; font-family: inherit; }
