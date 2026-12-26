@@ -88,6 +88,7 @@ import "./styles/product-pages-complete.css";
 import "./styles/craft.css";
 import "./styles/anatomy.css";
 import "./styles/motion.css";
+import "./styles/rail.css";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not

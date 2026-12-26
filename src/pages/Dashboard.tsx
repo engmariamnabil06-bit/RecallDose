@@ -4,6 +4,7 @@ import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { ThemeToggleButton } from "../components/ThemeProvider";
 import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import {
   Activity, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight,
   ClipboardList, CloudUpload, CreditCard, FileText, GraduationCap, Home, LayoutDashboard,
@@ -213,14 +214,48 @@ export default function Dashboard() {
   const examLabel = plan?.examDate ? new Date(plan.examDate + "T00:00:00Z").toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }) : null;
   const weakest = dashboard.weakestSubject;
 
-  return <div className={`ed-shell ${dirB ? "ed-shell--b" : ""}`}>
+  return <div className={`ed-shell has-rail ${dirB ? "ed-shell--b" : ""}`}>
     <AppMast initials={initials} />
+    <AppRail initials={initials} />
 
 
     <main className="ed-main">
       <div className="ed-left">
         {error && <div className="ed-inline-error"><CircleHelp size={16} />{error}<button onClick={() => setError(null)} aria-label={t("Dismiss")}><X size={14} /></button></div>}
         <p className="ed-kicker">{kicker}</p>
+          {/* The row carries only figures the plan already holds: the day's
+              totals above, and the seven-day review series behind them. A
+              sparkline is drawn only where a real per-day series exists; no
+              shape is invented for a number that has none. */}
+          <section className="ed-stats" data-reveal>
+            {[
+              { key: "strength", label: t("Recall strength"), value: `${asNumber(stats.recallStrength)}%`, note: t("across your material") },
+              { key: "recalled", label: t("Questions recalled"), value: asNumber(stats.questionsRecalled).toLocaleString(), note: t("since you started"), series: "volume" },
+              { key: "accuracy", label: t("Accuracy"), value: `${accuracy}%`, note: `${answered} ${t("answers recorded")}` },
+              { key: "streak", label: t("Day streak"), value: `${asNumber(stats.dayStreak)}`, note: t("days in a row"), series: "days" },
+            ].map((stat) => {
+              const volume = week.map((day) => Number(day.reviewItems ?? 0));
+              const peak = Math.max(1, ...volume);
+              const points = volume.map((value, index) => `${(index / Math.max(1, volume.length - 1)) * 86},${25 - (value / peak) * 21}`).join(" ");
+              return <article className="ed-stat" key={stat.key}>
+                <span className="ed-stat-label">{stat.label}</span>
+                <strong className="ed-stat-value" dir="ltr">{stat.value}</strong>
+                <span className="ed-stat-note">{stat.note}</span>
+                {stat.series === "volume" && <svg className="ed-spark" viewBox="0 0 88 30" preserveAspectRatio="none" aria-hidden="true">
+                  <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>}
+                {stat.series === "days" && <span className="ed-days" aria-hidden="true">
+                  {volume.map((value, index) => <i key={index} className={value > 0 ? "on" : ""} />)}
+                </span>}
+              </article>;
+            })}
+            <article className="ed-stat ed-stat-hero">
+              <span className="ed-stat-label">{t("Reviewed this week")}</span>
+              <strong className="ed-stat-value" dir="ltr">{asNumber(week.reduce((sum, day) => sum + Number(day.reviewItems ?? 0), 0))}</strong>
+              <span className="ed-stat-note">{t("across the last seven days")}</span>
+              <Link className="ed-stat-cta" to="/progress">{t("See your progress")} <ArrowRight size={15} /></Link>
+            </article>
+          </section>
 
         {nothingAtAll ? (
           <div className="ed-none">
