@@ -1596,7 +1596,9 @@ const ARABIC: Record<string, string> = {
   "answers recorded": "إجابة متسجلة",
   "Day streak": "أيام متتابعة",
   "days in a row": "أيام على التوالي",
-  "Reviewed this week": "اللي راجعته الأسبوع ده",
+  // The card counts what is due across the week, not what has been reviewed,
+  // so the label says what the number is.
+  "Due this week": "المطلوب مراجعة الأسبوع ده",
   "across the last seven days": "خلال آخر 7 أيام",
   "See your progress": "شوف تقدمك",
   "Recall sessions completed": "جلسات تذكّر كاملة",

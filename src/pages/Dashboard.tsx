@@ -250,7 +250,7 @@ export default function Dashboard() {
               </article>;
             })}
             <article className="ed-stat ed-stat-hero">
-              <span className="ed-stat-label">{t("Reviewed this week")}</span>
+              <span className="ed-stat-label">{t("Due this week")}</span>
               <strong className="ed-stat-value" dir="ltr">{asNumber(week.reduce((sum, day) => sum + Number(day.reviewItems ?? 0), 0))}</strong>
               <span className="ed-stat-note">{t("across the last seven days")}</span>
               <Link className="ed-stat-cta" to="/progress">{t("See your progress")} <ArrowRight size={15} /></Link>
