@@ -59,6 +59,11 @@ function readProvider(
 }
 
 export function getMedicalAIProviders(): MedicalAIProvider[] {
+  // The Hugging Face Space behind MedGemma cannot answer: a free Hugging Face
+  // account gets no inference credits, which is why it failed on 14 Dec. It is
+  // kept behind a flag that is off, so the medical host is not in any chain
+  // unless a deployment explicitly turns it on.
+  if ((process.env.MEDICAL_AI_ENABLED || "").trim().toLowerCase() !== "on") return [];
   const providers: MedicalAIProvider[] = [];
   const primary = readProvider("MEDICAL_AI", "medical-primary", "MedGemma medical model");
   if (primary) providers.push(primary);

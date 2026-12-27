@@ -35,7 +35,10 @@ export const STUDY_MODELS: Record<StudySurface, string> = {
   // lecture spends three calls, so the model string is what decides whether the
   // app carries one student a day or a class.
   "question-generation": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
-  "wrong-answer-explanation": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
+  // Explanations are short and frequent, and they are answered from a single
+  // excerpt rather than a whole lecture, so they run on the smaller Gemma model
+  // and leave the Gemini free allowance to the work that needs it.
+  "wrong-answer-explanation": process.env.GEMINI_MODEL_EXPLAIN?.trim() || "gemma-4-31b-it",
   "review-planner": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
   "case-exam": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
   "oral-exam": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
@@ -193,6 +196,20 @@ async function callModel(model: string, key: string, prompt: string, options: Ca
     const detail = await response.text().catch(() => "");
     // The provider's own sentence goes into the log: a 400 with no reason is
     // undebuggable, and the reason is never shown to a student.
+    // A 429 carries the real limit in the body. Logging quotaValue and
+    // retryDelay turns "out of allowance" from a guess into a number.
+    if (response.status === 429) {
+      let quota: unknown = null;
+      let retry: unknown = null;
+      try {
+        const parsed = JSON.parse(detail) as { error?: { details?: { "@type"?: string; violations?: { quotaValue?: unknown }[]; retryDelay?: unknown }[] } };
+        for (const item of parsed.error?.details ?? []) {
+          if (item.violations?.length) quota = item.violations.map((v) => v.quotaValue);
+          if (item.retryDelay) retry = item.retryDelay;
+        }
+      } catch { /* the body was not JSON; the status still says enough */ }
+      console.warn(`Gemini 429 on ${model}: quotaValue=${JSON.stringify(quota)} retryDelay=${JSON.stringify(retry)}`);
+    }
     console.warn(`Gemini ${response.status} on ${model}: ${detail.slice(0, 300)}`);
     const error = new Error(`AI_PROVIDER_ERROR ${response.status} ${detail.slice(0, 200)}`);
     (error as Error & { status?: number }).status = response.status;
@@ -442,12 +459,15 @@ export async function explainWrongAnswer(input: {
   chosen: string;
   correct: string;
 }) {
+  // An explanation needs the passage the question came from, not the lecture:
+  // the excerpt is capped so the prompt stays short and the call stays cheap.
+  const excerpt = input.material.trim().slice(0, 1800);
   return callGemini({
     surface: "wrong-answer-explanation",
     maxOutputTokens: 600,
-    instruction: `The student chose the wrong option. Explain in under 120 words why "${input.chosen}" is wrong and why "${input.correct}" is right, using only the material. Then give one line they should remember.
+    instruction: `The student chose the wrong option. Explain in under 120 words why "${input.chosen}" is wrong and why "${input.correct}" is right, using only the excerpt. Then give one line they should remember.
 Question: ${input.stem}`,
-    material: input.material,
+    material: excerpt,
   });
 }
 
