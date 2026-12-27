@@ -427,11 +427,11 @@ export default function StudyTools() {
         if (response.ok && data.available) audioUrl = apiUrl(data.url as string);
         else silentNote = typeof data.reason === "string" ? data.reason : t("The voice is unavailable right now, so this video is silent.");
       } catch {
-        silentNote = "The voice is unavailable right now, so this video is silent.";
+        silentNote = t("The voice is unavailable right now, so this video is silent.");
       }
       const figure = figureFor(card);
       const credit = figure && figure.attributionRequired
-        ? [figure.credit ?? "Creator not recorded", figure.licence, figure.modified ? "cropped and scaled" : ""].filter(Boolean).join(" · ")
+        ? [figure.credit ?? t("Creator not recorded"), figure.licence, figure.modified ? t("cropped and scaled") : ""].filter(Boolean).join(" · ")
         : null;
       const { recordCardVideo } = await import("../lib/card-video");
       const result = await recordCardVideo({
@@ -446,7 +446,7 @@ export default function StudyTools() {
       setVideoUrl(URL.createObjectURL(result.blob));
       setVideoNote(silentNote ?? tn("Video ready: {n} seconds, with the voice.", { n: result.seconds.toFixed(0) }));
     } catch (error) {
-      setVideoNote(error instanceof Error ? error.message : t("Could not make the video in this browser."));
+      setVideoNote(error instanceof Error ? t(error.message) : t("Could not make the video in this browser."));
     } finally { setVideoBusy(false); }
   }
 

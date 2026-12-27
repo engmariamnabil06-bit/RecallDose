@@ -1956,6 +1956,12 @@ const ARABIC: Record<string, string> = {
   "Upload your lecture or paste a meaningful section first.": "ارفع محاضرتك أو الصق جزء مفيد الأول.",
   "No questions came back. Try again.": "مفيش أسئلة رجعت. جرّب تاني.",
   "No readable text came out of that file. If it is a scan, upload clearer page images.": "مفيش نص مقروء طلع من الملف ده. لو سكان، ارفع صور صفحات أوضح.",
+  "This device has no {language} voice installed, so it cannot read this out loud properly. Add one in your phone or browser settings, then try again.": "الجهاز ده مافيهوش صوت {language} مثبّت، فمش هيقدر يقرا الكلام ده صح. ضيف صوت من إعدادات الموبايل أو المتصفح وجرّب تاني.",
+  "Arabic": "عربي",
+  "Microphone permission was blocked. Allow microphone access in your browser settings.": "إذن الميكروفون مقفول. اسمح للمتصفح يستخدم الميكروفون من إعداداته.",
+  "Voice input stopped. You can type your question instead.": "إدخال الصوت وقف. تقدر تكتب سؤالك بدل ما تتكلم.",
+  "cropped and scaled": "مقصوص ومكبّر",
+  "This browser cannot draw the video.": "المتصفح ده مش قادر يرسم الفيديو.",
 };
 
 function readStored(): Language {

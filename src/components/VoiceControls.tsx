@@ -51,7 +51,7 @@ function isArabicText(value: string): boolean {
 }
 
 export default function VoiceControls({ text = "", onTranscript, disabled = false, label = "AI response", preferredLanguage }: VoiceControlsProps) {
-  const { t } = useLanguage();
+  const { t, tn } = useLanguage();
   const [language, setLanguage] = useState(preferredLanguage || "en-US");
   const [chosenByHand, setChosenByHand] = useState(false);
   // The question or the material decides the language until the student picks one.
@@ -94,8 +94,8 @@ export default function VoiceControls({ text = "", onTranscript, disabled = fals
       };
       recognition.onerror = (event) => {
         setNotice(event.error === "not-allowed"
-          ? "Microphone permission was blocked. Allow microphone access in your browser settings."
-          : "Voice input stopped. You can type your question instead.");
+          ? t("Microphone permission was blocked. Allow microphone access in your browser settings.")
+          : t("Voice input stopped. You can type your question instead."));
       };
       recognition.onend = () => setListening(false);
       recognitionRef.current = recognition;
@@ -139,13 +139,24 @@ export default function VoiceControls({ text = "", onTranscript, disabled = fals
     utterance.lang = speakLanguage;
     // The student's own teacher reads it, when the device has a voice by that name.
     const match = deviceVoiceFor(cleanText, teacherNameEn());
-    if (match) utterance.voice = match;
+    // Reading Arabic with an English voice is noise, not help. When the device has
+    // no voice in the text's own language, say so in the student's language and
+    // tell them where to add one, instead of playing something that sounds broken.
+    const wanted = speakLanguage.slice(0, 2).toLowerCase();
+    const hasRightVoice = Boolean(match && (match.lang ?? "").toLowerCase().replace("_", "-").startsWith(wanted));
+    if (!hasRightVoice) {
+      setNotice(tn("This device has no {language} voice installed, so it cannot read this out loud properly. Add one in your phone or browser settings, then try again.", {
+        language: wanted === "ar" ? t("Arabic") : t("English"),
+      }));
+      return;
+    }
+    utterance.voice = match!;
     utterance.rate = 0.96;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);
-    setNotice(match ? t("Read-aloud uses the speech voice available on your device; it is not a separate medical AI model.") : `No ${speakLanguage.startsWith("ar") ? "Arabic" : "English"} voice is installed on this device, so read-aloud may sound wrong. Install one in your device settings.`);
+    setNotice(t("Read-aloud uses the speech voice available on your device; it is not a separate medical AI model."));
   }
 
   return (
