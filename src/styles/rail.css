@@ -158,3 +158,62 @@ html[data-theme="light"] .ed-stat-hero .ed-stat-note { color: #ffffff; }
 @media (max-width: 1279px) { .ed-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .ed-stats { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .ed-stat { transition: none !important; } .ed-stat:hover { transform: none !important; } }
+
+/* ===== Rail refinement ==================================================
+   The active item is part of the rail, not a tile floating on the glass: a thin
+   accent bar at the rail's edge, a low fill and a hairline, no glow. Icons get
+   enough contrast to be read at 19px. The column opens on hover so the section
+   names are readable beside their icons; it is fixed, so the page never moves. */
+.ed-rail-nav { transition: width 240ms cubic-bezier(0.22, 0.61, 0.36, 1), padding 240ms ease; }
+.ed-rail-item { color: color-mix(in srgb, var(--rd-text) 66%, transparent); }
+.ed-rail-item:hover { color: var(--rd-text); background: color-mix(in srgb, var(--rd-text) 7%, transparent); }
+.ed-rail-item.is-active {
+  color: var(--rd-accent);
+  background: color-mix(in srgb, var(--rd-accent) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rd-accent) 22%, transparent);
+}
+.ed-rail-item.is-active::before {
+  left: -12px;
+  top: 11px;
+  bottom: 11px;
+  width: 2px;
+  box-shadow: none;
+}
+html[data-theme="light"] .ed-rail-item.is-active { background: color-mix(in srgb, var(--rd-accent) 8%, transparent); }
+html[data-theme="light"] .ed-rail-item:not(.is-active) { color: color-mix(in srgb, var(--rd-text) 72%, transparent); }
+
+/* The name sits beside the icon once the rail is open, so nothing floats over
+   the page as a tooltip. */
+.ed-rail-label {
+  position: static;
+  left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 150ms ease 60ms, transform 180ms ease 60ms;
+}
+.ed-rail-nav:hover .ed-rail-label,
+.ed-rail-nav:focus-within .ed-rail-label { opacity: 1; transform: none; }
+.ed-rail-nav:hover,
+.ed-rail-nav:focus-within { width: 216px; align-items: stretch; padding-inline: 12px; }
+.ed-rail-items { width: 100%; }
+.ed-rail-nav:hover .ed-rail-item,
+.ed-rail-nav:focus-within .ed-rail-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 12px;
+}
+.ed-rail-nav:hover .ed-rail-brand,
+.ed-rail-nav:focus-within .ed-rail-brand { align-self: flex-start; margin-inline-start: 2px; }
+.ed-rail-foot { width: 100%; border-top: 1px solid var(--rd-border); padding-top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .ed-rail-nav, .ed-rail-label { transition: none !important; }
+}

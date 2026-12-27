@@ -35,6 +35,9 @@ const NATIVE_CURSOR_SELECTOR = [
   '[contenteditable=""]',
   '[contenteditable="true"]',
   "[data-native-cursor]",
+  // The rail's icons are small enough that a 32px capsule on top of them reads
+  // as an overlap rather than a cursor, so the rail keeps the native arrow.
+  ".ed-rail-nav",
 ].join(",");
 
 export default function CapsuleCursor() {
@@ -105,10 +108,11 @@ export default function CapsuleCursor() {
       restoreArrow();
     };
 
-    // A page or an inner panel scrolling moves the content under a still
-    // pointer, so the capsule would sit on the wrong spot: hide it until the
-    // next move.
-    const onScroll = () => hide();
+    // Scrolling moves the page under a still pointer. The capsule is fixed to
+    // the pointer, so it holds its shape and position; only the element under
+    // it changes, which paint() picks up. It used to vanish here, which read as
+    // the capsule collapsing the moment the page moved.
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(paint); };
 
     const enable = () => {
       document.addEventListener("pointermove", onMove, { passive: true });
