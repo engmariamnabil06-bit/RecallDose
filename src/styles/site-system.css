@@ -38,7 +38,7 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --rd-bg: #F8F6FC;
-  --rd-panel: #EDE8F6;
+  --rd-panel: #FFFFFF;
   --rd-panel-strong: #F8F6FC;
   --rd-accent: #7A60B8;
   --rd-mauve: #A06A93;
@@ -58,7 +58,7 @@
   --border-color: var(--rd-border);
   --rd-shadow: 0 22px 58px rgba(65,49,91,.09);
   --bg: #F8F6FC;
-  --surface: #EDE8F6;
+  --surface: #FFFFFF;
   --surface-elevated: #F8F6FC;
   --primary: #7A60B8;
   --secondary: #A06A93;
@@ -851,7 +851,7 @@ body:has(.rd-navbar) .rd-theme-floating { display:none!important; }
 
 /* Colour swatches for both approved schemes, without introduced blue/cyan tones. */
 :root[data-theme="light"] :where(.rd-feature-card,.rd-journey-screen,.rd-exam-preview,.rd-study-demo,.rd-lecture-window,.auth-card,.ai-chat,.at-chat,.oe-panel,.plans-card,.st-panel,.uo-panel,.qr-card,.lx-panel,.insight-panel,.legal-card,.ae-panel,.aq-panel,.pharma-workspace,.question-container,.session-summary-card,.plan-card,.rd-stat-card,.rd-continue-card,.rd-quick-action,.rd-subject-card,.rd-progress-panel,.rd-today-card,.rd-pro-card,.rd-hero-main) {
-  background:linear-gradient(145deg,#F8F6FC,#EDE8F6)!important;
+  background:linear-gradient(145deg,#FFFFFF,#FBF9FE)!important;
   border-color:rgba(43,33,64,.14)!important;
   color:#2B2140!important;
 }
@@ -958,7 +958,7 @@ body:has(.rd-navbar) .rd-theme-floating { display:none!important; }
 .rd-faq-answer { padding:0 19px 18px 65px; animation:rdSoftRise .24s ease both; }
 .rd-faq-answer p { margin:0; color:var(--rd-muted); font-size:11px; line-height:1.85; }
 :root[data-theme="light"] .rd-faq-section { background:#F8F6FC!important; }
-:root[data-theme="light"] .rd-faq-item { background:linear-gradient(145deg,#F8F6FC,#EDE8F6); }
+:root[data-theme="light"] .rd-faq-item { background:linear-gradient(145deg,#FFFFFF,#FBF9FE); }
 :root[data-theme="light"] .rd-faq-item button>b { color:#2B2140; }
 :root[data-theme="light"] .rd-faq-answer p { color:#6E6584; }
 

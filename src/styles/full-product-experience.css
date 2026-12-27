@@ -31,7 +31,7 @@
 :root[data-theme="light"] {
   color-scheme:light;
   --rd-bg:#F8F6FC;
-  --rd-panel:#EDE8F6;
+  --rd-panel:#FFFFFF;
   --rd-panel-strong:#F8F6FC;
   --rd-accent:#7A60B8;
   --rd-mauve:#A06A93;
@@ -46,7 +46,7 @@
   --rd-cyan:#7A60B8;
   --rd-lavender:#7A60B8;
   --rd-violet:#7A60B8;
-  --bg:#F8F6FC; --surface:#EDE8F6; --surface-elevated:#F8F6FC;
+  --bg:#F8F6FC; --surface:#FFFFFF; --surface-elevated:#F8F6FC;
   --primary:#7A60B8; --secondary:#A06A93; --text:#2B2140;
   --muted:#6E6584; --border:rgba(43,33,64,.15);
   --gradient:linear-gradient(115deg,#7A60B8,#A06A93);
@@ -978,7 +978,7 @@ body:has(.rd-navbar) .rd-theme-floating { display:none!important; }
 .question-container,.session-summary-card,.rd-stat-card,.rd-continue-card,.rd-quick-action,.rd-subject-card,.rd-progress-panel,.rd-today-card,.rd-pro-card,.rd-hero-main,.plan-card
 ) {
   color:#2B2140!important;
-  background:linear-gradient(145deg,#F8F6FC,#EDE8F6)!important;
+  background:linear-gradient(145deg,#FFFFFF,#FBF9FE)!important;
   border-color:rgba(43,33,64,.14)!important;
   box-shadow:0 18px 48px rgba(65,49,91,.075)!important;
 }

@@ -46,8 +46,11 @@
 }
 :root[data-theme="light"] {
   color-scheme:light;
-  --bg:#F8F6FC;
-  --surface:#EDE8F6;
+  /* The page keeps the tint and the cards are white: with --rd-panel on a
+     lavender value every card gradient ended on lavender, so cards read as
+     pale wash on a near-white page and nothing came forward. */
+  --bg:#F1EDF9;
+  --surface:#FFFFFF;
   --surface-elevated:#FFFFFF;
   --primary:#7A60B8;
   --secondary:#A06A93;
@@ -55,9 +58,9 @@
   --muted:#6E6584;
   --border:rgba(43,33,64,.14);
   --gradient:linear-gradient(110deg,#7A60B8,#A06A93);
-  --rd-bg:#F8F6FC;
-  --rd-panel:#EDE8F6;
-  --rd-panel-soft:#F3EFF9;
+  --rd-bg:#F1EDF9;
+  --rd-panel:#FFFFFF;
+  --rd-panel-soft:#F7F4FC;
   --rd-elevated:#FFFFFF;
   --rd-accent:#7A60B8;
   --rd-mauve:#A06A93;
@@ -533,7 +536,7 @@ html body :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .c
 :root[data-theme="light"] :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page,
   .oe-page, .curriculum-page, .recall-session-page, .feature-page).ed-shell {
   --rd-bg: #F8F6FC;
-  --rd-panel: #EDE8F6;
+  --rd-panel: #FFFFFF;
   --rd-panel-soft: #F3EFF9;
   --rd-text: #2B2140;
   --rd-muted: #544868;

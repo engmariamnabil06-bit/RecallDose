@@ -1283,7 +1283,7 @@ body {
    the light-theme overrides, so labels and typed text went white on white. */
 :root[data-theme="light"] .auth-page {
   --rd-bg:#F8F6FC;
-  --rd-panel:#EDE8F6;
+  --rd-panel:#FFFFFF;
   --rd-panel-soft:#F3EFF9;
   --rd-panel-strong:#F8F6FC;
   --rd-border:rgba(43,33,64,.14);
@@ -1786,7 +1786,7 @@ body {
   color-scheme: light;
   --rd-bg: #F8F6FC;
   --rd-surface: #EDE8F6;
-  --rd-panel: #EDE8F6;
+  --rd-panel: #FFFFFF;
   --rd-panel-soft: #F3EFF9;
   --rd-elevated: #FFFFFF;
   --rd-text: #2B2140;
@@ -1799,7 +1799,7 @@ body {
   --rd-input: #FFFFFF;
   --rd-shadow: 0 22px 65px rgba(64,48,91,.10);
   --bg: #F8F6FC;
-  --surface: #EDE8F6;
+  --surface: #FFFFFF;
   --surface-elevated: #FFFFFF;
   --primary: #7A60B8;
   --secondary: #A06A93;
@@ -3191,7 +3191,7 @@ body:has(.rd-navbar) .rd-theme-floating {
 :root[data-theme="light"] {
   --rd-bg:#F8F6FC;
   --rd-surface:#EDE8F6;
-  --rd-panel:#EDE8F6;
+  --rd-panel:#FFFFFF;
   --rd-panel-soft:#F3EFF9;
   --rd-elevated:#FFFFFF;
   --rd-text:#2B2140;

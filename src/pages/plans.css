@@ -70,7 +70,7 @@
 .plans-page.ed-shell > section { padding: 0 22px !important; box-sizing: border-box; }
 :root[data-theme="light"] .plans-page.ed-shell {
   --rd-bg: #F8F6FC;
-  --rd-panel: #EDE8F6;
+  --rd-panel: #FFFFFF;
   --rd-panel-soft: #F3EFF9;
   --rd-text: #2B2140;
   --rd-muted: #544868;

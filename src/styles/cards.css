@@ -131,3 +131,12 @@ html[data-theme="light"][data-theme="light"] :where([class*="icon"], [class*="ma
   color: #3D2E66 !important;
 }
 html[data-theme="light"][data-theme="light"] :where([class*="eyebrow"], [class*="kicker"]) { color: #5B4491 !important; }
+
+/* The light-mode card surface, at a weight that beats the component
+   stylesheets that load after this file. Same intent as the rule above, but
+   written so a later chunk cannot take the surface back. */
+html[data-theme="light"] body :where([class*="card"], [class*="panel"], [class*="tile"], [class*="box"], [class*="sheet"]):not(button):not(a) {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(92, 68, 148, .20) !important;
+  box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
+}

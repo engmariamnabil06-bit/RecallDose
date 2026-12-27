@@ -68,7 +68,7 @@
    own theme, the way the auth screens already are. */
 :root[data-theme="light"] .st-page.ed-shell {
   --rd-bg: #F8F6FC;
-  --rd-panel: #EDE8F6;
+  --rd-panel: #FFFFFF;
   --rd-panel-soft: #F3EFF9;
   --rd-border: rgba(43, 33, 64, 0.14);
   --rd-text: #2B2140;

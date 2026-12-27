@@ -24,7 +24,7 @@
 }
 :root[data-theme="light"] {
   --rd-bg:#F8F6FC;
-  --rd-panel:#EDE8F6;
+  --rd-panel:#FFFFFF;
   --rd-panel-strong:#F8F6FC;
   --rd-accent:#7A60B8;
   --rd-mauve:#A06A93;
@@ -255,7 +255,7 @@ body { background:var(--rd-bg)!important; color:var(--rd-text)!important; }
 }
 :root[data-theme="light"] .rd-app {
   --rd-bg:#F8F6FC;
-  --rd-panel:#EDE8F6;
+  --rd-panel:#FFFFFF;
   --rd-panel2:#F8F6FC;
   --rd-border:rgba(43,33,64,.14);
   --rd-muted:#6E6584;
@@ -402,7 +402,7 @@ body { background:var(--rd-bg)!important; color:var(--rd-text)!important; }
 :root[data-theme="light"] .rd-app :where(.rd-sidebar,.rd-pro-card,.rd-today-card,.rd-stat-card,.rd-continue-card,.rd-quick-block,.rd-progress-panel,.rd-quote,.rd-hero-main,.rd-search,.rd-notification-pop,.rd-plan-day) {
   color:#2B2140!important;
   border-color:rgba(43,33,64,.14)!important;
-  background:linear-gradient(145deg,#F8F6FC,#EDE8F6)!important;
+  background:linear-gradient(145deg,#FFFFFF,#FBF9FE)!important;
   box-shadow:0 18px 44px rgba(65,49,91,.075)!important;
 }
 :root[data-theme="light"] .rd-app :where(.rd-brand,.rd-card-heading h2,.rd-section-title h2,.rd-stat-value,.rd-stat-label,.rd-task-name,.rd-top-user,.rd-continue-copy strong,.rd-subject-card strong,.rd-quote strong) { color:#2B2140!important; }
