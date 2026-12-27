@@ -226,6 +226,13 @@ export const API_MESSAGE_TEXT: Record<string, string> = {
   "twin.could_not_load_recall_twin": "Could not load Recall Twin data. Please try again.",
   "weakness.could_not_build_your_weakness": "Could not build your weakness analysis right now. Try again in a moment.",
   "weakness.please_sign_in_to_see": "Please sign in to see your weakness analysis.",
+  "auth.invalid_email": "Invalid email",
+  "auth.password_is_required": "Password is required",
+  "auth.invalid_email_or_password": "Invalid email or password",
+  "auth.account_is_inactive": "Account is inactive",
+  "auth.could_not_sign_in_please": "Could not sign in. Please try again.",
+  "auth.too_many_sign_in_attempts": "Too many sign-in attempts for this account. Wait 15 minutes, then try again, or use Forgot password to set a new one.",
+  "auth.if_an_account_exists": "If an account exists for that email, a password reset link will be sent shortly.",
 };
 
 export function apiMessage(

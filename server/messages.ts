@@ -229,6 +229,14 @@ const M = {
   twin_could_not_load_recall_twin: { code: "twin.could_not_load_recall_twin", message: "Could not load Recall Twin data. Please try again." },
   weakness_could_not_build_your_weakness: { code: "weakness.could_not_build_your_weakness", message: "Could not build your weakness analysis right now. Try again in a moment." },
   weakness_please_sign_in_to_see: { code: "weakness.please_sign_in_to_see", message: "Please sign in to see your weakness analysis." },
+  // The sign-in path: loginUser throws these, the route turns them into codes.
+  auth_invalid_email: { code: "auth.invalid_email", message: "Invalid email" },
+  auth_password_is_required: { code: "auth.password_is_required", message: "Password is required" },
+  auth_invalid_email_or_password: { code: "auth.invalid_email_or_password", message: "Invalid email or password" },
+  auth_account_is_inactive: { code: "auth.account_is_inactive", message: "Account is inactive" },
+  auth_could_not_sign_in_please: { code: "auth.could_not_sign_in_please", message: "Could not sign in. Please try again." },
+  auth_too_many_sign_in_attempts: { code: "auth.too_many_sign_in_attempts", message: "Too many sign-in attempts for this account. Wait 15 minutes, then try again, or use Forgot password to set a new one." },
+  auth_if_an_account_exists: { code: "auth.if_an_account_exists", message: "If an account exists for that email, a password reset link will be sent shortly." },
 } satisfies Record<string, ApiMessage>;
 
 export default M;

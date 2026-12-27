@@ -145,10 +145,7 @@ const RecallSession = () => {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.message ||
-              t("Could not start recall session.")
-          );
+          throw new Error(apiMessage(data, t, "Could not start recall session."));
         }
 
         setSessionData(data);

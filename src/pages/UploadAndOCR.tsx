@@ -71,8 +71,8 @@ function statusLabel(status: string, t: (key: string) => string): string {
  */
 function uploadRefusalMessage(status: number, data: { message?: unknown; planRequired?: unknown }, t: (key: string) => string): string {
   if (status === 429) return t("You have used today's uploads on your plan. It resets tomorrow, and your saved material stays where it is.");
-  if (status === 413) return typeof data.message === "string" ? data.message : t("This file is larger than your plan allows.");
-  return typeof data.message === "string" ? data.message : t("Upload or text extraction failed.");
+  if (status === 413) return apiMessage(data as { code?: string; message?: string }, t, "This file is larger than your plan allows.");
+  return apiMessage(data as { code?: string; message?: string }, t, "Upload or text extraction failed.");
 }
 
 export default function UploadAndOCR() {

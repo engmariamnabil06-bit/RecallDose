@@ -249,6 +249,7 @@ function normalizeRecallTwin(raw: unknown): Record<string, any> {
 }
 
 function useApiData<T>(path: string) {
+  const { t } = useLanguage();
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -264,7 +265,7 @@ function useApiData<T>(path: string) {
         const payload = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-          throw new Error(payload.message || "Could not load this page.");
+          throw new Error(apiMessage(payload, t, "Could not load this page."));
         }
 
         // Every page that reads /api/dashboard gets the same shape back, whether

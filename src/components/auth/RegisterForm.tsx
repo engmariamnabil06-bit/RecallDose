@@ -231,61 +231,61 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
 
     if (!firstName) {
       newErrors.firstName =
-        "First name is required.";
+        t("First name is required.");
     }
 
     if (!lastName) {
       newErrors.lastName =
-        "Last name is required.";
+        t("Last name is required.");
     }
 
     if (!email) {
       newErrors.email =
-        "Email address is required.";
+        t("Email address is required.");
     } else if (
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     ) {
       newErrors.email =
-        "Please enter a valid email address.";
+        t("Please enter a valid email address.");
     }
 
     if (!password) {
       newErrors.password =
-        "Password is required.";
+        t("Password is required.");
     } else if (password.length < 8) {
       newErrors.password =
-        "Password must be at least 8 characters.";
+        t("Password must be at least 8 characters.");
     } else if (passwordStrength.score < 3) {
       newErrors.password =
-        "Please choose a stronger password.";
+        t("Please choose a stronger password.");
     }
 
     if (!confirmPassword) {
       newErrors.confirmPassword =
-        "Please confirm your password.";
+        t("Please confirm your password.");
     } else if (password !== confirmPassword) {
       newErrors.confirmPassword =
-        "Passwords do not match.";
+        t("Passwords do not match.");
     }
 
     if (!faculty) {
       newErrors.faculty =
-        "Please select your faculty.";
+        t("Please select your faculty.");
     }
 
     if (!university) {
       newErrors.university =
-        "Please type or choose your university.";
+        t("Please type or choose your university.");
     }
 
     if (!year) {
       newErrors.year =
-        "Please select your study year.";
+        t("Please select your study year.");
     }
 
     if (!termsAccepted) {
       newErrors.terms =
-        "You must agree to the Terms and Privacy Policy.";
+        t("You must agree to the Terms and Privacy Policy.");
     }
 
     if (Object.keys(newErrors).length > 0) {

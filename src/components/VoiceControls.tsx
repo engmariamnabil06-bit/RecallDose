@@ -76,7 +76,7 @@ export default function VoiceControls({ text = "", onTranscript, disabled = fals
     }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) {
-      setNotice("Voice input is not supported by this browser. Try a recent version of Chrome or Edge.");
+      setNotice(t("Voice input is not supported by this browser. Try a recent version of Chrome or Edge."));
       return;
     }
     try {
@@ -99,18 +99,18 @@ export default function VoiceControls({ text = "", onTranscript, disabled = fals
       };
       recognition.onend = () => setListening(false);
       recognitionRef.current = recognition;
-      setNotice("Your browser handles voice recognition. Avoid speaking patient names or identifying details.");
+      setNotice(t("Your browser handles voice recognition. Avoid speaking patient names or identifying details."));
       setListening(true);
       recognition.start();
     } catch {
       setListening(false);
-      setNotice("Could not start the microphone. Check browser permission and try again.");
+      setNotice(t("Could not start the microphone. Check browser permission and try again."));
     }
   }
 
   function toggleSpeaking() {
     if (!("speechSynthesis" in window)) {
-      setNotice("Read-aloud is not supported by this browser.");
+      setNotice(t("Read-aloud is not supported by this browser."));
       return;
     }
     if (speaking) {
@@ -128,7 +128,7 @@ export default function VoiceControls({ text = "", onTranscript, disabled = fals
       .trim()
       .slice(0, 7000);
     if (!cleanText) {
-      setNotice("There is no response to read aloud yet.");
+      setNotice(t("There is no response to read aloud yet."));
       return;
     }
     window.speechSynthesis.cancel();

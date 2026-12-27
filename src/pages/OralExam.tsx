@@ -8,6 +8,7 @@ import { useLanguage } from "../lib/i18n";
 import "./oral-exam.css";
 import { deviceVoiceFor } from "../lib/device-voice";
 import { teacherNameEn } from "../lib/teacher-voice";
+import { apiMessage } from "../lib/apiMessage";
 
 type Language = "ar" | "en";
 type Phase = "setup" | "asking" | "marked" | "summary";
@@ -193,7 +194,7 @@ function recognitionCtor() {
 export default function OralExam() {
   // The exam follows the site switch, so a student who chose Arabic does not
   // have to choose again here.
-  const { language, setLanguage } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
   const copy = COPY[language];
   const [phase, setPhase] = useState<Phase>("setup");
   const [subjects, setSubjects] = useState<{ subject: string; count: number }[]>([]);
@@ -411,7 +412,7 @@ export default function OralExam() {
         }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || copy.noQuestions);
+      if (!response.ok) throw new Error(apiMessage(payload, t, copy.noQuestions));
       if (!Array.isArray(payload.questions) || payload.questions.length === 0) throw new Error(copy.noQuestions);
       setQuestions(payload.questions);
       if (payload.engine) setEngine(payload.engine);
@@ -438,7 +439,7 @@ export default function OralExam() {
         body: JSON.stringify({ questionId: current.id, transcript, language }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || copy.error);
+      if (!response.ok) throw new Error(apiMessage(payload, t, copy.error));
       const nextMark = payload as Mark;
       setMark(nextMark);
       setMarks((old) => [...old, { questionId: current.id, topic: current.topic || "", score: nextMark.score, verdict: nextMark.verdict, question: current.text, answer: transcript }]);
@@ -466,7 +467,7 @@ export default function OralExam() {
         body: JSON.stringify({ results: marks, language, subject: subject || null, materialTitle: materials.find((item) => item.id === materialId)?.title || null }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || copy.error);
+      if (!response.ok) throw new Error(apiMessage(payload, t, copy.error));
       setSummary(payload as Summary);
       setPhase("summary");
       window.speechSynthesis?.cancel();

@@ -11,6 +11,7 @@ import { useLanguage } from "../lib/i18n";
 import FormattedMessage from "../components/FormattedMessage";
 import VoiceControls from "../components/VoiceControls";
 import "./advanced-tutor.css";
+import { apiMessage } from "../lib/apiMessage";
 
 type Mode = "oral-exam" | "lecture-grounded";
 type Turn = { role: "user" | "assistant"; content: string };
@@ -39,7 +40,7 @@ export default function AdvancedTutor() {
     const prompt = message.trim();
     if (prompt.length < 2 || busy) return;
     if (mode === "lecture-grounded" && source.trim().length < 80) {
-      setError("Upload your lecture or paste a meaningful section first.");
+      setError(t("Upload your lecture or paste a meaningful section first."));
       return;
     }
 
@@ -56,9 +57,9 @@ export default function AdvancedTutor() {
         body: JSON.stringify({ mode, message: prompt, source: source.trim(), history: history.slice(-12) }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || `AI request failed (${response.status}). Please try again.`);
+      if (!response.ok) throw new Error(apiMessage(payload, t, `AI request failed (${response.status}). Please try again.`));
       if (typeof payload.answer !== "string" || !payload.answer.trim()) {
-        throw new Error("The AI provider returned an empty answer. Please try again.");
+        throw new Error(t("The AI provider returned an empty answer. Please try again."));
       }
       setHistory((old) => [...old, { role: "assistant", content: payload.answer }]);
     } catch (cause) {

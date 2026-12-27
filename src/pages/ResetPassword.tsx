@@ -21,19 +21,19 @@ export default function ResetPassword() {
     setError("");
 
     if (!token) {
-      setError("This password reset link is missing or invalid. Request a new one.");
+      setError(t("This password reset link is missing or invalid. Request a new one."));
       return;
     }
     if (password.length < 8) {
-      setError("Your password must contain at least 8 characters.");
+      setError(t("Your password must contain at least 8 characters."));
       return;
     }
     if (new TextEncoder().encode(password).length > 72) {
-      setError("Please use a password of 72 UTF-8 bytes or fewer.");
+      setError(t("Please use a password of 72 UTF-8 bytes or fewer."));
       return;
     }
     if (password !== confirmPassword) {
-      setError("The passwords do not match.");
+      setError(t("The passwords do not match."));
       return;
     }
 

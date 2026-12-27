@@ -89,7 +89,7 @@ export default function LectureExams() {
     try {
       const response = await fetch(apiUrl(`/api/lecture-exams/${setId}/start`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t(t("Could not start that exam.")));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not start that exam."));
       setAttempt({ attemptId: payload.attemptId, total: payload.total, questions: payload.questions || [] });
       setCurrentQuestion(0);
     } catch (cause) {
@@ -107,7 +107,7 @@ export default function LectureExams() {
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.message || t(t("Could not save that answer.")));
+        throw new Error(apiMessage(payload, t, "Could not save that answer."));
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("Could not save that answer."));
@@ -127,7 +127,7 @@ export default function LectureExams() {
     try {
       const response = await fetch(apiUrl(`/api/lecture-exams/attempts/${attempt.attemptId}/finish`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t(t("Could not finish that exam.")));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not finish that exam."));
       setResult(payload as Result);
       setAttempt(null);
       await loadSets();

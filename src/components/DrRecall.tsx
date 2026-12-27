@@ -115,11 +115,11 @@ const DrRecall = () => {
   async function saveTrick() {
     const text = `${response.mnemonic}. ${response.text}`;
     try {
-      if (!navigator.clipboard) throw new Error("no clipboard");
+      if (!navigator.clipboard) throw new Error(t("no clipboard"));
       await navigator.clipboard.writeText(text);
-      setNotice("Saved: the trick is on your clipboard, ready to paste into your notes.");
+      setNotice(t("Saved: the trick is on your clipboard, ready to paste into your notes."));
     } catch {
-      setNotice("This browser would not let the page copy for you. Select the memory trick above and copy it yourself.");
+      setNotice(t("This browser would not let the page copy for you. Select the memory trick above and copy it yourself."));
     }
   }
 

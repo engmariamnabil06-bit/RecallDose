@@ -154,7 +154,7 @@ router.post("/login", async (req, res) => {
     // actually protects an account is the lock below, and that one is kept in
     // the database so it is the same number on every instance.
     if (!loginAddressAllowed(address)) {
-      return res.status(429).json({ message: LOGIN_LOCKED_MESSAGE });
+      return res.status(429).json({ ...M.auth_too_many_sign_in_attempts });
     }
 
     if (email) {
@@ -166,7 +166,7 @@ router.post("/login", async (req, res) => {
       const lock = await loginLock(knownAccountId);
       if (lock.locked) {
         res.setHeader("Retry-After", String(lock.retryAfterSeconds));
-        return res.status(429).json({ message: LOGIN_LOCKED_MESSAGE });
+        return res.status(429).json({ ...M.auth_too_many_sign_in_attempts });
       }
     }
 
@@ -188,11 +188,17 @@ router.post("/login", async (req, res) => {
       await recordLoginFailure(knownAccountId);
     }
 
-    const expected = ["Invalid email", "Password is required", "Invalid email or password", "Account is inactive"].includes(message);
-    if (!expected) console.error("POST /api/auth/login error:", error);
-    return res.status(expected ? 401 : 500).json({
-      message: expected ? message : "Could not sign in. Please try again.",
-    });
+    // The sign-in errors arrive as plain sentences from loginUser; each one maps to
+    // a code the client can render in the student's language.
+    const signInCodes: Record<string, { code: string; message: string }> = {
+      "Invalid email": M.auth_invalid_email,
+      "Password is required": M.auth_password_is_required,
+      "Invalid email or password": M.auth_invalid_email_or_password,
+      "Account is inactive": M.auth_account_is_inactive,
+    };
+    const known = signInCodes[message];
+    if (!known) console.error("POST /api/auth/login error:", error);
+    return res.status(known ? 401 : 500).json(known ?? M.auth_could_not_sign_in_please);
   }
 });
 
@@ -209,7 +215,7 @@ router.post("/forgot-password", async (req, res) => {
   const ipAllowed = allowPasswordResetRequest("ip:" + ip, 20, 60 * 60 * 1000);
   const emailAllowed = allowPasswordResetRequest("email:" + email, 4, 60 * 60 * 1000);
   if (!ipAllowed || !emailAllowed) {
-    return res.json({ message: resetRequestMessage });
+    return res.json({ ...M.auth_if_an_account_exists });
   }
 
   if (!isPasswordRecoveryConfigured()) {
@@ -228,11 +234,11 @@ router.post("/forgot-password", async (req, res) => {
   // real error stays in the log. The outage is published separately, and
   // service-wide, by /api/auth/email-status.
   const startedAt = Date.now();
-  let payload: Record<string, unknown> = { message: resetRequestMessage };
+  let payload: Record<string, unknown> = { ...M.auth_if_an_account_exists };
   try {
     const developmentResetUrl = await requestPasswordReset(email);
     payload = {
-      message: resetRequestMessage,
+      ...M.auth_if_an_account_exists,
       ...(developmentResetUrl && process.env.NODE_ENV !== "production"
         ? { developmentResetUrl }
         : {}),
