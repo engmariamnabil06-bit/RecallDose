@@ -1773,3 +1773,34 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
 .rd-exam-section .rd-exam-panel-switch button { font-size: 11px !important; font-weight: 800 !important; }
 .rd-exam-section .rd-exam-panel-switch button:disabled { opacity: .38 !important; }
 .rd-exam-section .rd-exam-panel-switch > span { font-size: 10.5px !important; font-weight: 700 !important; color: var(--rd-muted) !important; }
+
+/* Closing call to action: outlined anatomical line-art as depth around the
+   headline, drawn not photographic, sitting behind the copy and never over it. */
+.final-cta-section { position: relative; overflow: hidden; }
+.final-cta-lineart {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  width: clamp(220px, 24vw, 360px);
+  height: auto;
+  opacity: .38;
+  filter: saturate(.35);
+  animation: ctaDrift 16s ease-in-out infinite;
+}
+.final-cta-lineart--left { left: 3%; top: 50%; transform: translateY(-50%) rotate(-6deg); }
+.final-cta-lineart--right { right: 3%; top: 48%; transform: translateY(-50%) rotate(7deg) scaleX(-1); animation-delay: -8s; }
+/* The line art is drawn white; on a pale panel it inverts to ink so it stays a
+   drawing rather than disappearing. */
+:root[data-theme="light"] .final-cta-lineart { opacity: .30; filter: invert(1) saturate(0) brightness(.55); }
+@keyframes ctaDrift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+.final-cta-container { position: relative; z-index: 1; }
+@media (max-width: 900px) {
+  .final-cta-lineart { width: 170px; opacity: .22; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .final-cta-lineart { animation: none !important; }
+}

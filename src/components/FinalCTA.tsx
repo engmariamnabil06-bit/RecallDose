@@ -34,6 +34,10 @@ const FinalCTA = () => {
       <div className="final-cta-orb final-cta-orb-two"></div>
 
       <div className="final-cta-container">
+      {/* Outlined anatomical line-art as depth around the headline, the same
+          drawn register as the step visuals: no fill, no photograph. */}
+      <img className="final-cta-lineart final-cta-lineart--left" src="/landing/line-heart.png" alt="" aria-hidden="true" loading="lazy" />
+      <img className="final-cta-lineart final-cta-lineart--right" src="/landing/line-neuron.png" alt="" aria-hidden="true" loading="lazy" />
 
         <div className="final-cta-icon">
           <span>✦</span>
