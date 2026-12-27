@@ -783,6 +783,8 @@ const ARABIC: Record<string, string> = {
   "Coming soon": "قريبًا",
   "Paid checkout is not active. No payments are collected yet.": "الدفع مش مفعّل. مفيش أي مبالغ بتتحصّل حاليًا.",
   "Log in": "تسجيل الدخول",
+  "Log in or create an account": "تسجيل الدخول أو إنشاء حساب",
+  "Create account": "إنشاء حساب",
   "Create an account": "إنشاء حساب",
   "Reset password": "استعادة كلمة السر",
   "Terms of use": "شروط الاستخدام",
