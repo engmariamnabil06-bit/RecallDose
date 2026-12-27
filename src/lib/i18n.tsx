@@ -1565,6 +1565,11 @@ const ARABIC: Record<string, string> = {
   "A citation or abstract is not a question bank. Use it to locate sources, then create original questions with traceable references.": "الاستشهاد أو الملخص مش بنك أسئلة. استخدمه تلاقي المصادر، وبعدين اكتب أسئلة أصلية بمراجع قابلة للتتبع.",
   "This question has no answer options yet, so it cannot be answered. Move on to the next question; it is recorded for the question bank to fix.": "السؤال ده لسه مفيهوش اختيارات، فمينفعش يتجاوب. كمّل للسؤال اللي بعده؛ وهو متسجل عشان بنك الأسئلة يتصلح.",
   "Next question →": "السؤال اللي بعده →",
+  "CONTACT": "تواصل",
+  "Talk to us.": "كلّمنا.",
+  "A page that is not working, a question that was marked wrong, or a feature you want. Write in Arabic or English, whichever is easier.": "صفحة مش شغالة، أو سؤال اتصحح غلط، أو خاصية نفسك فيها. اكتب بالعربي أو بالإنجليزي، اللي أسهل لك.",
+  "Opens WhatsApp with a message ready": "بيفتح واتساب والرسالة جاهزة",
+  "If you are writing about a problem, tell us which page it was on and what you expected to happen.": "لو بتكتب عن مشكلة، قوللنا الصفحة اللي حصلت فيها وإيه اللي كنت متوقعه.",
 };
 
 function readStored(): Language {

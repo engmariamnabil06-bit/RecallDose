@@ -40,6 +40,7 @@ import AITutor from "./pages/AITutor";
 import Plans from "./pages/Plans";
 import AdminOverview from "./pages/AdminOverview";
 import LegalPage from "./pages/LegalPage";
+import ContactPage from "./pages/ContactPage";
 import CurriculumExplorer from "./pages/CurriculumExplorer";
 import StudyTools from "./pages/StudyTools";
 import UploadAndOCR from "./pages/UploadAndOCR";
@@ -176,6 +177,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/register": "Create account · RecallDose",
   "/forgot-password": "Reset password · RecallDose",
   "/reset-password": "Choose a new password · RecallDose",
+  "/contact": "Contact · RecallDose",
   "/terms": "Terms of use · RecallDose",
   "/privacy": "Privacy policy · RecallDose",
 };
@@ -223,6 +225,7 @@ function App() {
           <Route path="/admin" element={<AdminRoute><AdminOverview /></AdminRoute>} />
           <Route path="/admin/overview" element={<AdminRoute><AdminOverview /></AdminRoute>} />
           <Route path="/admin/retention" element={<AdminRoute><AdminRetention /></AdminRoute>} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms" element={<LegalPage />} />
           <Route path="/privacy" element={<LegalPage />} />
           <Route path="/login" element={<Login />} />
