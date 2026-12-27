@@ -928,3 +928,97 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   border-color: color-mix(in srgb, #6B4FA8 30%, transparent);
   background: color-mix(in srgb, #6B4FA8 8%, #FFFFFF);
 }
+
+/* ===== The panel, round four: a pitch and a form =========================
+   The reel's card is not two forms side by side. The left half is a pitch -
+   a heading, one line, one ghost pill - and the entire form lives on the
+   right. The left column is packed to the top under the mark and reads
+   left-aligned; the right column is centred. */
+.auth-panel-half--pitch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+  padding-top: 6px;
+}
+.auth-pitch-head {
+  margin: 0;
+  color: var(--rd-text);
+  font: 800 clamp(22px, 2.1vw, 30px)/1.06 Manrope, sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.auth-pitch-line {
+  margin: 0;
+  max-width: 27ch;
+  color: var(--rd-muted);
+  font: 500 13px/1.55 Manrope, sans-serif;
+}
+.auth-pitch-pill {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid color-mix(in srgb, var(--rd-text) 26%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-text);
+  font: 700 12.5px/1 Manrope, sans-serif;
+  cursor: pointer;
+  transition: background 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+.auth-pitch-pill span { transition: transform 220ms ease; }
+.auth-pitch-pill:hover {
+  background: color-mix(in srgb, var(--rd-accent) 13%, transparent);
+  border-color: color-mix(in srgb, var(--rd-accent) 55%, transparent);
+  color: var(--rd-text);
+}
+.auth-pitch-pill:hover span { transform: translateX(3px); }
+:root[data-theme="light"] .auth-pitch-pill { border-color: rgba(43, 33, 64, 0.24); color: #2B2140; }
+:root[data-theme="light"] .auth-pitch-pill:hover { border-color: rgba(107, 79, 168, 0.6); color: #2B2140; }
+
+/* The right column is the form, centred as the reel has it; the fields keep
+   their own left-aligned labels so a long faculty name does not wander. */
+.auth-panel-half--form { text-align: center; }
+.auth-panel-half--form .auth-welcome,
+.auth-panel-half--form .auth-header { text-align: center; }
+.auth-panel-half--form .auth-welcome h1,
+.auth-panel-half--form .auth-welcome .auth-typed-title { justify-content: center; }
+.auth-panel-half--form .form-group,
+.auth-panel-half--form .form-row,
+.auth-panel-half--form .password-label,
+.auth-panel-half--form .form-error { text-align: left; }
+/* Only the form content crossfades when the right half swaps. The card, the
+   mark and the switch are outside it and never change opacity. */
+.auth-panel-half--form { animation: rd-fade 220ms ease-out both; }
+
+@media (max-width: 900px) {
+  .auth-panel-half--pitch { display: none !important; }
+  .auth-panel-half--form { animation: none; }
+}
+
+/* The pitch heading carries the panel's weight, not the muted grey. */
+:root[data-theme="light"] .auth-pitch-head { color: #2B2140; }
+:root[data-theme="dark"] .auth-pitch-head { color: var(--rd-text); }
+
+/* One small line under the filled pill, as the reel has it. */
+.auth-split .auth-switch {
+  display: flex !important;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  font: 500 12.5px/1.5 Manrope, sans-serif;
+  color: var(--rd-muted);
+}
+.auth-split .auth-switch a { color: var(--rd-accent); font-weight: 700; text-decoration: none; }
+.auth-split .auth-switch a:hover { text-decoration: underline; }
+
+/* Both auth routes render the same panel, so it keeps one width. */
+.auth-container.auth-panel { width: min(1180px, calc(100% - 32px)) !important; max-width: none !important; }
+.auth-container.auth-panel .auth-split { width: 100% !important; max-width: none !important; }
+/* The login route carries its own narrow container rule from the old
+   single-card page. Both routes are the same panel now, so it is raised. */
+body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100% - 32px)) !important; max-width: none !important; }

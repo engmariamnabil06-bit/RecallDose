@@ -338,10 +338,6 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
 
           {/* Welcome */}
           <div className="auth-welcome">
-            <span className="auth-eyebrow">
-              {t("WELCOME TO RECALLDOSE")}
-            </span>
-
             <h1 aria-label={t("Hey, future doctor.")} aria-live="off">
               <span className="auth-typed-title">{typedGreeting}</span>
               <span className="auth-greeting-icon"><Stethoscope size={23} strokeWidth={1.7} aria-hidden="true" /></span>
@@ -451,6 +447,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
               )}
             </div>
 
+            <div className="form-row">
             {/* Password */}
             <div className="form-group">
               <label htmlFor="password">
@@ -594,7 +591,9 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
                 </small>
               )}
             </div>
+            </div>
 
+            <div className="form-row">
             {/* Faculty */}
             <div className="form-group">
               <label htmlFor="faculty">
@@ -675,7 +674,9 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
                 </small>
               )}
             </div>
+            </div>
 
+            <div className="form-row">
             {/* Study Year */}
             <div className="form-group">
               <label htmlFor="year">
@@ -770,6 +771,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
               )}
 
 
+            </div>
             </div>
 
             {/* Terms */}

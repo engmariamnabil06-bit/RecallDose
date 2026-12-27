@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import AppMast from "../AppMast";
 import RdMark from "../RdMark";
 import { LanguageToggle, useLanguage } from "../../lib/i18n";
@@ -6,16 +7,31 @@ import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
 
 /**
- * One panel, two halves: sign in on the left, create an account on the right.
- * The mark sits on the panel and each half keeps its own greeting and fields,
- * so a student who lands here can do either without leaving the page.
+ * One panel, two halves. The left half is a pitch, not a form: a heading, one
+ * line and a pill that switches the right half over. The right half holds a
+ * single form at a time, driven by the same state on every width, so a phone
+ * and a desktop never disagree about which form is showing.
  */
 export default function AuthPanel() {
   const { t } = useLanguage();
-  // On a phone the two halves would stack into a very long page, so one form
-  // shows at a time and the switch at the top swaps them. On a desktop both
-  // halves stay side by side and the switch is hidden.
-  const [mobileMode, setMobileMode] = useState<"login" | "signup">("login");
+  const { pathname } = useLocation();
+  const [mode, setMode] = useState<"login" | "signup">(
+    pathname.startsWith("/register") ? "signup" : "login"
+  );
+
+  const pitch = mode === "signup"
+    ? {
+        head: t("WELCOME BACK!"),
+        line: t("Already a member? Log in with your credentials."),
+        pill: t("Sign In"),
+        to: "login" as const,
+      }
+    : {
+        head: t("NEW HERE?"),
+        line: t("Create an account and start your first recall."),
+        pill: t("Create Account"),
+        to: "signup" as const,
+      };
 
   return <div className="auth-page">
     <AppMast />
@@ -27,12 +43,23 @@ export default function AuthPanel() {
         <div className="auth-card-mark" aria-hidden="true"><RdMark size={22} /></div>
         <div className="auth-lang-inline"><LanguageToggle /></div>
         <div className="auth-mobile-switch" role="tablist" aria-label={t("Log in or create an account")}>
-          <button type="button" role="tab" aria-selected={mobileMode === "login"} className={mobileMode === "login" ? "is-active" : ""} onClick={() => setMobileMode("login")}>{t("Log in")}</button>
-          <button type="button" role="tab" aria-selected={mobileMode === "signup"} className={mobileMode === "signup" ? "is-active" : ""} onClick={() => setMobileMode("signup")}>{t("Create account")}</button>
+          <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "is-active" : ""} onClick={() => setMode("login")}>{t("Log in")}</button>
+          <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => setMode("signup")}>{t("Create account")}</button>
         </div>
-        <div className={`auth-split-cols ${mobileMode === "signup" ? "is-mobile-signup" : "is-mobile-login"}`}>
-          <div className="auth-panel-half auth-panel-half--login"><LoginForm embedded /></div>
-          <div className="auth-panel-half auth-panel-half--signup"><RegisterForm embedded /></div>
+
+        <div className="auth-split-cols">
+          <aside className="auth-panel-half auth-panel-half--pitch">
+            <p className="auth-pitch-head">{pitch.head}</p>
+            <p className="auth-pitch-line">{pitch.line}</p>
+            <button type="button" className="auth-pitch-pill" onClick={() => setMode(pitch.to)}>
+              {pitch.pill}
+              <span aria-hidden="true">→</span>
+            </button>
+          </aside>
+
+          <div className="auth-panel-half auth-panel-half--form">
+            {mode === "login" ? <LoginForm embedded /> : <RegisterForm embedded />}
+          </div>
         </div>
       </div>
 
