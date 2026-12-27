@@ -24,17 +24,58 @@ export function TeacherVoicePicker() {
   const { current, teachers, saving, choose } = useTeacherVoice();
   const [saved, setSaved] = useState("");
   const [error, setError] = useState("");
+  const [previewNote, setPreviewNote] = useState("");
 
-  function preview(teacherNameEn: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  // The device's voice list is empty on the first call in some browsers and only
+  // fills in after a voiceschanged event, which is why a tap could produce
+  // nothing at all. Wait for the list, and if the device still cannot speak, say
+  // so on the page instead of leaving a button that looks like it worked.
+  function waitForVoices(): Promise<SpeechSynthesisVoice[]> {
+    return new Promise((resolve) => {
+      const synth = window.speechSynthesis;
+      const now = synth.getVoices();
+      if (now.length) return resolve(now);
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        synth.removeEventListener("voiceschanged", finish);
+        resolve(synth.getVoices());
+      };
+      synth.addEventListener("voiceschanged", finish);
+      window.setTimeout(finish, 700);
+    });
+  }
+
+  async function preview(teacherNameEn: string) {
+    setPreviewNote("");
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setPreviewNote(t("This browser cannot speak. Open the page in Chrome, Safari or Edge to hear the sample."));
+      return;
+    }
+    const voices = await waitForVoices();
+    if (!voices.length) {
+      setPreviewNote(t("This device has no voice installed for the sample, so there is nothing to hear here yet."));
+      return;
+    }
     const text = language === "ar" ? SAMPLE.ar : SAMPLE.en;
     const utterance = new SpeechSynthesisUtterance(text);
     const voice = deviceVoiceFor(text, teacherNameEn);
     if (voice) utterance.voice = voice;
     utterance.lang = language === "ar" ? "ar-EG" : "en-GB";
     utterance.rate = 0.95;
+    let started = false;
+    utterance.onstart = () => { started = true; };
+    utterance.onerror = () => {
+      setPreviewNote(t("The voice stopped before it started. Try another teacher, or play it again."));
+    };
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
+    window.setTimeout(() => {
+      if (!started && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+        setPreviewNote(t("Nothing played. This device has no voice for this language, so the sample stays silent."));
+      }
+    }, 1400);
   }
 
   async function pick(teacherId: string) {
@@ -81,6 +122,7 @@ export function TeacherVoicePicker() {
         })}
       </div>
       <p className="insight-note">{t("The preview speaks with your phone's own voice. The cards and videos use the same teacher.")}</p>
+      {previewNote && <p className="insight-error" role="status">{previewNote}</p>}
       {saved && <p className="insight-success" role="status">{saved}</p>}
       {error && <p className="insight-error" role="alert">{error}</p>}
     </section>
