@@ -16,15 +16,15 @@ type Props = {
  * through the paper. Answers stay changeable until the exam is submitted.
  */
 export default function ExamQuestionNav({ answered, current, onJump }: Props) {
-  const { t } = useLanguage();
+  const { t, tn } = useLanguage();
   const total = answered.length;
   if (total < 2) return null;
   const done = answered.filter(Boolean).length;
   const blank = total - done;
   return (
-    <div className="eq-nav" role="group" aria-label={`Question list: ${done} of ${total} answered`}>
+    <div className="eq-nav" role="group" aria-label={tn("Question list: {done} of {total} answered", { done, total })}>
       <div className="eq-nav-head">
-        <span className={blank ? "eq-nav-blank" : "eq-nav-done"}>{blank ? `${blank} still blank` : "All answered"}</span>
+        <span className={blank ? "eq-nav-blank" : "eq-nav-done"}>{blank ? tn("{n} still blank", { n: blank }) : t("All answered")}</span>
       </div>
       <div className="eq-nav-row">
         <button type="button" className="eq-nav-step" onClick={() => onJump(Math.max(0, current - 1))} disabled={current <= 0} aria-label={t("Previous question")}>
@@ -37,7 +37,7 @@ export default function ExamQuestionNav({ answered, current, onJump }: Props) {
               type="button"
               className={`eq-chip ${isAnswered ? "is-answered" : ""} ${index === current ? "is-current" : ""}`}
               onClick={() => onJump(index)}
-              aria-label={`Question ${index + 1}${isAnswered ? ", answered" : ", still blank"}`}
+              aria-label={isAnswered ? tn("Question {n}, answered", { n: index + 1 }) : tn("Question {n}, still blank", { n: index + 1 })}
               aria-current={index === current ? "true" : undefined}
             >
               {index + 1}

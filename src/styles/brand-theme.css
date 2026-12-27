@@ -1930,3 +1930,50 @@ html[data-theme="dark"] .rd-histology-band img { opacity: 0.5; filter: saturate(
 /* The native file control keeps its own minimum width, which pushed the page
    14px wide on a phone. Let it shrink inside the drop zone. */
 .uo-drop input[type="file"] { width: 100%; max-width: 100%; min-width: 0; }
+
+/* ===== Exam sitting view on a pale page ==================================
+   The option rows and the question strip were written for the dark surface, so
+   in light mode the text sat dark on dark. They take the light surface and the
+   accent hairline instead, and the chips stay legible on the pale strip. */
+html[data-theme="light"] .exam-option {
+  background: var(--rd-elevated);
+  color: var(--rd-text);
+  border-color: color-mix(in srgb, var(--rd-accent) 20%, transparent);
+}
+html[data-theme="light"] .exam-option:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--rd-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--rd-accent) 7%, var(--rd-elevated));
+}
+html[data-theme="light"] .exam-option.selected {
+  background: color-mix(in srgb, var(--rd-accent) 14%, var(--rd-elevated));
+  border-color: var(--rd-accent);
+}
+html[data-theme="light"] .eq-nav {
+  background: color-mix(in srgb, var(--rd-elevated) 95%, transparent);
+  border-color: var(--rd-border);
+}
+html[data-theme="light"] .eq-nav-head { color: var(--rd-muted); }
+html[data-theme="light"] .eq-nav-done { color: #1E7A4B; }
+html[data-theme="light"] .eq-nav-blank { color: #8A5A18; }
+html[data-theme="light"] .eq-nav-step {
+  background: transparent;
+  color: var(--rd-text);
+  border-color: var(--rd-border);
+}
+html[data-theme="light"] .eq-chip {
+  color: var(--rd-text);
+  border-color: color-mix(in srgb, var(--rd-accent) 26%, transparent);
+}
+html[data-theme="light"] .eq-chip.is-answered {
+  background: color-mix(in srgb, var(--rd-accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--rd-accent) 55%, transparent);
+  color: var(--rd-text);
+}
+html[data-theme="light"] .eq-chip.is-current {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rd-accent) 45%, transparent);
+}
+
+/* Each option carries its own direction, so the text starts on the side the
+   language starts on: right for Arabic, left for an English option. */
+.exam-option { text-align: start; }
+html[dir="rtl"] .exam-written textarea { text-align: right; }
