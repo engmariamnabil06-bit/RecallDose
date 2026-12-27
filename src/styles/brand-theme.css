@@ -1926,3 +1926,7 @@ html[data-theme="dark"] .rd-histology-band img { opacity: 0.5; filter: saturate(
    section, so every scroll target carries the bar's height as its offset. */
 :where(section[id], .rd-exam-section, .craft-pinned, .rd-bank-section) { scroll-margin-top: 108px; }
 @media (max-width: 720px) { :where(section[id], .rd-exam-section, .craft-pinned, .rd-bank-section) { scroll-margin-top: 84px; } }
+
+/* The native file control keeps its own minimum width, which pushed the page
+   14px wide on a phone. Let it shrink inside the drop zone. */
+.uo-drop input[type="file"] { width: 100%; max-width: 100%; min-width: 0; }
