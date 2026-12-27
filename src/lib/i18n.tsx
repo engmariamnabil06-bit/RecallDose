@@ -1635,6 +1635,15 @@ const ARABIC: Record<string, string> = {
   "Explore the learning journey": "اتفرج على رحلة التعلّم",
   "RecallDose learning features": "مميزات التعلّم في RecallDose",
   "Interactive RecallDose sample question": "سؤال نموذجي تفاعلي من RecallDose",
+  // The confirmation page a sign-up email lands on.
+  "EMAIL CONFIRMATION": "تأكيد الإيميل",
+  "You're confirmed.": "إيميلك اتأكد.",
+  "Confirming your email...": "بنتأكد من إيميلك...",
+  "That link did not work.": "اللينك ده مش شغال.",
+  "Go to my dashboard": "روح للوحة التحكم",
+  "Your address is confirmed and you are signed in. Your AI tutor and lecture uploads are open.": "إيميلك اتأكد وقدرت تدخل. المدرّس الذكي ورفع المحاضرات بقوا مفتوحين.",
+  "This confirmation link is invalid or has expired. Request a new one.": "لينك التأكيد ده مش صحيح أو وقته خلص. اطلب واحد جديد.",
+  "This confirmation link is missing its token. Open the link from your email, or ask for a new one from your profile.": "لينك التأكيد ده ناقص. افتح اللينك اللي في إيميلك، أو اطلب واحد جديد من صفحتك.",
 };
 
 function readStored(): Language {

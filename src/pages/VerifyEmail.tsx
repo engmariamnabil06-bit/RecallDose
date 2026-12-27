@@ -11,16 +11,18 @@ import { apiUrl } from "../lib/api";
  * The token is spent once, in an effect, so reloading the page after a success
  * does not fail the student: the server answers the second time without error
  * and the page still sends her on to her dashboard.
+ *
+ * Every word on the page is the site's own, in the language she is reading. The
+ * server answers a bad token in English, so its text is never shown directly -
+ * the page decides what to say and says it once.
  */
 export default function VerifyEmail() {
   const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get("token") || "";
+  const missingToken = !token;
   const [state, setState] = useState<"working" | "done" | "failed">(token ? "working" : "failed");
-  const [message, setMessage] = useState(
-    token ? "" : "This confirmation link is missing its token. Open the link from your email, or ask for a new one from your profile."
-  );
   const sent = useRef(false);
 
   useEffect(() => {
@@ -35,17 +37,17 @@ export default function VerifyEmail() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token }),
         });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          throw new Error(payload.message || "This confirmation link is invalid or has expired.");
-        }
+        if (!response.ok) throw new Error("invalid");
         setState("done");
-      } catch (cause) {
+      } catch {
         setState("failed");
-        setMessage(cause instanceof Error ? cause.message : "Could not confirm this address. Please try again.");
       }
     })();
   }, [token]);
+
+  const failureCopy = missingToken
+    ? t("This confirmation link is missing its token. Open the link from your email, or ask for a new one from your profile.")
+    : t("This confirmation link is invalid or has expired. Request a new one.");
 
   return (
     <div className="auth-page">
@@ -65,7 +67,7 @@ export default function VerifyEmail() {
                 ? t("Your address is confirmed and you are signed in. Your AI tutor and lecture uploads are open.")
                 : state === "working"
                   ? t("One moment.")
-                  : message}
+                  : failureCopy}
             </p>
           </header>
 
@@ -77,14 +79,15 @@ export default function VerifyEmail() {
             </div>
           ) : state === "failed" ? (
             <div className="auth-form">
-              <p className="form-error" role="alert">{message}</p>
               <Link to="/login" className="auth-primary-button">{t("Back to login")}</Link>
             </div>
           ) : null}
 
-          <div className="auth-switch">
-            <Link to="/login">{t("Back to login")}</Link>
-          </div>
+          {state === "working" ? (
+            <div className="auth-switch">
+              <Link to="/login">{t("Back to login")}</Link>
+            </div>
+          ) : null}
         </section>
         <p className="auth-footer">{t("Your daily dose of medical recall.")}</p>
       </div>
