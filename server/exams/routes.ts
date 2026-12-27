@@ -123,7 +123,11 @@ router.get("/", async (req, res) => {
       // general ones that name neither.
       if (!matchesStudent(exam, student)) continue;
       const eligible = (await eligibleForExam(exam, student)).length;
-      visible.push({ id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
+      // The general paper names no subject, topic, faculty or year, so it draws
+      // from the whole bank. Marking it here lets the page write its own copy
+      // instead of matching on the stored English text.
+      const kind = (!exam.subject && !exam.topic && !exam.faculty && !exam.year) ? "comprehensive" : "subject";
+      visible.push({ kind, id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
     }
     visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
     return res.json({ exams: visible, student });

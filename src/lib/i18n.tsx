@@ -1646,6 +1646,9 @@ const ARABIC: Record<string, string> = {
   "This confirmation link is missing its token. Open the link from your email, or ask for a new one from your profile.": "لينك التأكيد ده ناقص. افتح اللينك اللي في إيميلك، أو اطلب واحد جديد من صفحتك.",
   // The 404 page's only button.
   "Go to your workspace": "روح لمساحة المذاكرة",
+  // The general paper that draws from the whole bank.
+  "Comprehensive practice exam": "امتحان شامل على كل البنك",
+  "A full paper drawn from every approved question in the bank, across the subjects you have added. Each attempt draws all {n}.": "ورقة كاملة بتتسحب من كل الأسئلة المعتمدة في البنك، على كل المواد اللي ضفتها. كل محاولة بتسحب الـ{n} سؤال كلهم.",
 };
 
 function readStored(): Language {
