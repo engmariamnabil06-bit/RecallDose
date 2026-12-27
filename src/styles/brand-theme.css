@@ -1843,12 +1843,20 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
   pointer-events: none;
 }
 html[data-theme="dark"] .rd-atlas-plate { border-color: color-mix(in srgb, var(--rd-accent) 20%, transparent); }
-html[data-theme="dark"] .rd-atlas-plate img { opacity: 0.72; filter: grayscale(1) contrast(1.05) brightness(0.9); }
+/* Dark mode: the photograph is screened onto the dark surface, so the open book
+   reads light against the page and the desk it sits on drops away. Inverting it
+   turned the plate to grey mush. */
+html[data-theme="dark"] .rd-atlas-plate img {
+  opacity: 1;
+  mix-blend-mode: screen;
+  filter: grayscale(1) contrast(1.18) brightness(1.16);
+  object-position: 50% 76%;
+}
 html[data-theme="dark"] .rd-atlas-plate { background: color-mix(in srgb, var(--rd-accent) 10%, #14101F); }
 html[data-theme="dark"] .rd-atlas-plate::after {
   background: linear-gradient(150deg, var(--rd-accent), #A06A93);
   mix-blend-mode: color;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .rd-night-plate {
@@ -1863,7 +1871,14 @@ html[data-theme="dark"] .rd-atlas-plate::after {
 .rd-night-plate img { width: 100%; height: clamp(190px, 24vw, 280px); object-fit: cover; object-position: 62% 58%; display: block; }
 /* The picture is almost all shadow. On a pale page a black slab reads as a hole,
    so it is lifted and veiled with the accent instead of dropped in raw. */
-html[data-theme="light"] .rd-night-plate img { filter: brightness(1.5) contrast(0.9) saturate(0.85); }
+html[data-theme="light"] .rd-night-plate img {
+  height: clamp(150px, 17vw, 214px);
+  filter: brightness(1.85) contrast(0.84) saturate(0.75);
+  -webkit-mask-image: radial-gradient(74% 80% at 56% 56%, #000 34%, rgba(0, 0, 0, 0.62) 68%, transparent 100%);
+  mask-image: radial-gradient(74% 80% at 56% 56%, #000 34%, rgba(0, 0, 0, 0.62) 68%, transparent 100%);
+}
+html[data-theme="light"] .rd-night-plate { max-width: 660px; border-color: transparent; }
+html[data-theme="light"] .rd-night-plate { border-color: color-mix(in srgb, var(--rd-accent) 16%, transparent); background: transparent; }
 html[data-theme="light"] .rd-night-plate::after {
   content: "";
   position: absolute;
@@ -1882,3 +1897,32 @@ html[data-theme="dark"] .rd-night-plate { border-color: color-mix(in srgb, var(-
 .rd-study-demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rd-study-demo-foot > span { display: inline-flex; align-items: center; gap: 6px; }
 
+
+/* The AI-explanation section as a band: the histology slide on the left, its
+   empty pale side behind the headline on the right. Two columns, not an overlay,
+   so the type keeps its own space. */
+.dr-recall-band { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 34px; align-items: stretch; margin: 0 0 36px; }
+.rd-histology-band {
+  margin: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--rd-border);
+  background: #F6F1FA;
+}
+.rd-histology-band { display: flex; }
+.rd-histology-band img { width: 100%; height: auto; min-height: clamp(240px, 24vw, 330px); object-fit: cover; object-position: left center; display: block; }
+.dr-recall-band .dr-recall-heading { max-width: none; margin: 0; text-align: left; }
+.dr-recall-band .dr-recall-heading h2 { font-size: clamp(30px, 3.1vw, 48px); line-height: 1.08; }
+.dr-recall-band .dr-recall-heading p { margin-top: 14px; }
+html[data-theme="dark"] .rd-histology-band { background: #191322; border-color: color-mix(in srgb, var(--rd-accent) 18%, transparent); }
+html[data-theme="dark"] .rd-histology-band img { opacity: 0.5; filter: saturate(0.85) contrast(1.02) brightness(0.92); }
+@media (max-width: 1023px) {
+  .dr-recall-band { grid-template-columns: 1fr; gap: 22px; margin-bottom: 28px; }
+  .rd-histology-band img { height: 200px; }
+  html[data-theme="dark"] .rd-histology-band img { opacity: 0.45; }
+}
+
+/* A heading must never land under the sticky bar when a link jumps to a
+   section, so every scroll target carries the bar's height as its offset. */
+:where(section[id], .rd-exam-section, .craft-pinned, .rd-bank-section) { scroll-margin-top: 108px; }
+@media (max-width: 720px) { :where(section[id], .rd-exam-section, .craft-pinned, .rd-bank-section) { scroll-margin-top: 84px; } }

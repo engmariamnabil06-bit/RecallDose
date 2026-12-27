@@ -143,7 +143,11 @@ const DrRecall = () => {
     >
       <div className="dr-recall-container">
 
-        {/* Heading */}
+        {/* Heading, with the histology slide as a band beside it */}
+        <div className="dr-recall-band">
+          <figure className="rd-histology-band" aria-hidden="true">
+            <img src="/images/landing-histology.jpg" alt="" loading="lazy" decoding="async" />
+          </figure>
         <div className="dr-recall-heading">
           <span className="section-eyebrow">{t("MEET DR. RECALL · INTERACTIVE PREVIEW")}</span>
 
@@ -151,6 +155,7 @@ const DrRecall = () => {
           </h2>
 
           <p>{t("Not just answers.")}<br />{t("Explanations, memory tricks, and questions that help information actually stick.")}</p>
+        </div>
         </div>
 
         {/* Main AI Area */}
