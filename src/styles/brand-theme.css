@@ -1526,3 +1526,7 @@ body:has(.auth-stage) .auth-page > .auth-lang { display: none !important; }
   line-height: 1.18 !important;
   max-width: 18ch;
 }
+
+/* The tagline lives on the auth brand half, so the auth page's footer line is
+   dropped there; the creator line above it stays. */
+body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
