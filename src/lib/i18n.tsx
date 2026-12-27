@@ -787,6 +787,7 @@ const ARABIC: Record<string, string> = {
   "Reset password": "استعادة كلمة السر",
   "Terms of use": "شروط الاستخدام",
   "Privacy policy": "سياسة الخصوصية",
+  "Contact": "تواصل معانا",
   "Platform commitments": "التزامات المنصة",
   "Study-first": "المذاكرة أولًا",
   "Egypt-focused": "مركّز على مصر",

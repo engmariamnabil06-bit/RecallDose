@@ -84,6 +84,7 @@ const Footer = () => {
             <Link to="/forgot-password">{t("Reset password")}</Link>
             <Link to="/terms">{t("Terms of use")}</Link>
             <Link to="/privacy">{t("Privacy policy")}</Link>
+            <Link to="/contact">{t("Contact")}</Link>
           </nav>
         </div>
 
