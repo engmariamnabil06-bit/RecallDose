@@ -125,9 +125,9 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
     const typeNext = () => {
       position = Math.min(position + 1, phrase.length);
       setTypedGreeting(phrase.slice(0, position));
-      if (position < phrase.length) timeout = window.setTimeout(typeNext, 92);
+      if (position < phrase.length) timeout = window.setTimeout(typeNext, 45);
     };
-    timeout = window.setTimeout(typeNext, 250);
+    timeout = window.setTimeout(typeNext, 180);
     return () => window.clearTimeout(timeout);
   }, []);
 

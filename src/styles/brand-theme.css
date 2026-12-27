@@ -1728,3 +1728,19 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
   .auth-stage-sweep { display: none !important; }
   .auth-brand-line { display: none !important; }
 }
+
+/* The form heading must never be cut by the panel edge: it wraps instead of
+   running past the column, the create-account side gets the wider column, and
+   the size steps down a little so the whole line fits on one row at 1440. */
+.auth-stage .auth-form-inner .auth-welcome h1 {
+  white-space: normal !important;
+  flex-wrap: wrap !important;
+  min-width: 0 !important;
+  font-size: clamp(20px, 1.72vw, 26px) !important;
+  line-height: 1.2 !important;
+  text-align: center;
+  overflow: visible !important;
+}
+.auth-stage[data-mode="signup"] .auth-stage-body {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr) !important;
+}
