@@ -1068,3 +1068,23 @@ body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100vw - 32p
   .auth-split-cols { align-items: stretch !important; }
   .auth-panel-half--form { width: 100% !important; }
 }
+
+/* ===== Contrast, the last of it ========================================= */
+/* The light primary gradient ends on mauve, which white only clears at 4.57
+   on the violet end. The recall CTA and the auth header pill take the deeper
+   pair so white sits above 4.5 across the whole sweep. */
+:root[data-theme="light"] :is(.feature-primary-button,.ed-mast .ed-signup) {
+  background: linear-gradient(115deg, #6F55AE, #8E5B80) !important;
+  color: #FFFFFF !important;
+}
+/* An accent word inside a page heading is text, not decoration: in light it
+   takes the readable violet instead of the pale lilac. */
+:root[data-theme="light"] :is(.ai-page,.qr-page,.feature-page,.insight-page,.rd-app) h1 :is(span,em) {
+  color: #6B4FA8;
+}
+/* The admin exam builder's smallest grey on the panel tone. */
+.ae-page :is(.ae-meta,.ae-panel-head span,.ae-item-top span,.ae-item-top small,small) { color: #5C5470 !important; }
+/* The dashboard's hero figures were written white for a dark panel; on the
+   light shell they sat white on near-white. */
+:root[data-theme="light"] .ed-shell .ed-stat-hero :is(.ed-stat-label,.ed-stat-note) { color: #544868 !important; }
+:root[data-theme="light"] .ed-shell .ed-stat-hero .ed-stat-value { color: #2B2140 !important; }
