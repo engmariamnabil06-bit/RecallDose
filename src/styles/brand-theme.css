@@ -1809,3 +1809,76 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
    mode; both parts of the link take the deeper accent there. */
 :root[data-theme="light"] .final-cta-section .final-login-link { color: #4A3F63 !important; }
 :root[data-theme="light"] .final-cta-section .final-login-link span { color: #6B4FA8 !important; }
+
+/* ===== Landing photographs ==============================================
+   The atlas sits beside the copy about where the questions and explanations
+   come from, treated as a lavender-plum duotone so it reads as part of the
+   page rather than a photograph dropped on it. The night study stays a
+   contained panel: in light mode it is a quiet card, in dark it is nearly
+   native because the picture is already dark. */
+.rd-atlas-plate {
+  position: relative;
+  margin: 26px 0 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--rd-border);
+  background: color-mix(in srgb, var(--rd-accent) 8%, transparent);
+  aspect-ratio: 16 / 11;
+}
+.rd-atlas-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(1) contrast(1.06) brightness(1.02);
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+}
+.rd-atlas-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--rd-accent) 38%, transparent), color-mix(in srgb, #A06A93 26%, transparent));
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+html[data-theme="dark"] .rd-atlas-plate { border-color: color-mix(in srgb, var(--rd-accent) 20%, transparent); }
+html[data-theme="dark"] .rd-atlas-plate img { opacity: 0.72; filter: grayscale(1) contrast(1.05) brightness(0.9); }
+html[data-theme="dark"] .rd-atlas-plate { background: color-mix(in srgb, var(--rd-accent) 10%, #14101F); }
+html[data-theme="dark"] .rd-atlas-plate::after {
+  background: linear-gradient(150deg, var(--rd-accent), #A06A93);
+  mix-blend-mode: color;
+  opacity: 0.55;
+}
+
+.rd-night-plate {
+  position: relative;
+  margin: 30px auto 34px;
+  max-width: 760px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--rd-border);
+  background: #0d0a14;
+}
+.rd-night-plate img { width: 100%; height: clamp(190px, 24vw, 280px); object-fit: cover; object-position: 62% 58%; display: block; }
+/* The picture is almost all shadow. On a pale page a black slab reads as a hole,
+   so it is lifted and veiled with the accent instead of dropped in raw. */
+html[data-theme="light"] .rd-night-plate img { filter: brightness(1.5) contrast(0.9) saturate(0.85); }
+html[data-theme="light"] .rd-night-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--rd-accent) 18%, transparent), transparent 62%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+html[data-theme="dark"] .rd-night-plate { border-color: color-mix(in srgb, var(--rd-accent) 18%, transparent); }
+@media (max-width: 720px) {
+  .rd-atlas-plate { aspect-ratio: 4 / 3; margin-top: 20px; }
+  .rd-night-plate { margin: 22px auto 26px; border-radius: 16px; }
+}
+
+/* The demo's foot row had its two labels colliding. */
+.rd-study-demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rd-study-demo-foot > span { display: inline-flex; align-items: center; gap: 6px; }
+

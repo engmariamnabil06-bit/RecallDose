@@ -35,6 +35,8 @@ const ExamSimulator = () => {
           <p>A useful study cycle is more than a score: practise, understand your misses, then use them to shape the next session.</p>
         </div>
 
+        <figure className="rd-night-plate"><img src="/images/landing-night-study.jpg" alt="" loading="lazy" decoding="async" /></figure>
+
         <div className="rd-exam-flow">
           <div className="rd-exam-flow-nav" role="tablist" aria-label="Study cycle stages">
             {stages.map((stage,index) => {
