@@ -94,17 +94,40 @@ html[data-theme="light"] .ai-more-modes { background: #F3EFFA !important; }
 .ai-context-toggle:hover { color: var(--rd-text) !important; border-color: var(--rd-accent) !important; }
 @media (max-width: 620px) { .ai-mode-grid { grid-template-columns: 1fr; } }
 
-/* The atlas is a cut-out on a transparent background, so the plate drops its
-   frame and the book sits on the page itself. */
-.rd-atlas-plate { border: 0 !important; background: none !important; border-radius: 0 !important; overflow: visible !important; aspect-ratio: auto !important; }
-.rd-atlas-plate::after { display: none !important; }
-.rd-atlas-plate img {
-  width: 100% !important;
-  height: auto !important;
-  max-height: 430px;
-  object-fit: contain !important;
-  mix-blend-mode: normal !important;
-  opacity: 1 !important;
-  filter: grayscale(1) contrast(1.06) drop-shadow(0 26px 42px rgba(0, 0, 0, .38)) !important;
+/* ===== Light-mode text that sat too pale on its own card ==================
+   The dashboard stat labels and the empty/notice panels inside the insight
+   cards used the dark theme's muted grey on a pale surface, which measures
+   about 2.5:1. They take the deeper light muted, and the active AI mode card
+   takes dark ink so the selected mode reads as selected. */
+html[data-theme="light"] .ed-stat-label,
+html[data-theme="light"] .ed-stat-note { color: #544868 !important; }
+html[data-theme="light"] .insight-panel :is(p, small),
+html[data-theme="light"] .insight-empty :is(p, small),
+html[data-theme="light"] .insight-note { color: #544868 !important; }
+html[data-theme="light"] .ai-mode-grid button.active { background: #E7E0F5 !important; border-color: #7A60B8 !important; }
+html[data-theme="light"] .ai-mode-grid button.active > strong { color: #2B2140 !important; }
+html[data-theme="light"] .ai-mode-grid button.active > small { color: #4A3E63 !important; }
+
+/* ===== Light mode as a system ============================================
+   On a near-white page the cards were pale lavender with a hairline that
+   disappeared, body copy sat at a light grey, and the icon tiles washed out.
+   The page keeps its tint; the cards come forward as white surfaces with a
+   real edge, and the text steps up to a readable grey with near-black
+   headings. Dark mode is untouched. */
+html[data-theme="light"] {
+  --rd-muted: #4C4166;
+  --rd-text: #1C1529;
+  --rd-border: rgba(92, 68, 148, .22);
 }
-html[data-theme="light"] .rd-atlas-plate img { filter: grayscale(1) contrast(1.04) drop-shadow(0 20px 34px rgba(65, 49, 91, .18)) !important; }
+html[data-theme="light"][data-theme="light"] :where(p, small, li, .muted) { color: #453A5E; }
+html[data-theme="light"][data-theme="light"] :where(h1, h2, h3, h4, strong, b) { color: #1C1529; }
+html[data-theme="light"][data-theme="light"] :where([class*="card"], [class*="panel"], [class*="tile"], [class*="box"], [class*="sheet"]):not(button):not(a) {
+  background: #FFFFFF !important;
+  border-color: rgba(92, 68, 148, .20) !important;
+  box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
+}
+html[data-theme="light"][data-theme="light"] :where([class*="icon"], [class*="mark-tile"], .rd-demo-mark, .ai-mode-icon) {
+  background: #E4DBF4 !important;
+  color: #3D2E66 !important;
+}
+html[data-theme="light"][data-theme="light"] :where([class*="eyebrow"], [class*="kicker"]) { color: #5B4491 !important; }
