@@ -1498,14 +1498,17 @@ body:has(.auth-stage) .auth-page .auth-container.auth-panel {
 body:has(.auth-stage) .auth-page > .auth-lang { display: none !important; }
 /* The panels travel across: the half that is arriving comes in from the side
    it used to sit on, and the card clips the travel. */
+/* The panels travel across: the arriving half comes in from the side it used
+   to sit on, and the card clips the travel. It runs on an inner wrapper so the
+   panel's own grid cell never carries a transform. */
 @keyframes stageTravelFromLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes stageTravelFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
-.auth-stage[data-anim="on"][data-mode="signup"] .auth-stage-brand,
-.auth-stage[data-anim="on"][data-mode="login"] .auth-stage-form {
+.auth-stage[data-anim="on"][data-mode="signup"] .auth-brand-inner,
+.auth-stage[data-anim="on"][data-mode="login"] .auth-form-inner {
   animation: stageTravelFromLeft 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.auth-stage[data-anim="on"][data-mode="signup"] .auth-stage-form,
-.auth-stage[data-anim="on"][data-mode="login"] .auth-stage-brand {
+.auth-stage[data-anim="on"][data-mode="signup"] .auth-form-inner,
+.auth-stage[data-anim="on"][data-mode="login"] .auth-brand-inner {
   animation: stageTravelFromRight 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
