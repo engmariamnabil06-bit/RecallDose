@@ -1113,3 +1113,57 @@ body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100vw - 32p
   .input-wrapper input, .input-wrapper select { padding-left: 32px !important; padding-right: 30px !important; }
   .auth-card .input-wrapper .input-icon, .input-wrapper .input-icon { left: 11px !important; }
 }
+
+/* ===== Hover on a pale surface ==========================================
+   The dark theme gets its hover from light-on-dark lifts, which vanish on
+   white. On light every interactive thing answers with its own treatment:
+   links take the accent and an underline, secondary buttons and rows take a
+   violet tint with a visible edge, and the focus ring is the same violet so a
+   keyboard user sees the same boundary a pointer user does. Colour is never
+   the only signal: the edge moves too. */
+:root[data-theme="light"] a:not(.n):not(.ed-signup):not(.feature-primary-button):hover {
+  color: #5A3F91;
+  text-decoration-color: currentColor;
+}
+:root[data-theme="light"] :is(
+  .feature-secondary-button,
+  .insight-more,
+  .pp-trash,
+  .password-toggle,
+  .lang-toggle button,
+  .auth-mobile-switch button:not(.is-active),
+  .feature-tab:not(.is-active),
+  .qr-grid > button,
+  .plans-action-secondary,
+  .ae-cancel,
+  .uo-open,
+  .st-lecture-actions button:not(:disabled),
+  .footer-logo
+):hover:not(:disabled) {
+  background: color-mix(in srgb, #6B4FA8 9%, #FFFFFF) !important;
+  border-color: color-mix(in srgb, #6B4FA8 46%, transparent) !important;
+  color: #4B3478 !important;
+}
+/* Rows and cards that lead somewhere answer with an edge, not only a tint. */
+:root[data-theme="light"] :is(
+  .insight-weakspot,
+  .pp-row,
+  .aq-question,
+  .st-lecture-item,
+  .qr-card,
+  .ed-card,
+  .plans-card
+):hover {
+  border-color: color-mix(in srgb, #6B4FA8 34%, transparent) !important;
+  box-shadow: 0 10px 26px rgba(74, 53, 115, 0.10) !important;
+}
+/* Focus is the same boundary in both themes, and it never relies on colour
+   alone: a ring plus an offset, visible on any surface. */
+:is(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+  outline: 2px solid #8E6FD1;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+:root[data-theme="light"] :is(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+  outline-color: #6B4FA8;
+}
