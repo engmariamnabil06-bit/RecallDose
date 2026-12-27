@@ -1640,3 +1640,91 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
 }
 :root[data-theme="light"] .rd-feature-suite .rd-feature-card { border-color: color-mix(in srgb, #6B4FA8 16%, transparent) !important; }
 :root[data-theme="light"] .rd-feature-suite .rd-feature-open { color: #6B4FA8 !important; }
+
+/* ===== The stage, mirrored the way the reference actually moves ==========
+   Reference behaviour (read off its own stylesheet, not guessed): the form
+   panel holds the LEFT half and the welcome panel the RIGHT at rest; on the
+   switch they trade sides, the welcome heading is uppercase and large, and
+   the signature element is a wide gradient block whose straight edge crosses
+   the card diagonally, flipping direction with the state. Ours carries the
+   lavender palette, our wording, our mark, the language control and the pill
+   switch; the phone case is untouched. */
+.auth-stage[data-mode="login"] .auth-stage-form { order: 1; }
+.auth-stage[data-mode="login"] .auth-stage-brand { order: 2; }
+.auth-stage[data-mode="signup"] .auth-stage-form { order: 2; }
+.auth-stage[data-mode="signup"] .auth-stage-brand { order: 1; }
+
+/* The sweep. Four matching clip points, so the edge travels instead of
+   snapping: right side at rest, left side on create account, the same
+   1.5s ease and 1.6s / 0.5s delays the reference uses. */
+.auth-stage { isolation: isolate; }
+.auth-stage-sweep {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: linear-gradient(45deg,
+    color-mix(in srgb, var(--rd-accent) 26%, transparent) 0%,
+    color-mix(in srgb, var(--rd-accent) 34%, transparent) 38%,
+    color-mix(in srgb, var(--rd-accent) 78%, transparent) 100%);
+  clip-path: polygon(38% 0, 100% 0, 100% 100%, 88% 100%);
+  transition: clip-path 1.5s ease;
+  transition-delay: 1.6s;
+}
+.auth-stage[data-mode="signup"] .auth-stage-sweep {
+  clip-path: polygon(0 0, 66% 0, 18% 100%, 0 100%);
+  transition-delay: 0.5s;
+}
+.auth-stage-top { position: relative; z-index: 2; }
+.auth-stage-body { position: relative; z-index: 1; }
+
+/* The panels are glass over the sweep: no tint of their own, no rings. */
+.auth-stage-brand {
+  background: transparent !important;
+  border-inline: 0 !important;
+  overflow: visible !important;
+  align-items: center !important;
+}
+.auth-stage-brand::before,
+.auth-stage-brand::after { content: none !important; display: none !important; }
+.auth-stage[data-mode="login"] .auth-stage-brand { align-items: flex-end !important; }
+.auth-stage[data-mode="signup"] .auth-stage-brand { align-items: flex-start !important; }
+.auth-stage[data-mode="login"] .auth-brand-inner { align-items: flex-end !important; text-align: right; padding-left: 34%; }
+.auth-stage[data-mode="signup"] .auth-brand-inner { align-items: flex-start !important; text-align: left; padding-right: 30%; }
+
+/* Heading: uppercase and large, the short line under it, then the switch. */
+.auth-brand-head {
+  text-transform: uppercase !important;
+  font: 800 clamp(26px, 2.9vw, 38px)/1.14 Manrope, sans-serif !important;
+  letter-spacing: -0.005em !important;
+  max-width: 16ch !important;
+  margin: 0 !important;
+}
+.auth-brand-line {
+  display: block !important;
+  margin: 10px 0 0 !important;
+  max-width: 30ch !important;
+  color: var(--rd-muted) !important;
+  font: 500 13.5px/1.6 Manrope, sans-serif !important;
+}
+:root[data-theme="light"] .auth-brand-head { color: #2B2140 !important; }
+:root[data-theme="light"] .auth-brand-line { color: #4A3F63 !important; }
+:root[data-theme="light"] .auth-stage-sweep {
+  background: linear-gradient(45deg,
+    color-mix(in srgb, var(--rd-accent) 10%, transparent) 0%,
+    color-mix(in srgb, var(--rd-accent) 26%, transparent) 100%);
+}
+
+/* Staggered slide: the reference's own delays, 0.1s apart, and the arriving
+   half comes from the side it used to sit on. */
+.auth-stage[data-anim="on"] .auth-brand-inner > * { animation-duration: 620ms; }
+.auth-stage .auth-brand-inner > *:nth-child(1) { animation-delay: 1.7s !important; }
+.auth-stage .auth-brand-inner > *:nth-child(2) { animation-delay: 1.8s !important; }
+.auth-stage .auth-brand-inner > *:nth-child(3) { animation-delay: 1.9s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-stage-sweep { transition: none !important; }
+}
+@media (max-width: 900px) {
+  .auth-stage-sweep { display: none !important; }
+  .auth-brand-line { display: none !important; }
+}

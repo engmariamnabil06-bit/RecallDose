@@ -36,6 +36,10 @@ export default function AuthPanel() {
 
     <div className="auth-container auth-panel">
       <div className="auth-card auth-stage" data-mode={mode} data-anim={animate ? "on" : "off"}>
+        {/* The diagonal sweep the reference is built around: one gradient block
+            whose straight edge crosses the card, flipping direction with the
+            state. It sits behind both panels. */}
+        <span className="auth-stage-sweep" aria-hidden="true" />
         <div className="auth-stage-top">
           <div className="auth-card-mark" aria-hidden="true"><RdMark size={24} /></div>
           <div className="auth-lang-inline"><LanguageToggle /></div>
@@ -49,6 +53,7 @@ export default function AuthPanel() {
           <aside className="auth-stage-panel auth-stage-brand" aria-hidden={false}>
             <div className="auth-brand-inner" key={mode}>
               <p className="auth-brand-head">{brand.tagline}</p>
+              <p className="auth-brand-line">{t("Egypt's first all-in-one AI-powered platform for medical students.")}</p>
               <button type="button" className="auth-brand-pill" onClick={() => go(brand.to)}>
                 {brand.pill}
                 <span aria-hidden="true">→</span>
