@@ -61,22 +61,22 @@ const Recall = () => {
         </Link>
 
         <div className="feature-header">
-          <span className="feature-eyebrow">{t(t("RECALL ENGINE"))}</span>
+          <span className="feature-eyebrow">{t("RECALL ENGINE")}</span>
 
-          <h1>{t(t("Let's see what you really remember."))}</h1>
+          <h1>{t("Let's see what you really remember.")}</h1>
 
-          <p>{t(t("Your Recall Engine will test your memory, understand your mistakes, and learn what you need to review next."))}</p>
+          <p>{t("Your Recall Engine will test your memory, understand your mistakes, and learn what you need to review next.")}</p>
         </div>
 
         <div className="recall-start-card">
           <div>
             {missingFaculty ? (
               <>
-                <span className="feature-card-label">{t(t("ONE THING FIRST"))}</span>
+                <span className="feature-card-label">{t("ONE THING FIRST")}</span>
 
-                <h2>{t(t("Add your faculty, then start."))}</h2>
+                <h2>{t("Add your faculty, then start.")}</h2>
 
-                <p>{t(t("Your recall questions come from the subjects in your faculty. Set"))} <strong>{t("Faculty / program")}</strong> {t(t("in your profile, save it, and the session will start from there."))}</p>
+                <p>{t("Your recall questions come from the subjects in your faculty. Set")} <strong>{t("Faculty / program")}</strong> {t("in your profile, save it, and the session will start from there.")}</p>
 
                 <Link to="/profile" className="feature-primary-button">
                   {t("Open my profile")} →
@@ -84,9 +84,9 @@ const Recall = () => {
               </>
             ) : (
               <>
-                <span className="feature-card-label">{t(t("TODAY'S SESSION"))}</span>
+                <span className="feature-card-label">{t("TODAY'S SESSION")}</span>
 
-                <h2>{t(t("Your personalized recall is ready."))}</h2>
+                <h2>{t("Your personalized recall is ready.")}</h2>
 
                 <p>
                   {t("This session will contain questions selected based on your current learning progress.")}

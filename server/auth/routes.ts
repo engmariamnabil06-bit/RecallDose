@@ -510,12 +510,17 @@ router.put("/profile", async (req, res) => {
     };
     const existing = await db.orm.public.Profile.where({ userId: user.id }).first();
     if (existing) {
+      // A field the request did not send keeps what is already saved. The language
+      // toggle saves nothing but the language, and it must not blank the faculty,
+      // the year or anything else the student already filled in.
+      const keep = (field: "university" | "faculty" | "year" | "specialization") =>
+        typeof body[field] === "string" ? (profileValues[field] || null) : ((existing as Record<string, unknown>)[field] as string | null ?? null);
       await db.orm.public.Profile.where({ id: existing.id }).update({
         ...(wantsLanguage ? { language: body.language } : {}),
-        university: profileValues.university || null,
-        faculty: profileValues.faculty || null,
-        year: profileValues.year || null,
-        specialization: profileValues.specialization || null,
+        university: keep("university"),
+        faculty: keep("faculty"),
+        year: keep("year"),
+        specialization: keep("specialization"),
       });
     } else {
       await db.orm.public.Profile.create({
