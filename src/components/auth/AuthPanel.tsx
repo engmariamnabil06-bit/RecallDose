@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import AppMast from "../AppMast";
 import RdMark from "../RdMark";
@@ -56,7 +57,7 @@ export default function AuthPanel() {
               <p className="auth-brand-line">{t("Egypt's first all-in-one AI-powered platform for medical students.")}</p>
               <button type="button" className="auth-brand-pill" onClick={() => go(brand.to)}>
                 {brand.pill}
-                <span aria-hidden="true">→</span>
+                <ArrowRight size={15} aria-hidden="true" />
               </button>
             </div>
           </aside>
