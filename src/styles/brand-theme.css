@@ -1296,3 +1296,218 @@ body:has(.auth-single) .auth-page .auth-lang { display: none !important; }
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* ===== The stage: two panels, the way the reference moves ================
+   A wide card with a tinted brand half and a form half. The halves trade
+   sides with the state, and the elements inside them slide in one after
+   another from the side they travel from, which is what the reference does:
+   its panels hold their ground and their contents cross. The card's height
+   follows the form, so nothing is clipped at either width. */
+body:has(.auth-stage) .auth-page .auth-container.auth-panel {
+  width: min(1040px, calc(100vw - 32px)) !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+  padding: 96px 0 48px !important;
+}
+.auth-card.auth-stage {
+  position: relative !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border-radius: 22px !important;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 30%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rd-accent) 10%, transparent),
+              0 22px 60px rgba(74, 53, 115, 0.14),
+              0 0 38px color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
+}
+:root[data-theme="light"] .auth-card.auth-stage {
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 1px rgba(107, 79, 168, 0.12),
+              0 18px 46px rgba(43, 33, 64, 0.11),
+              0 0 30px rgba(107, 79, 168, 0.10) !important;
+}
+.auth-stage-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 34px) 0;
+}
+.auth-stage-top .auth-card-mark { margin: 0 !important; }
+.auth-stage-top .auth-lang-inline { display: flex; justify-content: center; margin: 0 !important; }
+.auth-stage-top .auth-mobile-switch {
+  display: flex !important;
+  width: 100% !important;
+  margin: 6px 0 0 !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--rd-accent) 10%, transparent) !important;
+}
+.auth-stage-top .auth-mobile-switch button {
+  flex: 1 1 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 11px 10px !important;
+  background: transparent !important;
+  color: var(--rd-muted) !important;
+  font: 800 13px/1 Manrope, sans-serif !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background 200ms ease, color 200ms ease;
+}
+.auth-stage-top .auth-mobile-switch button.is-active { background: var(--rd-accent) !important; color: #FFFFFF !important; }
+.auth-stage-top .auth-mobile-switch button:not(.is-active):hover {
+  background: color-mix(in srgb, var(--rd-accent) 14%, transparent) !important;
+  color: var(--rd-text) !important;
+}
+
+.auth-stage-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.auth-stage[data-mode="login"] .auth-stage-brand { order: 1; }
+.auth-stage[data-mode="login"] .auth-stage-form { order: 2; }
+.auth-stage[data-mode="signup"] .auth-stage-brand { order: 2; }
+.auth-stage[data-mode="signup"] .auth-stage-form { order: 1; }
+
+.auth-stage-panel { padding: clamp(20px, 2.4vw, 32px) clamp(20px, 2.6vw, 34px) clamp(24px, 2.6vw, 34px); }
+.auth-stage-brand {
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--rd-accent) 9%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--rd-accent) 14%, transparent);
+}
+.auth-brand-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.auth-brand-head {
+  margin: 0;
+  color: var(--rd-text) !important;
+  font: 800 clamp(26px, 2.6vw, 36px)/1.05 Manrope, sans-serif;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+.auth-brand-line { margin: 0; max-width: 26ch; color: var(--rd-muted) !important; font: 500 13.5px/1.6 Manrope, sans-serif; }
+.auth-brand-pill {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 50%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-text);
+  font: 700 12.5px/1 Manrope, sans-serif;
+  cursor: pointer;
+  transition: background 220ms ease, border-color 220ms ease;
+}
+.auth-brand-pill:hover { background: color-mix(in srgb, var(--rd-accent) 12%, transparent); }
+.auth-brand-pill span { transition: transform 220ms ease; }
+.auth-brand-pill:hover span { transform: translateX(3px); }
+:root[data-theme="light"] .auth-brand-head { color: #2B2140 !important; }
+:root[data-theme="light"] .auth-brand-line { color: #4A3F63 !important; }
+:root[data-theme="light"] .auth-brand-pill { color: #2B2140 !important; background: #FFFFFF !important; }
+
+/* The form is the panel's content: no card, no second mark, no second switch. */
+.auth-stage .auth-form-inner .auth-card,
+.auth-stage .auth-form-inner .auth-card.register-card {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+}
+.auth-stage .auth-form-inner .auth-card::before,
+.auth-stage .auth-form-inner .auth-card::after { display: none !important; content: none !important; }
+.auth-stage .auth-form-inner .auth-card-mark,
+.auth-stage .auth-form-inner .auth-header,
+.auth-stage .auth-form-inner .auth-divider,
+.auth-stage .auth-form-inner .auth-switch { display: none !important; }
+.auth-stage .auth-form-inner .auth-welcome { text-align: center; margin-bottom: 14px !important; }
+.auth-stage .auth-form-inner .auth-welcome h1 { justify-content: center; font-size: clamp(22px, 2vw, 28px) !important; }
+
+/* Arriving content: each element slides in from the side it travelled from,
+   one after another. */
+.auth-stage[data-anim="on"][data-mode="login"] .auth-form-inner > * { animation: authInFromRight 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.auth-stage[data-anim="on"][data-mode="signup"] .auth-form-inner > * { animation: authInFromLeft 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.auth-stage[data-anim="on"][data-mode="login"] .auth-brand-inner > * { animation: authInFromLeft 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.auth-stage[data-anim="on"][data-mode="signup"] .auth-brand-inner > * { animation: authInFromRight 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.auth-stage .auth-form-inner > *:nth-child(1), .auth-stage .auth-brand-inner > *:nth-child(1) { animation-delay: 90ms; }
+.auth-stage .auth-form-inner > *:nth-child(2), .auth-stage .auth-brand-inner > *:nth-child(2) { animation-delay: 170ms; }
+.auth-stage .auth-form-inner > *:nth-child(3), .auth-stage .auth-brand-inner > *:nth-child(3) { animation-delay: 250ms; }
+.auth-stage .auth-form-inner .form-group,
+.auth-stage .auth-form-inner .form-row { animation: inherit; }
+.auth-stage .auth-form-inner .form-group:nth-child(1), .auth-stage .auth-form-inner .form-row:nth-child(1) { animation-delay: 150ms; }
+.auth-stage .auth-form-inner .form-group:nth-child(2), .auth-stage .auth-form-inner .form-row:nth-child(2) { animation-delay: 210ms; }
+.auth-stage .auth-form-inner .form-group:nth-child(3), .auth-stage .auth-form-inner .form-row:nth-child(3) { animation-delay: 270ms; }
+.auth-stage .auth-form-inner .form-group:nth-child(n+4), .auth-stage .auth-form-inner .form-row:nth-child(n+4) { animation-delay: 330ms; }
+@keyframes authInFromRight { from { opacity: 0; transform: translateX(38px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes authInFromLeft { from { opacity: 0; transform: translateX(-38px); } to { opacity: 1; transform: translateX(0); } }
+
+@media (max-width: 900px) {
+  body:has(.auth-stage) .auth-page .auth-container.auth-panel { width: calc(100vw - 32px) !important; padding-top: 84px !important; }
+  .auth-stage-body { grid-template-columns: minmax(0, 1fr); }
+  .auth-stage .auth-stage-brand { display: none !important; }
+  .auth-stage .auth-stage-form { order: 1 !important; }
+  .auth-stage-panel { padding: 4px 20px 26px; }
+}
+/* The state's own line lives on the brand half; the form keeps its heading and
+   its fields so the same sentence is not printed twice in one card. */
+.auth-stage .auth-form-inner .auth-welcome > p { display: none !important; }
+
+/* Brand half: a soft tinted field with two rings, so the panel reads as a
+   surface rather than an empty slab. Same shapes in both themes. */
+.auth-stage-brand {
+  position: relative !important;
+  overflow: hidden !important;
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--rd-accent) 20%, transparent) 0%,
+    color-mix(in srgb, var(--rd-accent) 8%, transparent) 55%,
+    transparent 100%) !important;
+}
+.auth-stage-brand::before,
+.auth-stage-brand::after {
+  content: "" !important;
+  position: absolute !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+}
+.auth-stage-brand::before {
+  width: 340px; height: 340px;
+  right: -120px; bottom: -140px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 34%, transparent);
+  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--rd-accent) 12%, transparent), transparent 70%);
+}
+.auth-stage-brand::after {
+  width: 190px; height: 190px;
+  right: -46px; bottom: -60px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 24%, transparent);
+}
+.auth-brand-inner { position: relative !important; z-index: 1 !important; }
+.auth-brand-head { font-size: clamp(28px, 3vw, 40px) !important; letter-spacing: -0.02em !important; }
+.auth-brand-line { font-size: 14px !important; }
+@media (max-width: 900px) {
+  .auth-stage-brand::before { width: 220px; height: 220px; right: -90px; bottom: -110px; }
+  .auth-stage-brand::after { width: 130px; height: 130px; right: -40px; bottom: -60px; }
+}
+/* One language control on the page: the card carries it, so the floating one
+   outside the card is dropped while the stage is showing. */
+body:has(.auth-stage) .auth-page > .auth-lang { display: none !important; }
+/* The panels travel across: the half that is arriving comes in from the side
+   it used to sit on, and the card clips the travel. */
+@keyframes stageTravelFromLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes stageTravelFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.auth-stage[data-anim="on"][data-mode="signup"] .auth-stage-brand,
+.auth-stage[data-anim="on"][data-mode="login"] .auth-stage-form {
+  animation: stageTravelFromLeft 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.auth-stage[data-anim="on"][data-mode="signup"] .auth-stage-form,
+.auth-stage[data-anim="on"][data-mode="login"] .auth-stage-brand {
+  animation: stageTravelFromRight 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-stage .auth-stage-panel, .auth-stage .auth-form-inner > *, .auth-stage .auth-brand-inner > * { animation: none !important; }
+}

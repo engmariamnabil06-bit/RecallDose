@@ -7,10 +7,11 @@ import LoginForm from "./LoginForm";
 import RegisterForm from "./RegisterForm";
 
 /**
- * One card, one form at a time. The switch at the top of the card is the only
- * way between logging in and creating an account, and both routes render the
- * same card so the page never changes shape when a student moves between them.
- * Nothing else is on the page: no second panel, no illustration, no pitch.
+ * One stage, two panels. The brand panel and the form panel sit on opposite
+ * halves and travel across when the state changes, and the elements inside the
+ * arriving panel come in one after another. The card's height follows the form
+ * that is showing, so the stage grows and shrinks with it instead of leaving a
+ * block of empty card behind.
  */
 export default function AuthPanel() {
   const { t } = useLanguage();
@@ -18,6 +19,13 @@ export default function AuthPanel() {
   const [mode, setMode] = useState<"login" | "signup">(
     pathname.startsWith("/register") ? "signup" : "login"
   );
+  // The entrance runs when the visitor changes state, not on first paint, so a
+  // freshly loaded page is never caught half-arrived.
+  const [animate, setAnimate] = useState(false);
+  const go = (next: "login" | "signup") => { setAnimate(true); setMode(next); };
+  const brand = mode === "login"
+    ? { head: t("WELCOME BACK!"), line: t("Ready for your next recall?"), pill: t("Create account"), to: "signup" as const }
+    : { head: t("WELCOME!"), line: t("Your medical recall journey starts here."), pill: t("Sign in"), to: "login" as const };
 
   return <div className="auth-page">
     <AppMast />
@@ -25,17 +33,33 @@ export default function AuthPanel() {
     <div className="auth-lang"><LanguageToggle /></div>
 
     <div className="auth-container auth-panel">
-      <div className="auth-card auth-single">
-        <div className="auth-card-mark" aria-hidden="true"><RdMark size={24} /></div>
-        <div className="auth-lang-inline"><LanguageToggle /></div>
-
-        <div className="auth-mobile-switch" role="tablist" aria-label={t("Log in or create an account")}>
-          <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "is-active" : ""} onClick={() => setMode("login")}>{t("Log in")}</button>
-          <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => setMode("signup")}>{t("Create account")}</button>
+      <div className="auth-card auth-stage" data-mode={mode} data-anim={animate ? "on" : "off"}>
+        <div className="auth-stage-top">
+          <div className="auth-card-mark" aria-hidden="true"><RdMark size={24} /></div>
+          <div className="auth-lang-inline"><LanguageToggle /></div>
+          <div className="auth-mobile-switch" role="tablist" aria-label={t("Log in or create an account")}>
+            <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "is-active" : ""} onClick={() => go("login")}>{t("Log in")}</button>
+            <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => go("signup")}>{t("Create account")}</button>
+          </div>
         </div>
 
-        <div className="auth-single-body">
-          {mode === "login" ? <LoginForm embedded /> : <RegisterForm embedded />}
+        <div className="auth-stage-body">
+          <aside className="auth-stage-panel auth-stage-brand" aria-hidden={false}>
+            <div className="auth-brand-inner" key={mode}>
+              <p className="auth-brand-head">{brand.head}</p>
+              <p className="auth-brand-line">{brand.line}</p>
+              <button type="button" className="auth-brand-pill" onClick={() => go(brand.to)}>
+                {brand.pill}
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </aside>
+
+          <div className="auth-stage-panel auth-stage-form">
+            <div className="auth-form-inner" key={mode}>
+              {mode === "login" ? <LoginForm embedded /> : <RegisterForm embedded />}
+            </div>
+          </div>
         </div>
       </div>
 
