@@ -1,4 +1,5 @@
 import { Router } from "express";
+import M from "../messages.js";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { getSessionUser } from "./sessionUser.js";
@@ -93,7 +94,7 @@ router.post("/register", async (req, res) => {
   try {
     if (!registerAddressAllowed(address)) {
       return res.status(429).json({
-        message: "Too many accounts were created from this connection. Please try again in an hour.",
+        ...M.too_many_accounts_were_created,
       });
     }
 
@@ -201,7 +202,7 @@ router.post("/forgot-password", async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    return res.status(400).json({ message: "Please enter a valid email address." });
+    return res.status(400).json({ ...M.please_enter_a_valid_email });
   }
 
   const ip = req.ip || req.socket.remoteAddress || "unknown";
@@ -214,7 +215,7 @@ router.post("/forgot-password", async (req, res) => {
   if (!isPasswordRecoveryConfigured()) {
     console.error("Password recovery is not configured. Set PASSWORD_RESET_SECRET, PUBLIC_APP_URL, RESEND_API_KEY, and RESEND_FROM_EMAIL.");
     return res.status(503).json({
-      message: "Password recovery is temporarily unavailable. Please try again later.",
+      ...M.password_recovery_is_temporarily_unavailable,
     });
   }
 
@@ -263,28 +264,28 @@ router.post("/reset-password", async (req, res) => {
   const password = typeof req.body?.password === "string" ? req.body.password : "";
   const ip = req.ip || req.socket.remoteAddress || "unknown";
   if (!allowPasswordResetRequest("reset:" + ip, 30, 15 * 60 * 1000)) {
-    return res.status(429).json({ message: "Too many attempts. Request a new reset link later." });
+    return res.status(429).json({ ...M.too_many_attempts_request_a });
   }
   if (!token || token.length > 2048) {
-    return res.status(400).json({ message: "This password reset link is invalid or has expired. Request a new one." });
+    return res.status(400).json({ ...M.this_password_reset_link_is });
   }
   if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
-    return res.status(400).json({ message: "Password must be between 8 and 72 UTF-8 bytes." });
+    return res.status(400).json({ ...M.password_must_be_between_8 });
   }
 
   try {
     const updated = await resetPassword(token, password);
     if (!updated) {
-      return res.status(400).json({ message: "This password reset link is invalid or has expired. Request a new one." });
+      return res.status(400).json({ ...M.this_password_reset_link_is });
     }
-    return res.json({ message: "Your password has been updated. Please sign in with your new password." });
+    return res.json({ ...M.your_password_has_been_updated });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not reset password.";
     if (message.startsWith("Password must be")) {
       return res.status(400).json({ message });
     }
     console.error("POST /api/auth/reset-password failed:", message);
-    return res.status(500).json({ message: "Could not reset your password. Please try again." });
+    return res.status(500).json({ ...M.could_not_reset_your_password });
   }
 });
 
@@ -298,28 +299,28 @@ router.post("/verify-email", async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const address = clientAddress(req);
   if (!verificationAddressAllowed(address)) {
-    return res.status(429).json({ message: "Too many attempts. Please try again in a few minutes." });
+    return res.status(429).json({ ...M.too_many_attempts_please_try });
   }
 
   const token = typeof req.body?.token === "string" ? req.body.token : "";
   if (!token || token.length > 2048) {
-    return res.status(400).json({ message: "This confirmation link is invalid or has expired. Request a new one." });
+    return res.status(400).json({ ...M.this_confirmation_link_is_invalid });
   }
 
   const decoded = readVerificationToken(token);
   if (!decoded) {
-    return res.status(400).json({ message: "This confirmation link is invalid or has expired. Request a new one." });
+    return res.status(400).json({ ...M.this_confirmation_link_is_invalid });
   }
 
   try {
     const user = await db.orm.public.User.where({ id: decoded.userId, isActive: true }).first();
     if (!user) {
-      return res.status(400).json({ message: "This confirmation link is invalid or has expired. Request a new one." });
+      return res.status(400).json({ ...M.this_confirmation_link_is_invalid });
     }
 
     const storedEmail = String((user as { email?: string }).email ?? "").toLowerCase();
     if (storedEmail !== decoded.email.toLowerCase()) {
-      return res.status(400).json({ message: "This link was sent to a different address. Request a new one." });
+      return res.status(400).json({ ...M.this_link_was_sent_to });
     }
 
     if (!(user as { emailVerified?: boolean }).emailVerified) {
@@ -331,7 +332,7 @@ router.post("/verify-email", async (req, res) => {
     return res.json({ verified: true, email: storedEmail });
   } catch (error) {
     console.error("POST /api/auth/verify-email failed:", error instanceof Error ? error.message : "Unknown error");
-    return res.status(500).json({ message: "Could not confirm your address. Please try again." });
+    return res.status(500).json({ ...M.could_not_confirm_your_address });
   }
 });
 
@@ -340,18 +341,18 @@ router.post("/verification-email", async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const token = getSessionTokenFromCookie(req.headers.cookie);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!user) return res.status(401).json({ ...M.please_sign_in });
   if (user.emailVerified) {
-    return res.json({ message: "Your email address is already confirmed." });
+    return res.json({ ...M.your_email_address_is_already });
   }
   if (!verificationResendAllowed(user.id)) {
-    return res.status(429).json({ message: "We have just sent a link. Please wait a few minutes before asking again." });
+    return res.status(429).json({ ...M.we_have_just_sent_a });
   }
   const sent = await sendVerificationFor({ id: user.id, email: user.email }).catch(() => false);
   if (!sent) {
-    return res.status(503).json({ message: "We could not send the email just now. Please try again in a few minutes." });
+    return res.status(503).json({ ...M.we_could_not_send_the });
   }
-  return res.json({ message: "We sent a new confirmation link. Check your inbox, and your spam folder." });
+  return res.json({ ...M.we_sent_a_new_confirmation });
 });
 
 router.post("/logout", async (req, res) => {
@@ -375,7 +376,7 @@ router.post("/logout", async (req, res) => {
     return res.status(204).end();
   } catch (error) {
     console.error("POST /api/auth/logout error:", error);
-    return res.status(500).json({ message: "Could not sign out. Please try again." });
+    return res.status(500).json({ ...M.could_not_sign_out_please });
   }
 });
 
@@ -385,7 +386,7 @@ router.delete("/account", async (req, res) => {
   try {
     const token = getSessionTokenFromCookie(req.headers.cookie);
     const user = token ? await getSessionUser(token) : null;
-    if (!user) return res.status(401).json({ message: "Please sign in." });
+    if (!user) return res.status(401).json({ ...M.please_sign_in });
 
     const password = typeof req.body?.password === "string" ? req.body.password : "";
     const confirmation = typeof req.body?.confirm === "string" ? req.body.confirm.trim() : "";
@@ -393,26 +394,26 @@ router.delete("/account", async (req, res) => {
       return res.status(400).json({ message: 'Type DELETE in the confirmation box to close your account.' });
     }
     if (!password) {
-      return res.status(400).json({ message: "Enter your password to confirm." });
+      return res.status(400).json({ ...M.enter_your_password_to_confirm });
     }
 
     const ip = req.ip || req.socket.remoteAddress || "unknown";
     if (!allowPasswordResetRequest("delete:" + ip, 10, 60 * 60 * 1000)) {
-      return res.status(429).json({ message: "Too many attempts. Try again later." });
+      return res.status(429).json({ ...M.too_many_attempts_try_again });
     }
 
     const record = await db.orm.public.User.where({ id: user.id }).first();
-    if (!record) return res.status(401).json({ message: "Please sign in." });
+    if (!record) return res.status(401).json({ ...M.please_sign_in });
     // The only admin cannot close the door behind herself: with no admin left
     // nobody can approve questions or run the exam builder, and nothing restores it.
     if (record.role === "ADMIN") {
       return res.status(403).json({
-        message: "An admin account cannot be closed from here. Add a second admin first, then close this one from that account.",
+        ...M.an_admin_account_cannot_be,
       });
     }
 
     if (!(await verifyPassword(password, record.passwordHash))) {
-      return res.status(403).json({ message: "That password is not correct." });
+      return res.status(403).json({ ...M.that_password_is_not_correct });
     }
 
     // The account is removed for real, and so is what belongs to it.
@@ -450,14 +451,14 @@ router.delete("/account", async (req, res) => {
 
     await db.orm.public.Session.where({ userId: user.id }).delete().catch(() => undefined);
     const removed = await db.orm.public.User.where({ id: user.id }).delete();
-    if (!removed) return res.status(500).json({ message: "Could not close the account. Please try again." });
+    if (!removed) return res.status(500).json({ ...M.could_not_close_the_account });
 
     const { sameSite, secure } = getCookieAttributes();
     res.setHeader("Set-Cookie", `session=; HttpOnly; Path=/; Max-Age=0; SameSite=${sameSite}${secure}`);
-    return res.json({ message: "Your account has been closed and your data removed." });
+    return res.json({ ...M.your_account_has_been_closed });
   } catch (error) {
     console.error("DELETE /api/auth/account failed:", error instanceof Error ? error.message : "Unknown error");
-    return res.status(500).json({ message: "Could not close the account. Please try again." });
+    return res.status(500).json({ ...M.could_not_close_the_account });
   }
 });
 
@@ -465,7 +466,7 @@ router.get("/profile", async (req, res) => {
   try {
     const token = getSessionTokenFromCookie(req.headers.cookie);
     const user = token ? await getSessionUser(token) : null;
-    if (!user) return res.status(401).json({ message: "Please sign in." });
+    if (!user) return res.status(401).json({ ...M.please_sign_in });
     const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
     return res.json({
       user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, emailVerified: user.emailVerified },
@@ -479,7 +480,7 @@ router.get("/profile", async (req, res) => {
     });
   } catch (error) {
     console.error("GET /api/auth/profile error:", error);
-    return res.status(500).json({ message: "Could not load your profile." });
+    return res.status(500).json({ ...M.could_not_load_your_profile });
   }
 });
 
@@ -487,19 +488,19 @@ router.put("/profile", async (req, res) => {
   try {
     const token = getSessionTokenFromCookie(req.headers.cookie);
     const user = token ? await getSessionUser(token) : null;
-    if (!user) return res.status(401).json({ message: "Please sign in." });
+    if (!user) return res.status(401).json({ ...M.please_sign_in });
     const body = req.body ?? {};
     const fields = ["firstName", "lastName", "university", "faculty", "year", "specialization"] as const;
     const wantsLanguage = body.language === "ar" || body.language === "en";
     for (const field of fields) {
       if (body[field] !== undefined && (typeof body[field] !== "string" || body[field].length > 160)) {
-        return res.status(400).json({ message: "Profile fields must be text with a maximum of 160 characters." });
+        return res.status(400).json({ ...M.profile_fields_must_be_text });
       }
     }
     const firstName = typeof body.firstName === "string" ? body.firstName.trim() : user.firstName;
     const lastName = typeof body.lastName === "string" ? body.lastName.trim() : user.lastName;
     if (!firstName || !lastName || firstName.length > 80 || lastName.length > 80) {
-      return res.status(400).json({ message: "First and last name are required (maximum 80 characters each)." });
+      return res.status(400).json({ ...M.first_and_last_name_are });
     }
     const profileValues = {
       university: typeof body.university === "string" ? body.university.trim() : "",
@@ -527,26 +528,26 @@ router.put("/profile", async (req, res) => {
       });
     }
     await db.orm.public.User.where({ id: user.id }).update({ firstName, lastName });
-    return res.json({ message: "Profile saved.", user: { id: user.id, email: user.email, firstName, lastName, role: user.role, emailVerified: user.emailVerified }, profile: profileValues });
+    return res.json({ ...M.profile_saved, user: { id: user.id, email: user.email, firstName, lastName, role: user.role, emailVerified: user.emailVerified }, profile: profileValues });
   } catch (error) {
     console.error("PUT /api/auth/profile error:", error);
-    return res.status(500).json({ message: "Could not save your profile. Please try again." });
+    return res.status(500).json({ ...M.could_not_save_your_profile });
   }
 });
 
 router.get("/me", async (req, res) => {
   try {
     const token = getSessionTokenFromCookie(req.headers.cookie);
-    if (!token) return res.status(401).json({ message: "Not authenticated" });
+    if (!token) return res.status(401).json({ ...M.not_authenticated });
 
     const user = await getSessionUser(token);
-    if (!user) return res.status(401).json({ message: "Invalid or expired session" });
+    if (!user) return res.status(401).json({ ...M.invalid_or_expired_session });
 
     const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
     return res.json({ user, faculty: profile?.faculty ?? "", language: profile?.language ?? null });
   } catch (error) {
     console.error("GET /api/auth/me error:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({ ...M.internal_server_error });
   }
 });
 

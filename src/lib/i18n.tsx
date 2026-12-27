@@ -1654,7 +1654,7 @@ const ARABIC: Record<string, string> = {
   // Strings that were rendered through t() with no Arabic entry, so they fell
   // back to English on the Arabic page. Grouped by the component they belong to.
   "Menu": "القائمة",
-  "Theme": "الشكل",
+  "Theme": "الثيم",
   "Your account and all features": "حسابك وكل المزايا",
   "Sections": "الأقسام",
   "Your account": "حسابك",
@@ -1671,7 +1671,7 @@ const ARABIC: Record<string, string> = {
   "EXAMPLE JOURNEY": "رحلة للتوضيح",
   "EXAMPLE PROGRESS": "تقدّم للتوضيح",
   "This panel is an illustration of the progress page. Your own numbers start the first time you answer a question, and they are never borrowed from anyone else.": "البانل ده توضيح لصفحة التقدم. أرقامك بتبدأ أول ما تجاوب سؤال، ومش بتتاخد من حد تاني.",
-  "SAMPLE PERFORMANCE VIEW": "عرض توضيحي للأداء",
+  "SAMPLE PERFORMANCE VIEW": "عرض توضيحي",
   "See what needs attention.": "شوف اللي محتاج تركيز.",
   "Then decide what to practise.": "وبعدين قرّر تتمرّن على إيه.",
   "Close the quiz": "اقفل الكويز",
@@ -1715,6 +1715,35 @@ const ARABIC: Record<string, string> = {
   "your material": "مادتك",
   "Reading the file and writing questions…": "بنقرا الملف وبنكتب الأسئلة…",
   "Upload or text extraction failed.": "الرفع أو استخراج النص فشل.",
+  // The API's own messages, rendered by code so the server can reword its
+  // English without dropping a student back into it.
+  "Too many accounts were created from this connection. Please try again in an hour.": "اتعمل حسابات كتير من الاتصال ده. جرّب تاني بعد ساعة.",
+  "Password recovery is temporarily unavailable. Please try again later.": "استرجاع كلمة السر مش متاح دلوقتي. جرّب تاني بعدين.",
+  "Too many attempts. Request a new reset link later.": "محاولات كتير. اطلب لينك استرجاع جديد بعدين.",
+  "This password reset link is invalid or has expired. Request a new one.": "لينك استرجاع كلمة السر ده مش صحيح أو وقته خلص. اطلب واحد جديد.",
+  "Password must be between 8 and 72 UTF-8 bytes.": "كلمة السر لازم تكون بين 8 و72 بايت.",
+  "Your password has been updated. Please sign in with your new password.": "كلمة السر اتغيّرت. ادخل بكلمة السر الجديدة.",
+  "Could not reset your password. Please try again.": "مقدرناش نغيّر كلمة السر. جرّب تاني.",
+  "Too many attempts. Please try again in a few minutes.": "محاولات كتير. جرّب تاني بعد شوية دقايق.",
+  "This link was sent to a different address. Request a new one.": "اللينك ده اتبعت لإيميل تاني. اطلب واحد جديد.",
+  "Could not confirm your address. Please try again.": "مقدرناش نتأكد من إيميلك. جرّب تاني.",
+  "Please sign in.": "ادخل الأول.",
+  "Your email address is already confirmed.": "إيميلك متأكد بالفعل.",
+  "We have just sent a link. Please wait a few minutes before asking again.": "بعتنالك لينك دلوقتي. استنى شوية دقايق قبل ما تطلب تاني.",
+  "We could not send the email just now. Please try again in a few minutes.": "مقدرناش نبعت الإيميل دلوقتي. جرّب تاني بعد شوية دقايق.",
+  "We sent a new confirmation link. Check your inbox, and your spam folder.": "بعتنا لينك تأكيد جديد. بص في الإنبوكس وفي الـ spam.",
+  "Enter your password to confirm.": "اكتب كلمة السر للتأكيد.",
+  "Too many attempts. Try again later.": "محاولات كتير. جرّب تاني بعدين.",
+  "That password is not correct.": "كلمة السر دي مش صح.",
+  "Could not close the account. Please try again.": "مقدرناش نقفل الحساب. جرّب تاني.",
+  "Your account has been closed and your data removed.": "حسابك اتقفل وبياناتك اتشالت.",
+  "Could not load your profile.": "مقدرناش نحمّل ملفك.",
+  "Profile fields must be text with a maximum of 160 characters.": "خانات الملف لازم تكون نص وبحد أقصى 160 حرف.",
+  "First and last name are required (maximum 80 characters each).": "الاسم الأول واسم العيلة مطلوبين (بحد أقصى 80 حرف لكل واحد).",
+  "Could not save your profile. Please try again.": "مقدرناش نحفظ ملفك. جرّب تاني.",
+  "Not authenticated": "مش مسجّل دخول",
+  "Invalid or expired session": "الجلسة مش صحيحة أو خلص وقتها",
+  "Internal server error": "حصل خطأ في السيرفر",
 };
 
 function readStored(): Language {

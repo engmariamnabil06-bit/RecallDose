@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../../lib/api";
 import { useLanguage, LanguageToggle } from "../../lib/i18n";
+import { apiMessage } from "../../lib/apiMessage";
 
 export default function Login({ embedded = false }: { embedded?: boolean }) {
   const { t } = useLanguage();
@@ -74,7 +75,7 @@ export default function Login({ embedded = false }: { embedded?: boolean }) {
 
       if (!response.ok) {
         throw new Error(
-          data.message || t("Invalid email or password.")
+          apiMessage(data, t, t("Invalid email or password."))
         );
       }
 

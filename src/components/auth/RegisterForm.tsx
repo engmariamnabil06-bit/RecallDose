@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../../lib/api";
 import { useLanguage, LanguageToggle } from "../../lib/i18n";
+import { apiMessage } from "../../lib/apiMessage";
 import { egyptianMedicalFaculties, egyptianUniversities } from "../../data/egyptianInstitutions";
 
 const universities = egyptianUniversities;
@@ -317,7 +318,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(data.message || "Could not create your account. Please try again.");
+        throw new Error(apiMessage(data, t, t("Could not create your account. Please try again.")));
       }
 
       // Signing up does not sign anyone in any more: the address is confirmed
