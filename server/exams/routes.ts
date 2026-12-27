@@ -110,6 +110,15 @@ async function eligibleForExam(exam: any, student: { faculty?: string; year?: st
   if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id) && belongsToStudent(question));
   return pool.filter(({ question }: any) => belongsToStudent(question) && (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic) && (!(exam as any).block || question.block === (exam as any).block));
 }
+/**
+ * The general paper names no subject, topic, faculty or year, so it draws from
+ * the whole bank. Every exam payload carries this, so the page can write its own
+ * copy for that one paper instead of printing the stored English title.
+ */
+function examKind(exam: any): "comprehensive" | "subject" {
+  return (!exam?.subject && !exam?.topic && !exam?.faculty && !exam?.year) ? "comprehensive" : "subject";
+}
+
 router.get("/", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ message: "Please sign in to view exams." });
@@ -123,11 +132,7 @@ router.get("/", async (req, res) => {
       // general ones that name neither.
       if (!matchesStudent(exam, student)) continue;
       const eligible = (await eligibleForExam(exam, student)).length;
-      // The general paper names no subject, topic, faculty or year, so it draws
-      // from the whole bank. Marking it here lets the page write its own copy
-      // instead of matching on the stored English text.
-      const kind = (!exam.subject && !exam.topic && !exam.faculty && !exam.year) ? "comprehensive" : "subject";
-      visible.push({ kind, id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
+      visible.push({ kind: examKind(exam), id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
     }
     visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
     return res.json({ exams: visible, student });
@@ -211,6 +216,7 @@ router.get("/active", async (req, res) => {
       if (!exam) return null;
 
       return {
+        kind: examKind(exam),
         attemptId: attempt.id,
         examId: exam.id,
         title: exam.title,
@@ -379,7 +385,7 @@ router.get("/history", async (req, res) => {
         }
       }
       return {
-        attemptId: attempt.id, examId: exam.id, title: exam.title,
+        kind: examKind(exam), attemptId: attempt.id, examId: exam.id, title: exam.title,
         subject: exam.subject, topic: exam.topic, score,
         pendingMarking: pending,
         writtenPoints: markedRows.length ? markedRows.reduce((sum, row) => sum + Number(row.score || 0), 0) : null,
