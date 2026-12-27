@@ -163,3 +163,31 @@ html[data-theme="light"] .plans-page { background-image: none !important; }
 /* The ring itself: .plans-hero::after is a 245px circle drawn with a
    radial-gradient edge, sitting behind the headline. */
 .plans-hero::after { content: none !important; display: none !important; }
+
+/* The plan card's eyebrow was a block with a full-width hairline under it, so
+   "YOUR PERMANENT STUDY SPACE" looked like an empty text field with a cursor
+   line running to the card edge. It becomes a label with a short rule that
+   ends with the words. */
+.plans-card .plans-card-eyebrow {
+  display: inline-block !important;
+  width: fit-content !important;
+  border: 0 !important;
+  padding-bottom: 7px !important;
+  position: relative;
+}
+.plans-card .plans-card-eyebrow::after {
+  content: "" !important;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .5;
+}
+/* The small print under a plan name was 9px in one stylesheet and 12px in
+   another, both in the muted grey. It carries the one line that explains what
+   the plan is, so it reads at body size and body colour. */
+.plans-card .plans-subtitle { color: #4A3E63 !important; font-size: 12.5px !important; line-height: 1.65 !important; }
+html[data-theme="dark"] .plans-card .plans-subtitle { color: #C9C2DA !important; }
