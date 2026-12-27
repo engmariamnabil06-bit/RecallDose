@@ -447,7 +447,6 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
               )}
             </div>
 
-            <div className="form-row">
             {/* Password */}
             <div className="form-group">
               <label htmlFor="password">
@@ -467,7 +466,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
                       ? "text"
                       : "password"
                   }
-                  placeholder={t("Create a strong password")}
+                  placeholder={t("Strong password")}
                   value={password}
                   onChange={(event) =>
                     setPassword(
@@ -558,7 +557,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
                       ? "text"
                       : "password"
                   }
-                  placeholder={t("Repeat your password")}
+                  placeholder={t("Repeat password")}
                   value={confirmPassword}
                   onChange={(event) =>
                     setConfirmPassword(
@@ -591,9 +590,8 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
                 </small>
               )}
             </div>
-            </div>
-
             <div className="form-row">
+
             {/* Faculty */}
             <div className="form-group">
               <label htmlFor="faculty">
@@ -631,7 +629,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
             </div>
 
             {/* University */}
-            <div className="form-group">
+            <div className="form-group form-group--wide">
               <label htmlFor="university">
                 {t("Egyptian university")}
               </label>
@@ -647,7 +645,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
                   type="text"
                   list="egyptian-universities"
                   autoComplete="off"
-                  placeholder={t("Start typing, for example Sohag")}
+                  placeholder={t("Type your university")}
                   value={university}
                   onChange={(event) =>
                     setUniversity(
@@ -676,7 +674,6 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
             </div>
             </div>
 
-            <div className="form-row">
             {/* Study Year */}
             <div className="form-group">
               <label htmlFor="year">
@@ -720,7 +717,6 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
                   {errors.year}
                 </small>
               )}
-            </div>
 
             {/* Specialization */}
             <div className="form-group">

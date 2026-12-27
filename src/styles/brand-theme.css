@@ -1096,3 +1096,20 @@ body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100vw - 32p
 .auth-pitch-body,
 .auth-panel-half--form { animation-duration: 190ms !important; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important; }
 .auth-split { interpolate-size: allow-keywords; transition: height 140ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* ===== Fields never clip =================================================
+   A two-column row is a convenience on wide screens only: below 820px it is
+   one column everywhere, and a field whose placeholder is long takes the full
+   row at every width. A cut placeholder reads as a broken field, and on a
+   phone two half-width fields cut almost everything. */
+@media (max-width: 820px) {
+  .form-row { grid-template-columns: minmax(0, 1fr) !important; }
+}
+.form-group input, .form-group select, .form-group textarea { min-width: 0; }
+/* A field with a long placeholder takes the whole row at any width. */
+.form-group--wide { grid-column: 1 / -1; }
+@media (max-width: 820px) {
+  .auth-card .input-wrapper input, .register-card .input-wrapper input,
+  .input-wrapper input, .input-wrapper select { padding-left: 32px !important; padding-right: 30px !important; }
+  .auth-card .input-wrapper .input-icon, .input-wrapper .input-icon { left: 11px !important; }
+}
