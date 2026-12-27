@@ -1649,6 +1649,8 @@ const ARABIC: Record<string, string> = {
   // The general paper that draws from the whole bank.
   "Comprehensive practice exam": "امتحان شامل على كل البنك",
   "A full paper drawn from every approved question in the bank, across the subjects you have added. Each attempt draws all {n}.": "ورقة كاملة بتتسحب من كل الأسئلة المعتمدة في البنك، على كل المواد اللي ضفتها. كل محاولة بتسحب الـ{n} سؤال كلهم.",
+  // Teacher-voice preview fallback.
+  "Nothing can play here: the sample clip did not load and this device has no voice for it. Try again in Chrome, Safari or Edge.": "مفيش حاجة بتشتغل هنا: مقطع الصوت مش اتحمّل، والجهاز ده مفيش فيه صوت للمدرس. جرّب تاني على كروم أو سفاري أو إيدج.",
 };
 
 function readStored(): Language {
