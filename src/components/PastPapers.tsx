@@ -3,6 +3,7 @@ import { ArrowRight, Check, FileText, Trash2, Upload, X } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import "../styles/past-papers.css";
+import { apiMessage } from "../lib/apiMessage";
 
 /**
  * Past papers: the second section of the exam card, so there is no second place
@@ -47,7 +48,7 @@ export default function PastPapers() {
       body.append("file", file);
       const response = await fetch(apiUrl("/api/past-papers"), { method: "POST", credentials: "include", body });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(t(payload.message || "That upload did not go through. Try again."));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "That upload did not go through. Try again."));
       await load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("That upload did not go through. Try again."));
@@ -59,7 +60,7 @@ export default function PastPapers() {
     try {
       const response = await fetch(apiUrl(`/api/past-papers/${encodeURIComponent(id)}`), { credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(t(payload.message || "Could not open that paper in exam mode."));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not open that paper in exam mode."));
       setSitting({ paper: payload.paper as Paper, questions: Array.isArray(payload.paper?.questions) ? payload.paper.questions : [] });
       setPicks({}); setMarks({}); setSubmitted(false);
     } catch (cause) {

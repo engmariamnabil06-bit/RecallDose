@@ -4,6 +4,7 @@ import RdMark from "../components/RdMark";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { apiMessage } from "../lib/apiMessage";
 
 export default function ResetPassword() {
   const { t } = useLanguage();
@@ -45,7 +46,7 @@ export default function ResetPassword() {
         body: JSON.stringify({ token, password }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "This reset link is invalid or has expired.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "This reset link is invalid or has expired."));
       navigate("/login", { replace: true, state: { passwordReset: true } });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not reset your password. Please try again.");

@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import StructuredText from "../components/StructuredText";
+import { apiMessage } from "../lib/apiMessage";
 
 type StudyCard = {
   id: string;
@@ -60,7 +61,7 @@ export default function PharmaMemoryLab() {
       try {
         const response = await fetch(apiUrl("/api/study-tools/cards"), { credentials: "include" });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || "Could not load your saved flashcards.");
+        if (!response.ok) throw new Error(apiMessage(payload, t, "Could not load your saved flashcards."));
         const loaded = Array.isArray(payload.cards) ? payload.cards as StudyCard[] : [];
         loaded.sort((a, b) => {
           const aDue = a.nextReviewAt ? Date.parse(a.nextReviewAt) : 0;
@@ -113,7 +114,7 @@ export default function PharmaMemoryLab() {
         body: JSON.stringify({ rating }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not save your review.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not save your review."));
       setCards((current) => current.map((item) => item.id === card.id ? { ...item, ...payload.card } : item));
       setNotice(`Saved. Review this card again in ${payload.intervalDays} day(s).`);
       setRevealed(false);

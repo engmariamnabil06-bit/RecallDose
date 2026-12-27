@@ -18,6 +18,7 @@ import { hasEnoughForPercent } from "../lib/accuracy";
 import { asArray, asNumber, asRecord } from "../lib/safe-payload";
 import { countWord } from "../lib/plural";
 import "../components/subject-visual.css";
+import { apiMessage } from "../lib/apiMessage";
 
 type User = { id: string; email: string; firstName: string; lastName: string; role: string; emailVerified: boolean };
 type Weakness = {
@@ -120,7 +121,7 @@ export default function Dashboard() {
         const weakData = await weakRes.json().catch(() => ({}));
         const dashData = await dashRes.json();
         const profileData = await profileRes.json().catch(() => ({}));
-        if (!dashRes.ok) throw new Error(dashData.message || t("Unable to load dashboard data."));
+        if (!dashRes.ok) throw new Error(apiMessage(dashData, t, "Unable to load dashboard data."));
         if (!active) return;
         setUser(userData.user);
         setDashboard(dashData);

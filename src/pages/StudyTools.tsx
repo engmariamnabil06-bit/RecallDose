@@ -11,6 +11,7 @@ import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
 import { ArrowLeft, BookOpen, Brain, Check, ChevronLeft, ChevronRight, FileText, Layers, Plus, Send, Trash2, Upload, X } from "lucide-react";
 import "./study-tools.css";
+import { apiMessage } from "../lib/apiMessage";
 
 type Note = { id: string; title: string; subject: string; content: string; updatedAt: string };
 type Flashcard = { id: string; front: string; back: string; subject: string; createdAt: string; figureId?: string | null; mnemonic?: string | null };
@@ -129,7 +130,7 @@ export default function StudyTools() {
     setLectureError(null);
     try {
       const result = await extractUpload(fileId);
-      if (!result.upload) setLectureError(result.message || t("Reading this file did not finish. Try again in a moment."));
+      if (!result.upload) setLectureError(apiMessage(result, t, "Reading this file did not finish. Try again in a moment."));
       await loadLectures();
     } finally {
       setLectureBusy(null);
@@ -189,7 +190,7 @@ export default function StudyTools() {
       const failed = responses.find(response => !response.ok);
       if (failed) {
         const data = await failed.json().catch(() => ({}));
-        setNotice(data.message || t("Your browser copy was updated, but account storage could not be updated."));
+        setNotice(apiMessage(data, t, "Your browser copy was updated, but account storage could not be updated."));
       } else if (tasks.length) {
         setNotice(t("Your notes are saved to your account."));
       }
@@ -212,7 +213,7 @@ export default function StudyTools() {
       const failed = responses.find(response => !response.ok);
       if (failed) {
         const data = await failed.json().catch(() => ({}));
-        setNotice(data.message || t("Your browser deck was updated, but account storage could not be updated."));
+        setNotice(apiMessage(data, t, "Your browser deck was updated, but account storage could not be updated."));
       } else if (tasks.length) {
         setNotice(t("Your flashcards are saved to your account."));
       }
@@ -237,7 +238,7 @@ export default function StudyTools() {
         body: JSON.stringify({ material: note.content, subject: note.subject, count: 4, language }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "Could not build cards from that note.");
+      if (!response.ok) throw new Error(apiMessage(data, t, "Could not build cards from that note."));
       if (Array.isArray(data.cards)) { setCards(data.cards); localStorage.setItem(CARDS_KEY, JSON.stringify(data.cards)); }
       setTab("cards");
       setNotice(data.cached === true

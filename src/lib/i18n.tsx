@@ -1898,6 +1898,7 @@ const ARABIC: Record<string, string> = {
   "Writing a summary is not switched on for this site yet. Your lecture is saved and untouched.": "كتابة التلخيص لسه مش مفعّلة على الموقع ده. محاضرتك محفوظة ومحصلها حاجة.",
   "Writing practice questions is not switched on for this site yet. Your lecture is saved and untouched.": "كتابة أسئلة التدريب لسه مش مفعّلة على الموقع ده. محاضرتك محفوظة ومحصلها حاجة.",
   "Your file could not be stored just now. Nothing was lost; try again in a moment.": "مش قادرين نخزن ملفك دلوقتي. محصلش ضياع؛ جرّب تاني بعد شوية.",
+  "Could not create your account. Please try again.": "مش قادرين نعمل حسابك. جرّب تاني.",
 };
 
 function readStored(): Language {

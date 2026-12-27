@@ -4,6 +4,7 @@ import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { countWord } from "../lib/plural";
 import "../styles/exam-date.css";
+import { apiMessage } from "../lib/apiMessage";
 
 /**
  * The date is a word in a sentence, not a settings field.
@@ -80,7 +81,7 @@ export default function ExamDate({ onLoad }: { onLoad?: (outlook: Outlook) => vo
         body: JSON.stringify({ examDate: date }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(t(payload.message || "Could not save that date. Try again."));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not save that date. Try again."));
       setOpen(false);
       await load();
     } catch (cause) {

@@ -11,6 +11,7 @@ import Footer from "../components/Footer";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
 import "./plans.css";
+import { apiMessage } from "../lib/apiMessage";
 
 type Membership = {
   plan: string;
@@ -154,7 +155,7 @@ export default function Plans() {
       .then(async (response) => {
         if (response.status === 401) return null;
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || t("Membership status is temporarily unavailable."));
+        if (!response.ok) throw new Error(apiMessage(payload, t, "Membership status is temporarily unavailable."));
         return payload as Membership;
       })
       .then((payload) => {

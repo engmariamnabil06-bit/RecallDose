@@ -7,6 +7,7 @@ import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import { curriculumPrograms, type CurriculumSubject } from "../data/curriculumMap";
 import "./curriculum-explorer.css";
+import { apiMessage } from "../lib/apiMessage";
 
 const yearOptions = ["Year not selected", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5", "Year 6", "Internship / clinical training", "Postgraduate / residency", "Continuing professional development"];
 
@@ -118,7 +119,7 @@ export default function CurriculumExplorer() {
         body: JSON.stringify({ university, faculty: selected.name, year: storedYearLabel(year), specialization }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t("Could not save your learning path."));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not save your learning path."));
       setNotice(t("Saved. This is the faculty and year your study map opens with."));
     } catch (cause) { setError(cause instanceof Error ? cause.message : t("Could not save your learning path.")); }
     finally { setSaving(false); }

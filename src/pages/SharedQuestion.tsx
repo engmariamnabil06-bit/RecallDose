@@ -4,6 +4,7 @@ import { ArrowRight, Check, X } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import "../styles/shared-question.css";
+import { apiMessage } from "../lib/apiMessage";
 
 /**
  * The page a stranger lands on.
@@ -31,7 +32,7 @@ export default function SharedQuestion() {
     fetch(apiUrl(`/api/public/questions/${encodeURIComponent(token)}`))
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || "This link does not work, or the question was removed.");
+        if (!response.ok) throw new Error(apiMessage(payload, t, "This link does not work, or the question was removed."));
         if (alive) setQuestion(payload.question as Question);
       })
       .catch((cause) => { if (alive) setError(cause instanceof Error ? cause.message : t("This link does not work, or the question was removed.")); })
@@ -48,7 +49,7 @@ export default function SharedQuestion() {
         body: JSON.stringify({ optionId }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t("Could not check that answer. Try again."));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not check that answer. Try again."));
       setResult(payload as Result);
     } catch (cause) {
       setPicked(null);

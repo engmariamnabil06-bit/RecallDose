@@ -6,6 +6,7 @@ import { apiUrl } from "../lib/api";
 import ShareQuestion from "../components/ShareQuestion";
 import { useLanguage } from "../lib/i18n";
 import { ThemeToggleButton } from "../components/ThemeProvider";
+import { apiMessage } from "../lib/apiMessage";
 
 type RecallOption = {
   id: string;
@@ -239,7 +240,7 @@ const RecallSession = () => {
 
       if (!response.ok) {
         throw new Error(
-          data.message || t("Could not submit answer.")
+          apiMessage(data, t, "Could not submit answer.")
         );
       }
 
@@ -259,7 +260,7 @@ const RecallSession = () => {
           .then(async (aiResponse) => {
             const payload = await aiResponse.json().catch(() => ({}));
             if (!aiResponse.ok || typeof payload.text !== "string") {
-              throw new Error(payload.message || t("AI explanation unavailable"));
+              throw new Error(apiMessage(payload, t, "AI explanation unavailable"));
             }
             return {
               text: payload.text as string,
@@ -352,7 +353,7 @@ const RecallSession = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || t("Could not start recall session."));
+        throw new Error(apiMessage(data, t, "Could not start recall session."));
       }
 
       setSessionData(data);

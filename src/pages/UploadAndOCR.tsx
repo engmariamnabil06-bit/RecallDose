@@ -6,6 +6,7 @@ import { ArrowLeft, CheckCircle2, FileText, Image as ImageIcon, LoaderCircle, Sc
 import { apiUrl, postLectureFile, extractUpload } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import "./upload-ocr.css";
+import { apiMessage } from "../lib/apiMessage";
 
 type Uploaded = { id: string; originalName: string; status: string; uploadedAt?: string; sizeBytes?: string; hasOriginal?: boolean };
 type PracticeQuestion = { stem: string; answer: string; why: string; quote: string };
@@ -100,7 +101,7 @@ export default function UploadAndOCR() {
     try {
       const response = await fetch(apiUrl(`/api/study-tools/uploads/${item.id}/text`), { credentials: "include" });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || t("Could not open extracted text."));
+      if (!response.ok) throw new Error(apiMessage(data, t, "Could not open extracted text."));
       setExtracted(data.extractedText || ""); setMethod("saved extraction");
       setNotice(data.hasText ? t("Loaded previously extracted text.") : t("No extracted text is saved for this file. Upload it again after checking the scan quality."));
     } catch (cause) { setError(cause instanceof Error ? cause.message : t("Could not open this file.")); }
@@ -115,9 +116,9 @@ export default function UploadAndOCR() {
         body: JSON.stringify({ count: 8 }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to build practice questions.") : (data.message || t("Practice questions could not be built from this file.")));
+      if (!response.ok) throw new Error(data.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to build practice questions.") : (apiMessage(data, t, "Practice questions could not be built from this file.")));
       setQuestions(Array.isArray(data.questions) ? data.questions.slice(0, 8) : []);
-      setQuestionsNote(data.questions?.length ? "" : (data.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to build practice questions.") : (data.message || t("No question could be built from this file without inventing material."))));
+      setQuestionsNote(data.questions?.length ? "" : (data.code === "SHORT_TEXT" ? t("This lecture does not have enough readable text to build practice questions.") : (apiMessage(data, t, "No question could be built from this file without inventing material."))));
     } catch (cause) {
       setQuestionsNote(cause instanceof Error ? cause.message : t("Practice questions could not be built from this file."));
     } finally {
@@ -213,7 +214,7 @@ export default function UploadAndOCR() {
         if (read.upload) data.upload = read.upload;
         else {
           setUploads(old => [{ id: data.upload.id, originalName: data.upload.originalName, status: "PROCESSING", hasOriginal: Boolean(data.upload.originalKept) }, ...old.filter(item => item.id !== data.upload.id)]);
-          throw new Error(read.message || "Your file is saved, but its text could not be read yet.");
+          throw new Error(apiMessage(read, t, "Your file is saved, but its text could not be read yet."));
         }
       }
       setExtracted(data.upload?.extractedText || ""); setMethod(data.upload?.extractionMethod || ""); setNotice((shrunk ? `Photo prepared in the browser (${formatBytes(outgoing.size)}). ` : "") + (data.upload?.hasText ? t("File uploaded and text extracted. Review the extracted text before using it.") : t("File uploaded, but no readable text was found. Try a clearer scan or a text-based PDF.")) + (data.upload?.originalNoteCode === "SAVED"

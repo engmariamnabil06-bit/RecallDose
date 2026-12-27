@@ -27,6 +27,7 @@ import ExamQuestionNav from "../components/ExamQuestionNav";
 import { TeacherVoicePicker } from "../components/TeacherVoicePicker";
 import { hasEnoughForPercent } from "../lib/accuracy";
 import { asArray, asNumber } from "../lib/safe-payload";
+import { apiMessage } from "../lib/apiMessage";
 
 type SubjectSummary = {
   subject: string;
@@ -587,7 +588,7 @@ export function MistakesPage() {
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok || typeof payload.text !== "string") {
-          throw new Error(payload.message || "The AI tutor could not answer just now.");
+          throw new Error(apiMessage(payload, t, "The AI tutor could not answer just now."));
         }
         return {
           text: payload.text as string,
@@ -716,7 +717,7 @@ export function DailyDosePage() {
         credentials: "include",
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not start today's dose.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not start today's dose."));
       navigate(`/recall/session?dailyDoseId=${encodeURIComponent(data.dose.id)}`);
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : "Could not start today's dose.");
@@ -856,7 +857,7 @@ export function ProfilePage() {
     fetch(apiUrl("/api/ai/oral-exam/reports"), { credentials: "include" })
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || t("Could not load your oral exam reports."));
+        if (!response.ok) throw new Error(apiMessage(payload, t, "Could not load your oral exam reports."));
         if (!cancelled) setReports(Array.isArray(payload.reports) ? payload.reports : []);
       })
       .catch((cause) => { if (!cancelled) setReportsError(cause instanceof Error ? cause.message : t("Could not load your oral exam reports.")); });
@@ -869,7 +870,7 @@ export function ProfilePage() {
     try {
       const response = await fetch(apiUrl(`/api/ai/oral-exam/reports/${id}`), { credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t("Could not open that report."));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not open that report."));
       setReportDetail({ id, questions: Array.isArray(payload.questions) ? payload.questions : [] });
     } catch (cause) {
       setReportsError(cause instanceof Error ? cause.message : t("Could not open that report."));
@@ -886,8 +887,8 @@ export function ProfilePage() {
         body: JSON.stringify(form),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t("Could not save your profile."));
-      setMessage(payload.message || t("Profile saved."));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not save your profile."));
+      setMessage(apiMessage(payload, t, "Profile saved."));
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : t("Could not save your profile."));
     } finally { setSaving(false); }
@@ -904,7 +905,7 @@ export function ProfilePage() {
         body: JSON.stringify({ password: closePassword, confirm: closeConfirm }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || t("Could not close the account."));
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not close the account."));
       navigate("/", { replace: true });
     } catch (cause) {
       setCloseError(cause instanceof Error ? cause.message : t("Could not close the account."));
@@ -1047,7 +1048,7 @@ export function ExamsPage() {
     let active = true;
     fetch(apiUrl("/api/exams"), { credentials: "include" }).then(async (response) => {
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not load exams.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not load exams."));
       if (active) {
         setExams(Array.isArray(payload.exams) ? payload.exams : []);
         setStudentScope({ faculty: payload.student?.faculty || null, year: payload.student?.year || null });
@@ -1061,7 +1062,7 @@ export function ExamsPage() {
     fetch(apiUrl("/api/exams/active"), { credentials: "include" })
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || "Could not load active exam attempts.");
+        if (!response.ok) throw new Error(apiMessage(payload, t, "Could not load active exam attempts."));
         if (active) setActiveAttempts(Array.isArray(payload.attempts) ? payload.attempts : []);
       })
       .catch((cause) => {
@@ -1077,7 +1078,7 @@ export function ExamsPage() {
     fetch(apiUrl("/api/exams/history"), { credentials: "include" })
       .then(async response => {
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || "Could not load exam analytics.");
+        if (!response.ok) throw new Error(apiMessage(payload, t, "Could not load exam analytics."));
         if (active) {
           setExamHistory(Array.isArray(payload.attempts) ? payload.attempts : []);
           setExamAnalytics(payload.analytics || { totalExams: 0, averageScore: 0, bestScore: 0, bySubject: [] });
@@ -1100,7 +1101,7 @@ export function ExamsPage() {
     try {
       const response = await fetch(apiUrl(`/api/exams/${item.id}/start`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not start this exam.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not start this exam."));
       setExam(item); setAttemptId(payload.attempt.id); setQuestions(payload.questions || []); setAnswers({}); setCurrentQuestion(0);
       setStartedAt(new Date(payload.attempt.startedAt).getTime() || Date.now()); setNow(Date.now());
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start this exam."); }
@@ -1114,7 +1115,7 @@ export function ExamsPage() {
         credentials: "include",
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not resume this exam.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not resume this exam."));
       const restoredQuestions: ExamQuestion[] = Array.isArray(payload.questions) ? payload.questions : [];
       const restoredAnswers = Object.fromEntries(
         restoredQuestions
@@ -1153,7 +1154,7 @@ export function ExamsPage() {
     try {
       const response = await fetch(apiUrl(`/api/exams/${exam.id}/answer`), { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ attemptId, questionId: question.id, selectedOptionId: optionId }) });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not save this answer.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not save this answer."));
       setAnswers((current) => ({ ...current, [question.id]: optionId }));
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save this answer."); }
     finally { setBusy(false); }
@@ -1169,7 +1170,7 @@ export function ExamsPage() {
         body: JSON.stringify({ questionId: question.id, textAnswer: text }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not save your written answer.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not save your written answer."));
       setAnswers((current) => {
         const next = { ...current };
         if (text.trim()) next[question.id] = "written"; else delete next[question.id];
@@ -1189,7 +1190,7 @@ export function ExamsPage() {
         body: JSON.stringify({ only: [questionId] }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not mark this answer again.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not mark this answer again."));
       const item = Array.isArray(payload.graded) ? payload.graded.find((entry: any) => entry.questionId === questionId) : null;
       if (item) setWrittenMarks((current) => ({ ...current, [questionId]: item }));
       else setSuccess("That answer is already marked. Nothing changed.");
@@ -1203,7 +1204,7 @@ export function ExamsPage() {
     try {
       const response = await fetch(apiUrl(`/api/exams/${exam.id}/${attemptId}/finish`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not finish the exam.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not finish the exam."));
       setResult(payload.result);
       const writtenQuestions = questions.filter((question) => question.type === "SHORT_ANSWER");
       if (writtenQuestions.length) {
@@ -1320,7 +1321,7 @@ export function ReviewSchedulePage() {
         credentials: "include",
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not record this review.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not record this review."));
       window.location.reload();
     } catch (cause) {
       setReviewActionError(cause instanceof Error ? cause.message : "Could not record this review.");

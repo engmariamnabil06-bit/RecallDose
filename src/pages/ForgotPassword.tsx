@@ -4,6 +4,7 @@ import RdMark from "../components/RdMark";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { apiMessage } from "../lib/apiMessage";
 
 export default function ForgotPassword() {
   const { t } = useLanguage();
@@ -40,8 +41,8 @@ export default function ForgotPassword() {
         body: JSON.stringify({ email: email.trim() }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || "Could not request a password reset.");
-      setMessage(payload.message || "Check your inbox for password recovery instructions.");
+      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not request a password reset."));
+      setMessage(apiMessage(payload, t, "Check your inbox for password recovery instructions."));
       if (typeof payload.developmentResetUrl === "string") {
         setDevelopmentResetUrl(payload.developmentResetUrl);
       }

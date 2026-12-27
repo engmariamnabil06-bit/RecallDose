@@ -3,6 +3,7 @@ import { Link2, Share2 } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import "../styles/share-question.css";
+import { apiMessage } from "../lib/apiMessage";
 
 /**
  * The share row under a question.
@@ -26,7 +27,7 @@ export default function ShareQuestion({ questionId }: { questionId: string }) {
       method: "POST", credentials: "include",
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(t(payload.message || "Could not create the link. Try again."));
+    if (!response.ok) throw new Error(apiMessage(payload, t, "Could not create the link. Try again."));
     const link = `${window.location.origin}${payload.path}`;
     setUrl(link);
     return link;
