@@ -1,0 +1,110 @@
+/* ===== Cards =============================================================
+   Loaded after every other stylesheet so a card rule here settles a card
+   question once. The section files above it still own layout; this file owns
+   the surface, the padding, the border and the text contrast of a card.
+   ========================================================================= */
+
+/* The stage card on the how-it-works section.
+   In dark mode it sat a step lighter than the page around it, which reads as a
+   washed-out block; the stages that are not active were too dim to read at
+   11px; and the step cards ran their text into the edge because the padding
+   was vertical only. */
+html[data-theme="dark"] .rd-journey-sticky {
+  background: color-mix(in srgb, var(--rd-panel) 55%, var(--rd-bg)) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 20%, transparent) !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .34) !important;
+}
+html[data-theme="dark"] .rd-journey-step {
+  background: color-mix(in srgb, var(--rd-panel) 50%, var(--rd-bg)) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
+  opacity: .82;
+}
+html[data-theme="dark"] .rd-journey-step.is-active { opacity: 1; }
+html[data-theme="dark"] .rd-journey-nav button:not(.is-active) { color: #C2B9D4 !important; }
+html[data-theme="dark"] .rd-journey-nav button:not(.is-active) > span { color: #C2B9D4 !important; }
+html[data-theme="dark"] .rd-journey-nav button:not(.is-active) > i { background: #C2B9D4 !important; opacity: .55 !important; }
+html[data-theme="light"] .rd-journey-nav button:not(.is-active) { color: #544868 !important; }
+html[data-theme="light"] .rd-journey-nav button:not(.is-active) > span { color: #6B4FA8 !important; }
+html[data-theme="light"] .rd-journey-nav button:not(.is-active) > i { background: #6B4FA8 !important; opacity: .45 !important; }
+.rd-journey-sticky-top { padding-left: 2px !important; }
+.rd-journey-sticky-top span { font-size: 9.5px !important; letter-spacing: .14em !important; }
+.rd-journey-nav button { min-height: 52px !important; padding: 12px 14px !important; }
+.rd-journey-nav button > b { font-size: 12px !important; }
+.rd-journey-step { padding: 30px 28px !important; }
+@media (max-width: 700px) { .rd-journey-step { padding: 24px 18px !important; } }
+
+/* ===== The AI tutor composer ============================================
+   The mode cards were rendered as small chips with a 48px icon inside the text
+   column, so every description was clipped and the copy ran under the icon.
+   The composer had no rules at all: its title inherited a page heading size,
+   its action row was a bare div, and the notes toggle was an unstyled button
+   that landed on top of the row below it. */
+.ai-mode-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px !important; margin: 22px 0 !important; }
+.ai-mode-grid button {
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 3px;
+  align-items: center;
+  padding: 14px 16px !important;
+  min-height: 0 !important;
+  text-align: start;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.ai-mode-grid .ai-mode-icon { grid-row: 1 / span 2; width: 42px !important; height: 42px !important; border-radius: 12px !important; display: grid; place-items: center; }
+.ai-mode-grid button > strong { font-size: 13px !important; line-height: 1.35; white-space: normal !important; }
+.ai-mode-grid button > small { display: block; font-size: 11.5px !important; line-height: 1.45; color: var(--rd-muted); white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+html[data-theme="dark"] .ai-mode-grid button > small { color: #BDB4D0; }
+html[data-theme="light"] .ai-mode-grid button > small { color: #544868; }
+
+.ai-more-modes {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  width: auto !important;
+  padding: 9px 14px !important;
+  margin: 0 0 18px;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 11px !important;
+  background: color-mix(in srgb, var(--rd-panel) 70%, var(--rd-bg)) !important;
+  color: var(--rd-text) !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-theme="light"] .ai-more-modes { background: #F3EFFA !important; }
+.ai-more-modes:hover { border-color: var(--rd-accent) !important; color: var(--rd-accent) !important; }
+
+.ai-compose { padding: 22px 22px 18px !important; }
+.ai-compose-title { font-size: 20px !important; line-height: 1.25 !important; font-weight: 800 !important; margin: 0 0 12px !important; letter-spacing: 0 !important; }
+.ai-compose-actions { display: flex !important; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.ai-context-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  width: auto !important;
+  margin-top: 14px !important;
+  padding: 9px 14px !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  color: var(--rd-muted) !important;
+  font-size: 12px !important;
+}
+.ai-context-toggle:hover { color: var(--rd-text) !important; border-color: var(--rd-accent) !important; }
+@media (max-width: 620px) { .ai-mode-grid { grid-template-columns: 1fr; } }
+
+/* The atlas is a cut-out on a transparent background, so the plate drops its
+   frame and the book sits on the page itself. */
+.rd-atlas-plate { border: 0 !important; background: none !important; border-radius: 0 !important; overflow: visible !important; aspect-ratio: auto !important; }
+.rd-atlas-plate::after { display: none !important; }
+.rd-atlas-plate img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 430px;
+  object-fit: contain !important;
+  mix-blend-mode: normal !important;
+  opacity: 1 !important;
+  filter: grayscale(1) contrast(1.06) drop-shadow(0 26px 42px rgba(0, 0, 0, .38)) !important;
+}
+html[data-theme="light"] .rd-atlas-plate img { filter: grayscale(1) contrast(1.04) drop-shadow(0 20px 34px rgba(65, 49, 91, .18)) !important; }

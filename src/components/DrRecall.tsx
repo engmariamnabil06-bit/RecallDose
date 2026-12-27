@@ -143,11 +143,9 @@ const DrRecall = () => {
     >
       <div className="dr-recall-container">
 
-        {/* Heading, with the histology slide as a band beside it */}
+        {/* The heading stands on its own type; the AI surface below is the
+            visual for this section, so no stock photograph sits beside it. */}
         <div className="dr-recall-band">
-          <figure className="rd-histology-band" aria-hidden="true">
-            <img src="/images/landing-histology.jpg" alt="" loading="lazy" decoding="async" />
-          </figure>
         <div className="dr-recall-heading">
           <span className="section-eyebrow">{t("MEET DR. RECALL · INTERACTIVE PREVIEW")}</span>
 
