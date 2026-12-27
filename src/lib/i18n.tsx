@@ -1644,6 +1644,8 @@ const ARABIC: Record<string, string> = {
   "Your address is confirmed and you are signed in. Your AI tutor and lecture uploads are open.": "إيميلك اتأكد وقدرت تدخل. المدرّس الذكي ورفع المحاضرات بقوا مفتوحين.",
   "This confirmation link is invalid or has expired. Request a new one.": "لينك التأكيد ده مش صحيح أو وقته خلص. اطلب واحد جديد.",
   "This confirmation link is missing its token. Open the link from your email, or ask for a new one from your profile.": "لينك التأكيد ده ناقص. افتح اللينك اللي في إيميلك، أو اطلب واحد جديد من صفحتك.",
+  // The 404 page's only button.
+  "Go to your workspace": "روح لمساحة المذاكرة",
 };
 
 function readStored(): Language {
