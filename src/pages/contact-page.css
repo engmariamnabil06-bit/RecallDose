@@ -132,3 +132,8 @@
   .contact-grid { grid-template-columns: 1fr; }
   .contact-card { padding: 18px 18px 20px; }
 }
+
+/* The marketing atmosphere (heart, helix, molecule) paints over the cards on this
+   page because of its blend mode. It is a two-card utility page, so the art sits
+   out, the same way it already sits out on the app shell. */
+body:has(.contact-page) .rd-medical-atmosphere { display: none !important; }
