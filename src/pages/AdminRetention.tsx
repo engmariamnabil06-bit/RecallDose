@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import Footer from "../components/Footer";
 import "./plans.css";
 
@@ -26,6 +27,7 @@ const when = (value: string | null) => {
 
 /** Who is still using the site, newest activity first. Owner only. */
 export default function AdminRetention() {
+  const { t } = useLanguage();
   const [students, setStudents] = useState<Student[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,7 @@ export default function AdminRetention() {
         <p>Every registered student, most recently active first. Last active is recorded on any signed-in request, not inferred from study activity.</p>
       </section>
       <section className="plans-grid-wrap">
-        {loading && <p className="plans-note">Loading…</p>}
+        {loading && <p className="plans-note">{t("Loading…")}</p>}
         {error && <p className="plans-note" role="alert">{error}</p>}
         {!loading && !error && students.length === 0 && <p className="plans-note">No students have signed up yet.</p>}
         {students.length > 0 && (

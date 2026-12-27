@@ -4,6 +4,7 @@ import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
 import { ArrowLeft, ClipboardList, Clock3, Edit3, PlayCircle, ShieldCheck, Shuffle } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import "./admin-exam-builder.css";
 
 type Question = { id: string; text: string; subject: string | null; topic: string | null; difficulty: string; sourceTitle: string | null };
@@ -23,6 +24,7 @@ type Exam = {
 };
 
 export default function AdminExamBuilder() {
+  const { t } = useLanguage();
   const [exams, setExams] = useState<Exam[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -222,13 +224,13 @@ export default function AdminExamBuilder() {
                     {visibleQuestions.length === 0 && <p className="ae-empty">No active, approved questions match these filters.</p>}
                   </div>
                 </div>
-                <div className="ae-form-actions"><button className="ae-primary" type="submit" disabled={busy || !title.trim() || !visibleQuestions.length}>{busy ? "Saving…" : editingExam ? "Save exam settings" : "Publish exam"}</button>{editingExam && <button type="button" className="ae-cancel" onClick={clearForm} disabled={busy}>Cancel edit</button>}</div>
+                <div className="ae-form-actions"><button className="ae-primary" type="submit" disabled={busy || !title.trim() || !visibleQuestions.length}>{busy ? t("Saving…") : editingExam ? "Save exam settings" : "Publish exam"}</button>{editingExam && <button type="button" className="ae-cancel" onClick={clearForm} disabled={busy}>Cancel edit</button>}</div>
               </form>
             </section>
 
             <section className="ae-panel">
               <div className="ae-panel-head"><h2>Exam catalogue</h2><span>{exams.length} exams</span></div>
-              {loading ? <p>Loading exams…</p> : exams.length === 0 ? <p>No exams created yet. Add approved questions, then create an exam with matching filters.</p> : (
+              {loading ? <p>{t("Loading exams…")}</p> : exams.length === 0 ? <p>No exams created yet. Add approved questions, then create an exam with matching filters.</p> : (
                 <div className="ae-list">{exams.map((exam) => (
                   <article className="ae-item" key={exam.id}>
                     <div className="ae-item-top"><div><h3>{exam.title}</h3><p>{[exam.subject, exam.topic, (exam as any).block, exam.faculty, exam.year].filter(Boolean).join(" · ") || "Mixed question pool · all students"}</p></div><span className={exam.status === "PUBLISHED" ? "ae-live" : "ae-draft"}>{exam.status}</span></div>

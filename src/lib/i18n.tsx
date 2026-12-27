@@ -23,6 +23,21 @@ type LanguageContextValue = {
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
+/**
+ * A waiting state is the product's name, not a sentence. Every in-progress
+ * label across the site - a submitting button, a page that is still fetching,
+ * an upload, a generation, a save - reads "RecallDose". The spinner, the dots
+ * and any percentage stay exactly where they are; only the word changes.
+ */
+const LOADING_VERBS = /^(loading|please wait|working|saving|generating|reading|uploading|preparing|restoring|logging in|signing in|signing out|creating account|creating your account|processing|thinking|fetching|checking|analysing|analyzing)\b/i;
+export function isLoadingLabel(text: string): boolean {
+  const trimmed = text.trim();
+  if (!/(\.\.\.|…|\.)$/.test(trimmed)) return false;
+  if (/\bnow\b/i.test(trimmed)) return false;
+  return LOADING_VERBS.test(trimmed) && trimmed.split(/\s+/).length <= 8;
+}
+export const LOADING_BRAND = "RecallDose";
+
 
 /** Arabic for the strings that are translated so far, keyed by the English text. */
 const ARABIC: Record<string, string> = {
@@ -1602,9 +1617,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     language,
     setLanguage,
     toggle: () => setLanguage(language === "ar" ? "en" : "ar"),
-    t: (english: string) => (language === "ar" ? ARABIC[english] ?? english : english),
-    tn: (english: string, vars: Record<string, string | number>) =>
-      (language === "ar" ? ARABIC[english] ?? english : english).replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? "")),
+    t: (english: string) => {
+      const label = isLoadingLabel(english) ? LOADING_BRAND : english;
+      return language === "ar" ? ARABIC[label] ?? label : label;
+    },
+    tn: (english: string, vars: Record<string, string | number>) => {
+      const label = isLoadingLabel(english) ? LOADING_BRAND : english;
+      return (language === "ar" ? ARABIC[label] ?? label : label).replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? ""));
+    },
     isArabic: language === "ar",
   }), [language, setLanguage]);
 

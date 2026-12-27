@@ -75,7 +75,7 @@ const ProtectedRoute = ({
     return (
       <div className="route-loading">
         <span className="route-mark-tile"><RdMark size={30} className="route-mark" /></span>
-        <LoopLoader size={96} label="Loading" />
+        <LoopLoader size={96} label="RecallDose" />
       </div>
     );
   }
