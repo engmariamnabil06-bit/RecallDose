@@ -274,3 +274,23 @@ html[data-theme="light"] .auth-card .auth-greeting-icon { color: #6B4FA8 !import
   background: #F7F5FC !important;
   box-shadow: inset 0 0 0 1px rgba(107, 79, 168, 0.12);
 }
+
+/* ===== One primary fill in the light theme ==============================
+   Six separate stylesheets painted the light primary as a violet-to-mauve
+   ramp (#7A60B8 to #A06A93 or #9C6489). Painted-pixel samples of the login
+   button read (125,97,181) at the left edge and (153,99,140) at the right:
+   the button's main action faded into the colour this site reserves for a
+   wrong answer, and it read as muddy grey at that end. One flat fill instead.
+   background-image is cleared explicitly because the ramps were set through
+   the background shorthand. */
+:root[data-theme="light"] :where(
+  .rd-primary-btn, .rd-plan-btn, .nav-button, .primary-button, .rd-primary-button,
+  .final-primary-button, .auth-primary-button, .ed-signup, .feature-primary-button,
+  .insight-page .feature-primary-button, .ai-compose button, .at-compose-foot button,
+  .oe-primary, .plans-action-secondary, .st-primary, .uo-primary, .qr-primary,
+  .lx-primary, .ae-primary, .aq-primary, .curriculum-save-row button, .pharma-primary-btn
+) {
+  background: #6B4FA8 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
