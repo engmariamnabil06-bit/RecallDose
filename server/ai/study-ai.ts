@@ -129,7 +129,7 @@ const OPENROUTER_PREFIX = "openrouter:";
 /** The OpenRouter model to fall back to, or null when this deployment has no key. */
 function openRouterModel(): string | null {
   if (!process.env.OPENROUTER_API_KEY?.trim()) return null;
-  return process.env.OPENROUTER_MODEL?.trim() || "google/gemini-2.5-flash";
+  return process.env.OPENROUTER_MODEL?.trim() || "google/gemini-3.5-flash-lite";
 }
 
 /**
