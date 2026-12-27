@@ -23,9 +23,11 @@ export default function AuthPanel() {
   // freshly loaded page is never caught half-arrived.
   const [animate, setAnimate] = useState(false);
   const go = (next: "login" | "signup") => { setAnimate(true); setMode(next); };
+  // The panel carries the site's own line, never a second copy of the form's
+  // heading, and its button is the other half of the switch.
   const brand = mode === "login"
-    ? { head: t("WELCOME BACK!"), line: t("Ready for your next recall?"), pill: t("Create account"), to: "signup" as const }
-    : { head: t("WELCOME!"), line: t("Your medical recall journey starts here."), pill: t("Sign in"), to: "login" as const };
+    ? { tagline: t("Learn. Recall. Practice. Master."), pill: t("Create account"), to: "signup" as const }
+    : { tagline: t("Learn. Recall. Practice. Master."), pill: t("Sign in"), to: "login" as const };
 
   return <div className="auth-page">
     <AppMast />
@@ -46,8 +48,7 @@ export default function AuthPanel() {
         <div className="auth-stage-body">
           <aside className="auth-stage-panel auth-stage-brand" aria-hidden={false}>
             <div className="auth-brand-inner" key={mode}>
-              <p className="auth-brand-head">{brand.head}</p>
-              <p className="auth-brand-line">{brand.line}</p>
+              <p className="auth-brand-head">{brand.tagline}</p>
               <button type="button" className="auth-brand-pill" onClick={() => go(brand.to)}>
                 {brand.pill}
                 <span aria-hidden="true">→</span>

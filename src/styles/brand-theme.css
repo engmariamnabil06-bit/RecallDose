@@ -1514,3 +1514,15 @@ body:has(.auth-stage) .auth-page > .auth-lang { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .auth-stage .auth-stage-panel, .auth-stage .auth-form-inner > *, .auth-stage .auth-brand-inner > * { animation: none !important; }
 }
+
+/* The brand half carries the site line, anchored at the top of the panel so a
+   tall create-account card never centres it out of sight. */
+.auth-stage-brand { align-items: flex-start !important; }
+.auth-brand-inner { padding-top: 2px; }
+.auth-brand-head {
+  text-transform: none !important;
+  letter-spacing: -0.02em !important;
+  font-size: clamp(24px, 2.3vw, 31px) !important;
+  line-height: 1.18 !important;
+  max-width: 18ch;
+}
