@@ -11,10 +11,8 @@ import {
 } from "lucide-react";
 
 import InstallApp from "./InstallApp";
+import { useLanguage } from "../lib/i18n";
 import "../styles/recall-dose-experience.css";
-
-const headline = "Hey, future doctor.";
-const headlineWords = headline.split(" ");
 
 const questionOptions = [
   { id: "A", label: "β₁ adrenergic receptor", explanation: "β₁ receptors carry sympathetic stimulation and increase heart rate. They do not mediate the vagal slowing described here." },
@@ -23,7 +21,15 @@ const questionOptions = [
   { id: "D", label: "Nicotinic receptor", explanation: "Nicotinic receptors are found at autonomic ganglia. The sinoatrial node responds to acetylcholine at postganglionic M₂ receptors." },
 ];
 
+/**
+ * The hero is translated like the rest of the page. The sample question keeps
+ * the material's own words - the receptor names, the stem and the explanation
+ * are content, not labels - so those lines carry dir="auto": the browser then
+ * orders each Latin line from its own first letter and a full stop stays at the
+ * end instead of jumping to the left of the sentence on the Arabic page.
+ */
 const Hero = () => {
+  const { t } = useLanguage();
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const progressRef = useRef<HTMLDivElement>(null);
 
@@ -44,6 +50,8 @@ const Hero = () => {
     };
   }, []);
 
+  const headline = t("Hey, future doctor.");
+  const headlineWords = headline.split(" ");
   const answeredCorrectly = selectedAnswer === "B";
   const selectedOption = questionOptions.find((option) => option.id === selectedAnswer);
 
@@ -58,11 +66,11 @@ const Hero = () => {
         <div className="hero-content hero-copy rd-hero-copy">
           <span className="hero-eyebrow rd-hero-eyebrow">
             <span className="eyebrow-pulse" />
-            YOUR DAILY DOSE OF MEDICAL RECALL
+            {t("YOUR DAILY DOSE OF MEDICAL RECALL")}
           </span>
 
           <h1 className="rd-hero-title">
-            <span className="rd-title-overline">A smarter way to learn medicine</span>
+            <span className="rd-title-overline">{t("A smarter way to learn medicine")}</span>
             <span className="rd-title-main" aria-label={headline}>
               {headlineWords.map((word, index) => (
                 <span className="craft-word" aria-hidden="true" key={word + index}>
@@ -76,42 +84,41 @@ const Hero = () => {
           </h1>
 
           <p className="rd-hero-lead">
-            Learn with intention. Recall with confidence.
+            {t("Learn with intention. Recall with confidence.")}
           </p>
           <p className="hero-subtext rd-hero-description">
-            Active recall, exam practice, progress and AI study tools in one
-            place, built for medical and health-science students and used daily.
+            {t("Active recall, exam practice, progress and AI study tools in one place, built for medical and health-science students and used daily.")}
           </p>
 
           <div className="hero-actions rd-hero-actions">
             <a href="/register" className="primary-button rd-primary-button">
-              Start your journey
+              {t("Start your journey")}
               <span className="craft-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
             </a>
             <a href="#features" className="rd-secondary-button">
-              Explore the platform
+              {t("Explore the platform")}
             </a>
           </div>
 
           <div className="rd-hero-signin">
-            Already have an account? <a href="/login">Log in</a>
+            {t("Already have an account?")} <a href="/login">{t("Log in")}</a>
           </div>
 
-          <div className="rd-hero-pills" aria-label="RecallDose learning features">
-            <span><BrainCircuit size={15} /> Active recall</span>
-            <span><Sparkles size={15} /> AI-assisted study</span>
-            <span><Activity size={15} /> Progress insights</span>
+          <div className="rd-hero-pills" aria-label={t("RecallDose learning features")}>
+            <span><BrainCircuit size={15} /> {t("Active recall")}</span>
+            <span><Sparkles size={15} /> {t("AI-assisted study")}</span>
+            <span><Activity size={15} /> {t("Progress insights")}</span>
           </div>
 
           <InstallApp />
 
           <div className="hero-trustline rd-hero-trustline">
             <span className="trust-dot" />
-            Built for curious minds in medicine
+            {t("Built for curious minds in medicine")}
           </div>
         </div>
 
-        <div className="hero-visual rd-hero-visual" aria-label="Interactive RecallDose sample question">
+        <div className="hero-visual rd-hero-visual" aria-label={t("Interactive RecallDose sample question")}>
           <div className="rd-visual-orbit rd-visual-orbit-one" aria-hidden="true" />
           <div className="rd-visual-orbit rd-visual-orbit-two" aria-hidden="true" />
           <div className="rd-visual-spark rd-visual-spark-one" aria-hidden="true">✦</div>
@@ -119,20 +126,20 @@ const Hero = () => {
 
           <div className="rd-question-card">
             <div className="rd-question-topline">
-              <div className="rd-question-brand">
+              <div className="rd-question-brand" dir="auto">
                 <span className="rd-question-brand-icon"><Stethoscope size={17} /></span>
-                <span>RECALLDOSE <small>LEARNING PREVIEW</small></span>
+                <span>RECALLDOSE <small>{t("LEARNING PREVIEW")}</small></span>
               </div>
-              <span className="rd-question-step">SAMPLE · 01</span>
+              <span className="rd-question-step" dir="auto">{t("SAMPLE · 01")}</span>
             </div>
 
             <div className="rd-question-meta">
-              <span><Activity size={13} /> PHYSIOLOGY</span>
-              <span>ACTIVE RECALL</span>
+              <span dir="auto"><Activity size={13} /> PHYSIOLOGY</span>
+              <span dir="auto">{t("ACTIVE RECALL")}</span>
             </div>
 
-            <h2>Quick recall check</h2>
-            <p className="rd-question-prompt">
+            <h2>{t("Quick recall check")}</h2>
+            <p className="rd-question-prompt" dir="auto">
               When vagal activity increases, which receptor directly slows the
               sinoatrial node?
             </p>
@@ -153,7 +160,7 @@ const Hero = () => {
                     aria-pressed={isSelected}
                   >
                     <span className="rd-option-letter">{option.id}</span>
-                    <span>{option.label}</span>
+                    <span dir="auto">{option.label}</span>
                     {isSelected && option.id === "B" && <Check size={17} />}
                   </button>
                 );
@@ -166,43 +173,43 @@ const Hero = () => {
                 role="status"
                 aria-live="polite"
               >
-                <strong>{answeredCorrectly ? "Exactly right. M₂ is the answer." : "Not quite. The best answer is B, M₂ muscarinic."}</strong>
-                <p>{selectedOption?.explanation}</p>
+                <strong>{answeredCorrectly ? t("Exactly right. M₂ is the answer.") : t("Not quite. The best answer is B, M₂ muscarinic.")}</strong>
+                <p dir="auto">{selectedOption?.explanation}</p>
               </div>
             )}
 
             <div className="rd-question-footer">
-              <span><BookOpenCheck size={14} /> Understand it. Then remember it.</span>
+              <span><BookOpenCheck size={14} /> {t("Understand it. Then remember it.")}</span>
               <button
                 type="button"
                 onClick={() => setSelectedAnswer(null)}
-                aria-label="Reset sample question"
-                title="Try again"
+                aria-label={t("Reset sample question")}
+                title={t("Try again")}
               >
-                <RotateCcw size={15} /> Reset
+                <RotateCcw size={15} /> {t("Reset")}
               </button>
             </div>
           </div>
 
           <div className="rd-floating-note rd-floating-note-top">
             <span className="rd-floating-note-icon"><BrainCircuit size={17} /></span>
-            <span><small>SMART PRACTICE</small><strong>Built around recall</strong></span>
+            <span><small>{t("SMART PRACTICE")}</small><strong>{t("Built around recall")}</strong></span>
           </div>
           <div className="rd-floating-note rd-floating-note-bottom">
             <span className="rd-floating-note-icon mauve"><Sparkles size={17} /></span>
-            <span><small>YOUR NEXT STEP</small><strong>Learn · Practice · Improve</strong></span>
+            <span><small>{t("YOUR NEXT STEP")}</small><strong>{t("Learn · Practice · Improve")}</strong></span>
           </div>
         </div>
 
         <div className="rd-hero-bottom">
-          <span className="rd-hero-bottom-label">A learning journey that moves with you</span>
-          <nav className="rd-stage-links" aria-label="Explore the learning journey">
-            <a href="#how-it-works">01 <span>How it works</span></a>
-            <a href="#exams">02 <span>Exam practice</span></a>
-            <a href="#plans">03 <span>Membership</span></a>
+          <span className="rd-hero-bottom-label">{t("A learning journey that moves with you")}</span>
+          <nav className="rd-stage-links" aria-label={t("Explore the learning journey")}>
+            <a href="#how-it-works">01 <span>{t("How it works")}</span></a>
+            <a href="#exams">02 <span>{t("Exam practice")}</span></a>
+            <a href="#plans">03 <span>{t("Membership")}</span></a>
           </nav>
           <a href="#features" className="rd-scroll-cue">
-            SCROLL TO EXPLORE <span aria-hidden="true">↓</span>
+            {t("SCROLL TO EXPLORE")} <span aria-hidden="true">↓</span>
           </a>
         </div>
       </section>

@@ -11,7 +11,7 @@
   --rd-accent:#B3A6D9;
   --rd-mauve:#A06A93;
   --rd-text:#F2EFF8;
-  --rd-muted:#847C99;
+  --rd-muted:#948CAB;
   --rd-border:rgba(132,124,153,.23);
   --rd-field:#14101F;
   --rd-button-text:#2B2140;
@@ -240,7 +240,7 @@ body { background:var(--rd-bg)!important; color:var(--rd-text)!important; }
   --rd-panel:#1D1830;
   --rd-panel2:#2B2140;
   --rd-border:rgba(132,124,153,.23);
-  --rd-muted:#847C99;
+  --rd-muted:#948CAB;
   --rd-text:#F2EFF8;
   --rd-purple:#B3A6D9;
   --rd-blue:#A06A93;

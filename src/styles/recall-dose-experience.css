@@ -1764,7 +1764,7 @@ body {
   --rd-panel-soft: #241D37;
   --rd-elevated: #29223D;
   --rd-text: #F2EFF8;
-  --rd-muted: #847C99;
+  --rd-muted: #948CAB;
   --rd-accent: #B3A6D9;
   --rd-accent-strong: #B3A6D9;
   --rd-mauve: #A06A93;
@@ -1778,7 +1778,7 @@ body {
   --primary: #B3A6D9;
   --secondary: #A06A93;
   --text: #F2EFF8;
-  --muted: #847C99;
+  --muted: #948CAB;
   --border: rgba(179,166,217,.17);
 }
 
@@ -2852,7 +2852,7 @@ body:has(.rd-navbar) .rd-theme-floating {
   --rd-panel: #1D1830;
   --rd-panel2: #241D37;
   --rd-border: rgba(179,166,217,.17);
-  --rd-muted: #847C99;
+  --rd-muted: #948CAB;
   --rd-text: #F2EFF8;
   --rd-purple: #B3A6D9;
   --rd-blue: #A06A93;
@@ -3182,7 +3182,7 @@ body:has(.rd-navbar) .rd-theme-floating {
   --rd-panel-soft:#241D37;
   --rd-elevated:#29223D;
   --rd-text:#F2EFF8;
-  --rd-muted:#847C99;
+  --rd-muted:#948CAB;
   --rd-accent:#B3A6D9;
   --rd-mauve:#A06A93;
   --rd-border:rgba(179,166,217,.18);

@@ -11,7 +11,7 @@
   --rd-accent: #B3A6D9;
   --rd-mauve: #A06A93;
   --rd-text: #F2EFF8;
-  --rd-muted: #847C99;
+  --rd-muted: #948CAB;
   --rd-border: rgba(132,124,153,.23);
   --rd-field: #14101F;
   --rd-button-text: #2B2140;
@@ -22,7 +22,7 @@
   --rd-violet: #B3A6D9;
   --rd-cyan: #B3A6D9;
   --rd-text-soft: #F2EFF8;
-  --rd-text-muted: #847C99;
+  --rd-text-muted: #948CAB;
   --border-color: var(--rd-border);
   --rd-shadow: 0 24px 64px rgba(0,0,0,.22);
   --bg: #14101F;
@@ -31,7 +31,7 @@
   --primary: #B3A6D9;
   --secondary: #A06A93;
   --text: #F2EFF8;
-  --muted: #847C99;
+  --muted: #948CAB;
   --border: rgba(132,124,153,.23);
   --gradient: linear-gradient(115deg,#B3A6D9,#A06A93);
 }

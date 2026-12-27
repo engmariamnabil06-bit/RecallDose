@@ -198,3 +198,15 @@ html[data-theme="dark"] .plans-card .plans-subtitle { color: #C9C2DA !important;
 html[data-theme="dark"] .ed-stat-label,
 html[data-theme="dark"] .ed-stat-note,
 html[data-theme="dark"] .contact-card-label { color: #948CAB !important; }
+
+/* ===== The auth container is a wrapper, not a surface ====================
+   The card is the only surface on the login page. The container used to paint
+   its own white box, which showed as a blank band above the card (measured:
+   container top 198, card top 295, at 1440 in light) and as a frame around the
+   other three sides. Clearing it lets the card sit alone on the page wash. */
+.auth-page .auth-container.auth-panel,
+:root[data-theme="light"] .auth-page .auth-container.auth-panel {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}

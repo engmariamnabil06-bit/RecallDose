@@ -13,7 +13,7 @@
   --rd-accent:#B3A6D9;
   --rd-mauve:#A06A93;
   --rd-text:#F2EFF8;
-  --rd-muted:#847C99;
+  --rd-muted:#948CAB;
   --rd-border:rgba(132,124,153,.23);
   --rd-field:#14101F;
   --rd-button-text:#2B2140;
@@ -25,7 +25,7 @@
   --rd-violet:#B3A6D9;
   --bg:#14101F; --surface:#1D1830; --surface-elevated:#2B2140;
   --primary:#B3A6D9; --secondary:#A06A93; --text:#F2EFF8;
-  --muted:#847C99; --border:rgba(132,124,153,.23);
+  --muted:#948CAB; --border:rgba(132,124,153,.23);
   --gradient:linear-gradient(115deg,#B3A6D9,#A06A93);
 }
 :root[data-theme="light"] {
