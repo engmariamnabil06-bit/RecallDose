@@ -95,7 +95,6 @@ const FeatureSuite = () => {
               return (
                 <Link to={feature.href} className="rd-feature-card" key={feature.number}>
                   <div className="rd-feature-card-top">
-                    <span className="rd-feature-number">{feature.number}</span>
                     <span className="rd-feature-icon"><Icon size={22} strokeWidth={1.65} /></span>
                     <ArrowUpRight className="rd-feature-open" size={18} />
                   </div>

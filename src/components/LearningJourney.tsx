@@ -43,7 +43,15 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
         {subjects.map((subject) => <button key={subject} type="button" className={studyArea === subject ? "is-selected" : ""} onClick={() => setStudyArea(subject)}><span>{subject}</span>{studyArea === subject && <Check size={15}/>}</button>)}
       </div>
       <div className="rd-screen-upload">
-        <span className="rd-screen-file"><FileText size={22}/></span>
+        {/* Step 01's visual: the lecture as a page, with the figure that sits
+            inside it, and the SA node picked out on that figure. */}
+        <span className="rd-lecture-thumb" aria-hidden="true">
+          <span className="rd-lecture-rule rd-lecture-rule--a" />
+          <span className="rd-lecture-rule rd-lecture-rule--b" />
+          <img src="/landing/anat-heart.png" alt="" loading="lazy" />
+          <i className="rd-sa-dot" />
+          <b className="rd-sa-label">SA node</b>
+        </span>
         <span><strong>Your lecture goes here</strong><small>PDF · PPTX · Images · Text</small></span>
         <Link to="/upload-ocr" aria-label="Upload a lecture"><ArrowRight size={17}/></Link>
       </div>

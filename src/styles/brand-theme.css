@@ -1546,3 +1546,97 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
   .footer .footer-bottom { flex-direction: column; align-items: flex-start; }
   .footer .footer-bottom .footer-back-top { margin-left: 0; }
 }
+
+/* Step 01 visual: the lecture reads as a page, the heart sits inside it, and
+   the SA node is picked out on the figure with a quiet pulse. */
+.rd-lecture-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 62px;
+  height: 82px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 26%, transparent);
+  background: linear-gradient(180deg, #FFFFFF, #F6F3FC);
+  box-shadow: 0 6px 14px rgba(43, 33, 64, 0.13);
+  overflow: hidden;
+}
+.rd-lecture-thumb img {
+  position: absolute;
+  left: 6px;
+  bottom: 8px;
+  width: 40px;
+  height: auto;
+  opacity: 0.92;
+}
+.rd-lecture-rule {
+  position: absolute;
+  left: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--rd-accent) 26%, transparent);
+}
+.rd-lecture-rule--a { top: 9px; width: 34px; }
+.rd-lecture-rule--b { top: 15px; width: 22px; }
+.rd-sa-dot {
+  position: absolute;
+  right: 9px;
+  top: 38px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rd-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent) 22%, transparent);
+  animation: rdSaPulse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.rd-sa-label {
+  position: absolute;
+  right: 3px;
+  top: 47px;
+  font: 700 6.5px/1 Manrope, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rd-accent) 82%, var(--rd-text));
+  white-space: nowrap;
+}
+@keyframes rdSaPulse {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rd-accent) 22%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--rd-accent) 8%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .rd-sa-dot { animation: none; } }
+
+/* Bottom strip: the copyright, the Servier credit and the tagline sit centred
+   as one group; Back to top keeps the right end. */
+.footer .footer-bottom {
+  position: relative;
+  justify-content: center !important;
+  padding-inline: 120px;
+}
+.footer .footer-bottom .footer-legal {
+  flex: 0 1 auto;
+  justify-content: center;
+  text-align: center;
+}
+.footer .footer-bottom .footer-back-top {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 0;
+}
+@media (max-width: 720px) {
+  .footer .footer-bottom { padding-inline: 0; justify-content: flex-start !important; }
+  .footer .footer-bottom .footer-legal { justify-content: flex-start; text-align: left; }
+  .footer .footer-bottom .footer-back-top { position: static; transform: none; }
+}
+
+/* Light mode: the feature tiles were the deep accent fill, which reads as a
+   heavy dark block on a pale card. They take the light accent tint instead,
+   with the same hairline the badges use. */
+:root[data-theme="light"] .rd-feature-suite .rd-feature-icon {
+  background: color-mix(in srgb, #6B4FA8 14%, #FFFFFF) !important;
+  color: #4A3573 !important;
+  border: 1px solid color-mix(in srgb, #6B4FA8 22%, transparent) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] .rd-feature-suite .rd-feature-card { border-color: color-mix(in srgb, #6B4FA8 16%, transparent) !important; }
+:root[data-theme="light"] .rd-feature-suite .rd-feature-open { color: #6B4FA8 !important; }
