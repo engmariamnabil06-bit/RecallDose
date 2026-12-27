@@ -123,6 +123,16 @@ export async function studyPlan(userId: string, examDate?: string | null, now = 
   const daysLeft = validExam ? Math.round((validExam.getTime() - new Date(dateOnly(now)).getTime()) / DAY_MS) : null;
   const horizon = Math.min(MAX_HORIZON, Math.max(1, daysLeft === null ? 7 : daysLeft + 1));
 
+  // Reviews land on the day they are actually due. Before this, every due item
+  // was piled onto today and every later day was hard-coded to zero, so the week
+  // strip was one spike and six blanks and "Reviewed this week" read 0 for a
+  // student whose reviews were all still ahead of them.
+  const reviewsByDate = new Map<string, number>();
+  for (const item of upcoming) {
+    const day = dateOnly(new Date(item.dueAt));
+    reviewsByDate.set(day, (reviewsByDate.get(day) ?? 0) + 1);
+  }
+
   const days: PlanDay[] = [];
   let cursor = 0;
   for (let offset = 0; offset < horizon; offset += 1) {
@@ -145,7 +155,11 @@ export async function studyPlan(userId: string, examDate?: string | null, now = 
         blocks.push({ subject: row.subject, topic: row.topic, why: "clear the review queue" });
       }
     }
-    const reviewItems = offset === 0 ? due.length : 0;
+    // Today carries everything already due, including what is overdue, because
+    // that is the work that cannot wait. Later days carry what falls due on them.
+    const reviewItems = offset === 0
+      ? due.length + (reviewsByDate.get(dateOnly(date)) ?? 0)
+      : (reviewsByDate.get(dateOnly(date)) ?? 0);
     days.push({
       date: dateOnly(date),
       label: label(date, now),
