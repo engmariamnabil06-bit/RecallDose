@@ -1804,3 +1804,8 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .final-cta-lineart { animation: none !important; }
 }
+
+/* "Log in" inside the closing pill was near-white on a pale pill in light
+   mode; both parts of the link take the deeper accent there. */
+:root[data-theme="light"] .final-cta-section .final-login-link { color: #4A3F63 !important; }
+:root[data-theme="light"] .final-cta-section .final-login-link span { color: #6B4FA8 !important; }
