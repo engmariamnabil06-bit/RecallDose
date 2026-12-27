@@ -1530,3 +1530,19 @@ body:has(.auth-stage) .auth-page > .auth-lang { display: none !important; }
 /* The tagline lives on the auth brand half, so the auth page's footer line is
    dropped there; the creator line above it stays. */
 body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
+
+/* Back to top lives in the bottom strip beside the copyright line, after the
+   wordmark, not in a band of its own above it. */
+.footer .footer-bottom {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px clamp(20px, 3vw, 48px);
+}
+.footer .footer-bottom .footer-legal { flex: 1 1 auto; min-width: 0; }
+.footer .footer-bottom .footer-back-top { margin-left: auto; justify-self: auto; }
+@media (max-width: 720px) {
+  .footer .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .footer .footer-bottom .footer-back-top { margin-left: 0; }
+}
