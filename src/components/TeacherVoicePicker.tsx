@@ -8,11 +8,18 @@
  * The preview is the phone speaking locally, so listening to all four costs
  * nothing and spends no AI request.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import { useTeacherVoice } from "../lib/teacher-voice";
 import { deviceVoiceFor } from "../lib/device-voice";
+
+// The recorded sample, one clip per language, in the same teacher voice the
+// cards and the viva use. The phone's own speech is only the fallback.
+const CLIP: Record<string, string> = {
+  ar: "/audio/teacher-voice-ar.mp3",
+  en: "/audio/teacher-voice-en.mp3",
+};
 
 const SAMPLE = {
   ar: "أنا مدرسك على ريكولدوز. هنمشي مع بعض خطوة بخطوة.",
@@ -26,10 +33,12 @@ export function TeacherVoicePicker() {
   const [error, setError] = useState("");
   const [previewNote, setPreviewNote] = useState("");
 
-  // The device's voice list is empty on the first call in some browsers and only
-  // fills in after a voiceschanged event, which is why a tap could produce
-  // nothing at all. Wait for the list, and if the device still cannot speak, say
-  // so on the page instead of leaving a button that looks like it worked.
+  // The recorded clip is what she hears; the device voice is the fallback when a
+  // clip is missing, and if neither can play the block says so instead of going
+  // quiet.
+  const clipRef = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => { clipRef.current?.pause(); }, []);
+
   function waitForVoices(): Promise<SpeechSynthesisVoice[]> {
     return new Promise((resolve) => {
       const synth = window.speechSynthesis;
@@ -47,35 +56,43 @@ export function TeacherVoicePicker() {
     });
   }
 
+  function speakOnDevice(text: string, teacherNameEn: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return resolve(false);
+      void waitForVoices().then((voices) => {
+        if (!voices.length) return resolve(false);
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voice = deviceVoiceFor(text, teacherNameEn);
+        if (voice) utterance.voice = voice;
+        utterance.lang = language === "ar" ? "ar-EG" : "en-GB";
+        utterance.rate = 0.95;
+        let started = false;
+        utterance.onstart = () => { started = true; };
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+        window.setTimeout(() => resolve(started || window.speechSynthesis.speaking), 1200);
+      });
+    });
+  }
+
   async function preview(teacherNameEn: string) {
     setPreviewNote("");
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setPreviewNote(t("This browser cannot speak. Open the page in Chrome, Safari or Edge to hear the sample."));
+    const src = CLIP[language] ?? CLIP.en;
+    const reuse = clipRef.current && clipRef.current.getAttribute("src") === src;
+    const audio = reuse ? clipRef.current! : new Audio(src);
+    clipRef.current = audio;
+    audio.setAttribute("src", src);
+    try {
+      audio.currentTime = 0;
+      await audio.play();
       return;
+    } catch {
+      // No clip on this device, or playback refused: use the phone's voice.
     }
-    const voices = await waitForVoices();
-    if (!voices.length) {
-      setPreviewNote(t("This device has no voice installed for the sample, so there is nothing to hear here yet."));
-      return;
+    const spoke = await speakOnDevice(language === "ar" ? SAMPLE.ar : SAMPLE.en, teacherNameEn);
+    if (!spoke) {
+      setPreviewNote(t("Nothing can play here: the sample clip did not load and this device has no voice for it. Try again in Chrome, Safari or Edge."));
     }
-    const text = language === "ar" ? SAMPLE.ar : SAMPLE.en;
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voice = deviceVoiceFor(text, teacherNameEn);
-    if (voice) utterance.voice = voice;
-    utterance.lang = language === "ar" ? "ar-EG" : "en-GB";
-    utterance.rate = 0.95;
-    let started = false;
-    utterance.onstart = () => { started = true; };
-    utterance.onerror = () => {
-      setPreviewNote(t("The voice stopped before it started. Try another teacher, or play it again."));
-    };
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-    window.setTimeout(() => {
-      if (!started && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-        setPreviewNote(t("Nothing played. This device has no voice for this language, so the sample stays silent."));
-      }
-    }, 1400);
   }
 
   async function pick(teacherId: string) {
