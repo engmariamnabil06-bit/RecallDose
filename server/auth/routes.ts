@@ -7,6 +7,19 @@ import { loginUser } from "./login.js";
 import { createSession } from "./session.js";
 import { emailDeliveryIsDown, isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
 import { verifyPassword } from "./auth.js";
+import {
+  alreadyRegisteredNoticeAllowed,
+  clearLoginFailures,
+  clientAddress,
+  loginAddressAllowed,
+  loginLock,
+  LOGIN_LOCKED_MESSAGE,
+  recordLoginFailure,
+  registerAddressAllowed,
+  verificationAddressAllowed,
+  verificationResendAllowed,
+} from "../security/throttle.js";
+import { readVerificationToken, sendAlreadyRegisteredNotice, sendVerificationFor } from "./email-verification.js";
 
 function getSessionTokenFromCookie(cookieHeader?: string) {
   if (!cookieHeader) return null;
@@ -73,8 +86,17 @@ export const resetEmailUnavailableMessage =
 
 
 router.post("/register", async (req, res) => {
+  const body = req.body ?? {};
+  const address = clientAddress(req);
+  const submittedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+
   try {
-    const body = req.body ?? {};
+    if (!registerAddressAllowed(address)) {
+      return res.status(429).json({
+        message: "Too many accounts were created from this connection. Please try again in an hour.",
+      });
+    }
+
     const user = await registerUser({
       email: typeof body.email === "string" ? body.email : "",
       password: typeof body.password === "string" ? body.password : "",
@@ -86,16 +108,28 @@ router.post("/register", async (req, res) => {
       specialization: typeof body.specialization === "string" ? body.specialization : undefined,
     });
 
-    const session = await createSession(user.id);
-    res.setHeader("Set-Cookie", setSessionCookie(session.token));
-    return res.status(201).json({ user });
+    // Signing up no longer signs anyone in. The address has to be confirmed
+    // first, and the answer below is exactly what an address that already has an
+    // account gets, so this endpoint no longer says which addresses exist.
+    await sendVerificationFor(user).catch(() => false);
+    return res.status(202).json({ verificationRequired: true, email: user.email });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not create account";
+
+    // The owner of the address is told by email, at most once an hour, and the
+    // caller is told what a new sign-up is told. Nothing here says whether the
+    // account exists.
+    if (message === "Email already registered") {
+      if (submittedEmail && alreadyRegisteredNoticeAllowed(submittedEmail)) {
+        await sendAlreadyRegisteredNotice(submittedEmail).catch(() => false);
+      }
+      return res.status(202).json({ verificationRequired: true, email: submittedEmail });
+    }
+
     const isExpectedValidation = [
       "Invalid email",
       "Password must be at least 8 characters",
       "First name and last name are required",
-      "Email already registered",
     ].includes(message);
 
     if (!isExpectedValidation) {
@@ -109,17 +143,50 @@ router.post("/register", async (req, res) => {
 });
 
 router.post("/login", async (req, res) => {
+  const body = req.body ?? {};
+  const address = clientAddress(req);
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  let knownAccountId: string | null = null;
+
   try {
-    const body = req.body ?? {};
+    // A speed bump for one address, kept in this process. The bound that
+    // actually protects an account is the lock below, and that one is kept in
+    // the database so it is the same number on every instance.
+    if (!loginAddressAllowed(address)) {
+      return res.status(429).json({ message: LOGIN_LOCKED_MESSAGE });
+    }
+
+    if (email) {
+      const known = await db.orm.public.User.where({ email }).first().catch(() => null);
+      knownAccountId = known ? String((known as { id: string }).id) : null;
+    }
+
+    if (knownAccountId) {
+      const lock = await loginLock(knownAccountId);
+      if (lock.locked) {
+        res.setHeader("Retry-After", String(lock.retryAfterSeconds));
+        return res.status(429).json({ message: LOGIN_LOCKED_MESSAGE });
+      }
+    }
+
     const result = await loginUser({
       email: typeof body.email === "string" ? body.email : "",
       password: typeof body.password === "string" ? body.password : "",
     });
 
+    // The right password clears the count, so a student who mistyped twice is
+    // not one slip away from a lock.
+    if (knownAccountId) await clearLoginFailures(knownAccountId);
+
     res.setHeader("Set-Cookie", setSessionCookie(result.session.token));
     return res.json({ user: result.user });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid email or password";
+
+    if (knownAccountId && message === "Invalid email or password") {
+      await recordLoginFailure(knownAccountId);
+    }
+
     const expected = ["Invalid email", "Password is required", "Invalid email or password", "Account is inactive"].includes(message);
     if (!expected) console.error("POST /api/auth/login error:", error);
     return res.status(expected ? 401 : 500).json({
@@ -219,6 +286,72 @@ router.post("/reset-password", async (req, res) => {
     console.error("POST /api/auth/reset-password failed:", message);
     return res.status(500).json({ message: "Could not reset your password. Please try again." });
   }
+});
+
+/**
+ * Confirms an address from the link in the inbox, and signs the student in.
+ *
+ * The token is bound to the account and to the address, so it cannot be moved
+ * onto another account, and it stops working if the address ever changes.
+ */
+router.post("/verify-email", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const address = clientAddress(req);
+  if (!verificationAddressAllowed(address)) {
+    return res.status(429).json({ message: "Too many attempts. Please try again in a few minutes." });
+  }
+
+  const token = typeof req.body?.token === "string" ? req.body.token : "";
+  if (!token || token.length > 2048) {
+    return res.status(400).json({ message: "This confirmation link is invalid or has expired. Request a new one." });
+  }
+
+  const decoded = readVerificationToken(token);
+  if (!decoded) {
+    return res.status(400).json({ message: "This confirmation link is invalid or has expired. Request a new one." });
+  }
+
+  try {
+    const user = await db.orm.public.User.where({ id: decoded.userId, isActive: true }).first();
+    if (!user) {
+      return res.status(400).json({ message: "This confirmation link is invalid or has expired. Request a new one." });
+    }
+
+    const storedEmail = String((user as { email?: string }).email ?? "").toLowerCase();
+    if (storedEmail !== decoded.email.toLowerCase()) {
+      return res.status(400).json({ message: "This link was sent to a different address. Request a new one." });
+    }
+
+    if (!(user as { emailVerified?: boolean }).emailVerified) {
+      await db.orm.public.User.where({ id: decoded.userId }).update({ emailVerified: true });
+    }
+
+    const session = await createSession(decoded.userId);
+    res.setHeader("Set-Cookie", setSessionCookie(session.token));
+    return res.json({ verified: true, email: storedEmail });
+  } catch (error) {
+    console.error("POST /api/auth/verify-email failed:", error instanceof Error ? error.message : "Unknown error");
+    return res.status(500).json({ message: "Could not confirm your address. Please try again." });
+  }
+});
+
+/** Sends the confirmation link again, for a student who lost the first one. */
+router.post("/verification-email", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const token = getSessionTokenFromCookie(req.headers.cookie);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (user.emailVerified) {
+    return res.json({ message: "Your email address is already confirmed." });
+  }
+  if (!verificationResendAllowed(user.id)) {
+    return res.status(429).json({ message: "We have just sent a link. Please wait a few minutes before asking again." });
+  }
+  const sent = await sendVerificationFor({ id: user.id, email: user.email }).catch(() => false);
+  if (!sent) {
+    return res.status(503).json({ message: "We could not send the email just now. Please try again in a few minutes." });
+  }
+  return res.json({ message: "We sent a new confirmation link. Check your inbox, and your spam folder." });
 });
 
 router.post("/logout", async (req, res) => {
