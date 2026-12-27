@@ -1978,8 +1978,11 @@ html[data-theme="light"] .ed-signup { background: #6B4FA8; color: #ffffff; }
    violet as the fill, which made the pill read as a blank block. */
 html[data-theme="light"] .ed-mast .ed-signup,
 html[data-theme="light"] .ed-mast .ed-signup:visited {
-  background: linear-gradient(120deg, #7A60B8, #9C6489) !important;
-  color: #F8F6FC !important;
+  /* A flat primary, not a gradient. The old violet-to-mauve ramp faded into a
+     muddy grey-violet at one end, and mauve is the site's wrong-answer colour,
+     so the visitor's main action was ending on the colour that means "wrong". */
+  background: #6B4FA8 !important;
+  color: #FFFFFF !important;
   box-shadow: 0 8px 20px rgba(107, 79, 168, 0.18);
 }
 html[data-theme="light"] .ed-mast .ed-signup:hover {

@@ -248,3 +248,29 @@ html[data-theme="light"] .auth-card .auth-greeting-icon { color: #6B4FA8 !import
 .auth-brand-pill:hover svg { transform: translateX(3px); }
 [dir="rtl"] .auth-brand-pill svg { transform: scaleX(-1); }
 [dir="rtl"] .auth-brand-pill:hover svg { transform: scaleX(-1) translateX(3px); }
+
+/* The sweep used to start at 38% of the card's width, so the top-left of the
+   card stayed pure white and read as a bright empty strip above the diagonal -
+   the thing she has flagged three times. The diagonal now starts at the card's
+   own top-left corner, so the header band is covered and no white corner is
+   left over. Same shape, same direction, no bright strip. */
+.auth-card.auth-stage > .auth-stage-sweep {
+  /* Five points: the full top edge, the right edge, then a diagonal that starts
+     at the card's left edge 30% down. The header band - mark, language, tabs -
+     is covered end to end, so there is no white corner left above the diagonal. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 88% 100%, 0 30%) !important;
+}
+
+/* The header band is tinted now, so the inactive tab's track sits on lavender
+   rather than white. Its label moves one step darker to keep clear of 4.5:1 on
+   the darker surface. */
+:root[data-theme="light"] .auth-stage-top .auth-mobile-switch button:not(.is-active) {
+  color: #544868 !important;
+}
+
+/* The switch keeps a near-white track so its labels do not have to fight the
+   tinted header band behind them. */
+:root[data-theme="light"] .auth-stage-top .auth-mobile-switch {
+  background: #F7F5FC !important;
+  box-shadow: inset 0 0 0 1px rgba(107, 79, 168, 0.12);
+}
