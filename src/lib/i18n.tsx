@@ -1606,6 +1606,35 @@ const ARABIC: Record<string, string> = {
   "Show all in this group": "اعرض الكل في المجموعة دي",
   "Weak spots come from your recorded accuracy and repeated wrong answers. A topic with only a few answers can look worse than it is, and the figures steady as you answer more.": "المواضيع الضعيفة بتتحدد من دقة إجاباتك والأخطاء المتكررة. الموضوع اللي عليه إجابات قليلة ممكن يبان أسوأ من حقيقته، والأرقام بتستقر لما تجاوب أكتر.",
   "You have not uploaded a lecture yet. Upload one PDF or a photo of your notes, and this page turns it into an exam written only for you.": "لسه مرفعتش محاضرة. ارفع PDF أو صورة من ملاحظاتك، والصفحة دي هتحوّلها لامتحان مكتوب لك لوحدك.",
+  // The landing hero. Arabic is the language most students read, so every
+  // label on the hero is translated. The sample question keeps the material's
+  // own words - the receptor names, the stem and the explanation - and the
+  // subject name stays as the lecture writes it.
+  "A smarter way to learn medicine": "اتعلم الطب بطريقة أذكى",
+  "A SMARTER WAY TO LEARN MEDICINE": "اتعلم الطب بطريقة أذكى",
+  "Learn with intention. Recall with confidence.": "ذاكر بنيّة. وافتكر بثقة.",
+  "Active recall, exam practice, progress and AI study tools in one place, built for medical and health-science students and used daily.": "مراجعة نشطة، تدريب على الامتحانات، متابعة لتقدمك، وأدوات مذاكرة بالذكاء الاصطناعي، كله في مكان واحد، معمول لطلبة الطب والعلوم الصحية ومستخدم كل يوم.",
+  "Explore the platform": "اتفرج على المنصة",
+  "AI-assisted study": "مذاكرة بمساعدة الذكاء الاصطناعي",
+  "Progress insights": "متابعة تقدمك",
+  "Quick recall check": "اختبار تذكّر سريع",
+  "SMART PRACTICE": "تدريب ذكي",
+  "Built around recall": "مبني على التذكّر",
+  "YOUR NEXT STEP": "خطوتك الجاية",
+  "Learn · Practice · Improve": "اتعلم · اتدرب · اتحسّن",
+  "A learning journey that moves with you": "رحلة تعلّم ماشية معاك",
+  "Membership": "العضوية",
+  "SCROLL TO EXPLORE": "انزل واستكشف",
+  "LEARNING PREVIEW": "معاينة",
+  "SAMPLE · 01": "نموذج · 01",
+  "Reset": "من الأول",
+  "Try again": "جرّب تاني",
+  "Exactly right. M₂ is the answer.": "بالظبط كده. الإجابة M₂.",
+  "Not quite. The best answer is B, M₂ muscarinic.": "مش قوي كده. الإجابة الأصح B، مستقبلات M₂ المسكارينية.",
+  "Reset sample question": "إعادة السؤال النموذجي",
+  "Explore the learning journey": "اتفرج على رحلة التعلّم",
+  "RecallDose learning features": "مميزات التعلّم في RecallDose",
+  "Interactive RecallDose sample question": "سؤال نموذجي تفاعلي من RecallDose",
 };
 
 function readStored(): Language {

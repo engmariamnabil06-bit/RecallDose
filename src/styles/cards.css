@@ -210,3 +210,20 @@ html[data-theme="dark"] .contact-card-label { color: #948CAB !important; }
   box-shadow: none !important;
   border: 0 !important;
 }
+
+/* An arrow that points forward points the other way in Arabic. The icon is a
+   right-pointing chevron; in a right-to-left page forward is to the left, so it
+   is mirrored rather than swapped for a different icon. */
+[dir="rtl"] .craft-arrow svg,
+[dir="rtl"] .auth-brand-pill span[aria-hidden="true"] {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .auth-brand-pill span[aria-hidden="true"] { display: inline-block; }
+
+/* The two floating notes are pinned to the corners of the desktop card. Below
+   the desktop breakpoint the card fills the width, so they land on top of the
+   trust line and the card itself. Hidden there rather than re-stacked: the same
+   two lines already appear inside the card. */
+@media (max-width: 820px) {
+  .rd-hero .rd-floating-note { display: none !important; }
+}
