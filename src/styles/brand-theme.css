@@ -1022,3 +1022,49 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
 /* The login route carries its own narrow container rule from the old
    single-card page. Both routes are the same panel now, so it is raised. */
 body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100% - 32px)) !important; max-width: none !important; }
+
+/* ===== The split moves ===================================================
+   The reel's divider is not fixed: the left panel is about 40% of the card
+   while the create-account form is showing and about 25% while the login form
+   is, so the boundary travels and the form half grows. The surface, the mark
+   and the switch never move or fade; each half's own content crossfades
+   against the moving boundary. */
+.auth-split-cols { display: flex !important; align-items: flex-start; gap: clamp(20px, 2.6vw, 44px); }
+.auth-panel-half--pitch {
+  flex: 0 0 40%;
+  min-width: 0;
+  transition: flex-basis 480ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.auth-split-cols[data-mode="login"] .auth-panel-half--pitch { flex-basis: 25%; }
+.auth-panel-half--form {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+}
+/* The divider rides on the form half, so it travels with the boundary. */
+.auth-panel-half--form::before {
+  content: "";
+  position: absolute;
+  left: calc(clamp(20px, 2.6vw, 44px) / -2);
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: color-mix(in srgb, var(--rd-accent) 26%, transparent);
+}
+.auth-pitch-body { animation: rd-fade 380ms ease-out both; }
+.auth-panel-half--form { animation: rd-fade 380ms ease-out both; }
+@media (max-width: 900px) {
+  .auth-split-cols { display: flex !important; flex-direction: column; }
+  .auth-panel-half--form::before { display: none; }
+  .auth-panel-half--form { animation: none; }
+}
+/* One card width on both auth routes. The percentage resolves against a
+   shrink-to-fit wrapper, which made the login card wrap to its content, so
+   the viewport is measured instead. */
+body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100vw - 32px)) !important; max-width: none !important; }
+/* Phone: with the pitch hidden the form is the only column, so it fills the
+   card instead of shrinking to its own content width. */
+@media (max-width: 900px) {
+  .auth-split-cols { align-items: stretch !important; }
+  .auth-panel-half--form { width: 100% !important; }
+}

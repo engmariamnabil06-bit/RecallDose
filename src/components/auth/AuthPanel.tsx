@@ -27,8 +27,8 @@ export default function AuthPanel() {
         to: "login" as const,
       }
     : {
-        head: t("NEW HERE?"),
-        line: t("Create an account and start your first recall."),
+        head: t("LOGIN"),
+        line: t("Pick up where you left off."),
         pill: t("Create Account"),
         to: "signup" as const,
       };
@@ -47,14 +47,16 @@ export default function AuthPanel() {
           <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => setMode("signup")}>{t("Create account")}</button>
         </div>
 
-        <div className="auth-split-cols">
+        <div className="auth-split-cols" data-mode={mode}>
           <aside className="auth-panel-half auth-panel-half--pitch">
-            <p className="auth-pitch-head">{pitch.head}</p>
-            <p className="auth-pitch-line">{pitch.line}</p>
-            <button type="button" className="auth-pitch-pill" onClick={() => setMode(pitch.to)}>
-              {pitch.pill}
-              <span aria-hidden="true">→</span>
-            </button>
+            <div className="auth-pitch-body" key={mode}>
+              <p className="auth-pitch-head">{pitch.head}</p>
+              <p className="auth-pitch-line">{pitch.line}</p>
+              <button type="button" className="auth-pitch-pill" onClick={() => setMode(pitch.to)}>
+                {pitch.pill}
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
           </aside>
 
           <div className="auth-panel-half auth-panel-half--form">

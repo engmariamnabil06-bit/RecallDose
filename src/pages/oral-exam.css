@@ -259,3 +259,9 @@
   color: #9fe3b5;
   margin: 14px 0 0;
 }
+
+/* Light surface: the invite line and its link were white on a light panel. */
+:root[data-theme="light"] .oe-invite { border-color: #6B4FA833; background: #6B4FA80F; }
+:root[data-theme="light"] .oe-invite p { color: #2B2140; }
+:root[data-theme="light"] .oe-invite a { color: #6B4FA8; }
+:root[data-theme="light"] .oe-source.is-model strong { color: #1F6A50; }

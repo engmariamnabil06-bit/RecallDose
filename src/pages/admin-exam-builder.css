@@ -32,3 +32,7 @@ html[data-theme="light"] .ae-page.ed-shell .ae-primary { color: #ffffff !importa
   color: var(--rd-text) !important;
 }
 .ae-page.ed-shell :is(.ae-grid, .ae-list, .ae-item, .ae-panel) { border-color: var(--rd-border) !important; }
+
+/* The small greys on the admin exam builder sat at 3.2:1 on the panel tone. */
+.ae-top a, .ae-panel-head span, .ae-meta { color: #5C5470; }
+.ae-heading p, .ae-item p { color: #5B5470; }
