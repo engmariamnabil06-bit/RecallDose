@@ -1744,3 +1744,32 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
 .auth-stage[data-mode="signup"] .auth-stage-body {
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr) !important;
 }
+
+/* The exam-cycle preview never became visible: globals.css hides .exam-preview
+   until an ancestor carries .exam-visible, and nothing ever sets that class, so
+   the whole right column of "Walk into exam week" rendered as empty space. It
+   is a panel of content, not a scroll reveal, so it shows. */
+.exam-section .exam-preview,
+.rd-exam-section .rd-exam-preview {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* The cycle panel reads as a surface, not a pale field, and the pager under it
+   is legible instead of a whisper. */
+:root[data-theme="light"] .rd-exam-section .rd-exam-preview {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(107, 79, 168, 0.16) !important;
+  box-shadow: 0 18px 44px rgba(43, 33, 64, 0.09), 0 0 0 1px rgba(107, 79, 168, 0.05) !important;
+}
+.rd-exam-section .rd-exam-preview .rd-exam-pager,
+.rd-exam-section .rd-exam-preview [class*="pager"] {
+  color: var(--rd-muted) !important;
+  font-weight: 700 !important;
+}
+
+/* The pager under the cycle panel was set at 8-9px; at real size it reads as
+   dust. Its disabled step stays dimmed because it is disabled, not faded. */
+.rd-exam-section .rd-exam-panel-switch button { font-size: 11px !important; font-weight: 800 !important; }
+.rd-exam-section .rd-exam-panel-switch button:disabled { opacity: .38 !important; }
+.rd-exam-section .rd-exam-panel-switch > span { font-size: 10.5px !important; font-weight: 700 !important; color: var(--rd-muted) !important; }

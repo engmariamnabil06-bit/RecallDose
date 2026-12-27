@@ -143,6 +143,60 @@ const LandingPage = () => {
   );
 };
 
+/**
+ * One tab title per page. Before this, every route carried the landing page's
+ * title, so a student with the dashboard, the mistake bank and an exam sitting
+ * open saw three identical tabs and could not tell them apart.
+ */
+const ROUTE_TITLES: Record<string, string> = {
+  "/": "RecallDose: a smarter way to learn medicine",
+  "/dashboard": "Dashboard · RecallDose",
+  "/practice": "Practice · RecallDose",
+  "/exams": "Exam practice · RecallDose",
+  "/lecture-exams": "Lecture exams · RecallDose",
+  "/recall": "Active recall · RecallDose",
+  "/recall/session": "Recall session · RecallDose",
+  "/mistakes": "Mistake bank · RecallDose",
+  "/progress": "Progress · RecallDose",
+  "/weak-spots": "Weak spots · RecallDose",
+  "/daily-dose": "Daily Dose · RecallDose",
+  "/review-schedule": "Review schedule · RecallDose",
+  "/study-tools": "Study tools · RecallDose",
+  "/ai-tutor": "Medical AI tutor · RecallDose",
+  "/advanced-tutor": "Advanced tutor · RecallDose",
+  "/dr-recall": "Dr Recall · RecallDose",
+  "/question-resources": "Question resources · RecallDose",
+  "/curriculum": "Curriculum · RecallDose",
+  "/oral-exam": "Oral exam · RecallDose",
+  "/pharma-memory": "Pharma memory · RecallDose",
+  "/upload-ocr": "Lecture upload · RecallDose",
+  "/plans": "Plans · RecallDose",
+  "/profile": "Profile · RecallDose",
+  "/login": "Log in · RecallDose",
+  "/register": "Create account · RecallDose",
+  "/forgot-password": "Reset password · RecallDose",
+  "/reset-password": "Choose a new password · RecallDose",
+  "/terms": "Terms of use · RecallDose",
+  "/privacy": "Privacy policy · RecallDose",
+};
+
+function titleFor(pathname: string) {
+  if (ROUTE_TITLES[pathname]) return ROUTE_TITLES[pathname];
+  if (pathname.startsWith("/admin")) return "Admin · RecallDose";
+  if (pathname.startsWith("/maps/")) return "Mind map · RecallDose";
+  if (pathname.startsWith("/q/")) return "Shared question · RecallDose";
+  return "RecallDose";
+}
+
+function RouteTitle() {
+  const location = useLocation();
+  useEffect(() => {
+    const next = titleFor(location.pathname);
+    if (document.title !== next) document.title = next;
+  }, [location.pathname]);
+  return null;
+}
+
 function RevealOnRoute() {
   const location = useLocation();
   useRevealOnRoute(location.pathname);
@@ -158,6 +212,7 @@ function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
+        <RouteTitle />
         <RevealOnRoute />
         <CapsuleCursor />
         <RouteErrorBoundary>
