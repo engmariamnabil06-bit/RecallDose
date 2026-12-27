@@ -329,7 +329,10 @@ function PageShell({
   const accent = pageAccent(pathname);
   return (
     <main className={withMast ? "insight-page ed-shell" : "insight-page"} data-accent={accent}>
-      {withMast && <><><AppMast /><AppRail /></><AppRail /></>}
+      {/* AppRail was mounted twice here, so every page on this shell rendered two
+          identical rails stacked at the same coordinates: one visible, two in the
+          tab order and the accessibility tree. */}
+      {withMast && <><AppMast /><AppRail /></>}
       <div className="insight-page-inner">
         {!withMast && <div className="insight-page-topbar">
           <Link to="/dashboard" className="feature-back">
