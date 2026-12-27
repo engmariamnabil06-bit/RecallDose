@@ -1088,3 +1088,11 @@ body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100vw - 32p
    light shell they sat white on near-white. */
 :root[data-theme="light"] .ed-shell .ed-stat-hero :is(.ed-stat-label,.ed-stat-note) { color: #544868 !important; }
 :root[data-theme="light"] .ed-shell .ed-stat-hero .ed-stat-value { color: #2B2140 !important; }
+
+/* The reel does not glide: it flips. The divider and the content swap take
+   about a fifth of a second and land on an ease-out curve, and the card's
+   height settles a touch faster than the boundary moves. */
+.auth-panel-half--pitch { transition: flex-basis 200ms cubic-bezier(0.16, 1, 0.3, 1) !important; }
+.auth-pitch-body,
+.auth-panel-half--form { animation-duration: 190ms !important; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important; }
+.auth-split { interpolate-size: allow-keywords; transition: height 140ms cubic-bezier(0.16, 1, 0.3, 1); }
