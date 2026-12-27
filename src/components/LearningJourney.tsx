@@ -73,7 +73,7 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
           return <button type="button" key={option.id} onClick={() => setSelectedAnswer(option.id)} className={chosen ? (option.id === "B" ? "is-right" : "is-wrong") : ""}><b>{option.id}</b><span>{option.label}</span>{chosen && (option.id === "B" ? <Check size={16}/> : <RotateCcw size={15}/>)}</button>;
         })}
       </div>
-      {selectedAnswer && <div className={"rd-screen-explanation " + (selectedAnswer === "B" ? "is-correct" : "is-review")} role="status" aria-live="polite"><strong>{selectedAnswer === "B" ? "Correct — M₂ muscarinic." : "Not quite — review the pathway."}</strong><p>Vagal postganglionic fibres release acetylcholine, which acts on M₂ receptors in the sinoatrial node and slows pacemaker activity.</p></div>}
+      {selectedAnswer && <div className={"rd-screen-explanation " + (selectedAnswer === "B" ? "is-correct" : "is-review")} role="status" aria-live="polite"><strong>{selectedAnswer === "B" ? "Correct. M₂ muscarinic." : "Not quite. Review the pathway."}</strong><p>Vagal postganglionic fibres release acetylcholine, which acts on M₂ receptors in the sinoatrial node and slows pacemaker activity.</p></div>}
       <div className="rd-screen-foot"><span>Educational sample only · not a live student result</span><button type="button" onClick={() => setSelectedAnswer(null)}>Reset question <RotateCcw size={13}/></button></div>
     </div>
   );

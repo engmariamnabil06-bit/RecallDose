@@ -77,7 +77,7 @@ const ExamSimulator = () => {
                 <div className="rd-fixit-topics"><span>Renal</span><span>Respiratory</span><span>Endocrine</span></div>
                 <div className="rd-fixit-actions"><Link to="/mistakes">Open Mistake Bank <ArrowRight size={14}/></Link><Link to="/weak-spots">Review weak spots <ArrowRight size={14}/></Link></div>
               </div>
-              <p className="rd-sample-data-note"><CheckCircle2 size={14}/> Example values only — real results come from your completed attempts.</p>
+              <p className="rd-sample-data-note"><CheckCircle2 size={14}/> Example values only. Real results come from your completed attempts.</p>
             </div>}
 
             {activeStage===2 && <div className="rd-exam-plan">

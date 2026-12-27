@@ -19,7 +19,7 @@ function markSource(raw: string): string {
   if (/\[PAGE\s+\d+\]|\[SECTION:/i.test(raw)) return raw;
   const pages = raw.split("\f").map((page) => page.trim()).filter(Boolean);
   if (pages.length > 1) return pages.map((page, index) => `[PAGE ${index + 1}]\n${page}`).join("\n\n");
-  return `[TEXT SOURCE — page boundaries unavailable]\n${raw}`;
+  return `[TEXT SOURCE: page boundaries unavailable]\n${raw}`;
 }
 
 export default function AdvancedTutor() {
@@ -109,7 +109,7 @@ export default function AdvancedTutor() {
         </div>
 
         {mode === "oral-exam" ? (
-          <div className="at-info"><GraduationCap size={19} /><div><strong>{t("One question at a time — just like a viva.")}</strong><p>{t("The examiner waits for your answer, evaluates how you think and asks one adaptive follow-up. Start by entering your faculty, subject and topic. You can type or use your device's voice typing.")}</p><p className="at-info-link">{t("Looking for the graded viva with a timed report?")} <Link to="/oral-exam">{t("Open the Oral exam")}</Link></p></div></div>
+          <div className="at-info"><GraduationCap size={19} /><div><strong>{t("One question at a time, the way a viva runs.")}</strong><p>{t("The examiner waits for your answer, evaluates how you think and asks one adaptive follow-up. Start by entering your faculty, subject and topic. You can type or use your device's voice typing.")}</p><p className="at-info-link">{t("Looking for the graded viva with a timed report?")} <Link to="/oral-exam">{t("Open the Oral exam")}</Link></p></div></div>
         ) : (
           <div className="at-info"><FileText size={19} /><div><strong>{t("Lecture first. Citations always.")}</strong><p>{t("Answers are limited to the source. PDF page markers are used only when extraction preserves page boundaries; text without reliable markers is labelled accordingly.")}</p></div></div>
         )}

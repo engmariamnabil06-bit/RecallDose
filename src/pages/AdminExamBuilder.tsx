@@ -198,7 +198,7 @@ export default function AdminExamBuilder() {
             <section className="ae-panel">
               <h2>{editingExam ? `Edit exam · ${editingExam.title}` : "Create an exam"}</h2>
               <form className="ae-form" onSubmit={(event) => void saveExam(event)}>
-                <label>Exam title<input required maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Cardiovascular Pharmacology — Practice 1" /></label>
+                <label>Exam title<input required maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Cardiovascular Pharmacology, Practice 1" /></label>
                 <label>Description<textarea maxLength={1200} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What will this exam cover?" /></label>
                 <div className="ae-grid">
                   <label>Subject filter<input maxLength={120} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Exact subject name; blank = all subjects" /></label>

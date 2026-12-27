@@ -23,7 +23,7 @@ type ExamDifficulty = "university" | "medium" | "hard";
 type AIStatus = { configured: boolean; studyConfigured?: boolean; providerCount: number; providers?: Array<{ name: string; model: string }> };
 
 const modes: Array<{id:Mode;label:string;title:string;placeholder:string;description:string;icon:LucideIcon}> = [
-{id:"tutor",label:"AI Tutor",title:"Understand the concept, not just memorize it.",placeholder:"Ask about a concept, pathway, process or lecture…",description:"Step-by-step lessons and self-checks.",icon:MessageSquareText},
+{id:"tutor",label:"AI Tutor",title:"Understand the mechanism, then memorise it.",placeholder:"Ask about a concept, pathway, process or lecture…",description:"Step-by-step lessons and self-checks.",icon:MessageSquareText},
 {id:"anatomy",label:"Anatomy Tutor",title:"Build a clear mental map of the human body.",placeholder:"Ask about a region, structure, nerve, vessel or relation…",description:"Regions, relations, supply, innervation and clinical links.",icon:Activity},
 {id:"pharmacology",label:"Pharmacology",title:"Connect drug classes, mechanisms and effects.",placeholder:"Ask about a drug, class, mechanism or adverse effect…",description:"MOA, indications, adverse effects and interactions.",icon:Pill},
 {id:"explain",label:"Mistake Explainer",title:"Turn a wrong answer into a useful lesson.",placeholder:"Paste the question, your answer and the correct answer…",description:"Find the misconception and why the distractor is wrong.",icon:BookOpen},

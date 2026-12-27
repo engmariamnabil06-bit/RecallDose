@@ -32,7 +32,7 @@ function deckCardFrom(item: StudyCard) {
   return {
     id: item.id,
     name: (detail.name || head || item.front || "").trim(),
-    className: detail.className || rest.join(" — ").trim() || undefined,
+    className: detail.className || rest.join(": ").trim() || undefined,
     uses: detail.uses || String(item.back || "").trim() || undefined,
     sideEffects: detail.sideEffects || undefined,
     memoryLine: detail.memoryLine || item.mnemonic || undefined,

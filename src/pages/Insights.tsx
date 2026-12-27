@@ -470,7 +470,7 @@ function MistakesPicturePanel() {
   if (!data || data.totals.answered === 0) {
     return (
       <div className="insight-panel insight-empty">
-        <p>{t("Nothing to draw yet. Answer a recall session and this page will show which topics you actually get wrong, not just a score.")}</p>
+        <p>{t("Nothing to draw yet. Answer a recall session and this page shows which topics you get wrong, with the score beside them.")}</p>
       </div>
     );
   }

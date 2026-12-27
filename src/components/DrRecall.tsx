@@ -113,7 +113,7 @@ const DrRecall = () => {
   }
 
   async function saveTrick() {
-    const text = `${response.mnemonic} — ${response.text}`;
+    const text = `${response.mnemonic}. ${response.text}`;
     try {
       if (!navigator.clipboard) throw new Error("no clipboard");
       await navigator.clipboard.writeText(text);
@@ -304,7 +304,7 @@ const DrRecall = () => {
             <div>
               <span>{t("UNDERSTAND")}</span>
               <h3>{t("Know why you were wrong.")}</h3>
-              <p>{t("Get explanations based on your exact mistake, not just the correct answer.")}</p>
+              <p>{t("Every explanation starts from the wrong option you picked.")}</p>
             </div>
 
             <div className="feature-arrow">↗</div>

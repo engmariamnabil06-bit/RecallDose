@@ -79,9 +79,8 @@ const Hero = () => {
             Learn with intention. Recall with confidence.
           </p>
           <p className="hero-subtext rd-hero-description">
-            One connected learning space for medical and health-science students —
-            bringing active recall, exam practice, progress insights and AI-assisted
-            study tools into your daily routine.
+            Active recall, exam practice, progress and AI study tools in one
+            place, built for medical and health-science students and used daily.
           </p>
 
           <div className="hero-actions rd-hero-actions">
@@ -167,7 +166,7 @@ const Hero = () => {
                 role="status"
                 aria-live="polite"
               >
-                <strong>{answeredCorrectly ? "Exactly right — M₂ is the answer." : "Not quite — the best answer is B, M₂ muscarinic."}</strong>
+                <strong>{answeredCorrectly ? "Exactly right. M₂ is the answer." : "Not quite. The best answer is B, M₂ muscarinic."}</strong>
                 <p>{selectedOption?.explanation}</p>
               </div>
             )}

@@ -35,7 +35,7 @@ export default function StudyModeShowcase() {
             <span className="rd-study-kicker">QUESTION 01 · ACTIVE RECALL</span>
             <h3>Which receptor directly slows the sinoatrial node when vagal activity increases?</h3>
             <div className="rd-study-answer-list">{options.map((option)=>{const selected=answer===option.id;return <button key={option.id} type="button" onClick={()=>setAnswer(option.id)} className={selected?(option.id==="B"?"is-correct":"is-wrong"):""}><b>{option.id}</b><span>{option.label}</span>{selected&&(option.id==="B"?<Check size={16}/>:<RotateCcw size={15}/>)}</button>;})}</div>
-            {answer&&<div className={"rd-study-feedback "+(correct?"is-correct":"is-wrong")} role="status"><b>{correct?"Correct — M₂ muscarinic.":"Not quite — the best answer is B, M₂ muscarinic."}</b><p>{options.find((option)=>option.id===answer)?.why}</p></div>}
+            {answer&&<div className={"rd-study-feedback "+(correct?"is-correct":"is-wrong")} role="status"><b>{correct?"Correct. M₂ muscarinic.":"Not quite. The best answer is B, M₂ muscarinic."}</b><p>{options.find((option)=>option.id===answer)?.why}</p></div>}
             <div className="rd-study-question-footer"><span><Lightbulb size={14}/> Each answer should teach you something.</span><button type="button" onClick={()=>setAnswer(null)}>Reset <RotateCcw size={13}/></button></div>
           </div> : <div className="rd-study-reading">
             <span className="rd-study-kicker">STUDY NOTE · AUTONOMIC PHYSIOLOGY</span>

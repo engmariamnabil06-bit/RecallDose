@@ -187,7 +187,7 @@ export default function Plans() {
         </div>
         {!membershipLoading && membership && (
           <p className="plans-membership-status" role="status">
-            {isTrial ? (membership.trialDaysRemaining === 1 ? tn("Your trial is active — {days} day remaining.", { days: membership.trialDaysRemaining }) : tn("Your trial is active — {days} days remaining.", { days: membership.trialDaysRemaining })) : membership.message}
+            {isTrial ? (membership.trialDaysRemaining === 1 ? tn("Your trial is active. {days} day remaining.", { days: membership.trialDaysRemaining }) : tn("Your trial is active. {days} days remaining.", { days: membership.trialDaysRemaining })) : membership.message}
           </p>
         )}
       </section>
