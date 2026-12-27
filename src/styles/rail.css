@@ -178,10 +178,17 @@ html[data-theme="light"] .ed-rail-tip {
   font-weight: 700;
   text-decoration: none;
 }
-html[data-theme="light"] .ed-stat-hero { color: #ffffff; }
-html[data-theme="light"] .ed-stat-hero .ed-stat-value,
+/* On a pale page the accent-filled stat card reads as a heavy dark block, so it
+   becomes the light accent tint with a hairline, and the numbers stay dark. */
+html[data-theme="light"] .ed-stat-hero {
+  background: color-mix(in srgb, var(--rd-accent) 10%, var(--rd-elevated));
+  border-color: color-mix(in srgb, var(--rd-accent) 34%, transparent);
+  color: var(--rd-text);
+}
+html[data-theme="light"] .ed-stat-hero .ed-stat-value { color: var(--rd-text); }
 html[data-theme="light"] .ed-stat-hero .ed-stat-label,
-html[data-theme="light"] .ed-stat-hero .ed-stat-note { color: #ffffff; }
+html[data-theme="light"] .ed-stat-hero .ed-stat-note { color: var(--rd-muted); }
+html[data-theme="light"] .ed-stat-hero .ed-stat-cta { background: var(--rd-accent); color: #ffffff; }
 @media (max-width: 1279px) { .ed-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .ed-stats { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .ed-stat { transition: none !important; } .ed-stat:hover { transform: none !important; } }
