@@ -62,22 +62,49 @@
 }
 .ed-rail-label {
   position: absolute;
-  left: 54px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
-  padding: 6px 10px;
-  border-radius: 9px;
+}
+/* The name of the hovered item, in a panel beside the rail. The rail keeps its
+   width, so the panel is what moves; the items themselves never reflow. */
+.ed-rail-tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  transform: translateY(-50%) translateX(-4px);
+  padding: 7px 11px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   color: var(--rd-text);
-  background: color-mix(in srgb, var(--rd-panel) 92%, transparent);
-  border: 1px solid var(--rd-border);
+  background: color-mix(in srgb, var(--rd-elevated) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 24%, transparent);
+  box-shadow: 0 16px 36px -22px rgba(20, 16, 31, 0.85);
   opacity: 0;
-  transform: translateX(-4px);
   pointer-events: none;
-  transition: opacity 160ms ease, transform 160ms ease;
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.ed-rail-item:hover .ed-rail-label,
-.ed-rail-item:focus-visible .ed-rail-label { opacity: 1; transform: none; }
+.ed-rail-tip::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: var(--rd-border);
+}
+.ed-rail-tip.is-on { opacity: 1; transform: translateY(-50%); }
+html[data-theme="light"] .ed-rail-tip {
+  background: color-mix(in srgb, var(--rd-elevated) 96%, transparent);
+  border-color: color-mix(in srgb, var(--rd-accent) 26%, transparent);
+  box-shadow: 0 12px 28px -20px rgba(43, 33, 64, 0.4);
+}
 .ed-rail-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .ed-rail-avatar {
   width: 34px;

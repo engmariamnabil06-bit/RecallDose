@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   BookMarked, Brain, ChartNoAxesCombined, ClipboardList, CreditCard, Home,
@@ -30,6 +30,9 @@ const railItems = [
 export default function AppRail({ initials }: { initials?: string }) {
   const { t } = useLanguage();
   const { pathname } = useLocation();
+  // The rail stays one width. Hovering an item paints its name in a panel that
+  // sits beside the rail, so nothing about the rail itself has to reflow.
+  const [tip, setTip] = useState<{ label: string; top: number } | null>(null);
 
   // The rail is the desktop navigation, so the shell it sits in gives up the
   // top row and makes room on the left. The page does not have to know: the
@@ -41,7 +44,15 @@ export default function AppRail({ initials }: { initials?: string }) {
   }, []);
   const isActive = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
 
-  return <nav className="ed-rail-nav" aria-label={t("Sections")}>
+  const showTip = (label: string, node: HTMLElement) => {
+    const rail = node.closest(".ed-rail-nav") as HTMLElement | null;
+    if (!rail) return;
+    const item = node.getBoundingClientRect();
+    const base = rail.getBoundingClientRect();
+    setTip({ label: t(label), top: item.top - base.top + item.height / 2 });
+  };
+
+  return <nav className="ed-rail-nav" aria-label={t("Sections")} onMouseLeave={() => setTip(null)}>
     <Link to="/dashboard" className="ed-rail-brand" aria-label="RecallDose"><RdMark size={18} /></Link>
     <div className="ed-rail-items">
       {railItems.map(({ label, to, icon: Icon }) => (
@@ -50,12 +61,18 @@ export default function AppRail({ initials }: { initials?: string }) {
           to={to}
           className={`ed-rail-item${isActive(to) ? " is-active" : ""}`}
           aria-current={isActive(to) ? "page" : undefined}
+          onMouseEnter={(e) => showTip(label, e.currentTarget)}
+          onFocus={(e) => showTip(label, e.currentTarget)}
+          onBlur={() => setTip(null)}
         >
           <Icon size={19} strokeWidth={1.8} />
           <span className="ed-rail-label">{t(label)}</span>
         </Link>
       ))}
     </div>
+    <span className={`ed-rail-tip${tip ? " is-on" : ""}`} aria-hidden="true" style={tip ? { top: `${tip.top}px` } : undefined}>
+      {tip?.label}
+    </span>
     <div className="ed-rail-foot">
       <ThemeToggleButton className="ed-theme-toggle" compact />
       {initials && <Link to="/profile" className="ed-rail-avatar" aria-label={t("Your account")}>{initials}</Link>}
