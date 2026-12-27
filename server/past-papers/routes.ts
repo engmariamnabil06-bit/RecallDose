@@ -7,6 +7,7 @@
  * thing in the product after the lecture it came from.
  */
 import { Router, type Request } from "express";
+import M from "../messages.js";
 import multer from "multer";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
@@ -45,16 +46,16 @@ function summarise(row: Row) {
 
 router.get("/", async (req, res) => {
   const user = await currentUser(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to see your past papers." });
+  if (!user) return res.status(401).json({ ...M.paper_please_sign_in_to_see });
   const rows = await db.orm.public.PastPaper.where({ userId: user.id }).all();
   return res.json({ papers: rows.map(summarise).sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)) });
 });
 
 router.get("/:id", async (req, res) => {
   const user = await currentUser(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to open your past paper." });
+  if (!user) return res.status(401).json({ ...M.paper_please_sign_in_to_open });
   const row = await db.orm.public.PastPaper.where({ id: req.params.id }).first();
-  if (!row || row.userId !== user.id) return res.status(404).json({ message: "That paper is not in your account." });
+  if (!row || row.userId !== user.id) return res.status(404).json({ ...M.paper_that_paper_is_not_in });
   let questions: PaperQuestion[] = [];
   try { questions = JSON.parse(row.questions) as PaperQuestion[]; } catch { questions = []; }
   return res.json({ paper: { ...summarise(row), questions } });
@@ -62,26 +63,26 @@ router.get("/:id", async (req, res) => {
 
 router.post("/", upload.single("file"), async (req, res) => {
   const user = await currentUser(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to upload a past paper." });
+  if (!user) return res.status(401).json({ ...M.paper_please_sign_in_to_upload });
 
   const file = req.file;
-  if (!file) return res.status(400).json({ message: "Choose the paper you want to sit." });
+  if (!file) return res.status(400).json({ ...M.paper_choose_the_paper_you_want });
 
   const name = String(file.originalname ?? "paper");
   const dot = name.lastIndexOf(".");
   const ext = dot >= 0 ? name.slice(dot).toLowerCase() : "";
   if (!allowedExtensions.has(ext)) {
-    return res.status(400).json({ message: "Upload the paper as a PDF, a photo, or a text file." });
+    return res.status(400).json({ ...M.paper_upload_the_paper_as_a });
   }
 
   try {
     const read = await extractText(file.buffer, ext, "eng+ara");
     const text = String(read.text ?? "").trim();
-    if (!text) return res.status(422).json({ code: "NO_TEXT", message: "We could not read that paper. Try a clearer photo." });
+    if (!text) return res.status(422).json({ ...M.paper_we_could_not_read_that });
 
     const questions = parseQuestions(text);
     if (questions.length < 2) {
-      return res.status(422).json({ code: "NO_QUESTIONS", message: "No questions found on that paper." });
+      return res.status(422).json({ ...M.paper_no_questions_found_on_that });
     }
 
     const now = Temporal.Now.instant();
@@ -98,15 +99,15 @@ router.post("/", upload.single("file"), async (req, res) => {
     return res.json({ paper: summarise(row as unknown as Row) });
   } catch (error) {
     console.error("past paper upload", error);
-    return res.status(500).json({ message: "That upload did not go through. Try again." });
+    return res.status(500).json({ ...M.paper_that_upload_did_not_go });
   }
 });
 
 router.delete("/:id", async (req, res) => {
   const user = await currentUser(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to remove a past paper." });
+  if (!user) return res.status(401).json({ ...M.paper_please_sign_in_to_remove });
   const row = await db.orm.public.PastPaper.where({ id: req.params.id }).first();
-  if (!row || row.userId !== user.id) return res.status(404).json({ message: "That paper is not in your account." });
+  if (!row || row.userId !== user.id) return res.status(404).json({ ...M.paper_that_paper_is_not_in });
   await db.orm.public.PastPaper.where({ id: row.id }).delete();
   return res.json({ deleted: true });
 });
@@ -115,7 +116,7 @@ router.delete("/:id", async (req, res) => {
 router.use((error: unknown, _req: Request, res: any, next: (value?: unknown) => void) => {
   const code = (error as { code?: string } | null)?.code;
   if (code === "LIMIT_FILE_SIZE") {
-    return res.status(413).json({ message: "That file is larger than the limit. Choose a smaller file, or export it as a photo." });
+    return res.status(413).json({ ...M.paper_that_file_is_larger_than });
   }
   return next(error);
 });

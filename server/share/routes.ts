@@ -11,6 +11,7 @@
  * here at all: a link can only point at a question in the bank.
  */
 import { Router, type Request } from "express";
+import M from "../messages.js";
 import { randomBytes } from "node:crypto";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -39,10 +40,10 @@ export const shareRouter = Router();
 
 shareRouter.post("/questions/:questionId", async (req, res) => {
   const user = await currentUser(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to share a question." });
+  if (!user) return res.status(401).json({ ...M.share_please_sign_in_to_share });
 
   const found = await shareableQuestion(req.params.questionId);
-  if (!found) return res.status(404).json({ message: "That question cannot be shared." });
+  if (!found) return res.status(404).json({ ...M.share_that_question_cannot_be_shared });
 
   const existing = await db.orm.public.ShareLink.where({ questionId: found.question.id, userId: user.id }).all();
   const live = existing.find((row) => !row.revokedAt);
@@ -66,7 +67,7 @@ async function openLink(token: string) {
 
 publicShareRouter.get("/questions/:token", async (req, res) => {
   const found = await openLink(req.params.token);
-  if (!found) return res.status(404).json({ message: "This link does not work, or the question was removed." });
+  if (!found) return res.status(404).json({ ...M.share_this_link_does_not_work });
 
   // Field by field, not the row: a spread of the question would carry the
   // explanation and the source excerpt to a stranger.
@@ -85,11 +86,11 @@ publicShareRouter.get("/questions/:token", async (req, res) => {
 
 publicShareRouter.post("/questions/:token/answer", async (req, res) => {
   const found = await openLink(req.params.token);
-  if (!found) return res.status(404).json({ message: "This link does not work, or the question was removed." });
+  if (!found) return res.status(404).json({ ...M.share_this_link_does_not_work });
 
   const optionId = typeof req.body?.optionId === "string" ? req.body.optionId : "";
   const picked = found.options.find((option) => option.id === optionId);
-  if (!picked) return res.status(400).json({ message: "Pick one of the answers on the page." });
+  if (!picked) return res.status(400).json({ ...M.share_pick_one_of_the_answers });
 
   const correct = found.options.find((option) => option.isCorrect) ?? null;
   return res.json({

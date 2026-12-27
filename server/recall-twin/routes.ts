@@ -1,4 +1,5 @@
 import { Router } from "express";
+import M from "../messages.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildRecallTwin } from "./service.js";
 
@@ -27,13 +28,13 @@ router.get("/", async (req, res) => {
     const token = getSessionTokenFromCookie(req.headers.cookie);
 
     if (!token) {
-      return res.status(401).json({ message: "Not authenticated" });
+      return res.status(401).json({ ...M.not_authenticated });
     }
 
     const user = await getSessionUser(token);
 
     if (!user) {
-      return res.status(401).json({ message: "Invalid or expired session" });
+      return res.status(401).json({ ...M.invalid_or_expired_session });
     }
 
     const recallTwin = await buildRecallTwin({ userId: user.id });
@@ -41,7 +42,7 @@ router.get("/", async (req, res) => {
   } catch (error) {
     console.error("GET /api/recall-twin error:", error);
     return res.status(500).json({
-      message: "Could not load Recall Twin data. Please try again.",
+      ...M.twin_could_not_load_recall_twin,
     });
   }
 });

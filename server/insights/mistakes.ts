@@ -7,6 +7,7 @@
  * real recall sessions and exams - nothing is generated or estimated.
  */
 import { Router } from "express";
+import M from "../messages.js";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { callGemini } from "../ai/study-ai.js";
@@ -52,7 +53,7 @@ function daysAgo(value: Date | null): number | null {
 router.get("/next-study", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to see what to study next." });
+  if (!user) return res.status(401).json({ ...M.insight_please_sign_in_to_see });
 
   const mistakes = (await db.orm.public.Mistake.where({ userId: user.id }).all()) as Array<{
     questionId: string;
@@ -63,7 +64,7 @@ router.get("/next-study", async (req, res) => {
   if (!open.length) {
     return res.json({
       hasEvidence: false,
-      message: "You have no wrong answers saved yet, so there is nothing to draw from. Start with a recall session or an exam on one of your lectures, and this fills in from what you actually miss.",
+      ...M.insight_you_have_no_wrong_answers,
       action: { label: "Start a recall session", route: "/recall" },
     });
   }
@@ -91,7 +92,7 @@ router.get("/next-study", async (req, res) => {
   if (!top) {
     return res.json({
       hasEvidence: false,
-      message: "Your saved wrong answers do not name a topic yet, so there is nothing specific to point at. A recall session on one of your lectures will fill this in.",
+      ...M.insight_your_saved_wrong_answers_do,
       action: { label: "Start a recall session", route: "/recall" },
     });
   }
@@ -116,7 +117,7 @@ router.get("/next-study", async (req, res) => {
 router.get("/mistakes", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to see your mistakes." });
+  if (!user) return res.status(401).json({ ...M.insight_please_sign_in_to_see_2 });
 
   const mistakes = (await db.orm.public.Mistake.where({ userId: user.id }).all()) as MistakeRow[];
 
@@ -312,7 +313,7 @@ export function sameLecture(a: string, b: string): boolean {
 router.post("/mistakes/explanations", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   const limit = Math.min(5, Math.max(1, Number(req.body?.limit ?? 5)));
   try {
     const mistakes = (await db.orm.public.Mistake.where({ userId: user.id, resolved: false }).all()) as any[];
@@ -396,9 +397,9 @@ When an item carries lectureText, the explanation must rest on it: quote the exa
     const reason = error instanceof Error ? error.message : "unknown";
     console.error("mistake explanations", reason);
     if (reason === "AI_QUOTA_EXHAUSTED") {
-      return res.status(429).json({ message: "The free AI allowance for today is used up, so explanations cannot be written right now. Your mistakes are saved. It comes back at 10:00 in the morning, Cairo time.", quotaExhausted: true });
+      return res.status(429).json({ ...M.insight_the_free_ai_allowance_for, quotaExhausted: true });
     }
-    return res.status(502).json({ message: "The explanation writer did not answer just now. Your mistakes are saved; try again in a minute." });
+    return res.status(502).json({ ...M.insight_the_explanation_writer_did_not });
   }
 });
 

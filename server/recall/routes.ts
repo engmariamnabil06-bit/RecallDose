@@ -1,4 +1,5 @@
 import { Router } from "express";
+import M from "../messages.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { createRecallSession, recallAvailability, recallBlocks } from "./service.js";
 import { submitRecallAnswer } from "./answer.js";
@@ -31,9 +32,9 @@ const router = Router();
 router.get("/blocks", async (req, res) => {
   try {
     const token = getSessionTokenFromCookie(req.headers.cookie);
-    if (!token) return res.status(401).json({ message: "Not authenticated" });
+    if (!token) return res.status(401).json({ ...M.not_authenticated });
     const user = await getSessionUser(token);
-    if (!user) return res.status(401).json({ message: "Invalid or expired session" });
+    if (!user) return res.status(401).json({ ...M.invalid_or_expired_session });
 
     const facultyName =
       typeof req.query?.faculty === "string" && req.query.faculty.trim().length > 0
@@ -43,7 +44,7 @@ router.get("/blocks", async (req, res) => {
     res.json(await recallBlocks(facultyName, user.id));
   } catch (error) {
     console.error("GET /api/recall/blocks error:", error);
-    res.status(503).json({ message: "Could not read the blocks right now." });
+    res.status(503).json({ ...M.recall_could_not_read_the_blocks });
   }
 });
 
@@ -53,7 +54,7 @@ router.get("/availability", async (_req, res) => {
     res.json({ faculties: await recallAvailability() });
   } catch (error) {
     console.error("GET /api/recall/availability error:", error);
-    res.status(503).json({ message: "Could not check question availability." });
+    res.status(503).json({ ...M.recall_could_not_check_question_availability });
   }
 });
 
@@ -66,7 +67,7 @@ router.post("/session", async (req, res) => {
 
     if (!token) {
       return res.status(401).json({
-        message: "Not authenticated",
+        ...M.not_authenticated,
       });
     }
 
@@ -156,7 +157,7 @@ router.post(
 
       if (!token) {
         return res.status(401).json({
-          message: "Not authenticated",
+          ...M.not_authenticated,
         });
       }
 

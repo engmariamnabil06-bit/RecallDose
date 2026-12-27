@@ -1,4 +1,5 @@
 import { Router } from "express";
+import M from "../messages.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { getDashboardData } from "./service.js";
 
@@ -35,7 +36,7 @@ router.get("/", async (req, res) => {
 
     if (!token) {
       return res.status(401).json({
-        message: "Not authenticated",
+        ...M.not_authenticated,
       });
     }
 

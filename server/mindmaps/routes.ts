@@ -6,6 +6,7 @@
  * does not exist. There is no public or admin surface here.
  */
 import { Router, type Request } from "express";
+import M from "../messages.js";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { consumeAiUse, refuse } from "../plans/entitlements.js";
@@ -25,33 +26,33 @@ async function userFor(req: Request) {
 
 router.get("/", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   try {
     const rows = ((await db.orm.public.MindMap.where({ createdByUserId: user.id }).all()) as any[])
       .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     return res.json({ maps: rows.map((row) => ({ id: row.id, title: row.title, lecture: row.sourceLectureName, createdAt: row.createdAt })) });
   } catch {
-    return res.status(500).json({ message: "Could not load your maps." });
+    return res.status(500).json({ ...M.map_could_not_load_your_maps });
   }
 });
 
 router.post("/", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to make a map." });
+  if (!user) return res.status(401).json({ ...M.map_please_sign_in_to_make });
   const fileId = typeof req.body?.fileId === "string" ? req.body.fileId : "";
-  if (!fileId) return res.status(400).json({ message: "Choose a lecture first." });
+  if (!fileId) return res.status(400).json({ ...M.map_choose_a_lecture_first });
   try {
     const access = await db.orm.public.FileAccess.where({ fileId, userId: user.id }).first();
-    if (!access) return res.status(404).json({ message: "That lecture is not in your material." });
+    if (!access) return res.status(404).json({ ...M.api_that_lecture_is_not_in });
     const file = await db.orm.public.File.where({ id: fileId }).first();
-    if (!file) return res.status(404).json({ message: "That lecture is not in your material." });
+    if (!file) return res.status(404).json({ ...M.api_that_lecture_is_not_in });
 
     const note = file.storageKey ? await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first() : null;
     const material = String(note?.content ?? "").trim();
     const letters = material.replace(/[^\p{L}]/gu, "").length;
     if (material.length < 400 || letters / Math.max(1, material.length) < 0.4) {
       return res.status(400).json({
-        message: "There is not enough readable text in this lecture to build a map. A lecture with real text works better than a scan.",
+        ...M.map_there_is_not_enough_readable,
       });
     }
 
@@ -107,19 +108,19 @@ router.post("/", async (req, res) => {
     if (error instanceof MapError) {
       return res.status(422).json({ message: error.message, code: error.code });
     }
-    return res.status(503).json({ message: "The map could not be built right now. Your lecture is untouched; try again in a minute.", retryable: true });
+    return res.status(503).json({ ...M.map_the_map_could_not_be, retryable: true });
   }
 });
 
 router.get("/:id", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   try {
     const row = await db.orm.public.MindMap.where({ id: req.params.id }).first();
     // A map belongs to the student whose lecture made it. Anyone else is told it
     // does not exist, which is the same answer as a wrong id and reveals nothing.
     if (!row || String((row as any).createdByUserId) !== user.id) {
-      return res.status(404).json({ message: "That map does not exist." });
+      return res.status(404).json({ ...M.map_that_map_does_not_exist });
     }
     return res.json({
       id: (row as any).id,
@@ -129,7 +130,7 @@ router.get("/:id", async (req, res) => {
       map: JSON.parse(String((row as any).mapJson)),
     });
   } catch {
-    return res.status(500).json({ message: "Could not load that map." });
+    return res.status(500).json({ ...M.map_could_not_load_that_map });
   }
 });
 
