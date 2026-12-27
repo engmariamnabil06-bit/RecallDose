@@ -140,3 +140,26 @@ html[data-theme="light"] body :where([class*="card"], [class*="panel"], [class*=
   border: 1px solid rgba(92, 68, 148, .20) !important;
   box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
 }
+
+/* ===== Decoration that reads as generated ==============================
+   Three stylesheets draw the same tell in the corner of a card: a hairline
+   circle with two spread rings around it, and a blurred orb behind the plans
+   panel. It is pure decoration, it says nothing, and it is the first thing
+   that makes a page look machine-made. Removed at the source of the visual,
+   not the rule that draws it, so no page keeps a ghost of it. */
+:is(.rd-feature-card, .pharma-flashcard)::before,
+:is(.rd-feature-card, .pharma-flashcard):before {
+  content: none !important;
+  display: none !important;
+}
+.home-plans-orb { display: none !important; }
+
+/* The /plans page carried a lavender radial wash behind the headline. In
+   light mode it read as a pale smear across an already pale page. The page
+   keeps its tint; the smear goes. Dark keeps its own glow for now - that is
+   a design call for her, not mine. */
+html[data-theme="light"] .plans-page { background-image: none !important; }
+
+/* The ring itself: .plans-hero::after is a 245px circle drawn with a
+   radial-gradient edge, sitting behind the headline. */
+.plans-hero::after { content: none !important; display: none !important; }
