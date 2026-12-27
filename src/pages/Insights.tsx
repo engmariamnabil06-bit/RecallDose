@@ -912,6 +912,13 @@ export function ProfilePage() {
     try {
       const response = await fetch(apiUrl("/api/auth/logout"), { method: "POST", credentials: "include" });
       if (!response.ok) throw new Error(t("Could not sign out. Please try again."));
+      // Signing out has to take the student's own notes and flashcards with it:
+      // they live in localStorage and would otherwise stay readable on a shared
+      // laptop or a phone passed to a friend.
+      try {
+        localStorage.removeItem("recalldose.study-tools.notes.v1");
+        localStorage.removeItem("recalldose.study-tools.flashcards.v1");
+      } catch {}
       navigate("/login", { replace: true });
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : t("Could not sign out."));

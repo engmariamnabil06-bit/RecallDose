@@ -28,6 +28,7 @@
  */
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
+import { verificationGateForUser } from "../auth/email-verification.js";
 
 export type PlanKey = "FREE_TRIAL" | "FREE" | "PLUS" | "PRO";
 
@@ -218,6 +219,64 @@ export async function startTrialClock(userId: string): Promise<Date | null> {
   return new Date(ends.epochMilliseconds);
 }
 
+/**
+ * AI requests allowed in one calendar day, on every plan, the trial included.
+ *
+ * The monthly allowance below is a product promise; this is the abuse bound.
+ * The trial has no monthly cap at all, so without a daily one a stranger who
+ * registers gets unlimited answers for the length of the trial.
+ *
+ * Set AI_DAILY_CAP=0 to switch the daily ceiling off.
+ */
+export const AI_DAILY_CAP = (() => {
+  const raw = Number(process.env.AI_DAILY_CAP);
+  if (Number.isFinite(raw) && raw === 0) return 0;
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 60;
+})();
+
+const DAILY_PERIOD_PREFIX = "D:";
+
+/** The message a student sees when the day's AI requests are spent. */
+export const aiDailyCapMessage = (limit: number) =>
+  `You have used all ${limit} AI requests that come with a day. The count starts again at midnight, and everything you have saved keeps working.`;
+
+/**
+ * Counts one AI request against today's ceiling.
+ *
+ * Kept in the same AiUsage table as the monthly count, under a period that
+ * starts with "D:" so the two can never be confused, which means no migration
+ * and the same guarantee: the number is the same on every instance.
+ */
+async function consumeDailyAiUse(userId: string): Promise<Gate> {
+  if (AI_DAILY_CAP <= 0) return { allowed: true };
+
+  const now = Temporal.Now.instant();
+  const period = DAILY_PERIOD_PREFIX + Temporal.Now.plainDateISO().toString();
+  const row = await db.orm.public.AiUsage.where({ userId, period }).first().catch(() => null);
+
+  if (!row) {
+    const created = await db.orm.public.AiUsage
+      .create({ userId, period, requests: 1, updatedAt: now })
+      .catch(() => null);
+    if (created) return { allowed: true };
+    // Another instance inserted first; its row is the count from now on.
+    const raced = await db.orm.public.AiUsage.where({ userId, period }).first().catch(() => null);
+    if (!raced) return { allowed: true };
+    return bumpDailyAiUse(raced as { id: string; requests: number }, now);
+  }
+
+  return bumpDailyAiUse(row as { id: string; requests: number }, now);
+}
+
+async function bumpDailyAiUse(row: { id: string; requests: number }, now: Temporal.Instant): Promise<Gate> {
+  const used = Number(row.requests ?? 0) + 1;
+  if (used > AI_DAILY_CAP) {
+    return { allowed: false, status: 429, message: aiDailyCapMessage(AI_DAILY_CAP) };
+  }
+  await db.orm.public.AiUsage.where({ id: row.id }).update({ requests: used, updatedAt: now });
+  return { allowed: true };
+}
+
 /** The message a student sees when an AI surface is not part of their plan. */
 export const AI_PLAN_MESSAGE =
   "The AI features are part of the trial and the paid plans. Your notes, flashcards, question practice, mistakes and progress keep working on Free.";
@@ -249,6 +308,16 @@ const currentPeriod = () => Temporal.Now.plainDateISO().toString().slice(0, 7);
 export async function consumeAiUse(userId: string): Promise<Gate> {
   const { limits } = await entitlementsFor(userId);
   if (!limits.ai) return { allowed: false, status: 402, message: AI_PLAN_MESSAGE, planRequired: true };
+
+  // A throwaway address buys nothing until someone reads its inbox. This is
+  // what stops one person farming accounts for free answers.
+  const confirmed = await verificationGateForUser(userId);
+  if (!confirmed.allowed) {
+    return { allowed: false, status: confirmed.status, message: confirmed.message };
+  }
+
+  const daily = await consumeDailyAiUse(userId);
+  if (!daily.allowed) return daily;
 
   const cap = limits.aiPerMonth;
   if (cap === null) return { allowed: true };
@@ -327,6 +396,13 @@ export async function studyCoachGate(userId: string): Promise<Gate> {
 
 /** Uploads per day and the largest single file, both from the plan. */
 export async function uploadGate(userId: string, bytes: number): Promise<Gate> {
+  // Uploading a lecture is the same trust boundary as the AI: an unconfirmed
+  // address does not get to put material on the server either.
+  const confirmed = await verificationGateForUser(userId);
+  if (!confirmed.allowed) {
+    return { allowed: false, status: confirmed.status, message: confirmed.message };
+  }
+
   const { plan, limits } = await entitlementsFor(userId);
   if (bytes > limits.maxFileBytes) {
     return {

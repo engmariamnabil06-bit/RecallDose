@@ -320,6 +320,16 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
         throw new Error(data.message || "Could not create your account. Please try again.");
       }
 
+      // Signing up does not sign anyone in any more: the address is confirmed
+      // first, and the answer is the same whether or not it already had an
+      // account. The notice goes in the form's own message slot.
+      if (data?.verificationRequired) {
+        setErrors({
+          general: `Check your inbox: we sent a confirmation link to ${data.email || email}. Open it to finish setting up, then sign in. If it does not arrive within a few minutes, look in your spam folder.`,
+        });
+        return;
+      }
+
       navigate("/dashboard", { replace: true });
     } catch (error) {
       setErrors({

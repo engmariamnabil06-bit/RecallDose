@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { db } from "./db.js";
@@ -28,6 +28,8 @@ import { shareRouter, publicShareRouter } from "./share/routes.js";
 dotenv.config();
 
 const app = express();
+// The framework's name is not information a stranger needs.
+app.disable("x-powered-by");
 const configuredOrigins = new Set([
   process.env.NODE_ENV !== "production" ? "http://localhost:5173" : undefined,
   process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
@@ -105,5 +107,27 @@ app.use("/api/share", shareRouter);
 // whole point of it.
 app.use("/api/public", publicShareRouter);
 
+// Anything under /api that no route matched answers in JSON, so a probe gets a
+// sentence instead of the framework's own HTML page.
+app.use("/api", (_req, res) => {
+  res.status(404).json({ message: "Not found." });
+});
+
+// The last stop. A body that is not valid JSON, and anything thrown out of a
+// route, answer in JSON with no stack trace and no framework fingerprint.
+app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  const status = typeof (error as { status?: unknown })?.status === "number"
+    ? Number((error as { status?: number }).status)
+    : 500;
+  const bodyProblem = status === 400 || status === 413 || error instanceof SyntaxError;
+  if (!bodyProblem && status >= 500) {
+    console.error("Unhandled API error:", error);
+  }
+  res.status(bodyProblem ? 400 : status).json({
+    message: bodyProblem
+      ? "The request body could not be read."
+      : "Something went wrong. Please try again.",
+  });
+});
 
 export default app;
