@@ -1,4 +1,5 @@
 import { consumeAiUse, refuse } from "../plans/entitlements.js";
+import M from "../messages.js";
 import { Router, type Request } from "express";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -70,15 +71,15 @@ function guard(res: import("express").Response, text: string) {
 function unavailable(res: import("express").Response, error: unknown) {
   const message = error instanceof Error ? error.message : "";
   if (message === "AI_NOT_CONFIGURED") {
-    return res.status(503).json({ message: "The AI tutor is not available right now." });
+    return res.status(503).json({ ...M.ai_the_ai_tutor_is_not });
   }
   if (message === "AI_EMPTY_RESPONSE") {
-    return res.status(502).json({ message: "The AI tutor returned an empty answer. Try again in a moment.", retryable: true });
+    return res.status(502).json({ ...M.ai_the_ai_tutor_returned_an, retryable: true });
   }
   console.error("Study AI error:", message.slice(0, 200));
   // Every model in the chain failed. Say so calmly, and say what still works.
   return res.status(503).json({
-    message: "The AI tutor is briefly unavailable. Your notes and saved work are untouched, and it comes back on its own. Try again in a minute.",
+    ...M.ai_the_ai_tutor_is_briefly,
     retryable: true,
   });
 }
@@ -89,12 +90,12 @@ router.get("/study/status", (_req, res) => {
 
 router.post("/study/questions", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
   const material = String(req.body?.material ?? "").trim();
   const count = Math.min(10, Math.max(1, Number(req.body?.count ?? 5)));
-  if (material.length < 40) return res.status(400).json({ message: "Add some notes first (at least 40 characters)." });
+  if (material.length < 40) return res.status(400).json({ ...M.ai_add_some_notes_first_at });
   if (guard(res, material)) return;
   try {
     const result = await generateQuestionsFromNotes(material, count);
@@ -106,14 +107,14 @@ router.post("/study/questions", async (req, res) => {
 
 router.post("/study/explain", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
   const material = String(req.body?.material ?? "").trim();
   const stem = String(req.body?.stem ?? "").trim();
   const chosen = String(req.body?.chosen ?? "").trim();
   const correct = String(req.body?.correct ?? "").trim();
-  if (!stem || !chosen || !correct) return res.status(400).json({ message: "stem, chosen and correct are required." });
+  if (!stem || !chosen || !correct) return res.status(400).json({ ...M.ai_stem_chosen_and_correct_are });
   if (guard(res, `${stem} ${chosen}`)) return;
   try {
     const result = await explainWrongAnswer({ material, stem, chosen, correct });
@@ -137,21 +138,21 @@ router.post("/study/explain", async (req, res) => {
  */
 router.post("/study/mistake-explanation", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
   const questionId = String(req.body?.questionId ?? "").trim();
-  if (!questionId) return res.status(400).json({ message: "questionId is required." });
+  if (!questionId) return res.status(400).json({ ...M.api_questionid_is_required });
 
   const mistake = await db.orm.public.Mistake
     .where({ userId: user.id, questionId })
     .first();
-  if (!mistake) return res.status(404).json({ message: "No saved mistake for that question." });
+  if (!mistake) return res.status(404).json({ ...M.ai_no_saved_mistake_for_that });
 
   const question = await db.orm.public.Question
     .where({ id: questionId })
     .first();
-  if (!question) return res.status(404).json({ message: "Question not found." });
+  if (!question) return res.status(404).json({ ...M.api_question_not_found });
 
   const options = await db.orm.public.QuestionOption
     .where({ questionId })
@@ -192,12 +193,12 @@ router.post("/study/mistake-explanation", async (req, res) => {
 
 router.post("/study/review-plan", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
   const material = String(req.body?.material ?? "").trim();
   const candidates = Array.isArray(req.body?.candidates) ? req.body.candidates : [];
-  if (candidates.length === 0) return res.status(400).json({ message: "No cards to review yet." });
+  if (candidates.length === 0) return res.status(400).json({ ...M.ai_no_cards_to_review_yet });
   try {
     const result = await pickReviewItems({ material, candidates });
     res.json(result);
@@ -208,12 +209,12 @@ router.post("/study/review-plan", async (req, res) => {
 
 router.post("/study/case-question", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to use the AI tutor." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
   const material = String(req.body?.material ?? "").trim();
   const topic = String(req.body?.topic ?? "").trim();
-  if (material.length < 40 || !topic) return res.status(400).json({ message: "material and topic are required." });
+  if (material.length < 40 || !topic) return res.status(400).json({ ...M.ai_material_and_topic_are_required });
   if (guard(res, topic)) return;
   try {
     const result = await generateCaseQuestion(material, topic);
