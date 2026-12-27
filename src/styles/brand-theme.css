@@ -1167,3 +1167,117 @@ body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100vw - 32p
 :root[data-theme="light"] :is(a, button, [role="button"], input, select, textarea, summary):focus-visible {
   outline-color: #6B4FA8;
 }
+
+/* ===== The auth page: one card, nothing else =============================
+   A restrained product page. One centred card on a calm surface, the brand
+   mark above the form, labelled fields, one primary button. The switch at the
+   top of the card is the only thing besides the form. */
+.auth-page::before { animation: none !important; opacity: 0.22 !important; filter: blur(46px) !important; }
+.auth-stars-layer, .auth-glow-blue, .auth-glow-purple { display: none !important; }
+body .auth-page .auth-container.auth-panel {
+  width: min(520px, calc(100vw - 32px)) !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+  padding: 96px 0 48px !important;
+}
+.auth-card.auth-single {
+  width: 100% !important;
+  max-width: none !important;
+  padding: clamp(26px, 3vw, 38px) clamp(22px, 3vw, 34px) !important;
+  border-radius: 20px !important;
+  background: var(--rd-panel) !important;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
+  box-shadow: 0 24px 60px rgba(43, 33, 64, 0.10) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+}
+:root[data-theme="light"] .auth-card.auth-single {
+  background: #FFFFFF !important;
+  border-color: rgba(43, 33, 64, 0.10) !important;
+  box-shadow: 0 20px 50px rgba(43, 33, 64, 0.09) !important;
+}
+.auth-card.auth-single::before, .auth-card.auth-single::after { display: none !important; }
+.auth-single > .auth-card-mark { margin: 0 auto 18px !important; }
+.auth-single-body { display: block; }
+.auth-single .auth-card,
+.auth-single .auth-card.register-card {
+  width: 100% !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-radius: 0 !important;
+  animation: none !important;
+}
+.auth-single .auth-card::before, .auth-single .auth-card::after { display: none !important; }
+.auth-single .auth-welcome h1,
+.auth-single .auth-welcome .auth-typed-title { font-size: clamp(24px, 2.2vw, 30px) !important; }
+.auth-single .auth-welcome { text-align: center; margin-bottom: 18px !important; }
+.auth-single .auth-welcome h1 { justify-content: center; }
+.auth-single .auth-header { display: none !important; }
+.auth-single .auth-divider { display: none !important; }
+.auth-single .auth-switch { display: flex; justify-content: center; gap: 6px; margin-top: 14px; font-size: 12.5px; color: var(--rd-muted); }
+.auth-single .auth-switch a { color: var(--rd-accent); font-weight: 700; text-decoration: none; }
+.auth-single .auth-switch a:hover { text-decoration: underline; }
+/* The switch is the card's own control at every width. */
+.auth-single .auth-mobile-switch {
+  display: flex !important;
+  width: 100% !important;
+  margin: 0 0 22px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--rd-accent) 10%, transparent) !important;
+}
+.auth-single .auth-mobile-switch button {
+  flex: 1 1 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 11px 10px !important;
+  background: transparent !important;
+  color: var(--rd-muted) !important;
+  font: 800 13px/1 Manrope, sans-serif !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background 200ms ease, color 200ms ease;
+}
+.auth-single .auth-mobile-switch button.is-active {
+  background: var(--rd-accent) !important;
+  color: #FFFFFF !important;
+}
+.auth-single .auth-mobile-switch button:not(.is-active):hover {
+  background: color-mix(in srgb, var(--rd-accent) 14%, transparent) !important;
+  color: var(--rd-text) !important;
+}
+/* The floating language control would collide with the mast on a phone, so on
+   this page it lives inside the card at every width. */
+.auth-single .auth-lang-inline { display: flex !important; justify-content: center; margin: 0 0 16px !important; }
+body:has(.auth-single) .auth-page .auth-lang { display: none !important; }
+@media (max-width: 900px) {
+  body .auth-page .auth-container.auth-panel { padding-top: 84px !important; }
+}
+/* The form inside the card is the card's content: it brings no chrome of its
+   own, and the mark is the one at the top of the card, not a second one. */
+.auth-single-body .auth-card-mark { display: none !important; }
+.auth-single-body .auth-card,
+.auth-single-body .auth-card.register-card {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.auth-single .auth-switch { border-top: 0 !important; padding-top: 0 !important; }
+/* The inner card's own wash and glow come from a background shorthand and two
+   pseudo-elements; the outer card is the only surface on this page. */
+.auth-single-body .auth-card,
+.auth-single-body .auth-card.register-card {
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.auth-single-body .auth-card::before,
+.auth-single-body .auth-card::after { display: none !important; content: none !important; }
