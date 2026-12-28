@@ -2373,3 +2373,14 @@ html[data-theme="dark"] .rd-notfound.plans-page {
   background: var(--rd-bg) !important;
   background-image: none !important;
 }
+/* Light theme accent text. The mint and amber status colours were tuned for the
+   violet-black surface and measured 1.6-1.7:1 on white, which is unreadable; the
+   muted grey measured 2:1. Darkened for text only, the dark theme is untouched. */
+html[data-theme="light"] .analytics-date,
+html[data-theme="light"] .accuracy-message { color: #6B6480 !important; }
+html[data-theme="light"] .accuracy-badge { color: #6B4FA8 !important; }
+html[data-theme="light"] .card-status.weak { color: #8A5210 !important; }
+html[data-theme="light"] .card-status.strong,
+html[data-theme="light"] .dr-ai-online,
+html[data-theme="light"] .dr-memory-card :is(span, strong) { color: #1B6B44 !important; }
+html[data-theme="light"] .home-plans-payments a { color: var(--rd-accent) !important; }
