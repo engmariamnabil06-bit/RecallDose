@@ -4,6 +4,7 @@ import RdMark from "../components/RdMark";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { KeyRound } from "lucide-react";
 
 /**
  * The page a confirmation link lands on.
@@ -56,7 +57,7 @@ export default function VerifyEmail() {
       <div className="auth-container">
         <section className="auth-card forgot-card">
           <div className="auth-card-mark" aria-hidden="true"><RdMark size={22} /></div>
-          <div className="forgot-icon" aria-hidden="true">✦</div>
+          <div className="forgot-icon" aria-hidden="true"><KeyRound size={22} strokeWidth={1.7}/></div>
           <header className="auth-header">
             <span className="auth-eyebrow">{t("EMAIL CONFIRMATION")}</span>
             <h1>

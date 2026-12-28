@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
+import { Brain, Lightbulb } from "lucide-react";
 
 type Mode = {
   name: string;
@@ -7,7 +8,7 @@ type Mode = {
 };
 
 const modes: Mode[] = [
-  { name: "Smart", icon: "✦" },
+  { name: "Smart", icon: "◆" },
   { name: "Funny", icon: "☻" },
   { name: "Story", icon: "◌" },
   { name: "Rhyme", icon: "♫" },
@@ -165,7 +166,7 @@ const DrRecall = () => {
           <div className="dr-ai-header">
             <div className="dr-ai-profile">
               <div className="dr-ai-avatar">
-                <span>✦</span>
+                <span><Brain size={20} strokeWidth={1.7}/></span>
               </div>
 
               <div>
@@ -214,7 +215,7 @@ const DrRecall = () => {
                     <p>{t(response.text)}</p>
 
                     <div className="exam-tip">
-                      <div className="tip-icon">✦</div>
+                      <div className="tip-icon"><Lightbulb size={16} strokeWidth={1.7}/></div>
 
                       <div>
                         <span>{t("EXAM TIP")}</span>
@@ -262,7 +263,7 @@ const DrRecall = () => {
           <div className="dr-memory-card">
 
             <div className="memory-icon">
-              ✦
+              <Lightbulb size={18} strokeWidth={1.7}/>
             </div>
 
             <div className="memory-content">
@@ -285,7 +286,7 @@ const DrRecall = () => {
               <span>↻</span>{t("Explain Again")}</button>
 
             <button type="button" className="dr-secondary-action" onClick={createMemoryTrick}>
-              <span>✦</span>{t("Create Memory Trick")}</button>
+              <Lightbulb size={15} strokeWidth={1.7}/>{t("Create Memory Trick")}</button>
 
             <button type="button" className="dr-primary-action" onClick={anotherQuestion}>{t("Give Me Another Question")}<span>→</span>
             </button>
@@ -315,7 +316,7 @@ const DrRecall = () => {
 
           <div className="dr-feature-card">
             <div className="dr-feature-icon blue">
-              ✦
+              <Brain size={18} strokeWidth={1.7}/>
             </div>
 
             <div>

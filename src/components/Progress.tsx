@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
-import { Brain, CircleDot, Flame, Diamond } from "lucide-react";
+import { Brain, CircleDot, Flame, Diamond, Lightbulb, Trophy } from "lucide-react";
 
 const milestones = [
   {
@@ -243,7 +243,7 @@ const Progress = () => {
             <div className="progress-stat-card">
 
               <div className="progress-stat-icon mastered">
-                ✦
+                <Trophy size={18} strokeWidth={1.7}/>
               </div>
 
               <div>
@@ -394,7 +394,7 @@ const Progress = () => {
           <div className="progress-insight-card">
 
             <div className="insight-card-icon">
-              ✦
+              <Lightbulb size={18} strokeWidth={1.7}/>
             </div>
 
             <div>

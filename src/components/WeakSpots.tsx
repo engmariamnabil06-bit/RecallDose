@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
+import { Award } from "lucide-react";
 
 const topics = [
   {
@@ -21,7 +22,7 @@ const topics = [
     name: "Antimicrobials",
     score: 48,
     status: "Needs work",
-    icon: "✦",
+    icon: "◆",
     color: "purple",
   },
   {
@@ -183,7 +184,7 @@ const WeakSpots = () => {
               </div>
 
               <div className="accuracy-message">
-                <span>✦</span>{t("You're getting stronger.")}</div>
+                {t("You're getting stronger.")}</div>
 
             </div>
 
@@ -347,7 +348,7 @@ const WeakSpots = () => {
 
             <div className="performance-card-top">
               <div className="performance-icon">
-                ✦
+                <Award size={18} strokeWidth={1.7}/>
               </div>
 
               <span className="card-status strong">

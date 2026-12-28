@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
+import { BookOpen } from "lucide-react";
 
 type Mistake = {
   id: number;
@@ -210,7 +211,7 @@ const MistakeBank = () => {
 
               <div className="review-topic">
                 <span className="review-topic-icon">
-                  ✦
+                  <BookOpen size={16} strokeWidth={1.7}/>
                 </span>
 
                 <div>
