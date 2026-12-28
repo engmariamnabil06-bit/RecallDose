@@ -659,7 +659,7 @@ main > section.craft-anatomy > .craft-anatomy-body {
   list-style: none;
 }
 
-.craft-anatomy-panel a {
+.craft-anatomy-panel li > a {
   display: grid;
   gap: 2px;
   padding: 9px 0;
@@ -773,7 +773,7 @@ main > section.craft-anatomy .craft-anatomy-panel {
   flex: 1;
 }
 
-.craft-anatomy-panel a {
+.craft-anatomy-panel li > a {
   padding: 6px 0;
 }
 
