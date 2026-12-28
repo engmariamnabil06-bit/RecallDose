@@ -338,7 +338,6 @@ const DrRecall = () => {
               <h3>{t("Learn from your patterns.")}</h3>
               <p>
                 {t("Recalldose can spot repeated mistakes and guide your next practice session.")}
-                and guide your next practice session.
               </p>
             </div>
 
@@ -354,8 +353,7 @@ const DrRecall = () => {
               <span>{t("PRACTICE")}</span>
               <h3>{t("Never stop at one question.")}</h3>
               <p>
-                Ask Dr. Recall for another question
-                whenever you're ready to test yourself.
+                {t("Ask Dr. Recall for another question whenever you're ready to test yourself.")}
               </p>
             </div>
 
