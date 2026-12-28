@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowUpRight, BookOpenCheck, BrainCircuit, ClipboardList, GraduationCap,
-  Layers3, Mic2, ScanText, Sparkles, Target, TrendingUp, type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, BookOpenCheck, BrainCircuit, ClipboardList, GraduationCap, Layers3, Mic2, ScanText, Brain, Target, TrendingUp, type LucideIcon } from "lucide-react";
 
 type FeatureGroup = "Study workspace" | "AI learning" | "Exam & progress";
 type Feature = {
@@ -32,7 +29,7 @@ const features: Feature[] = [
   { number: "05", group: "AI learning", eyebrow: "SPECIALIST STUDY MODES", title: "Medical AI Tutor", description: "Work through difficult concepts, compare related topics, build mnemonics and create focused practice.", href: "/ai-tutor", linkLabel: "Explore AI Tutor", icon: BrainCircuit },
   { number: "06", group: "AI learning", eyebrow: "GROUNDED IN YOUR SOURCE", title: "Lecture AI", description: "Ask questions from supplied lecture material and use the source context to guide the explanation.", href: "/advanced-tutor", linkLabel: "Open Lecture AI", icon: BookOpenCheck },
   { number: "07", group: "AI learning", eyebrow: "PRACTISE OUT LOUD", title: "AI Oral Exam", description: "Prepare for a viva one question at a time and receive feedback on your reasoning and gaps.", href: "/oral-exam", linkLabel: "Start oral practice", icon: Mic2 },
-  { number: "08", group: "AI learning", eyebrow: "VISUAL MEDICAL REVISION", title: "Pharma Memory Lab", description: "Review pharmacology concepts with a dedicated memory workspace and spaced review controls.", href: "/pharma-memory", linkLabel: "Open Pharma Memory Lab", icon: Sparkles },
+  { number: "08", group: "AI learning", eyebrow: "VISUAL MEDICAL REVISION", title: "Pharma Memory Lab", description: "Review pharmacology concepts with a dedicated memory workspace and spaced review controls.", href: "/pharma-memory", linkLabel: "Open Pharma Memory Lab", icon: Brain },
 
   { number: "09", group: "Exam & progress", eyebrow: "PRACTISE WITH PURPOSE", title: "Exam practice", description: "Build sessions from available questions, choose a level and review answers after the attempt.", href: "/exams", linkLabel: "Explore exam practice", icon: ClipboardList },
   { number: "10", group: "Exam & progress", eyebrow: "A FOCUSED TASK EACH DAY", title: "Daily Dose & exam planner", description: "Give the next study session a clear purpose using upcoming exam dates and saved review activity.", href: "/daily-dose", linkLabel: "See your Daily Dose", icon: Target },
@@ -71,7 +68,7 @@ const FeatureSuite = () => {
       <div className="rd-suite-inner">
         <div className="rd-suite-heading">
           <div>
-            <span className="rd-section-kicker"><Sparkles size={14} /> THE RECALLDOSE WORKSPACE</span>
+            <span className="rd-section-kicker"><Brain size={14} /> THE RECALLDOSE WORKSPACE</span>
             <h2>One connected place.<span className="rd-gradient-ink"> A clearer next step.</span></h2>
           </div>
           <p>Move from your Egyptian course context to lecture-based study, medical AI support, exam practice and progress review without losing the thread.</p>

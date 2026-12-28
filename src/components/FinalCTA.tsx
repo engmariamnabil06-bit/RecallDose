@@ -39,10 +39,6 @@ const FinalCTA = () => {
       <img className="final-cta-lineart final-cta-lineart--left" src="/landing/line-heart.png" alt="" aria-hidden="true" loading="lazy" />
       <img className="final-cta-lineart final-cta-lineart--right" src="/landing/line-neuron.png" alt="" aria-hidden="true" loading="lazy" />
 
-        <div className="final-cta-icon">
-          <span>✦</span>
-        </div>
-
         <span className="section-eyebrow">
           {t("YOUR NEXT RECALL STARTS HERE")}
         </span>

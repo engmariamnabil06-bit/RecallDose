@@ -1,19 +1,6 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  Brain,
-  CheckCircle2,
-  Clock3,
-  CalendarClock,
-  LogOut,
-  Repeat,
-  RotateCcw,
-  Target,
-  TrendingUp,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Brain, CheckCircle2, Clock3, CalendarClock, LogOut, Repeat, RotateCcw, Target, TrendingUp } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import PastPapers from "../components/PastPapers";
 import { examTitle, examDescription } from "../lib/examCopy";

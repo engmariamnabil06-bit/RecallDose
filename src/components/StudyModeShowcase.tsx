@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Check, FileText, GraduationCap, Highlighter, Lightbulb, RotateCcw, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { ArrowRight, BookOpen, Check, FileText, GraduationCap, Highlighter, Lightbulb, RotateCcw, ShieldCheck, Brain, Target } from "lucide-react";
 
 const options = [
   { id: "A", label: "β₁ adrenergic receptor", why: "β₁ receptors mediate sympathetic acceleration of heart rate, rather than vagal slowing." },
@@ -46,7 +46,7 @@ export default function StudyModeShowcase() {
             <div className="rd-study-note-grid"><div><small>RECALL CUE</small><strong>Vagus → ACh → M₂</strong></div><div><small>MAIN EFFECT</small><strong>Slower SA node firing</strong></div></div>
             <div className="rd-study-sources"><span><ShieldCheck size={14}/> Check study facts against your lecture and trusted course references.</span><Link to="/ai-tutor">Ask the AI Tutor <ArrowRight size={14}/></Link></div>
           </div>}
-          <div className="rd-study-demo-foot"><span><Sparkles size={14}/> Sample learning interaction</span><span>RecallDose</span></div>
+          <div className="rd-study-demo-foot"><span><Brain size={14}/> Sample learning interaction</span><span>RecallDose</span></div>
         </div>
       </div>
       <div className="rd-study-heart-art" aria-hidden="true">

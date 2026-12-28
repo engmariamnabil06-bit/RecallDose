@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
-import { Sparkles, CircleDot, Flame, Diamond } from "lucide-react";
+import { Brain, CircleDot, Flame, Diamond } from "lucide-react";
 
 const milestones = [
   {
     number: "01",
     title: "First Recall",
     description: "Complete your first recall session.",
-    icon: Sparkles,
+    icon: Brain,
     unlocked: true,
   },
   {

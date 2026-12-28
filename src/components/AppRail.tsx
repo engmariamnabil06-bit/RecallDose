@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  BookMarked, Brain, ChartNoAxesCombined, ClipboardList, CreditCard, Home,
-  Library, Microscope, Pill, ShieldCheck, Sparkles,
-} from "lucide-react";
+import { BookMarked, Brain, ChartNoAxesCombined, ClipboardList, CreditCard, Home, Library, Microscope, Pill, ShieldCheck } from "lucide-react";
 import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
 import { useLanguage } from "../lib/i18n";
@@ -13,7 +10,7 @@ const railItems = [
   { label: "Practice", to: "/recall", icon: Brain },
   { label: "Exams", to: "/exams", icon: ClipboardList },
   { label: "Progress", to: "/progress", icon: ChartNoAxesCombined },
-  { label: "AI Tutor", to: "/ai-tutor", icon: Sparkles },
+  { label: "AI Tutor", to: "/ai-tutor", icon: Brain },
   { label: "Flashcards", to: "/study-tools", icon: BookMarked },
   { label: "Mistake Bank", to: "/mistakes", icon: ShieldCheck },
   { label: "Pharma Lab", to: "/pharma-memory", icon: Pill },

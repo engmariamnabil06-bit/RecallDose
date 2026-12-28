@@ -1,14 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import {
-  Activity,
-  ArrowRight,
-  BrainCircuit,
-  BookOpenCheck,
-  Check,
-  RotateCcw,
-  Sparkles,
-  Stethoscope,
-} from "lucide-react";
+import { Activity, ArrowRight, BrainCircuit, BookOpenCheck, Check, RotateCcw, Brain, Stethoscope } from "lucide-react";
 
 import InstallApp from "./InstallApp";
 import { useLanguage } from "../lib/i18n";
@@ -106,7 +97,7 @@ const Hero = () => {
 
           <div className="rd-hero-pills" aria-label={t("RecallDose learning features")}>
             <span><BrainCircuit size={15} /> {t("Active recall")}</span>
-            <span><Sparkles size={15} /> {t("AI-assisted study")}</span>
+            <span><Brain size={15} /> {t("AI-assisted study")}</span>
             <span><Activity size={15} /> {t("Progress insights")}</span>
           </div>
 
@@ -196,7 +187,7 @@ const Hero = () => {
             <span><small>{t("SMART PRACTICE")}</small><strong>{t("Built around recall")}</strong></span>
           </div>
           <div className="rd-floating-note rd-floating-note-bottom">
-            <span className="rd-floating-note-icon mauve"><Sparkles size={17} /></span>
+            <span className="rd-floating-note-icon mauve"><Brain size={17} /></span>
             <span><small>{t("YOUR NEXT STEP")}</small><strong>{t("Learn · Practice · Improve")}</strong></span>
           </div>
         </div>

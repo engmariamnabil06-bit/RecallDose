@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
-import { Flame, Sparkles } from "lucide-react";
+import { Flame, Brain } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const DailyDose = () => {
@@ -179,7 +179,7 @@ const DailyDose = () => {
             <div className="dose-mini-card progress-card">
 
               <div className="mini-card-icon progress-mini-icon">
-                <Sparkles size={20} strokeWidth={1.8} aria-hidden="true" />
+                <Brain size={20} strokeWidth={1.8} aria-hidden="true" />
               </div>
 
               <div className="mini-card-content">

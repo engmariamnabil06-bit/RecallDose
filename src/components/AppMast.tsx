@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight,
-  ClipboardList, CloudUpload, CreditCard, GraduationCap, Home, Library, Menu, Microscope,
-  Pill, ShieldCheck, Sparkles, X,
-} from "lucide-react";
+import { BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardList, CloudUpload, CreditCard, GraduationCap, Home, Library, Menu, Microscope, Pill, ShieldCheck, X } from "lucide-react";
 import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
 import { useLanguage } from "../lib/i18n";
@@ -13,7 +9,7 @@ import { apiUrl } from "../lib/api";
 const navGroups = [
   { label: "LEARN", items: [
     { label: "Home", to: "/dashboard", icon: Home },
-    { label: "AI Tutor", to: "/ai-tutor", icon: Sparkles, tag: "NEW" },
+    { label: "AI Tutor", to: "/ai-tutor", icon: Brain, tag: "NEW" },
     { label: "Exams", to: "/exams", icon: ClipboardList },
     { label: "Subjects & Curriculum", to: "/curriculum", icon: GraduationCap },
     { label: "Pharma Memory Lab", to: "/pharma-memory", icon: Pill },
@@ -38,7 +34,7 @@ const workspaceGroup = { label: "WORKSPACE", items: [
 // a one-line explanation; ours lists the eight features a student reaches for,
 // and the rest stay in the avatar menu.
 const featureLinks = [
-  { label: "AI Tutor", note: "Ask anything about your material", to: "/ai-tutor", icon: Sparkles },
+  { label: "AI Tutor", note: "Ask anything about your material", to: "/ai-tutor", icon: Brain },
   { label: "Pharma Memory Lab", note: "Drug names that stay put", to: "/pharma-memory", icon: Pill },
   { label: "Flashcards", note: "Your cards, one at a time", to: "/study-tools", icon: BookMarked },
   { label: "Mistake Bank", note: "Every question you got wrong", to: "/mistakes", icon: ShieldCheck },

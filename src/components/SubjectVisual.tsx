@@ -1,7 +1,4 @@
-import {
-  Activity, Bone, Brain, Dumbbell, FlaskConical, HeartPulse, Leaf, Microscope,
-  PawPrint, Pill, Smile, Stethoscope, Syringe, TestTube, BookOpen, type LucideIcon,
-} from "lucide-react";
+import { Activity, Bone, Brain, Dumbbell, FlaskConical, HeartPulse, Leaf, Microscope, PawPrint, Pill, Smile, Stethoscope, Syringe, TestTube, BookOpen, type LucideIcon } from "lucide-react";
 
 /**
  * One icon per subject, so a list of subjects reads at a glance instead of

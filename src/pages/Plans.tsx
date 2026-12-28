@@ -1,10 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowLeft, ArrowRight, Check, Clock3, Crown, GraduationCap,
-  ShieldCheck, Sparkles, WalletCards, Zap, BookOpen, Brain,
-  FileText, Stethoscope, ClipboardList, type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock3, Crown, GraduationCap, ShieldCheck, Brain, WalletCards, Zap, BookOpen, FileText, Stethoscope, ClipboardList, type LucideIcon } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import Footer from "../components/Footer";
@@ -64,7 +60,7 @@ const platformFeatures = (t: (s: string) => string) => [
     body: t("Keep your own notes, organised by subject, with no cap on how many you save."),
   },
   {
-    icon: Sparkles,
+    icon: Brain,
     title: t("Study planner"),
     body: t("A plan built around your exam dates, so you know what to revise each day."),
   },
@@ -210,8 +206,8 @@ export default function Plans() {
                 <ul>{plan.included.map((feature) => <li key={feature}><Check size={15} /><span>{feature}</span></li>)}</ul>
               </div>
               <div className="plans-feature-group plans-future-group">
-                <h3><Sparkles size={14} /> {t("Planned plan benefits")}</h3>
-                <ul>{plan.future.map((feature) => <li key={feature}><Sparkles size={14} /><span>{feature}</span></li>)}</ul>
+                <h3><Brain size={14} /> {t("Planned plan benefits")}</h3>
+                <ul>{plan.future.map((feature) => <li key={feature}><Brain size={14} /><span>{feature}</span></li>)}</ul>
               </div>
               <p className="plans-limit">
                 {plan.note}
@@ -236,7 +232,7 @@ export default function Plans() {
       */}
 
       <section className="plans-features" aria-label={t("What you can do on RecallDose today")}>
-        <span className="plans-eyebrow"><Sparkles size={15} /> {t("WHAT YOU CAN DO TODAY")}</span>
+        <span className="plans-eyebrow"><Brain size={15} /> {t("WHAT YOU CAN DO TODAY")}</span>
         <h2>{t(t("Everything below is built and working."))}</h2>
         <p>{t("These are the parts of RecallDose a student can use right now. Which plan you need for each is spelled out in the tiers underneath.")}</p>
         <div className="plans-feature-grid">

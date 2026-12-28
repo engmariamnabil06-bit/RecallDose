@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, GraduationCap, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, GraduationCap, Search, Brain } from "lucide-react";
 import { curriculumPrograms } from "../data/curriculumMap";
 
 export default function QuestionBankPreview() {
@@ -34,7 +34,7 @@ export default function QuestionBankPreview() {
               ))}
             </div>
             <div className="rd-bank-sidebar-note">
-              <Sparkles size={15}/>
+              <Brain size={15}/>
               <p>Choose the faculty that matches your enrolment. Available subjects differ between Egyptian universities.</p>
             </div>
           </aside>

@@ -5,11 +5,7 @@ import { useLanguage } from "../lib/i18n";
 import { ThemeToggleButton } from "../components/ThemeProvider";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
-import {
-  Activity, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight,
-  ClipboardList, CloudUpload, CreditCard, FileText, GraduationCap, Home, LayoutDashboard,
-  LogOut, Pill, Search, ShieldCheck, Sparkles, X, Zap, ArrowRight, CircleHelp, Microscope, Library, Menu,
-} from "lucide-react";
+import { Activity, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardList, CloudUpload, CreditCard, FileText, GraduationCap, Home, LayoutDashboard, LogOut, Pill, Search, ShieldCheck, X, Zap, ArrowRight, CircleHelp, Microscope, Library, Menu } from "lucide-react";
 import "./dashboard-refresh.css";
 import "./editorial-home.css";
 import { subjectIcon, accuracyTone } from "../components/SubjectVisual";

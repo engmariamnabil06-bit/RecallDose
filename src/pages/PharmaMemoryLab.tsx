@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Layers3, RotateCcw, Sparkles, Target, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Layers3, RotateCcw, Brain, Target, X } from "lucide-react";
 import FlashDeck from "../components/FlashDeck";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
@@ -134,7 +134,7 @@ export default function PharmaMemoryLab() {
         <span className="pharma-preview-pill"><span/> {t("Account-backed review")}</span>
       </header>
       <section className="pharma-intro">
-        <div className="pharma-eyebrow"><Sparkles size={15}/> {t("PHARMA MEMORY LAB")}</div>
+        <div className="pharma-eyebrow"><Brain size={15}/> {t("PHARMA MEMORY LAB")}</div>
         <h1>{t("Make the medicine")} <span>{t("stick.")}</span></h1>
         <p>{t("Review your own saved flashcards.")} {t("Each confidence rating updates its next review date in your account.")}</p>
         <div className="pharma-intro-meta"><span><Layers3 size={15}/> {t("Saved cards")}</span><span><RotateCcw size={15}/> {t("Spaced review")}</span><span><Target size={15}/> {t("Active recall")}</span></div>

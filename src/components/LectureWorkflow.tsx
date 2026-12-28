@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight, BookOpen, CheckCircle2, FileText, Layers3, Lightbulb,
-  ListChecks, ScanText, Sparkles, StickyNote,
-} from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, FileText, Layers3, Lightbulb, ListChecks, ScanText, Brain, StickyNote } from "lucide-react";
 
 type OutputKey = "questions" | "flashcards" | "notes" | "mnemonics";
 const outputs: Array<{ id: OutputKey; label: string; icon: typeof ListChecks }> = [
@@ -52,7 +49,7 @@ export default function LectureWorkflow() {
           <div className="rd-lecture-steps">
             <div><span>01</span><i><FileText size={17}/></i><b>Upload</b><small>PDF, image or text</small></div>
             <div><span>02</span><i><ScanText size={17}/></i><b>Extract</b><small>Make the content readable</small></div>
-            <div><span>03</span><i><Sparkles size={17}/></i><b>Study</b><small>Choose your next tool</small></div>
+            <div><span>03</span><i><Brain size={17}/></i><b>Study</b><small>Choose your next tool</small></div>
           </div>
           <div className="rd-lecture-actions">
             <Link to="/upload-ocr">Upload a lecture <ArrowRight size={15}/></Link>

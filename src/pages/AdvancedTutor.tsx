@@ -2,10 +2,7 @@ import { useState, type FormEvent } from "react";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  ArrowLeft, BookOpenCheck, FileText, GraduationCap, Send, Sparkles,
-  Stethoscope, Upload, RotateCcw,
-} from "lucide-react";
+import { ArrowLeft, BookOpenCheck, FileText, GraduationCap, Send, Brain, Stethoscope, Upload, RotateCcw } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage } from "../lib/i18n";
 import FormattedMessage from "../components/FormattedMessage";
@@ -95,7 +92,7 @@ export default function AdvancedTutor() {
 
       <section className="at-shell">
         <div className="at-heading">
-          <span><Sparkles size={14} /> {t("ADVANCED LEARNING MODES")}</span>
+          <span><Brain size={14} /> {t("ADVANCED LEARNING MODES")}</span>
           <h1>{mode === "oral-exam" ? t("Viva chat practice") : t("Lecture-Grounded Answers")}</h1>
           <p>{t("Practice your reasoning with an examiner, or ask questions using your own lecture as the source of truth.")}</p>
         </div>

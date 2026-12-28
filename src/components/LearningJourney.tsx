@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight, CalendarDays, Check, FileText, GraduationCap, RotateCcw,
-  ShieldCheck, Target,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Check, FileText, GraduationCap, RotateCcw, ShieldCheck, Target } from "lucide-react";
 
 const journeySteps = [
   { number: "01", label: "Choose your course", eyebrow: "START WITH YOUR STUDY CONTEXT", title: "Your faculty. Your subjects. Your way forward.", description: "Choose the Egyptian university and health-science faculty that match your actual enrolment. Then bring a lecture into your private study workspace.", links: [{ label: "Explore curricula", href: "/curriculum" }, { label: "Upload a lecture", href: "/upload-ocr" }] },

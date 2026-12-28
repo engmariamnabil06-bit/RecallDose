@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck,
-  RotateCcw, Target, Timer, TrendingUp,
-} from "lucide-react";
+import { ArrowRight, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck, RotateCcw, Target, Timer, TrendingUp } from "lucide-react";
 
 const stages = [
   { number: "01", label: "Build a set", title: "Start with a focused session.", description: "Choose an area and build practice from the questions available in your workspace.", icon: ClipboardCheck },
