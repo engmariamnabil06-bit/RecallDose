@@ -83,11 +83,17 @@ export async function postLectureFile(
   if (pathname) {
     try {
       const { upload } = await import("@vercel/blob/client");
-      await upload(pathname, file, {
-        access: "private",
-        handleUploadUrl: new URL(apiUrl("/api/study-tools/uploads/direct"), window.location.origin).toString(),
-        clientPayload: JSON.stringify({ ocrLanguage: ocrLanguage ?? "" }),
-      });
+      // A store that cannot be reached must fail in seconds, not leave the
+      // button spinning while the client retries: the ordinary route below is
+      // the fallback, and it can only run once this gives up.
+      await Promise.race([
+        upload(pathname, file, {
+          access: "private",
+          handleUploadUrl: new URL(apiUrl("/api/study-tools/uploads/direct"), window.location.origin).toString(),
+          clientPayload: JSON.stringify({ ocrLanguage: ocrLanguage ?? "" }),
+        }),
+        new Promise((_, reject) => window.setTimeout(() => reject(new Error("Direct upload timed out")), 30000)),
+      ]);
       const res = await fetch(apiUrl("/api/study-tools/uploads/from-blob"), {
         method: "POST",
         credentials: "include",
