@@ -2335,3 +2335,41 @@ html[data-theme="light"] .home-plan-status.is-coming {
   background: color-mix(in srgb, var(--rd-accent) 8%, #fff) !important;
   border-color: color-mix(in srgb, var(--rd-accent) 26%, transparent) !important;
 }
+/* The dark wash behind the 404 came from the page shell rather than the main element,
+   so painting .rd-notfound alone left a violet-black body showing through. */
+html[data-theme="light"] body:has(.rd-notfound) {
+  background: var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+}
+html[data-theme="light"] body:has(.rd-notfound)::before,
+html[data-theme="light"] body:has(.rd-notfound)::after,
+html[data-theme="light"] .rd-notfound::before,
+html[data-theme="light"] .rd-notfound::after,
+html[data-theme="light"] .rd-notfound .plans-hero::before,
+html[data-theme="light"] .rd-notfound .plans-hero::after {
+  background: none !important;
+  background-image: none !important;
+  display: none !important;
+}
+html[data-theme="light"] .rd-notfound .plans-top {
+  background: transparent !important;
+  border-bottom: 1px solid var(--rd-border) !important;
+}
+html[data-theme="light"] .rd-notfound .plans-brand span {
+  background: var(--rd-accent) !important;
+  color: #fff !important;
+}
+.rd-notfound .plans-hero h1 { color: var(--rd-text) !important; }
+.rd-notfound .plans-hero > p { color: var(--rd-muted) !important; }
+/* A later stylesheet paints .plans-page itself, so the 404 needed to out-rank that
+   rule rather than only style its own element. */
+html[data-theme="light"] .rd-notfound.plans-page,
+html[data-theme="light"] main.rd-notfound {
+  background: var(--rd-bg) !important;
+  background-image: none !important;
+  color: var(--rd-text) !important;
+}
+html[data-theme="dark"] .rd-notfound.plans-page {
+  background: var(--rd-bg) !important;
+  background-image: none !important;
+}
