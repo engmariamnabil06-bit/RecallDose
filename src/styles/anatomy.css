@@ -2235,3 +2235,85 @@ html[data-theme="light"] .ed-shell .ed-cta {
   .ed-mast .ed-nav { display: none !important; }
   .ed-mast .ed-nav-more { display: none !important; }
 }
+
+/* Phone: the compressed band above sets two columns at every width, so on a phone
+   the head, the panel and the drawings were still sharing a row. The panel measured
+   149px wide, its notes wrapped into a narrow column, and the section's overflow cut
+   the list off mid-item. One column on a phone: heading, then the list, then the
+   drawings. */
+@media (max-width: 900px) {
+  main > section.craft-anatomy > .craft-anatomy-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  main > section.craft-anatomy .craft-anatomy-head {
+    grid-column: 1;
+    grid-row: auto;
+    order: 0;
+    text-align: start;
+  }
+  main > section.craft-anatomy .craft-anatomy-panel {
+    grid-column: 1;
+    grid-row: auto;
+    order: 1;
+    align-self: stretch;
+  }
+  main > section.craft-anatomy .craft-anatomy-rail {
+    grid-column: 1;
+    grid-row: auto;
+    order: 2;
+    min-height: 200px;
+  }
+}
+
+/* The drawings on a phone: the compressed block pins the rail to row 1 with the
+   plates absolutely placed against the section, which put them over the heading and
+   spread them across the list. At this width they become a plain row at the foot of
+   the band, all four visible, no absolute placement. */
+@media (max-width: 900px) {
+  main > section.craft-anatomy.craft-band-up .craft-anatomy-rail {
+    position: static;
+    grid-column: 1;
+    grid-row: 3;
+    order: 3;
+    align-self: end;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    height: auto;
+    min-height: 0;
+    margin-top: 20px;
+    overflow: visible;
+  }
+  main > section.craft-anatomy.craft-band-up .craft-anatomy-rail .craft-plate {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    flex: 1 1 0;
+    max-width: 84px;
+    margin: 0 !important;
+  }
+  main > section.craft-anatomy.craft-band-up .craft-anatomy-rail .craft-plate img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* The note under each curriculum item was set at 10.5px on a 13px line, and on a
+   phone the second half of every Arabic line was cut away at the item's edge. Give
+   the note its own line box and room to breathe at this width. */
+@media (max-width: 900px) {
+  main > section.craft-anatomy .craft-anatomy-panel a {
+    padding-block: 8px;
+    row-gap: 3px;
+  }
+  main > section.craft-anatomy .craft-anatomy-panel-label {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  main > section.craft-anatomy .craft-anatomy-panel-note {
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+}
