@@ -68,6 +68,16 @@ export default function AITutor(){
  const [nudgeState,setNudgeState]=useState<{show:boolean;hasUploads:boolean}>({show:false,hasUploads:false});
  const nudgeRecorded=useRef(false);
  const [showAllModes,setShowAllModes]=useState(false);
+ // A note sent here from the study tools arrives with a question already written,
+ // so it is asked once on arrival: the student pressed "Explain with AI", and that
+ // press is the click. If the request fails the question stays in the box.
+ const autoAsked=useRef(false);
+ useEffect(()=>{
+  if(autoAsked.current||!incomingMessage||!incomingContext)return;
+  autoAsked.current=true;
+  const timer=window.setTimeout(()=>{void submit({preventDefault(){}} as FormEvent);},350);
+  return ()=>window.clearTimeout(timer);
+ },[]);
  const [showVoice,setShowVoice]=useState(false);
  const [showContext,setShowContext]=useState(Boolean(incomingContext));
  const [attaching,setAttaching]=useState(false);

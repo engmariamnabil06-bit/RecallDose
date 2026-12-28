@@ -194,8 +194,11 @@ function recognitionCtor() {
 export default function OralExam() {
   // The exam follows the site switch, so a student who chose Arabic does not
   // have to choose again here.
-  const { t, language, setLanguage } = useLanguage();
-  const copy = COPY[language];
+  const { t, language } = useLanguage();
+  // The exam has its own language: switching it changes the questions and the
+  // examiner, not the site the student is reading.
+  const [examLanguage, setExamLanguage] = useState<Language>(language);
+  const copy = COPY[examLanguage];
   const [phase, setPhase] = useState<Phase>("setup");
   const [subjects, setSubjects] = useState<{ subject: string; count: number }[]>([]);
   const [materials, setMaterials] = useState<{ id: string; title: string; subject: string; characters: number }[]>([]);
@@ -272,13 +275,13 @@ export default function OralExam() {
     if (!("speechSynthesis" in window) || !text.trim()) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    // The examiner speaks the student's own language. An Arabic question read by an
+    // The examiner speaks the student's own examLanguage. An Arabic question read by an
     // English voice is worse than no voice at all, so the device's Arabic voice is
     // required and the student is told when it is missing.
     // The examiner is the student's own teacher where the device has that voice.
     const teacherVoice = deviceVoiceFor(text, teacherNameEn());
     const voices = window.speechSynthesis.getVoices();
-    if (language === "ar") {
+    if (examLanguage === "ar") {
       const arabic = (teacherVoice && teacherVoice.lang.toLowerCase().startsWith("ar") ? teacherVoice : undefined)
         ?? voices.find((voice) => voice.lang.toLowerCase() === "ar-eg")
         ?? voices.find((voice) => voice.lang.toLowerCase().startsWith("ar"));
@@ -296,13 +299,13 @@ export default function OralExam() {
       utterance.lang = "en-US";
     }
     // A viva is read slower than a chat answer: this is a question to think about.
-    utterance.rate = language === "ar" ? 0.86 : 0.95;
+    utterance.rate = examLanguage === "ar" ? 0.86 : 0.95;
     utterance.pitch = 1;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);
-  }, [language]);
+  }, [examLanguage]);
 
   // A new question is read out as soon as it appears, the way an examiner asks it.
   useEffect(() => {
@@ -367,7 +370,7 @@ export default function OralExam() {
     setAsking(false);
     try {
       const recognition = new Recognition();
-      recognition.lang = language === "ar" ? "ar-EG" : "en-US";
+      recognition.lang = examLanguage === "ar" ? "ar-EG" : "en-US";
       recognition.interimResults = true;
       recognition.continuous = false;
       recognition.maxAlternatives = 1;
@@ -406,7 +409,7 @@ export default function OralExam() {
         body: JSON.stringify({
           subject: subject || undefined,
           count,
-          language,
+          examLanguage,
           materialId: materialId === "paste" ? undefined : materialId,
           materialText: materialId === "paste" ? pasted : undefined,
         }),
@@ -436,7 +439,7 @@ export default function OralExam() {
     try {
       const response = await fetch(apiUrl("/api/ai/oral-exam/answer"), {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questionId: current.id, transcript, language }),
+        body: JSON.stringify({ questionId: current.id, transcript, examLanguage }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(apiMessage(payload, t, copy.error));
@@ -464,7 +467,7 @@ export default function OralExam() {
     try {
       const response = await fetch(apiUrl("/api/ai/oral-exam/finish"), {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ results: marks, language, subject: subject || null, materialTitle: materials.find((item) => item.id === materialId)?.title || null }),
+        body: JSON.stringify({ results: marks, examLanguage, subject: subject || null, materialTitle: materials.find((item) => item.id === materialId)?.title || null }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(apiMessage(payload, t, copy.error));
@@ -485,10 +488,10 @@ export default function OralExam() {
   const scoreClass = (score: number) => (score >= 7 ? "is-good" : score >= 4 ? "is-partial" : "is-weak");
 
   return (
-    <main className="oe-page ed-shell" dir={language === "ar" ? "rtl" : "ltr"} lang={language}>
+    <main className="oe-page ed-shell" dir={examLanguage === "ar" ? "rtl" : "ltr"} lang={examLanguage}>
       <><AppMast /><AppRail /></>
       <header className="oe-top">
-        <Link to="/dashboard"><ArrowLeft size={16} /> {language === "ar" ? "الرئيسية" : "Dashboard"}</Link>
+        <Link to="/dashboard"><ArrowLeft size={16} /> {examLanguage === "ar" ? "الرئيسية" : "Dashboard"}</Link>
         <span className="oe-brand"><b>R</b> RECALLDOSE</span>
       </header>
 
@@ -542,7 +545,7 @@ export default function OralExam() {
               {materials.length === 0 && (
                 <div className="oe-invite">
                   <p>
-                    {language === "ar"
+                    {examLanguage === "ar"
                       ? "مفيش مذكرات عندك، فالجلسة دي هتكون من بنك الأسئلة."
                       : "You have no notes yet, so this exam comes from the question bank."}{" "}
                     <Link to="/study-tools">{copy.inviteAdd}</Link>
@@ -559,7 +562,7 @@ export default function OralExam() {
             <div className="oe-row">
               <label className="oe-field">
                 <span>{copy.language}</span>
-                <select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
+                <select value={examLanguage} onChange={(event) => setExamLanguage(event.target.value as Language)}>
                   <option value="en">English</option>
                   <option value="ar">العربية المصرية</option>
                 </select>
@@ -666,22 +669,22 @@ export default function OralExam() {
               <div className="oe-list"><h4>{copy.strengths}</h4><ul>{summary.strengths.map((item) => <li key={item}><Check size={14} /> <Isolated>{item}</Isolated></li>)}</ul></div>
               <div className="oe-list"><h4>{copy.gaps}</h4><ul>{summary.gaps.map((item) => <li key={item}><Isolated>{item}</Isolated></li>)}</ul></div>
             </div>
-            <div className="oe-list"><h4>{language === "ar" ? "خطة المراجعة" : "What to do next"}</h4>
+            <div className="oe-list"><h4>{examLanguage === "ar" ? "خطة المراجعة" : "What to do next"}</h4>
               <ul>{summary.plan.map((item) => <li key={item}><Isolated>{item}</Isolated></li>)}</ul>
             </div>
             {marks.length > 0 && <div className="oe-breakdown">
-              <h4>{language === "ar" ? "سؤال بسؤال" : "Question by question"}</h4>
+              <h4>{examLanguage === "ar" ? "سؤال بسؤال" : "Question by question"}</h4>
               <ol>{marks.map((item, markIndex) => <li key={`${item.questionId}-${markIndex}`}>
                 <div className="oe-breakdown-head">
                   <strong>{markIndex + 1}. {item.question}</strong>
                   <span className={`oe-band ${scoreClass(item.score)}`}>{item.score}/10</span>
                 </div>
                 {item.topic && <p className="oe-breakdown-topic">{item.topic}</p>}
-                {item.answer && <p className="oe-breakdown-answer"><span>{language === "ar" ? "إجابتك" : "Your answer"}</span>{item.answer}</p>}
+                {item.answer && <p className="oe-breakdown-answer"><span>{examLanguage === "ar" ? "إجابتك" : "Your answer"}</span>{item.answer}</p>}
                 {item.verdict && <p className="oe-breakdown-verdict">{item.verdict}</p>}
               </li>)}</ol>
             </div>}
-            {summary.saved && <p className="oe-saved">{language === "ar" ? "الامتحان ده محفوظ في حسابك، وتقدري ترجعي له من صفحة حسابك." : "This viva is saved to your account, and you can come back to it from your profile."}</p>}
+            {summary.saved && <p className="oe-saved">{examLanguage === "ar" ? "الامتحان ده محفوظ في حسابك، وتقدري ترجعي له من صفحة حسابك." : "This viva is saved to your account, and you can come back to it from your profile."}</p>}
             <button className="oe-primary" onClick={reset}><RotateCcw size={16} /> {copy.again}</button>
           </div>
         )}
@@ -689,7 +692,7 @@ export default function OralExam() {
         {notice && <p className="oe-notice" role="status">{notice}</p>}
         {error && <p className="oe-error" role="alert">{error}</p>}
         <p className="oe-disclaimer">
-          {language === "ar"
+          {examLanguage === "ar"
             ? "امتحان تدريبي، مش امتحان رسمي."
             : "Practice, not an official examination."}
         </p>

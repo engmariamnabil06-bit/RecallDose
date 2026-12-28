@@ -59,7 +59,9 @@ async function setPayload(setId: string, attemptId?: string) {
         stem: row.stem,
         options: row.options as string[],
         selectedIndex: mine?.selectedIndex ?? null,
-        answered: Boolean(mine),
+        // A row exists for every question the moment the attempt starts, so the
+        // row alone says nothing: answered means a choice was actually saved.
+        answered: mine ? mine.selectedIndex !== null && mine.selectedIndex !== undefined : false,
       };
     }),
     answeredCount: answered.filter((row: any) => row.selectedIndex !== null && row.selectedIndex !== undefined).length,

@@ -249,7 +249,7 @@ export default function StudyTools() {
     } finally { setGeneratingFor(""); }
   }
 
-  function sendNoteToAI(note: Note) { navigate("/ai-tutor", { state: { context: `Study note: ${note.title}\nSubject: ${note.subject}\n\n${note.content}` } }); }
+  function sendNoteToAI(note: Note) { navigate("/ai-tutor", { state: { context: `Study note: ${note.title}\nSubject: ${note.subject}\n\n${note.content}`, message: t("Explain this note step by step, and tell me what I am most likely to forget from it.") } }); }
 
   /**
    * Reads the card out loud on the device itself: no server call, no audio file,
