@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "../lib/i18n";
 import { ArrowUpRight, BookOpenCheck, BrainCircuit, ClipboardList, GraduationCap, Layers3, Mic2, ScanText, Brain, Target, TrendingUp, type LucideIcon } from "lucide-react";
 
 type FeatureGroup = "Study workspace" | "AI learning" | "Exam & progress";
@@ -38,6 +39,7 @@ const features: Feature[] = [
 ];
 
 const FeatureSuite = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [activeGroup, setActiveGroup] = useState<FeatureGroup>("Study workspace");
   const visibleFeatures = features.filter((feature) => feature.group === activeGroup);
@@ -68,23 +70,23 @@ const FeatureSuite = () => {
       <div className="rd-suite-inner">
         <div className="rd-suite-heading">
           <div>
-            <span className="rd-section-kicker"><Brain size={14} /> THE RECALLDOSE WORKSPACE</span>
-            <h2>One connected place.<span className="rd-gradient-ink"> A clearer next step.</span></h2>
+            <span className="rd-section-kicker"><Brain size={14} /> {t("THE RECALLDOSE WORKSPACE")}</span>
+            <h2>{t("One connected place.")}<span className="rd-gradient-ink">{t(" A clearer next step.")}</span></h2>
           </div>
-          <p>Move from your Egyptian course context to lecture-based study, medical AI support, exam practice and progress review without losing the thread.</p>
+          <p>{t("Move from your Egyptian course context to lecture-based study, medical AI support, exam practice and progress review without losing the thread.")}</p>
         </div>
 
         <div className="rd-feature-browser">
           <div className="rd-feature-tabs" role="tablist" aria-label="RecallDose feature groups">
             {groups.map((group) => (
               <button key={group.id} type="button" role="tab" aria-selected={activeGroup === group.id} className={activeGroup === group.id ? "is-active" : ""} onClick={() => setActiveGroup(group.id)}>
-                <span>{group.title}</span><small>04</small>
+                <span>{t(group.title)}</span><small>04</small>
               </button>
             ))}
           </div>
           <div className="rd-feature-group-intro">
-            <div><span>EXPLORE THE PLATFORM</span><h3>{activeGroupInfo.title}</h3></div>
-            <p>{activeGroupInfo.subtitle}</p>
+            <div><span>{t("EXPLORE THE PLATFORM")}</span><h3>{t(activeGroupInfo.title)}</h3></div>
+            <p>{t(activeGroupInfo.subtitle)}</p>
           </div>
           <div className="rd-feature-grid">
             {visibleFeatures.map((feature, index) => {
@@ -95,10 +97,10 @@ const FeatureSuite = () => {
                     <span className="rd-feature-icon"><Icon size={22} strokeWidth={1.65} /></span>
                     <ArrowUpRight className="rd-feature-open" size={18} />
                   </div>
-                  <span className="rd-feature-eyebrow">{feature.eyebrow}</span>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
-                  <span className="rd-feature-link">{feature.linkLabel} <ArrowUpRight size={14} /></span>
+                  <span className="rd-feature-eyebrow">{t(feature.eyebrow)}</span>
+                  <h3>{t(feature.title)}</h3>
+                  <p>{t(feature.description)}</p>
+                  <span className="rd-feature-link">{t(feature.linkLabel)} <ArrowUpRight size={14} /></span>
                 </Link>
               );
             })}
@@ -106,8 +108,8 @@ const FeatureSuite = () => {
         </div>
 
         <div className="rd-suite-footnote">
-          <span><BookOpenCheck size={16} /> A connected medical learning experience.</span>
-          <Link to="/plans">See what’s included <ArrowUpRight size={15} /></Link>
+          <span><BookOpenCheck size={16} /> {t("A connected medical learning experience.")}</span>
+          <Link to="/plans">{t("See what’s included")} <ArrowUpRight size={15} /></Link>
         </div>
       </div>
     </section>
