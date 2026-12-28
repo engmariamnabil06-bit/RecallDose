@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Check, FileText, GraduationCap, Highlighter, Lightbulb, RotateCcw, ShieldCheck, Brain, Target } from "lucide-react";
 
+import { useLanguage } from "../lib/i18n";
+
 const options = [
   { id: "A", label: "β₁ adrenergic receptor", why: "β₁ receptors mediate sympathetic acceleration of heart rate, rather than vagal slowing." },
   { id: "B", label: "M₂ muscarinic receptor", why: "Correct. Vagal acetylcholine activates M₂ receptors in the sinoatrial node and slows pacemaker activity." },
@@ -10,6 +12,7 @@ const options = [
 ];
 
 export default function StudyModeShowcase() {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<"answer"|"read">("answer");
   const [answer, setAnswer] = useState<string|null>(null);
   const correct = answer === "B";
@@ -18,35 +21,35 @@ export default function StudyModeShowcase() {
     <section className="rd-study-showcase" id="question-bank">
       <div className="rd-study-showcase-inner">
         <div className="rd-study-showcase-copy">
-          <span className="rd-section-kicker"><BookOpen size={15}/> LEARN IT. TEST IT. UNDERSTAND IT.</span>
-          <h2>One topic.<span className="rd-gradient-ink"> Two ways to learn.</span></h2>
-          <p>Move between active recall and clear study notes. Use the question to challenge your memory, then read the key points to connect the mechanism.</p>
-          <div className="rd-study-showcase-links"><Link to="/question-resources">Explore question resources <ArrowRight size={15}/></Link><Link to="/study-tools">Open study workspace <ArrowRight size={15}/></Link></div>
-          <div className="rd-study-showcase-trust"><span><ShieldCheck size={15}/> Learning support</span><span><GraduationCap size={15}/> Health-science students</span></div>
+          <span className="rd-section-kicker"><BookOpen size={15}/> {t("LEARN IT. TEST IT. UNDERSTAND IT.")}</span>
+          <h2>{t("One topic.")}<span className="rd-gradient-ink"> {t("Two ways to learn.")}</span></h2>
+          <p>{t("Move between active recall and clear study notes. Use the question to challenge your memory, then read the key points to connect the mechanism.")}</p>
+          <div className="rd-study-showcase-links"><Link to="/question-resources">{t("Explore question resources")} <ArrowRight size={15}/></Link><Link to="/study-tools">{t("Open study workspace")} <ArrowRight size={15}/></Link></div>
+          <div className="rd-study-showcase-trust"><span><ShieldCheck size={15}/> {t("Learning support")}</span><span><GraduationCap size={15}/> {t("Health-science students")}</span></div>
           <figure className="rd-atlas-plate"><img src="/images/landing-atlas.jpg" alt="" loading="lazy" decoding="async" /></figure>
         </div>
 
         <div className="rd-study-demo">
-          <div className="rd-study-demo-head"><span className="rd-demo-mark"><BookOpen size={16}/></span><span><b>RECALLDOSE STUDY SPACE</b><small>Physiology · Sample topic</small></span><span className="rd-demo-chip">DEMO</span></div>
+          <div className="rd-study-demo-head"><span className="rd-demo-mark"><BookOpen size={16}/></span><span><b>{t("RECALLDOSE STUDY SPACE")}</b><small>{t("Physiology · Sample topic")}</small></span><span className="rd-demo-chip">{t("DEMO")}</span></div>
           <div className="rd-study-tabs" role="tablist" aria-label="Study modes">
-            <button role="tab" aria-selected={mode==="answer"} className={mode==="answer"?"is-active":""} onClick={()=>setMode("answer")}><Target size={15}/> Answer it</button>
-            <button role="tab" aria-selected={mode==="read"} className={mode==="read"?"is-active":""} onClick={()=>setMode("read")}><FileText size={15}/> Read it</button>
+            <button role="tab" aria-selected={mode==="answer"} className={mode==="answer"?"is-active":""} onClick={()=>setMode("answer")}><Target size={15}/> {t("Answer it")}</button>
+            <button role="tab" aria-selected={mode==="read"} className={mode==="read"?"is-active":""} onClick={()=>setMode("read")}><FileText size={15}/> {t("Read it")}</button>
           </div>
           {mode==="answer" ? <div className="rd-study-question">
-            <span className="rd-study-kicker">QUESTION 01 · ACTIVE RECALL</span>
+            <span className="rd-study-kicker">{t("QUESTION 01 · ACTIVE RECALL")}</span>
             <h3>Which receptor directly slows the sinoatrial node when vagal activity increases?</h3>
             <div className="rd-study-answer-list">{options.map((option)=>{const selected=answer===option.id;return <button key={option.id} type="button" onClick={()=>setAnswer(option.id)} className={selected?(option.id==="B"?"is-correct":"is-wrong"):""}><b>{option.id}</b><span>{option.label}</span>{selected&&(option.id==="B"?<Check size={16}/>:<RotateCcw size={15}/>)}</button>;})}</div>
-            {answer&&<div className={"rd-study-feedback "+(correct?"is-correct":"is-wrong")} role="status"><b>{correct?"Correct. M₂ muscarinic.":"Not quite. The best answer is B, M₂ muscarinic."}</b><p>{options.find((option)=>option.id===answer)?.why}</p></div>}
-            <div className="rd-study-question-footer"><span><Lightbulb size={14}/> Each answer should teach you something.</span><button type="button" onClick={()=>setAnswer(null)}>Reset <RotateCcw size={13}/></button></div>
+            {answer&&<div className={"rd-study-feedback "+(correct?"is-correct":"is-wrong")} role="status"><b>{correct?t("Correct. M₂ muscarinic."):t("Not quite. The best answer is B, M₂ muscarinic.")}</b><p>{options.find((option)=>option.id===answer)?.why}</p></div>}
+            <div className="rd-study-question-footer"><span><Lightbulb size={14}/> {t("Each answer should teach you something.")}</span><button type="button" onClick={()=>setAnswer(null)}>{t("Reset")} <RotateCcw size={13}/></button></div>
           </div> : <div className="rd-study-reading">
-            <span className="rd-study-kicker">STUDY NOTE · AUTONOMIC PHYSIOLOGY</span>
-            <h3>Parasympathetic control of heart rate</h3>
-            <p>Vagal activity slows the sinoatrial node through acetylcholine released from postganglionic parasympathetic fibres.</p>
-            <div className="rd-study-highlight"><Highlighter size={15}/><span><b>M₂ muscarinic receptors</b> reduce cAMP signalling and increase potassium conductance, slowing spontaneous depolarisation.</span></div>
-            <div className="rd-study-note-grid"><div><small>RECALL CUE</small><strong>Vagus → ACh → M₂</strong></div><div><small>MAIN EFFECT</small><strong>Slower SA node firing</strong></div></div>
-            <div className="rd-study-sources"><span><ShieldCheck size={14}/> Check study facts against your lecture and trusted course references.</span><Link to="/ai-tutor">Ask the AI Tutor <ArrowRight size={14}/></Link></div>
+            <span className="rd-study-kicker">{t("STUDY NOTE · AUTONOMIC PHYSIOLOGY")}</span>
+            <h3>{t("Parasympathetic control of heart rate")}</h3>
+            <p>{t("Vagal activity slows the sinoatrial node through acetylcholine released from postganglionic parasympathetic fibres.")}</p>
+            <div className="rd-study-highlight"><Highlighter size={15}/><span><b>{t("M₂ muscarinic receptors")}</b> {t("reduce cAMP signalling and increase potassium conductance, slowing spontaneous depolarisation.")}</span></div>
+            <div className="rd-study-note-grid"><div><small>{t("RECALL CUE")}</small><strong>Vagus → ACh → M₂</strong></div><div><small>{t("MAIN EFFECT")}</small><strong>{t("Slower SA node firing")}</strong></div></div>
+            <div className="rd-study-sources"><span><ShieldCheck size={14}/> {t("Check study facts against your lecture and trusted course references.")}</span><Link to="/ai-tutor">{t("Ask the AI Tutor")} <ArrowRight size={14}/></Link></div>
           </div>}
-          <div className="rd-study-demo-foot"><span><Brain size={14}/> Sample learning interaction</span><span>RecallDose</span></div>
+          <div className="rd-study-demo-foot"><span><Brain size={14}/> {t("Sample learning interaction")}</span><span>RecallDose</span></div>
         </div>
       </div>
       <div className="rd-study-heart-art" aria-hidden="true">
