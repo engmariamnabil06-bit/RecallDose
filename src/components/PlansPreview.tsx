@@ -82,7 +82,7 @@ export default function PlansPreview() {
                 </div>
                 <h3>{plan.name}</h3>
                 <p className="home-plan-description">{t(plan.description)}</p>
-                <div className="home-plan-price">{t(plan.price)}</div>
+                {plan.price !== plan.name && <div className="home-plan-price">{t(plan.price)}</div>}
                 <ul>
                   {plan.features.map((feature) => (
                     <li key={feature}><Check size={15} /><span>{t(feature)}</span></li>

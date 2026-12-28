@@ -13050,11 +13050,11 @@ button:focus-visible, a:focus-visible { outline:2px solid #A06A93; outline-offse
 .home-plan-card h3{margin:18px 0 6px;font:800 21px Manrope,sans-serif;color:#F2EFF8}
 .home-plan-description{min-height:40px;margin:0;color:#847C99;font-size:11px;line-height:1.65}
 .home-plan-price{margin:18px 0 15px;padding:13px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);font-size:15px;font-weight:800;color:#F2EFF8}
-.home-plan-card ul{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.home-plan-card ul{display:grid;gap:12px;list-style:none;margin:0 0 20px;padding:0}
 .home-plan-card li{display:flex;align-items:flex-start;gap:8px;color:#F2EFF8;font-size:11px;line-height:1.6}
 .home-plan-card li svg{flex:none;margin-top:1px;color:#A06A93}
 .home-plan-action{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;margin-top:auto;padding:10px 12px;border-radius:10px;text-decoration:none;font-size:11px;font-weight:800;transition:transform .2s ease,filter .2s ease}
-.home-plan-card ul+.home-plan-action{margin-top:20px}
+.home-plan-card ul+.home-plan-action{margin-top:auto}
 .home-plan-action.primary{background:linear-gradient(120deg,#F2EFF8,#A06A93);color:#1D1830}
 .home-plan-action.secondary{border:1px solid rgba(173,190,241,.2);background:rgba(255,255,255,.035);color:#F2EFF8}
 .home-plan-action:hover{transform:translateY(-2px);filter:brightness(1.08)}

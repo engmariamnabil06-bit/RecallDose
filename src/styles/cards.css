@@ -121,7 +121,7 @@ html[data-theme="light"] {
 }
 html[data-theme="light"][data-theme="light"] :where(p, small, li, .muted) { color: #453A5E; }
 html[data-theme="light"][data-theme="light"] :where(h1, h2, h3, h4, strong, b) { color: #1C1529; }
-html[data-theme="light"][data-theme="light"] :where([class*="card"], [class*="panel"], [class*="tile"], [class*="box"], [class*="sheet"]):not(button):not(a):not(span):not([class*="panel-"]) {
+html[data-theme="light"][data-theme="light"] :where([class*="card"], [class*="panel"], [class*="tile"], [class*="box"], [class*="sheet"]):not(button):not(a):not(span):not([class*="panel-"]):not([class*="card-"]) {
   background: #FFFFFF !important;
   border-color: rgba(92, 68, 148, .20) !important;
   box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
@@ -135,7 +135,7 @@ html[data-theme="light"][data-theme="light"] :where([class*="eyebrow"], [class*=
 /* The light-mode card surface, at a weight that beats the component
    stylesheets that load after this file. Same intent as the rule above, but
    written so a later chunk cannot take the surface back. */
-html[data-theme="light"] body :where([class*="card"], [class*="panel"], [class*="tile"], [class*="box"], [class*="sheet"]):not(button):not(a):not(span):not([class*="panel-"]) {
+html[data-theme="light"] body :where([class*="card"], [class*="panel"], [class*="tile"], [class*="box"], [class*="sheet"]):not(button):not(a):not(span):not([class*="panel-"]):not([class*="card-"]) {
   background: #FFFFFF !important;
   border: 1px solid rgba(92, 68, 148, .20) !important;
   box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
