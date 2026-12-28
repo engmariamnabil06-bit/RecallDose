@@ -1805,6 +1805,17 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
 .final-cta-container { position: relative; z-index: 1; }
 @media (max-width: 900px) {
   .final-cta-lineart { width: 170px; opacity: .22; }
+  /* The light-theme rule above outranks the plain one, so the phone weight
+     has to be stated at the same specificity or it never lands. */
+  :root[data-theme="light"] .final-cta-lineart { opacity: .16; }
+}
+@media (max-width: 560px) {
+  /* At phone width the two drawings sit under the headline and the paragraph.
+     Keep them as a faint edge, not something the copy has to fight. */
+  .final-cta-lineart { width: 118px; opacity: .14; }
+  :root[data-theme="light"] .final-cta-lineart { opacity: .10; }
+  .final-cta-lineart--left { left: -3%; }
+  .final-cta-lineart--right { right: -3%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .final-cta-lineart { animation: none !important; }
