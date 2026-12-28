@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+
+import { useLanguage } from "../lib/i18n";
 import { ArrowRight, CalendarDays, Check, FileText, GraduationCap, RotateCcw, ShieldCheck, Target } from "lucide-react";
 
 const journeySteps = [
@@ -29,15 +31,16 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
   activeMiss: string;
   setActiveMiss: (value: string) => void;
 }) {
+  const { t } = useLanguage();
   if (step === 0) return (
     <div className="rd-journey-screen rd-screen-course">
-      <div className="rd-screen-top"><span className="rd-screen-live"><i /> YOUR STUDY SPACE</span><span>01 / 04</span></div>
+      <div className="rd-screen-top"><span className="rd-screen-live"><i /> {t("YOUR STUDY SPACE")}</span><span>01 / 04</span></div>
       <div className="rd-screen-course-title">
         <span className="rd-screen-icon"><GraduationCap size={22}/></span>
-        <div><small>STUDY PROFILE</small><strong>Choose your faculty</strong><p>Pick the course you are enrolled in.</p></div>
+        <div><small>{t("STUDY PROFILE")}</small><strong>{t("Choose your faculty")}</strong><p>{t("Pick the course you are enrolled in.")}</p></div>
       </div>
       <div className="rd-course-picker">
-        {subjects.map((subject) => <button key={subject} type="button" className={studyArea === subject ? "is-selected" : ""} onClick={() => setStudyArea(subject)}><span>{subject}</span>{studyArea === subject && <Check size={15}/>}</button>)}
+        {subjects.map((subject) => <button key={subject} type="button" className={studyArea === subject ? "is-selected" : ""} onClick={() => setStudyArea(subject)}><span>{t(subject)}</span>{studyArea === subject && <Check size={15}/>}</button>)}
       </div>
       <div className="rd-screen-upload">
         {/* Step 01's visual: the lecture as a page, with the figure that sits
@@ -49,20 +52,20 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
           <i className="rd-sa-dot" />
           <b className="rd-sa-label">SA node</b>
         </span>
-        <span><strong>Your lecture goes here</strong><small>PDF · PPTX · Images · Text</small></span>
+        <span><strong>{t("Your lecture goes here")}</strong><small>PDF · PPTX · Images · Text</small></span>
         <Link to="/upload-ocr" aria-label="Upload a lecture"><ArrowRight size={17}/></Link>
       </div>
-      <div className="rd-screen-foot"><ShieldCheck size={14}/> Your study materials remain private to your account.</div>
+      <div className="rd-screen-foot"><ShieldCheck size={14}/> {t("Your study materials remain private to your account.")}</div>
     </div>
   );
 
   if (step === 1) return (
     <div className="rd-journey-screen rd-screen-date">
       <div className="rd-screen-top"><span className="rd-screen-live"><i /> YOUR EXAM PLAN</span><span>02 / 04</span></div>
-      <div className="rd-screen-heading"><span className="rd-screen-icon"><CalendarDays size={22}/></span><div><small>SET YOUR TARGET</small><strong>When is your exam?</strong><p>Choose a date to focus your preparation.</p></div></div>
+      <div className="rd-screen-heading"><span className="rd-screen-icon"><CalendarDays size={22}/></span><div><small>{t("SET YOUR TARGET")}</small><strong>{t("When is your exam?")}</strong><p>{t("Choose a date to focus your preparation.")}</p></div></div>
       <label className="rd-date-control"><span>EXAM DATE</span><input type="date" lang="en-GB" value={examDate} min={new Date().toISOString().slice(0,10)} onChange={(event) => setExamDate(event.target.value)}/>{examDate && <em className="rd-date-readable">{new Date(examDate + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}</em>}</label>
       <div className="rd-countdown-card"><span className="rd-countdown-number">{daysUntil >= 0 ? daysUntil : "—"}</span><span><strong>{daysUntil === 1 ? "day until your exam" : "days until your exam"}</strong><small>{daysUntil < 0 ? "Choose a future date" : "A clear target for the next study session."}</small></span><CalendarDays size={25}/></div>
-      <div className="rd-date-plan-links"><Link to="/daily-dose">Plan today's dose <ArrowRight size={14}/></Link><Link to="/review-schedule">Open review schedule <ArrowRight size={14}/></Link></div>
+      <div className="rd-date-plan-links"><Link to="/daily-dose">{t("Plan today's dose")} <ArrowRight size={14}/></Link><Link to="/review-schedule">Open review schedule <ArrowRight size={14}/></Link></div>
       <div className="rd-screen-foot"><ShieldCheck size={14}/> Your date is a planning aid, not a guarantee of readiness.</div>
     </div>
   );
@@ -79,7 +82,7 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
         })}
       </div>
       {selectedAnswer && <div className={"rd-screen-explanation " + (selectedAnswer === "B" ? "is-correct" : "is-review")} role="status" aria-live="polite"><strong>{selectedAnswer === "B" ? "Correct. M₂ muscarinic." : "Not quite. Review the pathway."}</strong><p>Vagal postganglionic fibres release acetylcholine, which acts on M₂ receptors in the sinoatrial node and slows pacemaker activity.</p></div>}
-      <div className="rd-screen-foot"><span>Educational sample only · not a live student result</span><button type="button" onClick={() => setSelectedAnswer(null)}>Reset question <RotateCcw size={13}/></button></div>
+      <div className="rd-screen-foot"><span>{t("Educational sample only · not a live student result")}</span><button type="button" onClick={() => setSelectedAnswer(null)}>{t("Reset question")} <RotateCcw size={13}/></button></div>
     </div>
   );
 
@@ -91,10 +94,10 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
   const current = misses.find((item) => item.topic === activeMiss) ?? misses[0];
   return (
     <div className="rd-journey-screen rd-screen-misses">
-      <div className="rd-screen-top"><span className="rd-screen-live"><i /> REVIEW YOUR MISSES</span><span>04 / 04</span></div>
-      <div className="rd-screen-heading"><span className="rd-screen-icon"><Target size={22}/></span><div><small>ILLUSTRATIVE REVIEW</small><strong dir="auto">What needs another look?</strong><p>Example review topics, not account data.</p></div></div>
+      <div className="rd-screen-top"><span className="rd-screen-live"><i /> {t("REVIEW YOUR MISSES")}</span><span>04 / 04</span></div>
+      <div className="rd-screen-heading"><span className="rd-screen-icon"><Target size={22}/></span><div><small>{t("ILLUSTRATIVE REVIEW")}</small><strong dir="auto">{t("What needs another look?")}</strong><p>{t("Example review topics, not account data.")}</p></div></div>
       <div className="rd-miss-list">
-        {misses.map((item, index) => <button key={item.topic} type="button" className={activeMiss === item.topic ? "is-active" : ""} onClick={() => setActiveMiss(item.topic)}><span className={"rd-miss-number miss-" + index}>0{index+1}</span><span><strong>{item.topic}</strong><small>{item.status}</small></span><ArrowRight size={15}/></button>)}
+        {misses.map((item, index) => <button key={item.topic} type="button" className={activeMiss === item.topic ? "is-active" : ""} onClick={() => setActiveMiss(item.topic)}><span className={"rd-miss-number miss-" + index}>0{index+1}</span><span><strong>{t(item.topic)}</strong><small>{t(item.status)}</small></span><ArrowRight size={15}/></button>)}
       </div>
       <div className="rd-miss-detail"><b>{current.topic}</b><p>{current.note}</p></div>
       <div className="rd-date-plan-links"><Link to="/mistakes">Open Mistake Bank <ArrowRight size={14}/></Link><Link to="/weak-spots">View weak spots <ArrowRight size={14}/></Link></div>
@@ -104,6 +107,7 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
 }
 
 const LearningJourney = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const stepRefs = useRef<Array<HTMLElement | null>>([]);
   const [activeStep, setActiveStep] = useState(0);
@@ -149,26 +153,26 @@ const LearningJourney = () => {
     <section className="rd-journey-section" id="how-it-works" ref={sectionRef}>
       <div className="rd-journey-inner">
         <div className="rd-journey-heading">
-          <span className="rd-section-kicker"><Target size={14}/> A STUDY FLOW THAT CONNECTS</span>
-          <h2>Study to a date.<span className="rd-gradient-ink"> Not to a pile.</span></h2>
-          <p>Choose your course, set a target, practise what matters today, then bring the misses back for another review.</p>
+          <span className="rd-section-kicker"><Target size={14}/> {t("A STUDY FLOW THAT CONNECTS")}</span>
+          <h2>{t("Study to a date.")}<span className="rd-gradient-ink">{t(" Not to a pile.")}</span></h2>
+          <p>{t("Choose your course, set a target, practise what matters today, then bring the misses back for another review.")}</p>
         </div>
         <div className="rd-journey-layout">
           <aside className="rd-journey-sticky">
-            <div className="rd-journey-sticky-top"><span>YOUR LEARNING PATH</span><strong>Jump to a stage</strong></div>
+            <div className="rd-journey-sticky-top"><span>{t("YOUR LEARNING PATH")}</span><strong>{t("Jump to a stage")}</strong></div>
             <div className="rd-journey-nav" role="tablist" aria-label="Learning journey stages">
-              {journeySteps.map((step,index) => <button type="button" role="tab" aria-selected={activeStep===index} className={activeStep===index?"is-active":""} key={step.number} onClick={() => jumpToStep(index)}><span>{step.number}</span><b>{step.label}</b><i aria-hidden="true"/></button>)}
+              {journeySteps.map((step,index) => <button type="button" role="tab" aria-selected={activeStep===index} className={activeStep===index?"is-active":""} key={step.number} onClick={() => jumpToStep(index)}><span>{step.number}</span><b>{t(step.label)}</b><i aria-hidden="true"/></button>)}
             </div>
-            <div className="rd-journey-sticky-foot"><span className="rd-journey-pulse"/> Built around your learning material and recall.</div>
+            <div className="rd-journey-sticky-foot"><span className="rd-journey-pulse"/> {t("Built around your learning material and recall.")}</div>
           </aside>
           <div className="rd-journey-steps">
             {journeySteps.map((step,index) => <article className={"rd-journey-step "+(activeStep===index?"is-active":"")} key={step.number} data-step-index={index} ref={(node) => { stepRefs.current[index]=node; }}>
               <div className="rd-journey-step-copy">
-                <span className="rd-journey-step-kicker">{step.eyebrow}</span>
+                <span className="rd-journey-step-kicker">{t(step.eyebrow)}</span>
                 <span className="rd-journey-step-number">{step.number}</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-                <div className="rd-journey-step-links">{step.links.map((link)=><Link to={link.href} key={link.href}>{link.label}<ArrowRight size={14}/></Link>)}</div>
+                <h3>{t(step.title)}</h3>
+                <p>{t(step.description)}</p>
+                <div className="rd-journey-step-links">{step.links.map((link)=><Link to={link.href} key={link.href}>{t(link.label)}<ArrowRight size={14}/></Link>)}</div>
               </div>
               <div className="rd-journey-step-visual"><StagePreview step={index} studyArea={studyArea} setStudyArea={setStudyArea} examDate={examDate} setExamDate={setExamDate} daysUntil={daysUntil} selectedAnswer={selectedAnswer} setSelectedAnswer={setSelectedAnswer} activeMiss={activeMiss} setActiveMiss={setActiveMiss}/></div>
             </article>)}
