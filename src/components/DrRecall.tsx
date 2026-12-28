@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 
 type Mode = {
   name: string;
@@ -65,10 +66,15 @@ const modeResponses: Record<
 };
 
 const DrRecall = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [activeMode, setActiveMode] = useState("Smart");
   const [isTyping, setIsTyping] = useState(false);
+  // These buttons used to have no handler at all, so on the live site they did
+  // nothing. They now act on the demo in front of the visitor and always say
+  // what happened, including when the browser refuses to copy.
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -88,6 +94,34 @@ const DrRecall = () => {
   }, []);
 
   const response = modeResponses[activeMode];
+
+  function explainAgain() {
+    setIsTyping(true);
+    setNotice(`Explained again in ${activeMode.toLowerCase()} mode.`);
+    window.setTimeout(() => setIsTyping(false), 550);
+  }
+
+  function createMemoryTrick() {
+    setNotice(`Memory trick: ${response.mnemonic}`);
+  }
+
+  function anotherQuestion() {
+    const index = modes.findIndex((item) => item.name === activeMode);
+    const next = modes[(index + 1) % modes.length].name;
+    handleModeChange(next);
+    setNotice(`Another way to remember it: ${next.toLowerCase()} mode.`);
+  }
+
+  async function saveTrick() {
+    const text = `${response.mnemonic}. ${response.text}`;
+    try {
+      if (!navigator.clipboard) throw new Error(t("no clipboard"));
+      await navigator.clipboard.writeText(text);
+      setNotice(t("Saved: the trick is on your clipboard, ready to paste into your notes."));
+    } catch {
+      setNotice(t("This browser would not let the page copy for you. Select the memory trick above and copy it yourself."));
+    }
+  }
 
   const handleModeChange = (mode: string) => {
     if (mode === activeMode) return;
@@ -109,21 +143,17 @@ const DrRecall = () => {
     >
       <div className="dr-recall-container">
 
-        {/* Heading */}
+        {/* The heading stands on its own type; the AI surface below is the
+            visual for this section, so no stock photograph sits beside it. */}
+        <div className="dr-recall-band">
         <div className="dr-recall-heading">
-          <span className="section-eyebrow">MEET DR. RECALL</span>
+          <span className="section-eyebrow">{t("MEET DR. RECALL · INTERACTIVE PREVIEW")}</span>
 
-          <h2>
-            Your AI study partner
-            <span>for smarter recall.</span>
+          <h2>{t("Your AI study partner")}<span>{t("for smarter recall.")}</span>
           </h2>
 
-          <p>
-            Not just answers.
-            <br />
-            Explanations, memory tricks, and questions that help
-            information actually stick.
-          </p>
+          <p>{t("Not just answers.")}<br />{t("Explanations, memory tricks, and questions that help information actually stick.")}</p>
+        </div>
         </div>
 
         {/* Main AI Area */}
@@ -145,16 +175,12 @@ const DrRecall = () => {
                 </div>
 
                 <div className="dr-ai-status">
-                  <span></span>
-                  Your recall assistant
-                </div>
+                  <span></span>{t("Your recall assistant")}</div>
               </div>
             </div>
 
             <div className="dr-ai-online">
-              <span></span>
-              ONLINE
-            </div>
+              <span></span>{t("INTERACTIVE PREVIEW")}</div>
           </div>
 
           {/* Conversation */}
@@ -164,9 +190,7 @@ const DrRecall = () => {
             <div className="dr-message user-message">
               <div className="message-label">YOU</div>
 
-              <div className="user-bubble">
-                Why did I get this question wrong?
-              </div>
+              <div className="user-bubble">{t("Why did I get this question wrong?")}</div>
             </div>
 
             {/* AI Message */}
@@ -185,16 +209,16 @@ const DrRecall = () => {
                   </div>
                 ) : (
                   <>
-                    <h4>{response.title}</h4>
+                    <h4>{t(response.title)}</h4>
 
-                    <p>{response.text}</p>
+                    <p>{t(response.text)}</p>
 
                     <div className="exam-tip">
                       <div className="tip-icon">✦</div>
 
                       <div>
-                        <span>EXAM TIP</span>
-                        <p>{response.tip}</p>
+                        <span>{t("EXAM TIP")}</span>
+                        <p>{t(response.tip)}</p>
                       </div>
                     </div>
                   </>
@@ -209,8 +233,8 @@ const DrRecall = () => {
           <div className="dr-mode-area">
 
             <div className="dr-mode-heading">
-              <span>HOW SHOULD I EXPLAIN IT?</span>
-              <small>Choose your recall style</small>
+              <span>{t("HOW SHOULD I EXPLAIN IT?")}</span>
+              <small>{t("Choose your recall style")}</small>
             </div>
 
             <div className="dr-modes">
@@ -227,7 +251,7 @@ const DrRecall = () => {
                   }
                 >
                   <span>{mode.icon}</span>
-                  {mode.name}
+                  {t(mode.name)}
                 </button>
               ))}
             </div>
@@ -242,42 +266,33 @@ const DrRecall = () => {
             </div>
 
             <div className="memory-content">
-              <span>MEMORY TRICK</span>
+              <span>{t("MEMORY TRICK")}</span>
 
-              <h4>{response.mnemonic}</h4>
+              <h4>{t(response.mnemonic)}</h4>
 
-              <p>
-                A quick recall hook generated to help
-                you remember the concept.
-              </p>
+              <p>{t("A quick recall hook generated to help you remember the concept.")}</p>
             </div>
 
-            <button className="memory-save">
-              <span>＋</span>
-              Save
-            </button>
+            <button type="button" className="memory-save" onClick={() => void saveTrick()}>
+              <span>＋</span>{t("Save")}</button>
 
           </div>
 
           {/* Actions */}
           <div className="dr-actions">
 
-            <button className="dr-secondary-action">
-              <span>↻</span>
-              Explain Again
-            </button>
+            <button type="button" className="dr-secondary-action" onClick={explainAgain}>
+              <span>↻</span>{t("Explain Again")}</button>
 
-            <button className="dr-secondary-action">
-              <span>✦</span>
-              Create Memory Trick
-            </button>
+            <button type="button" className="dr-secondary-action" onClick={createMemoryTrick}>
+              <span>✦</span>{t("Create Memory Trick")}</button>
 
-            <button className="dr-primary-action">
-              Give Me Another Question
-              <span>→</span>
+            <button type="button" className="dr-primary-action" onClick={anotherQuestion}>{t("Give Me Another Question")}<span>→</span>
             </button>
 
           </div>
+
+          {notice && <p className="dr-notice" role="status">{notice}</p>}
 
         </div>
 
@@ -290,12 +305,9 @@ const DrRecall = () => {
             </div>
 
             <div>
-              <span>UNDERSTAND</span>
-              <h3>Know why you were wrong.</h3>
-              <p>
-                Get explanations based on your exact
-                mistake, not just the correct answer.
-              </p>
+              <span>{t("UNDERSTAND")}</span>
+              <h3>{t("Know why you were wrong.")}</h3>
+              <p>{t("Every explanation starts from the wrong option you picked.")}</p>
             </div>
 
             <div className="feature-arrow">↗</div>
@@ -307,12 +319,9 @@ const DrRecall = () => {
             </div>
 
             <div>
-              <span>REMEMBER</span>
-              <h3>Build memory tricks.</h3>
-              <p>
-                Turn difficult concepts into simple
-                recall hooks you can actually remember.
-              </p>
+              <span>{t("REMEMBER")}</span>
+              <h3>{t("Build memory tricks.")}</h3>
+              <p>{t("Turn difficult concepts into simple recall hooks you can actually remember.")}</p>
             </div>
 
             <div className="feature-arrow">↗</div>
@@ -324,10 +333,10 @@ const DrRecall = () => {
             </div>
 
             <div>
-              <span>ADAPT</span>
-              <h3>Learn from your patterns.</h3>
+              <span>{t("ADAPT")}</span>
+              <h3>{t("Learn from your patterns.")}</h3>
               <p>
-                Recalldose can spot repeated mistakes
+                {t("Recalldose can spot repeated mistakes and guide your next practice session.")}
                 and guide your next practice session.
               </p>
             </div>
@@ -341,8 +350,8 @@ const DrRecall = () => {
             </div>
 
             <div>
-              <span>PRACTICE</span>
-              <h3>Never stop at one question.</h3>
+              <span>{t("PRACTICE")}</span>
+              <h3>{t("Never stop at one question.")}</h3>
               <p>
                 Ask Dr. Recall for another question
                 whenever you're ready to test yourself.
@@ -356,8 +365,8 @@ const DrRecall = () => {
 
         {/* Bottom */}
         <div className="dr-recall-bottom">
-          <span>More than an AI chatbot.</span>
-          <strong>A smarter way to recall.</strong>
+          <span>{t("More than an AI chatbot.")}</span>
+          <strong>{t("A smarter way to recall.")}</strong>
         </div>
 
       </div>

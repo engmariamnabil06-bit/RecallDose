@@ -1,12 +1,32 @@
 import { callGemini, looksLikePatientAdvice, studyAiEnabled, STUDY_DISCLAIMER } from "./study-ai.js";
+import M from "../messages.js";
 import { Router, type Request } from "express";
+import { Temporal } from "@js-temporal/polyfill";
+import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type MedicalAIProvider } from "./providers.js";
 import { recordEngineFailover } from "./engine-events.js";
-import { consumeAiUse, refuse } from "../plans/entitlements.js";
+import { consumeAiUse, refuse, refundAiUse } from "../plans/entitlements.js";
+import { startQuiz, gradeAnswer } from "./quiz.js";
 
 const router = Router();
+/**
+ * Material the student actually gave us, as opposed to the header block the page
+ * sends with every request ("Subject: ...", "Topic: ...", "Course level: ...").
+ * A header block is longer than eighty characters, so the old length test called it
+ * material and the model was told to answer from an empty lecture.
+ */
+function hasRealMaterial(context: string): boolean {
+  const stripped = String(context ?? "")
+    .split("\n")
+    .filter((line) => !/^\s*(subject|topic|course level|block|year|faculty|source)\s*:/i.test(line))
+    .join(" ")
+    .trim();
+  return stripped.replace(/\s+/g, " ").length >= 80;
+}
+
+
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = Number(process.env.AI_USER_RATE_LIMIT || 12);
 const requestWindows = new Map<string, number[]>();
@@ -45,7 +65,28 @@ function cleanText(value: unknown, max = 8000): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function systemPrompt(mode: AIMode, context: string, examDifficulty: "university" | "medium" | "hard" = "university"): string {
+/** How much of the student's material one request may carry. */
+const CONTEXT_LIMIT = 60000;
+
+/**
+ * The material, and whether it had to be cut. A cut that nobody mentions is worse
+ * than no answer: the model truthfully reports that the material does not cover a
+ * point that was in the part it never saw, and the student is told their own
+ * lecture does not say what it says.
+ */
+function readContext(value: unknown): { context: string; total: number } {
+  const raw = typeof value === "string" ? value.trim() : "";
+  const cut = raw.length > CONTEXT_LIMIT;
+  const body = raw.slice(0, CONTEXT_LIMIT);
+  return {
+    context: cut
+      ? `[Only part of the student's material was sent: the first ${CONTEXT_LIMIT} characters of ${raw.length}. Never say the material does not cover something unless it is absent from this part, and say plainly that the rest was not sent when the answer may be in it.]\n\n${body}`
+      : body,
+    total: raw.length,
+  };
+}
+
+function systemPrompt(mode: AIMode, context: string, examDifficulty: "university" | "medium" | "hard" = "university", contextTotal = context.length): string {
   const tasks: Record<AIMode, string> = {
     tutor: "Teach the requested medical or health-science concept step by step. Define difficult terms, connect mechanism to function, use an example and finish with one retrieval question.",
     explain: "Explain the learner's mistake kindly. Identify the misconception, explain the correct reasoning, contrast plausible distractors and finish with one check-for-understanding question.",
@@ -102,10 +143,12 @@ ${context || "No course material was provided. Answer general educational questi
  * seconds, and asking for 1600 tokens asked for 130 seconds of GPU per answer
  * against a quota of a few minutes a day.
  */
-const GRADIO_MAX_TOKENS = Number(process.env.MEDICAL_AI_MAX_TOKENS || 700);
-
-const GENERAL_FALLBACK_NOTICE =
-  "المساعد الطبي خلّص حصته النهاردة، فجاوبتك من مساعد عام. ارفع مادتك، ده أضمن.";
+// Every answer reserves GPU time in proportion to the tokens it may produce, so
+// the ceiling is also a quota cost. 400 tokens is a full tutor answer and keeps
+// one answer near 63 seconds of the day's allowance; the exam builder needs more
+// room but no longer asks for 3,200, which was most of a day in one call.
+const GRADIO_MAX_TOKENS = Number(process.env.MEDICAL_AI_MAX_TOKENS || 400);
+const GRADIO_EXAM_MAX_TOKENS = Number(process.env.MEDICAL_AI_EXAM_MAX_TOKENS || 1200);
 
 async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, prompt: string, context: string, examDifficulty: "university" | "medium" | "hard", history: Array<{role:"user"|"assistant";content:string}>): Promise<string> {
   const system = `${systemPrompt(mode, context, examDifficulty)}\n\n${buildMedicalBrainLayer(prompt)}`;
@@ -124,7 +167,7 @@ async function callGradioProvider(provider: MedicalAIProvider, mode: AIMode, pro
         null,               // history
         provider.modelKey,  // model key the Space expects
         false,              // thinking
-        mode === "exam-coach" ? 3200 : GRADIO_MAX_TOKENS,
+        mode === "exam-coach" ? GRADIO_EXAM_MAX_TOKENS : GRADIO_MAX_TOKENS,
         1120,               // image token budget
         "",                 // system prompt is already inside the message
         0.3,
@@ -193,7 +236,7 @@ async function* streamGradioProvider(provider: MedicalAIProvider, mode: AIMode, 
   const submit = await fetch(`${provider.baseUrl}/gradio_api/call/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
-    body: JSON.stringify({ data: [message, null, null, provider.modelKey, false, mode === "exam-coach" ? 3200 : GRADIO_MAX_TOKENS, 1120, "", 0.3, 0.95, 64, 1.0, "en"] }),
+    body: JSON.stringify({ data: [message, null, null, provider.modelKey, false, mode === "exam-coach" ? GRADIO_EXAM_MAX_TOKENS : GRADIO_MAX_TOKENS, 1120, "", 0.3, 0.95, 64, 1.0, "en"] }),
     signal: AbortSignal.timeout(30_000),
   });
   if (!submit.ok) {
@@ -272,6 +315,43 @@ async function callProvider(provider: MedicalAIProvider, mode: AIMode, prompt: s
     : callOpenAiStyleProvider(provider, mode, prompt, context, examDifficulty, history);
 }
 
+
+/**
+ * Groq's free tier is the second engine: OpenAI-compatible, no card, and about a
+ * thousand requests a day, which is the capacity the platform needs while
+ * Gemini's free tier allows twenty.
+ */
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
+
+async function callGroq(input: { instruction: string; material: string; maxOutputTokens: number }): Promise<{ text: string; model: string }> {
+  const key = process.env.GROQ_API_KEY?.trim();
+  if (!key) throw new Error("GROQ_NOT_CONFIGURED");
+  const response = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      temperature: 0.3,
+      max_tokens: input.maxOutputTokens,
+      messages: [
+        { role: "system", content: "You are a medical study tutor. Ground every answer in the student's material when it is supplied, and answer in the language of the material." },
+        { role: "user", content: input.material.trim() ? `Student material:\n${input.material}\n\n${input.instruction}` : input.instruction },
+      ],
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!response.ok) {
+    const error = new Error(response.status === 429 ? "AI_RATE_LIMITED" : "AI_PROVIDER_ERROR");
+    (error as Error & { status?: number }).status = response.status;
+    throw error;
+  }
+  const payload = await response.json() as { choices?: Array<{ message?: { content?: string } }>; model?: string };
+  const text = payload.choices?.[0]?.message?.content ?? "";
+  if (!text.trim()) throw new Error("AI_EMPTY_RESPONSE");
+  return { text: text.trim(), model: payload.model || GROQ_MODEL };
+}
+
 async function generate(
   mode: AIMode,
   prompt: string,
@@ -279,7 +359,29 @@ async function generate(
   examDifficulty: "university" | "medium" | "hard",
   history: Array<{role:"user"|"assistant";content:string}>,
   userId?: string,
-): Promise<{ answer: string }> {
+): Promise<{ answer: string; generalAnswer?: boolean; engine?: string }> {
+  // Order: Gemini, then Groq, then the medical model. The two general engines are
+  // free and have real daily capacity; the medical model is the one that runs out
+  // first, so it is tried last rather than first. Every engine gets the student's
+  // own material and the same instruction to answer in its language.
+  const generalInstruction = `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`;
+  const grounded = hasRealMaterial(context);
+  if (studyAiEnabled()) {
+    try {
+      const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: generalInstruction, maxOutputTokens: 1600 });
+      return { answer: primary.text, generalAnswer: !grounded, engine: primary.model };
+    } catch (error) {
+      console.warn("Gemini did not answer; trying Groq.", error instanceof Error ? error.message : "unknown");
+    }
+  }
+  if (process.env.GROQ_API_KEY?.trim()) {
+    try {
+      const second = await callGroq({ instruction: generalInstruction, material: context, maxOutputTokens: 1600 });
+      return { answer: second.text, generalAnswer: !grounded, engine: "groq" };
+    } catch (error) {
+      console.warn("Groq did not answer; trying the medical model.", error instanceof Error ? error.message : "unknown");
+    }
+  }
   const providers = getMedicalAIProviders();
   if (!providers.length) throw new Error("AI_NOT_CONFIGURED");
   const intendedEngine = providers.map((provider) => `${provider.name} (${provider.model})`).join(", ");
@@ -307,33 +409,8 @@ async function generate(
       }
     }
   }
-  // No medical provider answered, for any reason: a dead host, a timeout, a
-  // refusal or an exhausted allowance. A student should not hit a wall while a
-  // general model is available, so answer from it and say plainly which one did.
-  if (lastError instanceof Error) {
-    console.warn("All medical providers failed; answering from the general model.", lastError.message);
-  }
-  if (studyAiEnabled()) {
-    try {
-      const fallback = await callGemini({
-        surface: "lecture-summary",
-        material: context,
-        instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`,
-        maxOutputTokens: 1600,
-      });
-      // The student got an answer, so the request succeeds either way; the row
-      // records that the medical engine did not give it.
-      await recordEngineFailover({
-        fromEngine: intendedEngine,
-        toEngine: `general model (${fallback.model})`,
-        reason: lastError instanceof Error ? lastError.message : "medical engine did not answer",
-        userId,
-      });
-      return { answer: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}` };
-    } catch (fallbackError) {
-      console.error("General fallback failed too.", fallbackError instanceof Error ? fallbackError.message : "unknown error");
-    }
-  }
+  // The medical model did not answer either, so the request fails and the
+  // student sees the calm "briefly unavailable" message.
   if (rateLimitedCount === providers.length) throw new Error("AI_RATE_LIMITED");
   if (lastError instanceof Error) console.error("All configured AI providers failed.", lastError.message);
   throw new Error("AI_ALL_PROVIDERS_FAILED");
@@ -347,14 +424,14 @@ async function generate(
 router.post("/chat/stream", async (req, res) => {
   const token = sessionToken(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to use Recalldose AI." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use_2 });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
 
   const prompt = cleanText(req.body?.message, 4000);
-  const context = cleanText(req.body?.context, 10000);
+  const { context, total: contextTotal } = readContext(req.body?.context);
   const mode = supportedModes.includes(req.body?.mode) ? req.body.mode as AIMode : "tutor";
-  if (prompt.length < 2) return res.status(400).json({ message: "Enter a question or concept to work on." });
+  if (prompt.length < 2) return res.status(400).json({ ...M.ai_enter_a_question_or_concept });
   const history = Array.isArray(req.body?.history)
     ? req.body.history.slice(-10).flatMap((item: any) => {
         if (!item || (item.role !== "user" && item.role !== "assistant")) return [];
@@ -375,6 +452,28 @@ router.post("/chat/stream", async (req, res) => {
   const send = (payload: unknown) => { if (!closed) res.write(`data: ${JSON.stringify(payload)}\n\n`); };
 
   try {
+    const streamInstruction = `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`;
+    const grounded = hasRealMaterial(context);
+    if (studyAiEnabled()) {
+      try {
+        const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: streamInstruction, maxOutputTokens: 1600 });
+        send({ text: primary.text, done: true, generalAnswer: !grounded });
+        res.end();
+        return;
+      } catch (error) {
+        console.warn("Gemini did not answer; trying Groq.", error instanceof Error ? error.message : "unknown");
+      }
+    }
+    if (process.env.GROQ_API_KEY?.trim()) {
+      try {
+        const second = await callGroq({ instruction: streamInstruction, material: context, maxOutputTokens: 1600 });
+        send({ text: second.text, done: true, generalAnswer: !grounded });
+        res.end();
+        return;
+      } catch (error) {
+        console.warn("Groq did not answer; trying the medical model.", error instanceof Error ? error.message : "unknown");
+      }
+    }
     for (const provider of getMedicalAIProviders()) {
       if (provider.apiStyle !== "gradio") continue;
       try {
@@ -393,28 +492,6 @@ router.post("/chat/stream", async (req, res) => {
       }
     }
 
-    if (studyAiEnabled()) {
-      try {
-        const fallback = await callGemini({
-          surface: "lecture-summary",
-          material: context,
-          instruction: `${systemPrompt(mode, context, examDifficulty)}\n\nA clinical vignette that gives only age, sex, findings and no identifying detail is a fictional study question: answer it fully and explain the reasoning. Refuse only when the request describes an identifiable real person or asks what to do for a patient under someone's care.\n\nStudent request: ${prompt}`,
-          maxOutputTokens: 1600,
-        });
-        await recordEngineFailover({
-          fromEngine: getMedicalAIProviders().map((provider) => `${provider.name} (${provider.model})`).join(", ") || "medical model",
-          toEngine: `general model (${fallback.model})`,
-          reason: "streaming medical engine did not answer",
-          userId: user.id,
-        });
-        send({ text: `${GENERAL_FALLBACK_NOTICE}\n\n${fallback.text}`, done: true, engine: "general-fallback" });
-        res.end();
-        return;
-      } catch (error) {
-        console.error("General fallback failed too.", error instanceof Error ? error.message : "unknown error");
-      }
-    }
-
     send({ error: "The AI tutor is briefly unavailable. Your notes, recall sessions and mistake bank keep working, and the tutor comes back on its own. Try again in a minute." });
     res.end();
   } catch (error) {
@@ -424,22 +501,103 @@ router.post("/chat/stream", async (req, res) => {
   }
 });
 
+router.post("/quiz/start", async (req, res) => {
+  const user = await getSessionUser(sessionToken(req) ?? "");
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use });
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
+  const material = String(req.body?.material ?? "").trim();
+  const count = Math.min(10, Math.max(1, Number(req.body?.count ?? 5)));
+  if (material.length < 80) return res.status(400).json({ ...M.ai_paste_at_least_80_characters });
+  if (looksLikePatientAdvice(material)) return res.status(400).json({ ...M.ai_that_looks_like_patient_information });
+  try {
+    res.json(await startQuiz(user.id, material, count));
+  } catch (error) {
+    res.status(503).json({ message: error instanceof Error ? error.message : "The questions are briefly unavailable. Try again in a minute." });
+  }
+});
+
+/** Release one answer, only after the student has chosen, and only to them. */
+router.post("/quiz/answer", async (req, res) => {
+  const user = await getSessionUser(sessionToken(req) ?? "");
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use });
+
+  const result = await gradeAnswer(
+    user.id,
+    String(req.body?.quizId ?? ""),
+    Number(req.body?.index ?? -1),
+    Number(req.body?.chosen ?? -1)
+  );
+
+  if (!result.ok) {
+    // Same wording for both, so a wrong owner learns nothing from the answer.
+    return res.status(400).json({ ...M.ai_this_question_is_no_longer });
+  }
+
+  res.json({
+    correct: result.correct,
+    correctIndex: result.correctIndex,
+    explanation: result.explanation,
+    source: result.source,
+  });
+});
+
 router.get("/status", (_req, res) => {
   const providers = getMedicalAIProviders();
   res.json({ configured: providers.length > 0, studyConfigured: studyAiEnabled(), strategy: "medical-model-only-automatic-failover", providerCount: providers.length, providers: providers.map(({ name, model }) => ({ name, model })), acceptedModelFamilies: ["MedGemma", "Med42", "BioMistral", "Meditron"], modes: supportedModes });
 });
 
+/**
+ * Whether this account should see the "upload a lecture" nudge.
+ *
+ * It is shown once per account, never again after they upload a lecture (their
+ * material is then in every answer anyway), and the state lives on the account
+ * so it does not come back on another device.
+ */
+router.get("/nudge-state", async (req, res) => {
+  const token = sessionToken(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  try {
+    const record = await db.orm.public.User.where({ id: user.id }).first();
+    const notes = await db.orm.public.StudyNote.where({ userId: user.id }).all();
+    const hasUploads = (notes as any[]).some((note) => String(note.subject || "") === "Uploaded material");
+    const seen = Boolean((record as any)?.nudgeSeenAt);
+    return res.json({ show: !hasUploads && !seen, hasUploads });
+  } catch (error) {
+    console.warn("nudge state failed", error instanceof Error ? error.message : "unknown");
+    return res.json({ show: false, hasUploads: false });
+  }
+});
+
+/** Record that the student has now seen the nudge. */
+router.post("/nudge-seen", async (req, res) => {
+  const token = sessionToken(req);
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  try {
+    const record = await db.orm.public.User.where({ id: user.id }).first();
+    if (record && !(record as any).nudgeSeenAt) {
+      await db.orm.public.User.where({ id: user.id }).update({ nudgeSeenAt: Temporal.Now.instant() });
+    }
+    return res.json({ saved: true });
+  } catch (error) {
+    console.warn("nudge seen failed", error instanceof Error ? error.message : "unknown");
+    return res.json({ saved: false });
+  }
+});
+
 router.post("/chat", async (req, res) => {
   const token = sessionToken(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to use Recalldose AI." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use_2 });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id)) return res.status(429).json({ message: "You've reached the short-term AI request limit. Please wait a minute and try again." });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
 
   const prompt = cleanText(req.body?.message, 4000);
-  const context = cleanText(req.body?.context, 10000);
+  const { context, total: contextTotal } = readContext(req.body?.context);
   const mode = supportedModes.includes(req.body?.mode) ? req.body.mode as AIMode : "tutor";
-  if (prompt.length < 2) return res.status(400).json({ message: "Enter a question or concept to work on." });
+  if (prompt.length < 2) return res.status(400).json({ ...M.ai_enter_a_question_or_concept });
   const history = Array.isArray(req.body?.history)
     ? req.body.history.slice(-10).flatMap((item: any) => {
         if (!item || (item.role !== "user" && item.role !== "assistant")) return [];
@@ -450,9 +608,9 @@ router.post("/chat", async (req, res) => {
   const rawDifficulty = req.body?.examDifficulty;
   const examDifficulty = rawDifficulty === "medium" || rawDifficulty === "hard" ? rawDifficulty : "university";
   if (mode === "exam-coach" || mode === "quiz") {
-    if (looksLikePatientAdvice(prompt) || looksLikePatientAdvice(context)) return res.status(422).json({ message: "This study tool cannot advise on a real patient. Ask your supervising clinician.", disclaimer: STUDY_DISCLAIMER });
-    if (context.length < 80) return res.status(400).json({ message: "Paste a section of your study notes so the questions can be grounded in your material (at least 80 characters)." });
-    if (!studyAiEnabled()) return res.status(503).json({ message: "Study AI is not available right now." });
+    if (looksLikePatientAdvice(prompt) || looksLikePatientAdvice(context)) return res.status(422).json({ ...M.ai_this_study_tool_cannot_advise, disclaimer: STUDY_DISCLAIMER });
+    if (!hasRealMaterial(context)) return res.status(400).json({ ...M.ai_attach_or_paste_a_section });
+    if (!studyAiEnabled()) return res.status(503).json({ ...M.ai_study_ai_is_not_available });
     try {
       const result = await callGemini({ surface: mode === "exam-coach" ? "case-exam" : "question-generation", material: context,
         instruction: `Write original ${mode === "exam-coach" ? `${examDifficulty}-level practice exam` : "quiz"} questions grounded only in the source, with an answer key and a short supporting source quote for each answer. Label vignettes fictional and use Markdown. If the source is too short to support the requested count, write fewer questions. Study request: ${prompt}`,
@@ -474,17 +632,23 @@ router.post("/chat", async (req, res) => {
     const result = await generate(mode, prompt, context, examDifficulty, history, user.id);
     return res.json({
       answer: result.answer, mode,
-      disclaimer: "For learning only. Verify medical facts with trusted course references; not for patient care.",
+      // The student is told when an answer is a general one rather than one built
+      // from their own material, instead of it quietly changing shape.
+      generalAnswer: Boolean(result.generalAnswer),
+      engine: result.engine ?? null,
+      disclaimer: "",
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "AI_PROVIDER_ERROR";
+    // No answer means no charge: the use goes back on the student's allowance.
+    await refundAiUse(user.id);
     if (message === "AI_NOT_CONFIGURED") return res.status(503).json({ message: MEDICAL_MODEL_CONFIGURATION_MESSAGE });
-    if (message === "AI_RATE_LIMITED") return res.status(429).json({ message: "All configured AI providers are temporarily rate-limiting requests. Try again shortly." });
+    if (message === "AI_RATE_LIMITED" || message === "AI_QUOTA_EXHAUSTED") return res.status(429).json({ ...M.ai_the_free_ai_allowance_is, retryable: true });
     console.error("AI generation error:", message);
     // Every model failed. The student gets a calm sentence and is told what
     // still works, instead of a page that looks broken.
     return res.status(503).json({
-      message: "The AI tutor is briefly unavailable. Your notes, recall sessions and mistake bank keep working, and the tutor comes back on its own. Try again in a minute.",
+      ...M.ai_the_ai_tutor_is_briefly_2,
       retryable: true,
     });
   }

@@ -1,5 +1,9 @@
+import { useState } from "react";
+import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink, BookOpen, GraduationCap, Library, ShieldCheck, FileQuestion, Microscope } from "lucide-react";
+import { useLanguage, LanguageToggle } from "../lib/i18n";
 import "./question-resources.css";
 
 type Resource = {
@@ -121,53 +125,62 @@ const groups = [
 ];
 
 export default function QuestionResources() {
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const { t } = useLanguage();
   return (
-    <main className="qr-page">
+    <main className="qr-page ed-shell">
+      <><AppMast /><AppRail /></>
       <header className="qr-top">
-        <Link to="/study-tools"><ArrowLeft size={16}/> Study workspace</Link>
-        <span><b>R</b> RECALLDOSE</span>
+        <Link to="/study-tools"><ArrowLeft size={16}/> {t("Study workspace")}</Link>
+        <span><b>R</b> <em>RECALLDOSE</em></span>
+        <LanguageToggle />
       </header>
       <section className="qr-shell">
         <div className="qr-heading">
-          <span><Library size={15}/> ACADEMIC RESOURCE DIRECTORY</span>
-          <h1>Build knowledge from <em>trusted sources.</em></h1>
-          <p>Curated question banks, medical academies and academic references for students across health-science programs.</p>
+          <span><Library size={15}/> {t("ACADEMIC RESOURCE DIRECTORY")}</span>
+          <h1>{t("Build knowledge from")} <em>{t("trusted sources.")}</em></h1>
+          <p>{t("Curated question banks, medical academies and academic references for students across health-science programs.")}</p>
         </div>
         <div className="qr-note">
           <ShieldCheck size={19}/>
           <div>
-            <strong>Important: external access is not a content license</strong>
-            <p>RecallDose links to these providers; it does not scrape or claim ownership of their questions. We can only import or adapt material when its exact license or written permission allows it. Imported questions must retain attribution, source URL, license details and academic-review status. Paid question banks and university exams are not copied into RecallDose.</p>
+            <strong>{t("Important: external access is not a content license")}</strong>
+            <p>{t("RecallDose links to these providers; it does not scrape or claim ownership of their questions. We can only import or adapt material when its exact license or written permission allows it. Imported questions must retain attribution, source URL, license details and academic-review status. Paid question banks and university exams are not copied into RecallDose.")}</p>
           </div>
         </div>
         {groups.map((group) => (
           <section className="qr-group" key={group.title}>
             <div className="qr-group-heading">
-              <h2>{group.title}</h2>
-              <p>{group.description}</p>
+              <h2>{t(group.title)}</h2>
+              <p>{t(group.description)}</p>
             </div>
             <div className="qr-grid">
-              {items.filter((item) => group.kinds.includes(item.kind)).map((item) => (
+              {items.filter((item) => group.kinds.includes(item.kind)).slice(0, openGroups[group.title] ? undefined : 4).map((item) => (
                 <article className="qr-card" key={item.name}>
                   <div className="qr-card-icon">
                     {item.kind === "reference" ? <Microscope size={20}/> : item.kind === "open" ? <BookOpen size={20}/> : <FileQuestion size={20}/>}
                   </div>
-                  <span className="qr-category">{item.category}</span>
+                  <span className="qr-category">{t(item.category)}</span>
                   <h3>{item.name}</h3>
-                  <p>{item.description}</p>
-                  <small>{item.access}</small>
-                  <div className="qr-caution">{item.note}</div>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer">Open resource <ExternalLink size={14}/></a>
+                  <p>{t(item.description)}</p>
+                  <small>{t(item.access)}</small>
+                  <div className="qr-caution">{t(item.note)}</div>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer">{t("Open resource")} <ExternalLink size={14}/></a>
                 </article>
               ))}
+              {items.filter((item) => group.kinds.includes(item.kind)).length > 4 ? (
+                <button type="button" className="insight-more" onClick={() => setOpenGroups((current: Record<string, boolean>) => ({ ...current, [group.title]: !current[group.title] }))}>
+                  {openGroups[group.title] ? t("Show fewer") : t("Show all in this group")}
+                </button>
+              ) : null}
             </div>
           </section>
         ))}
         <div className="qr-note qr-next-step">
           <GraduationCap size={20}/>
           <div>
-            <strong>How RecallDose will build its own trusted question bank</strong>
-            <p>Prioritize original faculty/educator-written questions, student-contributed drafts and questions adapted from explicitly compatible open licenses. Keep every submission as DRAFT until the answer, explanation, source and academic reviewer are recorded and approved.</p>
+            <strong>{t("How RecallDose will build its own trusted question bank")}</strong>
+            <p>{t("Prioritize original faculty/educator-written questions, student-contributed drafts and questions adapted from explicitly compatible open licenses. Keep every submission as DRAFT until the answer, explanation, source and academic reviewer are recorded and approved.")}</p>
           </div>
         </div>
       </section>

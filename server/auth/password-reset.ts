@@ -34,6 +34,25 @@ function publicAppUrl(): URL {
   return url;
 }
 
+/**
+ * When the email provider last refused a send.
+ *
+ * A rejected send used to be swallowed in production, so a student was told the
+ * link was on its way while the provider was refusing every message. The app now
+ * says it cannot send, and says the same thing to everyone for a while, so the
+ * wording cannot be used to work out which addresses have accounts: during an
+ * outage every request gets the same answer, whether or not that email exists.
+ */
+const PROVIDER_DOWN_MS = 10 * 60 * 1000;
+let emailProviderDownUntil = 0;
+
+/** True while the last provider failure is still recent. */
+export function emailDeliveryIsDown(): boolean {
+  return Date.now() < emailProviderDownUntil;
+}
+
+export const RESET_EMAIL_UNAVAILABLE = "RESET_EMAIL_UNAVAILABLE";
+
 export function isPasswordRecoveryConfigured(): boolean {
   try {
     resetSecret();
@@ -144,7 +163,10 @@ async function sendResetEmail(email: string, resetUrl: string): Promise<void> {
 
   if (!response.ok) {
     console.error("Password reset email provider returned status", response.status);
-    throw new Error("Could not deliver the password reset email.");
+    // A refused send is an outage, not a quiet miss: remember it so the next
+    // request says so instead of promising an email that will not come.
+    emailProviderDownUntil = Date.now() + PROVIDER_DOWN_MS;
+    throw new Error(RESET_EMAIL_UNAVAILABLE);
   }
 }
 
@@ -169,6 +191,9 @@ export async function requestPasswordReset(emailInput: string): Promise<string |
     // Do not log the recipient, token, or reset URL.
     console.error("Password reset email delivery failed:", error instanceof Error ? error.message : "Unknown provider error");
     if (process.env.NODE_ENV !== "production") return resetUrl;
+    // Production: tell the caller, so the student is not promised an email that
+    // the provider has already refused.
+    throw new Error(RESET_EMAIL_UNAVAILABLE);
   }
   return null;
 }

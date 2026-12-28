@@ -1,0 +1,44 @@
+[
+  {
+    "id": "column.public.Profile.teacherVoice",
+    "label": "Add column \"teacherVoice\" to \"Profile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "teacherVoice",
+        "table": "Profile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"teacherVoice\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Profile",
+          "teacherVoice"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"teacherVoice\"",
+        "sql": "ALTER TABLE \"public\".\"Profile\" ADD COLUMN \"teacherVoice\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"teacherVoice\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Profile",
+          "teacherVoice"
+        ]
+      }
+    ]
+  }
+]

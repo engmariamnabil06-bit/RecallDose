@@ -6,6 +6,16 @@ const MAX_QUESTION_COUNT = 10;
 
 type CreateRecallSessionOptions = {
   dailyDoseId?: string | null;
+  /** A faculty chosen for this session, usually from the faculty step. */
+  facultyName?: string | null;
+  /**
+   * Save the chosen faculty on the profile. Set only when the student picked
+   * it themselves, so the choice carries into the next session instead of
+   * being asked again.
+   */
+  rememberFaculty?: boolean;
+  /** Optional curriculum block, so a student can practise a single block. */
+  block?: string | null;
 };
 
 async function buildSessionResponse(
@@ -166,8 +176,32 @@ export async function createRecallSession(
     );
   }
 
-  // 4. Find the faculty connected to the profile.
+  // 4. Find the faculty connected to the profile, unless this session asked
+  // for another one. A student whose own faculty has no questions yet can sit
+  // a session from a faculty that does, without their profile being rewritten.
   let facultyId = profile.facultyId;
+
+  if (options.facultyName) {
+    const chosen =
+      await db.orm.public.Faculty
+        .where({
+          name: options.facultyName,
+        })
+        .first();
+
+    if (chosen?.id) {
+      facultyId = chosen.id;
+
+      if (options.rememberFaculty) {
+        await db.orm.public.Profile
+          .where({ id: profile.id })
+          .update({
+            facultyId: chosen.id,
+            faculty: chosen.name,
+          });
+      }
+    }
+  }
 
   if (!facultyId && profile.faculty) {
     const faculty =
@@ -182,7 +216,7 @@ export async function createRecallSession(
 
   if (!facultyId) {
     throw new Error(
-      "Please complete your faculty information before starting a recall session"
+      "Your profile needs a faculty before a recall session can start."
     );
   }
 
@@ -214,14 +248,52 @@ export async function createRecallSession(
       })
       .all();
 
+  // A recall question is only usable when it can actually be answered: a
+  // choice question with fewer than two options would reach the student as a
+  // card with nothing to pick and a Check Answer button that never enables.
+  // The option rows are read once and the usable ids kept, so a half-written
+  // question cannot be selected even though it is active.
+  const optionRows =
+    await db.orm.public.QuestionOption
+      .all();
+
+  const optionsByQuestion =
+    new Map<string, number>();
+
+  for (const option of optionRows) {
+    const questionId = String(option.questionId);
+    optionsByQuestion.set(
+      questionId,
+      (optionsByQuestion.get(questionId) ?? 0) + 1
+    );
+  }
+
   let facultyQuestions =
     allQuestions.filter(
       (question) =>
         question.subject &&
         subjectNames.includes(
           question.subject
-        )
+        ) &&
+        (optionsByQuestion.get(String(question.id)) ?? 0) >= 2
     );
+
+  // 6b. Optional curriculum block filter. The block column is part of the
+  // runtime contract but not yet of the generated types, hence the cast.
+  const blockFilter =
+    typeof options.block === "string" && options.block.trim().length > 0
+      ? options.block.trim()
+      : null;
+
+  if (blockFilter) {
+    facultyQuestions = facultyQuestions.filter(
+      (question: any) => question.block === blockFilter
+    );
+
+    if (facultyQuestions.length === 0) {
+      throw new Error("No recall questions are available in that block yet");
+    }
+  }
 
   // 7. Restrict Daily Dose sessions to
   // their assigned subject/topic.
@@ -398,4 +470,113 @@ export async function createRecallSession(
     session,
     selectedQuestions
   );
+}
+
+
+/**
+ * Which faculties can actually start a recall session right now, and how many
+ * usable questions each one holds.
+ *
+ * A question is usable when it is active, its subject belongs to that faculty's
+ * active subjects, and it has at least two options. Computed from the data so
+ * the empty state never names a faculty that has nothing, and never promises a
+ * number the bank does not hold.
+ */
+export async function recallAvailability() {
+  const [faculties, subjects, questions, optionRows] =
+    await Promise.all([
+      db.orm.public.Faculty.all(),
+      db.orm.public.Subject.where({ isActive: true }).all(),
+      db.orm.public.Question.where({ isActive: true }).all(),
+      db.orm.public.QuestionOption.all(),
+    ]);
+
+  const optionsByQuestion = new Map<string, number>();
+
+  for (const option of optionRows) {
+    const id = String(option.questionId);
+    optionsByQuestion.set(id, (optionsByQuestion.get(id) ?? 0) + 1);
+  }
+
+  const available = (faculties as any[])
+    .map((faculty) => {
+      const names = (subjects as any[])
+        .filter((subject) => subject.facultyId === faculty.id)
+        .map((subject) => String(subject.name));
+
+      const usable = (questions as any[]).filter(
+        (question) =>
+          question.subject &&
+          names.includes(String(question.subject)) &&
+          (optionsByQuestion.get(String(question.id)) ?? 0) >= 2
+      );
+
+      return {
+        faculty: String(faculty.name),
+        subjects: names,
+        questions: usable.length,
+      };
+    })
+    .filter((entry) => entry.questions > 0)
+    .sort((a, b) => b.questions - a.questions);
+
+  return available;
+}
+
+
+/**
+ * The curriculum blocks that actually hold usable questions for one faculty.
+ *
+ * Defaults to the student's own faculty; a faculty name can be passed so the
+ * same list is right when a session was started for another faculty.
+ */
+export async function recallBlocks(facultyName: string | null, userId: string) {
+  const profile: any = await db.orm.public.Profile.where({ userId }).first();
+
+  let facultyId = profile?.facultyId ?? null;
+
+  if (facultyName) {
+    const chosen: any = await db.orm.public.Faculty.where({ name: facultyName }).first();
+    if (chosen?.id) facultyId = chosen.id;
+  }
+
+  if (!facultyId && profile?.faculty) {
+    const own: any = await db.orm.public.Faculty.where({ name: profile.faculty }).first();
+    facultyId = own?.id ?? null;
+  }
+
+  if (!facultyId) return { faculty: null, blocks: [] as { block: string; count: number }[] };
+
+  const faculty: any = (await db.orm.public.Faculty.all()).find(
+    (entry: any) => entry.id === facultyId
+  );
+
+  const subjects = await db.orm.public.Subject.where({ facultyId, isActive: true }).all();
+  const names = (subjects as any[]).map((subject) => String(subject.name));
+
+  const questions = await db.orm.public.Question.where({ isActive: true }).all();
+  const optionRows = await db.orm.public.QuestionOption.all();
+
+  const optionCount = new Map<string, number>();
+  for (const option of optionRows) {
+    const id = String(option.questionId);
+    optionCount.set(id, (optionCount.get(id) ?? 0) + 1);
+  }
+
+  const counts = new Map<string, number>();
+
+  for (const question of questions as any[]) {
+    if (!question.subject || !names.includes(String(question.subject))) continue;
+    if ((optionCount.get(String(question.id)) ?? 0) < 2) continue;
+    const block = String(question.block ?? "").trim();
+    if (!block) continue;
+    counts.set(block, (counts.get(block) ?? 0) + 1);
+  }
+
+  return {
+    faculty: faculty ? String(faculty.name) : null,
+    blocks: [...counts.entries()]
+      .map(([block, count]) => ({ block, count }))
+      .sort((a, b) => a.block.localeCompare(b.block)),
+  };
 }

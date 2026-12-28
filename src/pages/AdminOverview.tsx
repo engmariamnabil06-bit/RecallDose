@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { apiUrl } from "../lib/api";
 import Footer from "../components/Footer";
 import "./plans.css";
@@ -46,11 +48,8 @@ export default function AdminOverview() {
   }, []);
 
   return (
-    <main className="plans-page">
-      <header className="plans-top">
-        <Link to="/dashboard" className="plans-brand" aria-label="RecallDose home"><span>R</span> RECALLDOSE</Link>
-        <Link to="/admin/questions">Question bank</Link>
-      </header>
+    <main className="plans-page ed-shell">
+      <><AppMast /><AppRail /></>
       <section className="plans-hero">
         <span className="plans-eyebrow">OWNER VIEW</span>
         <h1>Who is using <em>RecallDose.</em></h1>

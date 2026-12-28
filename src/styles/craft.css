@@ -1,0 +1,688 @@
+/* ==========================================================================
+   Craft layer — the finish on top of the RecallDose landing.
+   Loaded last so it can raise the whole page without unpicking the older
+   sheets: one rhythm, one type scale, three surface tiers, and the motion the
+   page was missing. Her palette, her copy and her structure stay as they are.
+   ========================================================================== */
+
+:root {
+  --craft-ink: var(--rd-bg);
+  --craft-panel: var(--rd-panel);
+  --craft-panel-2: var(--rd-panel-soft);
+  --craft-line: rgba(179, 166, 217, 0.13);
+  --craft-line-2: rgba(179, 166, 217, 0.26);
+  --craft-lilac: #b3a6d9;
+  --craft-mauve: #a06a93;
+  --craft-r-panel: 32px;
+  --craft-r-card: 20px;
+  --craft-r-inner: 12px;
+  --craft-pad: clamp(76px, 8.4vw, 128px);
+  --craft-wide: 1180px;
+  --craft-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --craft-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root[data-theme="light"] {
+  --craft-line: rgba(43, 33, 64, 0.1);
+  --craft-line-2: rgba(43, 33, 64, 0.2);
+  --craft-lilac: #7a60b8;
+}
+
+/* --------------------------------------------------------------- rhythm --- */
+/* Every landing section sits on the same beat, and every inner container on
+   the same measure. The page stops feeling assembled from different pages. */
+main > section[class] {
+  position: relative;
+  padding-block: var(--craft-pad);
+}
+
+main > section[class] > div[class]:not([aria-hidden]) {
+  width: 100%;
+  max-width: var(--craft-wide);
+  margin-inline: auto;
+  padding-inline: clamp(22px, 4vw, 44px);
+}
+
+/* Banding: alternate sections lift a little, with a hairline to mark the seam,
+   so the eye can tell where one idea ends and the next starts. */
+main > section.craft-band-up {
+  background:
+    linear-gradient(180deg, rgba(179, 166, 217, 0.05), rgba(179, 166, 217, 0) 62%),
+    var(--craft-ink);
+}
+
+main > section.craft-band-up::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--craft-line-2) 18%, var(--craft-line-2) 82%, transparent);
+}
+
+/* ------------------------------------------------------------ typography --- */
+main h2 {
+  font-family: Manrope, Inter, system-ui, sans-serif;
+  font-size: clamp(31px, 4.3vw, 56px);
+  font-weight: 800;
+  line-height: 1.03;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+main h3 {
+  letter-spacing: -0.02em;
+}
+
+main p {
+  text-wrap: pretty;
+}
+
+.rd-section-kicker,
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--craft-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 78%, var(--rd-text));
+}
+
+.rd-section-kicker svg,
+.section-eyebrow svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.85;
+}
+
+/* The rule beside a kicker draws itself in on reveal. */
+.craft-kicker-rule {
+  display: inline-block;
+  width: 46px;
+  height: 1px;
+  background: var(--craft-line-2);
+  transform-origin: left center;
+  transform: scaleX(0.25);
+  transition: transform 900ms var(--craft-ease);
+}
+
+.is-in .craft-kicker-rule {
+  transform: scaleX(1);
+}
+
+/* ------------------------------------------------------------- surfaces --- */
+/* Three tiers, not one radius everywhere: a panel holds a card, a card holds an
+   inner row. Each carries its own top highlight so the light reads as coming
+   from above rather than the boxes being flat fills. */
+.rd-journey-screen,
+.rd-question-card,
+.rd-feature-card,
+.rd-journey-step,
+.plan-card,
+.rd-bank-inner,
+.rd-faq-inner {
+  position: relative;
+  border-radius: var(--craft-r-card);
+  border: 1px solid var(--craft-line);
+  background:
+    linear-gradient(180deg, rgba(179, 166, 217, 0.07), rgba(179, 166, 217, 0) 42%),
+    color-mix(in srgb, var(--craft-panel) 88%, var(--craft-ink));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(9, 6, 16, 0.5),
+    0 22px 60px -30px rgba(9, 6, 16, 0.9);
+  transition:
+    transform 520ms var(--craft-ease),
+    border-color 420ms var(--craft-ease),
+    box-shadow 520ms var(--craft-ease);
+}
+
+.rd-question-card {
+  border-radius: var(--craft-r-panel);
+}
+
+/* Pointer-follow sheen: the card's border warms toward the cursor. */
+.rd-journey-screen::after,
+.rd-question-card::after,
+.rd-feature-card::after,
+.plan-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--craft-lilac) 55%, transparent),
+    transparent 68%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 400ms var(--craft-ease);
+  pointer-events: none;
+}
+
+.rd-journey-screen:hover::after,
+.rd-question-card:hover::after,
+.rd-feature-card:hover::after,
+.plan-card:hover::after {
+  opacity: 1;
+}
+
+.rd-feature-card:hover,
+.plan-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--craft-line-2);
+}
+
+/* -------------------------------------------------------------- buttons --- */
+.rd-primary-button,
+.rd-secondary-button,
+.nav-button,
+.primary-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition:
+    transform 380ms var(--craft-ease),
+    box-shadow 380ms var(--craft-ease),
+    background-color 300ms var(--craft-ease),
+    border-color 300ms var(--craft-ease);
+}
+
+.rd-primary-button {
+  padding: 15px 22px 15px 26px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 12px 30px -14px rgba(179, 166, 217, 0.7);
+}
+
+.rd-primary-button:hover,
+.primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 20px 44px -18px rgba(179, 166, 217, 0.8);
+}
+
+/* The arrow rides in its own disc, the way the references do it. */
+.rd-primary-button .craft-arrow,
+.primary-button .craft-arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-inline-start: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--craft-ink) 82%, transparent);
+  color: var(--craft-lilac);
+  transition: transform 420ms var(--craft-ease);
+}
+
+.rd-primary-button:hover .craft-arrow,
+.primary-button:hover .craft-arrow {
+  transform: translateX(3px) rotate(-45deg);
+}
+
+.rd-secondary-button {
+  border: 1px solid var(--craft-line-2);
+  background: color-mix(in srgb, var(--craft-lilac) 7%, transparent);
+}
+
+.rd-secondary-button:hover {
+  border-color: color-mix(in srgb, var(--craft-lilac) 55%, transparent);
+  background: color-mix(in srgb, var(--craft-lilac) 13%, transparent);
+}
+
+/* ---------------------------------------------------------------- navbar --- */
+.rd-navbar-container {
+  transition:
+    background-color 400ms var(--craft-ease),
+    box-shadow 400ms var(--craft-ease),
+    border-color 400ms var(--craft-ease);
+}
+
+body.is-scrolled .rd-navbar-container {
+  background: color-mix(in srgb, var(--craft-ink) 82%, transparent);
+  background: color-mix(in srgb, var(--craft-ink) 88%, transparent);
+  border-color: var(--craft-line-2);
+  box-shadow: 0 18px 40px -28px rgba(9, 6, 16, 0.9);
+}
+
+/* ------------------------------------------------------------------ hero --- */
+/* The hero becomes a panel inset from the page edge, with its own weather:
+   two slow glows, a dot field and a blueprint grid, all far quieter than the
+   type so the words still carry it. */
+main > section.hero.rd-hero {
+  /* The legacy hero sheet carries a viewport-height padding of its own; this
+     layer owns the panel now, so the padding is stated once and firmly. */
+  padding: clamp(30px, 3.2vw, 46px) clamp(18px, 4vw, 40px) clamp(64px, 7vw, 96px) !important;
+  min-height: auto !important;
+  grid-template-columns: minmax(0, 1.02fr) minmax(340px, 0.98fr);
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  margin: clamp(10px, 1.4vw, 18px) clamp(10px, 1.4vw, 18px) 0;
+  padding: clamp(28px, 3vw, 44px) 0 clamp(70px, 7.6vw, 104px);
+  border: 1px solid var(--craft-line);
+  border-radius: var(--craft-r-panel);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 78% 8%, rgba(160, 106, 147, 0.24), transparent 58%),
+    radial-gradient(90% 80% at 12% 0%, rgba(179, 166, 217, 0.2), transparent 60%),
+    linear-gradient(180deg, #191327 0%, #14101f 58%, #120e1c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 40px 90px -60px rgba(9, 6, 16, 0.95);
+}
+
+main > section.hero.rd-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(179, 166, 217, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(179, 166, 217, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 20%, transparent 78%);
+}
+
+.rd-hero-glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  opacity: 0.55;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.rd-hero-glow-one {
+  width: 620px;
+  height: 620px;
+  top: -260px;
+  right: -120px;
+  background: radial-gradient(circle, rgba(179, 166, 217, 0.55), transparent 68%);
+  animation: craft-drift-a 22s ease-in-out infinite alternate;
+}
+
+.rd-hero-glow-two {
+  width: 520px;
+  height: 520px;
+  bottom: -280px;
+  left: -160px;
+  background: radial-gradient(circle, rgba(160, 106, 147, 0.5), transparent 68%);
+  animation: craft-drift-b 26s ease-in-out infinite alternate;
+}
+
+@keyframes craft-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-70px, 50px, 0) scale(1.12); }
+}
+
+@keyframes craft-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.06); }
+  to { transform: translate3d(60px, -40px, 0) scale(1); }
+}
+
+/* A quiet dot field, so the dark ground has texture instead of being a fill. */
+.rd-hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: radial-gradient(rgba(226, 219, 244, 0.16) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(70% 60% at 62% 40%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(70% 60% at 62% 40%, #000 0%, transparent 72%);
+  animation: craft-twinkle 5.5s ease-in-out infinite;
+}
+
+@keyframes craft-twinkle {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.hero.rd-hero .rd-hero-copy {
+  max-width: 620px;
+  align-self: start;
+}
+
+.hero.rd-hero .rd-hero-visual {
+  min-height: clamp(420px, 42vw, 520px);
+}
+
+.rd-hero-description {
+  color: color-mix(in srgb, var(--rd-text) 66%, transparent);
+}
+
+.rd-hero-visual .rd-floating-note-bottom {
+  right: 1%;
+  bottom: -26px;
+}
+
+.rd-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--craft-line-2);
+  border-radius: 999px;
+  background: rgba(179, 166, 217, 0.07);
+  font-family: var(--craft-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 85%, #fff);
+  background: color-mix(in srgb, var(--craft-ink) 82%, transparent);
+}
+
+.rd-hero-eyebrow .eyebrow-pulse {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--craft-lilac);
+  box-shadow: 0 0 0 0 rgba(179, 166, 217, 0.55);
+  animation: craft-pulse 2.6s ease-out infinite;
+}
+
+@keyframes craft-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(179, 166, 217, 0.5); }
+  70% { box-shadow: 0 0 0 11px rgba(179, 166, 217, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(179, 166, 217, 0); }
+}
+
+.rd-title-overline {
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--craft-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--craft-muted, #847c99);
+}
+
+.rd-hero-title {
+  margin: 22px 0 0;
+}
+
+.rd-title-main {
+  display: block;
+  font-family: Manrope, Inter, sans-serif;
+  font-size: clamp(52px, 7.4vw, 92px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+/* Each word rises out of its own mask, one after another. */
+.craft-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.06em;
+}
+
+.craft-word > span {
+  display: inline-block;
+  /* The gradient ink on .rd-title-main cannot reach text that lives in a child,
+     so each word carries its own colour; the last one keeps the lilac accent. */
+  color: var(--rd-text);
+  -webkit-text-fill-color: currentColor;
+  background: none;
+  transform: translateY(112%);
+  animation: craft-word-rise 1080ms var(--craft-ease) forwards;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+.rd-title-main .craft-word:last-child > span {
+  background: linear-gradient(100deg, #f2eff8 6%, var(--craft-lilac) 62%, var(--craft-mauve) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes craft-word-rise {
+  to { transform: translateY(0); }
+}
+
+.rd-hero-lead {
+  margin-top: 26px;
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: color-mix(in srgb, var(--rd-text) 92%, transparent);
+}
+
+.rd-hero-description {
+  margin-top: 12px;
+  max-width: 54ch;
+  font-size: 16px;
+  line-height: 1.72;
+  color: var(--rd-muted);
+}
+
+.rd-hero-actions {
+  margin-top: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rd-hero-scroll {
+  position: absolute;
+  left: clamp(24px, 4vw, 56px);
+  bottom: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--craft-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rd-muted) 90%, transparent);
+}
+
+.rd-hero-scroll i {
+  display: block;
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(180deg, var(--craft-lilac), transparent);
+  animation: craft-scroll-cue 2.4s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+@keyframes craft-scroll-cue {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.5; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Her complaint about the chip sitting on the card header: it now floats clear
+   above the card's top edge instead of clipping its corner. */
+.rd-hero-visual .rd-floating-note-top {
+  top: -40px;
+  left: 6%;
+}
+
+/* The live question card gets real depth and overlaps the panel's bottom edge. */
+.rd-question-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 4px rgba(9, 6, 16, 0.6),
+    0 40px 90px -40px rgba(9, 6, 16, 1);
+}
+
+/* --------------------------------------------------------------- marquee --- */
+.craft-band {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid var(--craft-line);
+  background:
+    linear-gradient(90deg, rgba(179, 166, 217, 0.09), rgba(160, 106, 147, 0.07)),
+    var(--craft-ink);
+  padding-block: 15px;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.craft-band-track {
+  display: flex;
+  width: max-content;
+  animation: craft-marquee 30s linear infinite;
+}
+
+.craft-band:hover .craft-band-track {
+  animation-play-state: paused;
+}
+
+.craft-band-set {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  padding-inline: 17px;
+}
+
+.craft-band-set span {
+  display: inline-flex;
+  align-items: center;
+  gap: 34px;
+  font-family: var(--craft-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--rd-text) 62%, transparent);
+}
+
+.craft-band-set span::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--craft-lilac);
+  opacity: 0.7;
+}
+
+@keyframes craft-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ---------------------------------------------------------------- reveal --- */
+main section[class] [data-craft-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0);
+  transition:
+    opacity 620ms var(--craft-ease),
+    transform 620ms var(--craft-ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+main section[class] [data-craft-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Section headings arrive first, their contents follow. */
+main section > div > .rd-bank-heading,
+main section > div > .rd-suite-heading,
+main section > div > .exam-heading,
+main section > div > .rd-faq-intro {
+  --i: 0;
+}
+
+/* The step numeral is a watermark behind the words, not a title competing
+   with them. */
+.rd-journey-step-number {
+  margin-bottom: 20px;
+  color: color-mix(in srgb, var(--craft-lilac) 46%, transparent);
+  font-size: clamp(40px, 5vw, 68px);
+  line-height: 0.9;
+}
+
+/* ------------------------------------------------------------- utilities --- */
+main section[id] {
+  scroll-margin-top: 96px;
+}
+
+/* Keep the hero's own bottom padding from stacking with the next section. */
+main > section.hero + section {
+  padding-top: clamp(56px, 6vw, 88px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-hero-glow,
+  .rd-hero-grid,
+  .craft-band-track,
+  .rd-hero-scroll i,
+  .rd-hero-eyebrow .eyebrow-pulse {
+    animation: none !important;
+  }
+
+  .craft-word > span {
+    transform: none;
+    animation: none;
+  }
+
+  [data-craft-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --craft-pad: clamp(64px, 11vw, 96px);
+    --craft-r-panel: 26px;
+    --craft-r-card: 18px;
+  }
+
+  main > section.hero.rd-hero {
+    padding-top: 34px;
+    border-radius: 26px;
+  }
+
+  .rd-title-main {
+    font-size: clamp(42px, 11.5vw, 62px);
+    line-height: 0.98;
+  }
+
+  .rd-hero-scroll {
+    display: none;
+  }
+
+  .craft-band-set span {
+    font-size: 10.5px;
+  }
+
+  /* Phone: shorter travel, no blur, tighter stagger. A long soft fade on a
+     narrow screen reads as a dim card rather than a card arriving. */
+  main section[class] [data-craft-reveal] {
+    transform: translate3d(0, 22px, 0);
+    filter: none;
+    transition:
+      opacity 480ms var(--craft-ease),
+      transform 560ms var(--craft-ease);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+}

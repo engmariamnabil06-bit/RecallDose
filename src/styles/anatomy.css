@@ -1,0 +1,2237 @@
+/* ---------------------------------------------------------------- kicker --- */
+.craft-kicker {
+  display: inline-block;
+  font-family: var(--craft-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 82%, var(--rd-text));
+}
+
+/* ---------------------------------------------------------- anatomy band --- */
+main > section.craft-anatomy {
+  overflow: hidden;
+  padding-block: clamp(64px, 7vw, 104px) clamp(24px, 3vw, 40px);
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgba(179, 166, 217, 0.13), transparent 70%),
+    radial-gradient(40% 50% at 82% 40%, rgba(160, 106, 147, 0.12), transparent 70%),
+    var(--craft-ink);
+}
+
+main > section.craft-anatomy > .craft-anatomy-head {
+  max-width: 780px;
+  text-align: center;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+.craft-anatomy-head h2 {
+  margin: 18px 0 16px;
+}
+
+.craft-anatomy-head p {
+  margin: 0 auto;
+  max-width: 60ch;
+  color: color-mix(in srgb, var(--rd-text) 66%, transparent);
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.65;
+}
+
+main > section.craft-anatomy > .craft-anatomy-rail {
+  position: relative;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0;
+  min-height: clamp(320px, 36vw, 470px);
+  padding-inline: 0;
+}
+
+.craft-plate {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Large, cropped by the bottom edge of the section, spread at differing
+   heights: the plates run off the page instead of sitting in a row. */
+.craft-plate:nth-child(1) { left: 0%; bottom: -6%; width: clamp(175px, 18.5vw, 290px); }
+.craft-plate:nth-child(2) { left: 27%; bottom: 2%; width: clamp(185px, 19.5vw, 305px); }
+.craft-plate:nth-child(3) { left: 54%; bottom: -4%; width: clamp(190px, 20vw, 315px); }
+.craft-plate:nth-child(4) { right: 0%; bottom: 8%; width: clamp(120px, 12.5vw, 195px); }
+
+.craft-plate-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  /* The mask is the plate's own alpha, so the stroke weight is the artwork's
+     own single hairline: no edge extraction, no doubling. One pale periwinkle
+     for all four, fading toward the page at the bottom edge. */
+  background: linear-gradient(
+    180deg,
+    #b9c2f2 0%,
+    #a9b4ee 55%,
+    rgba(150, 160, 230, 0) 100%
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center bottom;
+  mask-position: center bottom;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  opacity: 0.62;
+  transition: opacity 700ms var(--craft-ease), transform 700ms var(--craft-ease);
+}
+
+.craft-plate:hover .craft-plate-art {
+  opacity: 0.85;
+  transform: translateY(-4px);
+}
+
+/* Light mode: the same hairline, a shade deeper so it holds on cream without
+   getting heavier. */
+:root[data-theme="light"] .craft-plate-art {
+  background: linear-gradient(
+    180deg,
+    #8b95d6 0%,
+    #7f8bd0 55%,
+    rgba(120, 132, 200, 0) 100%
+  );
+  opacity: 0.85;
+}
+
+/* ----------------------------------------------------------- pinned run --- */
+main > section.craft-pinned {
+  height: 360vh;
+  padding: 0;
+  background: linear-gradient(180deg, var(--craft-ink), color-mix(in srgb, var(--craft-ink) 88%, #000));
+}
+
+main > section.craft-pinned > .craft-pinned-sticky {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  height: 100vh;
+  max-width: var(--craft-wide);
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+.craft-pinned-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(78vh, 720px);
+}
+
+.craft-pinned-plate {
+  grid-area: 1 / 1;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.94) translateY(18px);
+  filter: invert(1) sepia(1) saturate(3) hue-rotate(210deg) brightness(1.4);
+  mix-blend-mode: screen;
+  padding: 0;
+  transition: opacity 620ms var(--craft-ease), transform 820ms var(--craft-ease);
+}
+
+.craft-pinned-plate.is-on {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.craft-pinned-halo {
+  position: absolute;
+  inset: 6% 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(179, 166, 217, 0.22), transparent 62%);
+  filter: blur(30px);
+  z-index: -1;
+}
+
+.craft-pinned-copy {
+  display: grid;
+  gap: 18px;
+  align-content: center;
+}
+
+.craft-pinned-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.craft-pinned-track span {
+  position: relative;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--craft-line-2);
+  overflow: hidden;
+}
+
+.craft-pinned-track span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--fill, 0%);
+  background: var(--craft-lilac);
+  transition: width 220ms linear;
+}
+
+.craft-pinned-step {
+  display: none;
+}
+
+.craft-pinned-step.is-on {
+  display: block;
+  animation: craft-step-in 560ms var(--craft-ease) both;
+}
+
+@keyframes craft-step-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.craft-pinned-tag {
+  display: block;
+  font-family: var(--craft-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--craft-lilac) 78%, var(--rd-text));
+  margin-bottom: 10px;
+}
+
+.craft-pinned-step h3 {
+  margin: 0 0 12px;
+  font-family: Manrope, Inter, system-ui, sans-serif;
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.craft-pinned-step p {
+  margin: 0;
+  max-width: 44ch;
+  color: color-mix(in srgb, var(--rd-text) 68%, transparent);
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.65;
+}
+
+.craft-pinned-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--craft-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--rd-text) 46%, transparent);
+}
+
+.craft-pinned-count i {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: var(--craft-line-2);
+}
+
+/* --------------------------------------------------------------- phones --- */
+@media (max-width: 900px) {
+  main > section.craft-anatomy > .craft-anatomy-rail {
+    height: 140px;
+    margin-top: 34px;
+  }
+
+  .craft-plate:nth-child(1) { left: 1%; bottom: -12%; width: 92px; }
+  .craft-plate:nth-child(2) { left: 26%; bottom: -8%; width: 100px; }
+  .craft-plate:nth-child(3) { left: 52%; bottom: -11%; width: 104px; }
+  .craft-plate:nth-child(4) { right: 2%; bottom: -3%; width: 72px; }
+
+  /* No pin on a phone: a sticky 100vh stage plus a scroll listener is exactly
+     the cost that makes the page feel heavy on Android. The same four steps
+     become a plain stacked sequence with one plate above them. */
+  main > section.craft-pinned {
+    height: auto;
+  }
+
+  main > section.craft-pinned > .craft-pinned-sticky {
+    position: static;
+    display: block;
+    height: auto;
+    padding-block: var(--craft-pad);
+  }
+
+  .craft-pinned-stage {
+    height: auto;
+    margin-bottom: 26px;
+  }
+
+  .craft-pinned-plate {
+    display: none;
+  }
+
+  .craft-pinned-plate:first-of-type {
+    display: block;
+    position: static;
+    max-height: 240px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .craft-pinned-track,
+  .craft-pinned-count {
+    display: none;
+  }
+
+  .craft-pinned-copy {
+    gap: 20px;
+  }
+
+  .craft-pinned-step {
+    display: block;
+    padding: 18px 20px;
+    border: 1px solid var(--craft-line);
+    border-radius: var(--craft-r-card);
+    background: var(--craft-panel);
+  }
+
+  .craft-pinned-step + .craft-pinned-step {
+    margin-top: 12px;
+  }
+
+  .craft-pinned-step.is-on {
+    animation: none;
+  }
+
+  .craft-pinned-step h3 {
+    font-size: clamp(22px, 6.6vw, 30px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-plate,
+  .craft-plate img,
+  .craft-pinned-plate {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* -------------------------------------------------------- product bands --- */
+main > section.craft-showcase {
+  display: grid;
+  gap: clamp(56px, 8vw, 120px);
+  padding-block: var(--craft-pad);
+  overflow: hidden;
+}
+
+.craft-show {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  width: 100%;
+  max-width: var(--craft-wide);
+  margin-inline: auto;
+  padding-inline: clamp(22px, 4vw, 44px);
+}
+
+.craft-show--flip .craft-show-copy {
+  order: 2;
+}
+
+.craft-show-copy h2 {
+  margin: 16px 0 14px;
+}
+
+.craft-show-copy p {
+  margin: 0;
+  max-width: 46ch;
+  color: color-mix(in srgb, var(--rd-text) 68%, transparent);
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.65;
+}
+
+.craft-show-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.craft-show-points li {
+  padding: 7px 12px;
+  border: 1px solid var(--craft-line-2);
+  border-radius: 999px;
+  font-family: var(--craft-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--rd-text) 74%, transparent);
+}
+
+.craft-show-screen {
+  position: relative;
+  margin: 0;
+}
+
+.craft-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--craft-line-2);
+  border-radius: 18px;
+  background: var(--craft-panel);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
+  transform: translateZ(0);
+}
+
+.craft-frame-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--craft-line);
+}
+
+.craft-frame-bar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--craft-line-2);
+}
+
+.craft-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.craft-frame-phone {
+  position: absolute;
+  right: -12px;
+  bottom: -28px;
+  width: clamp(96px, 12vw, 150px);
+  overflow: hidden;
+  border: 1px solid var(--craft-line-2);
+  border-radius: 20px;
+  background: var(--craft-panel);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+}
+
+.craft-frame-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .craft-show {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .craft-show--flip .craft-show-copy {
+    order: 0;
+  }
+
+  .craft-frame-phone {
+    display: none;
+  }
+
+  .craft-show-copy h2 {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+}
+
+/* ------------------------------------------------------- light-mode ink --- */
+/* On the cream page the dark-theme accent gradient turns pale and the mono
+   kicker loses contrast, so both get their own light values rather than a
+   filter over the dark ones. */
+:root[data-theme="light"] .rd-title-main .craft-word:last-child > span {
+  background: linear-gradient(100deg, #3a2c60 4%, #6d54a4 58%, #96628f 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-theme="light"] .craft-kicker {
+  color: color-mix(in srgb, #6a5498 90%, var(--rd-text));
+}
+
+:root[data-theme="light"] main > section.craft-anatomy {
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgba(160, 140, 205, 0.14), transparent 70%),
+    radial-gradient(40% 50% at 82% 40%, rgba(160, 106, 147, 0.1), transparent 70%),
+    var(--craft-ink);
+}
+
+/* ------------------------------------------------------------ logo lockup --- */
+/* The tile and the wordmark are one lockup: a real gap between them, both in
+   flow, and the wordmark drops out on the narrowest phones instead of being
+   squeezed under the tile. */
+.rd-navbar .logo,
+.rd-navbar .rd-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex: 0 0 auto;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.rd-navbar .logo > .logo-mark {
+  position: static !important;
+  margin: 0 !important;
+  flex: 0 0 auto;
+}
+
+.rd-navbar .logo > .logo-text {
+  position: static !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+.rd-navbar-container { gap: clamp(8px, 1.4vw, 20px); }
+
+@media (max-width: 430px) {
+  .rd-navbar .logo > .logo-text { display: none; }
+}
+
+/* --------------------------------------------------- hover colour language --- */
+/* Text shifts colour under the cursor everywhere it is interactive, on one
+   shared easing so the page feels like one surface rather than a set of
+   separate widgets. */
+a,
+button,
+[role="button"],
+summary {
+  transition:
+    color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a:hover,
+a:focus-visible {
+  color: color-mix(in srgb, var(--craft-lilac) 88%, var(--rd-text));
+}
+
+h1, h2, h3, h4 {
+  transition: color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a:hover :is(h1, h2, h3, h4),
+.craft-show:hover h2,
+.craft-plate:hover figcaption,
+.craft-plate:hover .craft-plate-art + figcaption {
+  color: color-mix(in srgb, var(--craft-lilac) 90%, var(--rd-text));
+}
+
+:root[data-theme="light"] a:hover,
+:root[data-theme="light"] a:focus-visible,
+:root[data-theme="light"] a:hover :is(h1, h2, h3, h4),
+:root[data-theme="light"] .craft-show:hover h2 {
+  color: #5d468f;
+}
+
+/* -------------------------------------------------------- footer wordmark --- */
+.footer-wordmark {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin-top: clamp(16px, 2.4vw, 36px);
+  line-height: 0.74;
+  pointer-events: none;
+  user-select: none;
+}
+
+.footer-wordmark span {
+  display: block;
+  font-family: Manrope, Inter, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: min(13.6vw, 215px);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  text-align: center;
+  color: transparent;
+  -webkit-text-stroke: 1.6px color-mix(in srgb, var(--craft-lilac) 62%, transparent);
+  background: linear-gradient(180deg, rgba(179, 166, 217, 0.1), rgba(179, 166, 217, 0.02));
+  -webkit-background-clip: text;
+  background-clip: text;
+  transform: translateY(16%);
+}
+
+:root[data-theme="light"] .footer-wordmark span {
+  -webkit-text-stroke: 1.5px rgba(74, 60, 106, 0.42);
+  background: linear-gradient(180deg, rgba(74, 60, 106, 0.09), rgba(74, 60, 106, 0.02));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (max-width: 700px) {
+  .footer-wordmark span {
+    font-size: 17.4vw;
+    -webkit-text-stroke-width: 1.1px;
+  }
+}
+
+/* ------------------------------------------------------ footer contact row --- */
+/* These classes had no rules at all, so the WhatsApp link, the email link and
+   the address ran together as one line. */
+.footer-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+
+.footer-contact-address {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ------------------------------------------------- anatomy + panel layout --- */
+main > section.craft-anatomy > .craft-anatomy-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: stretch;
+  gap: clamp(24px, 4vw, 64px);
+  width: 100%;
+  max-width: var(--craft-wide);
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 44px);
+}
+
+.craft-anatomy-body .craft-anatomy-rail {
+  max-width: none;
+  margin: 0;
+}
+
+.craft-anatomy-panel {
+  position: relative;
+  padding: clamp(20px, 2.4vw, 30px);
+  border: 1px solid var(--craft-line-2);
+  border-radius: var(--craft-r-card);
+  background: color-mix(in srgb, var(--craft-panel) 82%, transparent);
+  backdrop-filter: blur(10px);
+  align-self: center;
+}
+
+.craft-anatomy-panel-title {
+  margin: 0 0 14px;
+  font-family: var(--craft-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 74%, var(--rd-text));
+}
+
+.craft-anatomy-panel ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.craft-anatomy-panel a {
+  display: grid;
+  gap: 2px;
+  padding: 9px 0;
+  text-decoration: none;
+  border-bottom: 1px solid var(--craft-line);
+}
+
+.craft-anatomy-panel li:last-child a {
+  border-bottom: 0;
+}
+
+.craft-anatomy-panel-label {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--rd-text);
+}
+
+.craft-anatomy-panel-note {
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--rd-text) 58%, transparent);
+}
+
+.craft-anatomy-panel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-family: var(--craft-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 88%, var(--rd-text));
+  text-decoration: none;
+}
+
+:root[data-theme="light"] .craft-anatomy-panel {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(74, 60, 106, 0.14);
+}
+
+@media (max-width: 900px) {
+  main > section.craft-anatomy > .craft-anatomy-body {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .craft-anatomy-panel {
+    order: -1;
+  }
+}
+
+/* ------------------------------------------------------------- loop mark --- */
+.logo-mark .logo-loop,
+.footer-logo-mark .logo-loop {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.footer-logo-mark .logo-loop {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------------------------------------------- anatomy band, compressed --- */
+main > section.craft-anatomy {
+  padding-block: clamp(44px, 5vw, 76px) clamp(0px, 1vw, 12px);
+}
+
+main > section.craft-anatomy > .craft-anatomy-body {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-rows: auto auto;
+  column-gap: clamp(22px, 3.4vw, 54px);
+  row-gap: clamp(14px, 2vw, 26px);
+  align-items: start;
+}
+
+main > section.craft-anatomy .craft-anatomy-head {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: none;
+  margin: 0;
+  padding-inline: 0;
+  text-align: left;
+}
+
+.craft-anatomy-head h2 {
+  margin: 12px 0 10px;
+  font-size: clamp(26px, 3.1vw, 42px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.craft-anatomy-head p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: clamp(13.5px, 1.15vw, 15.5px);
+  line-height: 1.55;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 1.8vw, 24px);
+}
+
+.craft-anatomy-panel ul {
+  flex: 1;
+}
+
+.craft-anatomy-panel a {
+  padding: 6px 0;
+}
+
+.craft-anatomy-panel-label {
+  font-size: 13.5px;
+}
+
+.craft-anatomy-panel-note {
+  font-size: 11.5px;
+}
+
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: clamp(200px, 21vw, 290px);
+}
+
+/* Panel tightened so the band lands near the reference's height at 1280. */
+main > section.craft-anatomy .craft-anatomy-panel {
+  padding: clamp(12px, 1.3vw, 18px) clamp(14px, 1.5vw, 20px);
+}
+
+main > section.craft-anatomy .craft-anatomy-panel-title {
+  margin-bottom: 8px;
+  font-size: 9.5px;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel a {
+  padding: 4px 0;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel-label {
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel-note {
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+main > section.craft-anatomy .craft-anatomy-panel-link {
+  margin-top: 8px;
+  font-size: 10px;
+}
+
+main > section.craft-anatomy .craft-anatomy-rail {
+  min-height: clamp(230px, 24vw, 320px);
+}
+
+.craft-plate:nth-child(1) { width: clamp(190px, 20vw, 315px); }
+.craft-plate:nth-child(2) { width: clamp(205px, 21.5vw, 335px); }
+.craft-plate:nth-child(3) { width: clamp(210px, 22vw, 345px); }
+.craft-plate:nth-child(4) { width: clamp(130px, 13.5vw, 210px); }
+
+/* Even the four drawings: one shared height, widths in the plates' own aspect
+   ratios, pulled off the edges. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  --ph: clamp(215px, 23vw, 300px);
+  padding-inline: clamp(2px, 0.6vw, 10px);
+}
+
+.craft-plate:nth-child(1) { left: 0; width: calc(var(--ph) * 0.748); bottom: -5%; }
+.craft-plate:nth-child(2) { left: 25%; width: calc(var(--ph) * 0.829); bottom: 2%; }
+.craft-plate:nth-child(3) { left: 50%; width: calc(var(--ph) * 0.937); bottom: -3%; }
+.craft-plate:nth-child(4) { right: 1%; left: auto; width: calc(var(--ph) * 0.531); bottom: 7%; }
+
+.craft-plate-art {
+  aspect-ratio: auto;
+  height: var(--ph);
+}
+
+/* Fit the four inside the left column: one height, four widths, no overflow
+   under the panel. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  --ph: clamp(150px, 14.6vw, 190px);
+  overflow: visible;
+}
+
+.craft-plate:nth-child(1) { left: 0; width: calc(var(--ph) * 0.748); bottom: -4%; }
+.craft-plate:nth-child(2) { left: 27%; width: calc(var(--ph) * 0.829); bottom: 5%; }
+.craft-plate:nth-child(3) { left: 53%; width: calc(var(--ph) * 0.937); bottom: 0%; }
+.craft-plate:nth-child(4) { right: 0; left: auto; width: calc(var(--ph) * 0.531); bottom: 9%; }
+
+/* Drawings leave the column and run across the band under both blocks, the
+   way the reference lays them out; the panel sits above their right end. */
+main > section.craft-anatomy .craft-anatomy-panel {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  --ph: clamp(170px, 17vw, 235px);
+  margin-top: clamp(4px, 1vw, 14px);
+}
+
+.craft-plate:nth-child(1) { left: 0; width: calc(var(--ph) * 0.748); bottom: -8%; }
+.craft-plate:nth-child(2) { left: 24%; width: calc(var(--ph) * 0.829); bottom: 4%; }
+.craft-plate:nth-child(3) { left: 47%; width: calc(var(--ph) * 0.937); bottom: -4%; }
+.craft-plate:nth-child(4) { left: 72%; right: auto; width: calc(var(--ph) * 0.531); bottom: 8%; }
+
+/* Drawings sit in the same row as the blocks, anchored to its foot, so the
+   band is as tight as the panel and there is no dead gap above them. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-row: 1;
+  align-self: end;
+  --ph: clamp(185px, 19vw, 265px);
+  margin-top: 0;
+}
+
+.craft-plate:nth-child(1) { left: 0; bottom: -6%; }
+.craft-plate:nth-child(2) { left: 22%; bottom: 1%; }
+.craft-plate:nth-child(3) { left: 45%; bottom: -3%; }
+.craft-plate:nth-child(4) { left: 70%; bottom: 4%; }
+
+/* Rail pushed below the panel's baseline: every drawing fully visible, even
+   intervals across the full width, only the bottom edge cropped. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: end;
+  --ph: clamp(180px, 18.5vw, 255px);
+  margin: 0 0 calc(-1 * clamp(26px, 3.4vw, 52px));
+  padding-inline: 0;
+}
+
+.craft-plate:nth-child(1) { left: 1%; bottom: 0; width: calc(var(--ph) * 0.748); }
+.craft-plate:nth-child(2) { left: 26%; bottom: 6%; width: calc(var(--ph) * 0.829); }
+.craft-plate:nth-child(3) { left: 50%; bottom: 0; width: calc(var(--ph) * 0.937); }
+.craft-plate:nth-child(4) { left: 76%; right: auto; bottom: 8%; width: calc(var(--ph) * 0.531); }
+
+main > section.craft-anatomy {
+  padding-bottom: clamp(28px, 4vw, 64px);
+}
+
+/* Drawings own the left of the band, the panel owns the right: four plates,
+   even intervals, one height, every one fully visible, only the bottom edge
+   cropped by the section. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  --ph: clamp(145px, 14.2vw, 195px);
+  margin: 0 0 calc(-1 * clamp(10px, 1.4vw, 22px));
+  padding-inline: 0;
+}
+
+.craft-plate:nth-child(1) { left: 0; bottom: 0; width: calc(var(--ph) * 0.748); }
+.craft-plate:nth-child(2) { left: 26%; bottom: 5%; width: calc(var(--ph) * 0.829); }
+.craft-plate:nth-child(3) { left: 52%; bottom: 0; width: calc(var(--ph) * 0.937); }
+.craft-plate:nth-child(4) { left: 78%; right: auto; bottom: 7%; width: calc(var(--ph) * 0.531); }
+
+/* Three plates at a size that fills the band's height, in the plates' own
+   proportions, all fully visible above the bottom crop. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-self: end;
+  --ph: clamp(190px, 19.5vw, 250px);
+  margin: 0 0 calc(-1 * clamp(12px, 1.6vw, 26px));
+  padding-inline: 0;
+}
+
+.craft-plate:nth-child(1) { left: 1%; bottom: 0; width: calc(var(--ph) * 0.748); }
+.craft-plate:nth-child(2) { left: 21%; bottom: 6%; width: calc(var(--ph) * 0.937); }
+.craft-plate:nth-child(3) { left: 42%; bottom: 1%; width: calc(var(--ph) * 0.829); }
+
+/* Keep the third plate clear of the panel's left edge. */
+.craft-plate:nth-child(3) { left: 38%; }
+
+/* Equal centres: the rail is a flex row, so the three plates spread evenly
+   across the space they own instead of being pushed left. */
+main > section.craft-anatomy .craft-anatomy-rail {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(10px, 1.6vw, 24px);
+  --ph: clamp(150px, 15.5vw, 205px);
+  margin: 0 0 calc(-1 * clamp(10px, 1.3vw, 20px));
+  padding-inline: 2px;
+}
+
+.craft-plate:nth-child(n) {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  flex: 0 0 auto;
+}
+
+.craft-plate:nth-child(1) { width: calc(var(--ph) * 0.748); }
+.craft-plate:nth-child(2) { width: calc(var(--ph) * 0.937); }
+.craft-plate:nth-child(3) { width: calc(var(--ph) * 0.829); }
+
+.craft-plate-art {
+  height: var(--ph);
+}
+
+/* ------------------------------------------------ footer as a designed block --- */
+.footer { padding-block: clamp(52px, 6.5vw, 92px) 0; }
+.footer-container { --f-gap: clamp(26px, 3vw, 44px); }
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.85fr 1fr;
+  gap: var(--f-gap) clamp(18px, 3vw, 46px);
+  align-items: start;
+}
+.footer-brand { display: grid; gap: 12px; align-content: start; }
+.footer-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.footer-logo-mark {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+  color: var(--rd-button-text);
+  background: linear-gradient(135deg, var(--rd-accent), var(--rd-mauve));
+  flex: 0 0 auto;
+}
+.footer-statement {
+  margin: 2px 0 0; max-width: 34ch; font-size: 13.5px; line-height: 1.62;
+  color: color-mix(in srgb, var(--rd-text) 62%, transparent);
+}
+.footer-created {
+  margin: 8px 0 0; font-family: var(--craft-mono); font-size: 10px;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 62%, var(--rd-text));
+}
+.creator-name {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 650; color: var(--rd-text); text-decoration: none;
+}
+.footer-column { display: grid; align-content: start; }
+.footer-column h3 {
+  margin: 0 0 10px; font-family: var(--craft-mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 66%, var(--rd-text));
+}
+.footer-column a {
+  display: block; padding: 6px 0; font-size: 13px; line-height: 1.3;
+  color: color-mix(in srgb, var(--rd-text) 64%, transparent); text-decoration: none;
+}
+.footer-column a:hover { color: color-mix(in srgb, var(--craft-lilac) 90%, var(--rd-text)); }
+.footer-payments-note {
+  display: block; margin-top: 8px; max-width: 26ch; font-size: 11.5px; line-height: 1.5;
+  color: color-mix(in srgb, var(--rd-text) 44%, transparent);
+}
+.footer-contact-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  margin-top: var(--f-gap); padding-top: clamp(18px, 2.2vw, 28px);
+  border-top: 1px solid var(--craft-line);
+}
+.footer-contact-label {
+  font-family: var(--craft-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--craft-lilac) 66%, var(--rd-text));
+}
+.footer-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.footer-contact-link {
+  display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px;
+  border: 1px solid var(--craft-line-2); border-radius: 999px; font-size: 12.5px;
+  color: var(--rd-text); text-decoration: none;
+  background: color-mix(in srgb, var(--craft-panel) 60%, transparent);
+}
+.footer-contact-link:hover {
+  border-color: color-mix(in srgb, var(--craft-lilac) 55%, transparent);
+  color: color-mix(in srgb, var(--craft-lilac) 92%, var(--rd-text));
+}
+.footer-contact-address { font-size: 11.5px; color: color-mix(in srgb, var(--rd-text) 56%, transparent); }
+.footer-divider { margin: clamp(22px, 2.6vw, 32px) 0 clamp(12px, 1.6vw, 18px); }
+.footer-bottom {
+  display: flex; align-items: center; justify-content: flex-start;
+  gap: clamp(20px, 3vw, 48px);
+  font-size: 11.5px; line-height: 1.5; color: color-mix(in srgb, var(--rd-text) 50%, transparent);
+}
+.footer-legal {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px clamp(18px, 2.4vw, 34px);
+  min-width: 0;
+}
+/* Its own band at the right edge of the footer, clear of the copyright line. */
+.footer-utility {
+  display: flex; justify-content: flex-end; align-items: center;
+  padding: clamp(14px, 1.6vw, 22px) 0 clamp(10px, 1.2vw, 16px);
+}
+.footer-back-top {
+  display: inline-flex; align-items: center; gap: 7px;
+  flex: 0 0 auto;
+  font-size: 11.5px; letter-spacing: .04em;
+  color: color-mix(in srgb, var(--craft-lilac) 80%, var(--rd-text)); text-decoration: none;
+  transition: color 160ms cubic-bezier(.4,0,.2,1);
+}
+.footer-back-top:hover { color: var(--craft-lilac); }
+@media (max-width: 720px) {
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .footer-utility { justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+  .footer-main { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-contact-row { grid-template-columns: 1fr; gap: 10px; }
+}
+:root[data-theme="light"] .footer-contact-link {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(74, 60, 106, 0.16);
+}
+
+/* Wordmark: as large as the width allows, with the whole word readable above
+   the page edge. */
+.footer-wordmark {
+  line-height: 1;
+  overflow: visible;
+  margin: clamp(10px, 1.4vw, 20px) 0 0;
+  padding-bottom: clamp(26px, 2.8vw, 42px);
+}
+/* Measured on the reference at 1440: the word's ink is 1113 wide, centred,
+   with 159 either side, and its baseline clears the bottom bar. Ours ran edge
+   to edge and was cut by the page edge. */
+.footer-wordmark span {
+  font-size: min(12.75vw, 196px);
+  transform: none;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 700px) {
+  .footer-wordmark span { font-size: 15.4vw; }
+}
+
+/* =====================================================
+   AUTH FORM CRAFT — fields, selects, switch line
+===================================================== */
+
+/* Text and placeholders were running under the leading icon on both auth
+   pages; a late shorthand kept winning. This rule sits last and covers the
+   select wrappers too. */
+.auth-card .input-wrapper input,
+.auth-card .input-wrapper select,
+.auth-card .select-wrapper input,
+.auth-card .select-wrapper select {
+  padding-left: 48px;
+  padding-right: 46px;
+}
+
+.auth-card select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+}
+
+.auth-card .select-wrapper {
+  position: relative;
+}
+
+.auth-card .register-card .auth-switch,
+.auth-card .auth-switch {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--rd-text) 10%, transparent);
+  font-size: 12.5px;
+}
+
+.auth-card .auth-switch a {
+  color: var(--craft-lilac);
+}
+
+.auth-card .auth-switch a:hover {
+  color: #DCD3F3;
+}
+
+html[data-theme="light"] .auth-card .auth-switch a { color: #6f5fa8; }
+
+/* The creator line and the closing tagline were stacked at the foot of the
+   page with no separation. */
+.auth-creator { margin-top: 26px; }
+.auth-card + .auth-creator + * { margin-top: 6px; }
+
+/* auth field inset — beat the !important shorthand so placeholder clears the icon */
+.auth-card .input-wrapper:has(.input-icon) input,
+.auth-card .input-wrapper:has(.input-icon) select { padding-left: 46px !important; }
+.auth-card .input-wrapper:has(button) input { padding-right: 44px !important; }
+
+/* Light theme auth: the display line was pinned to the dark-theme lilac, which
+   sits at about 2:1 on a white card. Deep violet keeps the same feel and reads. */
+html[data-theme="light"] .auth-welcome h1,
+html[data-theme="light"] .auth-header h1,
+html[data-theme="light"] .auth-welcome h1 span,
+html[data-theme="light"] .auth-header h1 span,
+html[data-theme="light"] .auth-welcome h1 .auth-typed-title { color:#6F5AA8 !important; }
+html[data-theme="light"] .auth-card :is(.auth-greeting-icon, .auth-greeting-icon svg) { color:#8E7FC0 !important; }
+html[data-theme="light"] .auth-card input[type="checkbox"] { accent-color:#7A60B8; }
+html[data-theme="light"] .auth-eyebrow { color:#8A7BAE !important; }
+
+/* Auth labels and small print: 9px read as cramped beside the reference's 13px.
+   Lift them to a legible 11px without changing the field metrics. */
+.auth-card .form-group label,
+.auth-card .password-label { font-size:11px !important; letter-spacing:.01em !important; }
+.auth-card :is(.auth-switch,.auth-footer,.auth-creator) { font-size:11px !important; }
+.auth-card .terms-check { font-size:11px !important; line-height:1.65 !important; }
+
+/* Checkboxes: a real control instead of the native filled square.
+   Unchecked = hairline rounded square on the field surface; checked = lilac fill
+   with a white tick. Corners keep the fields' 11:46 ratio (4px on a 15px box). */
+.auth-card :is(.remember-me,.terms-check) input[type="checkbox"],
+.auth-card input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  width: 15px !important;
+  min-width: 15px !important;
+  height: 15px !important;
+  min-height: 15px !important;
+  padding: 0 !important;
+  margin: 0;
+  display: inline-grid;
+  place-content: center;
+  border: 1px solid color-mix(in srgb, var(--rd-border) 78%, transparent);
+  border-radius: 4px !important;
+  background: var(--rd-field);
+  cursor: pointer;
+  transition: background 140ms cubic-bezier(.4,0,.2,1),
+              border-color 140ms cubic-bezier(.4,0,.2,1);
+}
+.auth-card input[type="checkbox"]::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  transform: scale(0);
+  transition: transform 140ms cubic-bezier(.4,0,.2,1);
+  background: no-repeat center / 9px 9px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4 4.8 9 9.8 3.2' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.auth-card input[type="checkbox"]:hover {
+  border-color: color-mix(in srgb, var(--rd-accent) 62%, transparent);
+}
+.auth-card input[type="checkbox"]:checked {
+  /* the deeper tint so the white tick keeps its contrast on the lilac */
+  background: #8E7FC4 !important;
+  border-color: #8E7FC4 !important;
+}
+.auth-card input[type="checkbox"]:checked::after { transform: scale(1); }
+.auth-card input[type="checkbox"]:checked:hover { background: #7F6FB8 !important; border-color: #7F6FB8 !important; }
+.auth-card input[type="checkbox"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rd-accent) 78%, transparent) !important;
+  outline-offset: 2px !important;
+}
+html[data-theme="light"] .auth-card input[type="checkbox"] { background: #FFFFFF !important; }
+html[data-theme="light"] .auth-card input[type="checkbox"]:checked { background: #7A60B8 !important; border-color: #7A60B8 !important; }
+html[data-theme="light"] .auth-card input[type="checkbox"]:checked:hover { background: #6B51A8 !important; border-color: #6B51A8 !important; }
+.auth-card .remember-me,
+.auth-card .terms-check { display: inline-flex; align-items: center; gap: 9px; }
+.auth-card .terms-check { align-items: flex-start; }
+.auth-card .terms-check input[type="checkbox"] { margin-top: 2px; }
+
+/* Dashboard stat rail: one size for the numbers, one for the labels, one for the
+   sub-lines, so the column reads as a single list instead of three weights. */
+.ed-rail-row strong,
+.ed-rail-row .ed-rail-num {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.01em !important;
+  margin-top: 6px !important;
+}
+.ed-rail-row .ed-label { font-size: 10px !important; letter-spacing: .17em !important; }
+.ed-rail-row > span:not(.ed-label) { font-size: 12px !important; line-height: 1.5 !important; margin-top: 4px !important; }
+/* Light theme: the muted lines were rendering lighter than the token, so the
+   date eyebrow and the small print fell under 4.5:1 on the pale ground. */
+html[data-theme="light"] .ed-shell :is(.ed-label, .ed-bar-day, .ed-biglabel, .ed-ghost, .ed-plan-item small, .ed-plan-item em, .ed-plan-empty, .ed-subject-row span) {
+  color: #4E4364 !important;
+}
+html[data-theme="light"] .ed-rail-row > span:not(.ed-label) { color: #4E4364 !important; }
+
+/* Dark theme: the 55% lilac wash over the dark track read as grey, not lilac. */
+html[data-theme="dark"] .ed-bar-fill,
+html[data-theme="dark"] .ed-bar-late,
+html:not([data-theme]) .ed-bar-fill,
+html:not([data-theme]) .ed-bar-late {
+  background: var(--rd-accent, #B3A6D9) !important;
+}
+html[data-theme="dark"] .ed-bar.is-today .ed-bar-track,
+html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rd-accent, #B3A6D9) 90%, transparent) !important;
+}
+
+/* The floating theme toggle is fixed to the corner; on a phone the last plan
+   row used to run underneath it. Reserve its footprint at the foot of the page
+   so nothing is ever cut by it. */
+@media (max-width: 720px) {
+  .ed-shell { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* --- Recall session: the exam sitting page -------------------------------
+   The header row crushed its own label into a sliver, the card left a dead
+   right half, and the option rows sat at the card's own darkness. One accent
+   now, one row, and choices that read as choices. */
+.recall-session-inner { width: min(1180px, calc(100% - 48px)) !important; }
+.recall-session-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;
+  flex-wrap: nowrap !important;
+}
+.recall-session-header .session-back { flex: 0 0 auto; white-space: nowrap; }
+.recall-session-header .session-progress-info {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-size: 10px !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase !important;
+}
+.recall-session-header .session-progress-info span:last-child {
+  color: var(--rd-text) !important;
+  font-weight: 800;
+}
+.recall-session-header .session-progress-bar { flex: 1 1 auto !important; min-width: 90px; }
+.recall-session-page .session-progress-bar > span { background: var(--rd-accent) !important; }
+
+.question-container {
+  max-width: none !important;
+  width: 100% !important;
+}
+.question-container h1 {
+  max-width: 30ch;
+}
+.question-options { display: grid !important; gap: 10px !important; }
+.question-option {
+  background: color-mix(in srgb, var(--rd-text) 5%, var(--rd-panel)) !important;
+  border: 1px solid color-mix(in srgb, var(--rd-text) 12%, transparent) !important;
+  min-height: 56px;
+}
+.question-option .option-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0;
+}
+.submit-answer-button:disabled {
+  opacity: 1 !important;
+  background: color-mix(in srgb, var(--rd-text) 9%, transparent) !important;
+  color: var(--rd-muted) !important;
+  border: 1px solid color-mix(in srgb, var(--rd-text) 10%, transparent) !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+.submit-answer-button:not(:disabled) {
+  background: var(--rd-accent) !important;
+  color: var(--rd-ink) !important;
+  font-weight: 800;
+}
+.recall-session-page .submit-answer-button {
+  width: auto !important;
+  min-width: 210px !important;
+  align-self: flex-start;
+  justify-self: start;
+}
+
+/* The exam sitting page reads as part of the product, not an orphan: a mast of
+   its own, a wash from the accent family, and at phone width a question size
+   that fits the screen and a toggle that cannot sit on top of an option. */
+.recall-session-page {
+  background:
+    radial-gradient(ellipse at 84% 6%, color-mix(in srgb, var(--rd-accent) 15%, transparent), transparent 46%),
+    var(--rd-bg) !important;
+}
+.rs-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--rd-border);
+  margin-bottom: 22px;
+}
+.rs-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.rs-mark {
+  display: inline-grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--rd-accent); color: var(--rd-ink);
+  font: 800 14px/1 Manrope, sans-serif;
+}
+.rs-word {
+  color: var(--rd-text); font: 800 15px/1 Manrope, sans-serif;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.rs-mast-back {
+  color: var(--rd-muted); font: 600 12px/1 Manrope, sans-serif;
+  letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+  transition: color 180ms ease;
+}
+.rs-mast-back:hover, .rs-mast-back:focus-visible { color: var(--rd-accent); }
+
+@media (max-width: 720px) {
+  .recall-session-page { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* A fixed control cannot promise to stay clear of a scrolling column, so on
+     this page the toggle joins the flow at the foot instead of floating. */
+  body:has(.recall-session-page) .rd-theme-floating {
+    position: static !important;
+    margin: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)) auto !important;
+    display: grid !important;
+  }
+  .recall-session-page .question-container h1 {
+    font-size: 21px !important;
+    line-height: 1.4 !important;
+    letter-spacing: -.01em !important;
+  }
+  .recall-session-page .question-container { padding: 20px 18px !important; }
+  .recall-session-page .question-option { min-height: 52px; }
+  .rs-mast { padding-top: 14px; margin-bottom: 16px; }
+}
+
+/* Light theme on the exam page: the accent is too pale to carry the exit link
+   or the meta pills on a white card, so those take the deeper violet. */
+:root[data-theme="light"] .recall-session-page .session-back {
+  color: #6B4FA8 !important;
+  border-color: rgba(107,79,168,.30) !important;
+}
+:root[data-theme="light"] .recall-session-page .question-meta span {
+  color: #4E4364 !important;
+  border-color: rgba(60,40,90,.16) !important;
+  background: rgba(60,40,90,.04) !important;
+}
+:root[data-theme="light"] .recall-session-page .submit-answer-button:disabled {
+  color: #4E4364 !important;
+  background: rgba(60,40,90,.07) !important;
+  border-color: rgba(60,40,90,.12) !important;
+}
+:root[data-theme="light"] .recall-session-page .rs-mast-back { color: #6B4FA8 !important; }
+
+/* The share chip was authored for the dark ground only; on the pale card it
+   read as a black button dropped on. Same secondary treatment as the other
+   outlined chips on the page. */
+:root[data-theme="light"] .sq-toggle {
+  background: transparent !important;
+  border-color: rgba(60,40,90,.20) !important;
+  color: #6B4FA8 !important;
+}
+:root[data-theme="light"] .sq-toggle svg { color: #6B4FA8 !important; }
+:root[data-theme="light"] .sq-toggle:hover,
+:root[data-theme="light"] .sq-toggle:focus-visible {
+  background: rgba(107,79,168,.08) !important;
+  border-color: rgba(107,79,168,.45) !important;
+  color: #5A3F93 !important;
+}
+
+/* Post-answer state on the palette: the accent marks what was right, mauve
+   still marks what was wrong, and neither borrows a stray green. */
+.recall-session-page .next-question-button {
+  background: var(--rd-accent) !important;
+  color: var(--rd-ink) !important;
+  font-weight: 800;
+}
+.recall-session-page .question-option.is-correct,
+.recall-session-page .question-option.correct,
+.recall-session-page .question-option.isCorrectSelectedOption {
+  border-color: var(--rd-accent) !important;
+  background: color-mix(in srgb, var(--rd-accent) 16%, var(--rd-panel)) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rd-accent) 20%, transparent) !important;
+}
+.recall-session-page .answer-feedback-correct { border-color: color-mix(in srgb, var(--rd-accent) 45%, transparent) !important; }
+.recall-session-page .answer-feedback-incorrect { border-color: color-mix(in srgb, var(--rd-mauve) 45%, transparent) !important; }
+
+/* Answer state carried by a mark, not by colour alone: a tick on the right
+   option, a cross on the wrong one, and a weighted edge on the wrong one. */
+.recall-session-page .option-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.recall-session-page .option-mark-correct { color: var(--rd-accent); }
+.recall-session-page .option-mark-wrong { color: var(--rd-mauve); }
+.recall-session-page .question-option.incorrect {
+  border-left: 3px solid var(--rd-mauve) !important;
+  padding-left: calc(14px - 2px);
+}
+.recall-session-page .question-option.correct {
+  border-left: 3px solid var(--rd-accent) !important;
+  padding-left: calc(14px - 2px);
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Session summary: four equal facts instead of three and an orphan, the score
+   in the accent family rather than a pink gradient, and the primary action on
+   the accent like every other primary in the product. */
+.recall-session-page .session-summary-stats {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+.recall-session-page .session-summary-score strong {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: var(--rd-accent) !important;
+  -webkit-text-fill-color: var(--rd-accent) !important;
+}
+.recall-session-page .session-summary-actions .feature-primary-button,
+.recall-session-page .session-summary-actions a {
+  background: var(--rd-accent) !important;
+  color: var(--rd-ink) !important;
+  border: 1px solid transparent !important;
+  font-weight: 800;
+}
+.recall-session-page .session-summary-actions .feature-secondary-button,
+.recall-session-page .session-summary-actions button {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--rd-text) 22%, transparent) !important;
+  color: var(--rd-text) !important;
+}
+.rs-mast-summary { border-bottom: 0; margin-bottom: 26px; padding-top: 0; }
+@media (max-width: 720px) {
+  .recall-session-page .session-summary-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* Theme toggle lives in the nav, beside the avatar, and is the same control
+   family as the rest of the nav actions. The floating copy is retired at phone
+   width wherever a nav toggle exists, so nothing can sit on top of content. */
+.ed-mast-right { display: flex; align-items: center; gap: 10px; }
+.rs-mast-actions { display: flex; align-items: center; gap: 12px; }
+.ed-theme-toggle, .rs-theme-toggle {
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--rd-border);
+  background: color-mix(in srgb, var(--rd-text) 5%, transparent);
+  color: var(--rd-text);
+  padding: 0;
+}
+.ed-theme-toggle:hover, .rs-theme-toggle:hover,
+.ed-theme-toggle:focus-visible, .rs-theme-toggle:focus-visible {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+  background: color-mix(in srgb, var(--rd-accent) 10%, transparent);
+}
+.ed-theme-toggle .rd-theme-toggle-icon, .rs-theme-toggle .rd-theme-toggle-icon {
+  display: grid; place-items: center; width: 16px; height: 16px; color: inherit;
+}
+@media (max-width: 720px) {
+  body:has(.ed-mast) .rd-theme-floating,
+  body:has(.rs-mast) .rd-theme-floating { display: none !important; }
+  .ed-shell { padding-bottom: 24px !important; }
+}
+.ed-theme-toggle, .rs-theme-toggle {
+  background: color-mix(in srgb, var(--rd-text) 6%, var(--rd-panel)) !important;
+  background-image: none !important;
+  color: var(--rd-text) !important;
+}
+.ed-theme-toggle .rd-theme-toggle-icon, .rs-theme-toggle .rd-theme-toggle-icon { color: var(--rd-text) !important; }
+.ed-theme-toggle:hover .rd-theme-toggle-icon, .rs-theme-toggle:hover .rd-theme-toggle-icon { color: var(--rd-accent) !important; }
+/* Beat the theme-provider's own [data-theme] rules on specificity. */
+.ed-mast-right .ed-theme-toggle, .rs-mast-actions .rs-theme-toggle {
+  background: color-mix(in srgb, var(--rd-text) 6%, var(--rd-panel)) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: var(--rd-text) !important;
+}
+.rs-mast-actions .rs-theme-toggle .rd-theme-toggle-icon,
+.ed-mast-right .ed-theme-toggle .rd-theme-toggle-icon { color: var(--rd-text) !important; }
+.rs-mast-actions .rs-theme-toggle:hover .rd-theme-toggle-icon,
+.ed-mast-right .ed-theme-toggle:hover .rd-theme-toggle-icon { color: var(--rd-accent) !important; }
+/* The icon span inherits the logo-mark gradient from brand-theme.css; a nav
+   control should be a flat icon, not a tile. */
+.rs-mast-actions .rs-theme-toggle .rd-theme-toggle-icon,
+.ed-mast-right .ed-theme-toggle .rd-theme-toggle-icon {
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 0 !important;
+}
+
+/* --- Motion primitives -----------------------------------------------------
+   One easing curve, short distances, entrance only. Nothing loops, nothing
+   moves without the reader asking. Reduced motion turns all of it off. */
+@keyframes rd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rd-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rd-bar-grow { from { transform: scaleY(.02); } to { transform: scaleY(1); } }
+
+.ed-shell .ed-mast { animation: rd-fade .34s ease-out both; }
+.ed-shell .ed-hero, .ed-shell .ed-lead { animation: rd-rise .52s cubic-bezier(.22,.61,.36,1) both; }
+.ed-shell .ed-rail { animation: rd-rise .52s .06s cubic-bezier(.22,.61,.36,1) both; }
+.ed-shell .ed-bars .ed-bar { animation: rd-rise .42s cubic-bezier(.22,.61,.36,1) both; }
+.ed-shell .ed-bars .ed-bar:nth-child(1) { animation-delay: .10s; }
+.ed-shell .ed-bars .ed-bar:nth-child(2) { animation-delay: .14s; }
+.ed-shell .ed-bars .ed-bar:nth-child(3) { animation-delay: .18s; }
+.ed-shell .ed-bars .ed-bar:nth-child(4) { animation-delay: .22s; }
+.ed-shell .ed-bars .ed-bar:nth-child(5) { animation-delay: .26s; }
+.ed-shell .ed-bars .ed-bar:nth-child(6) { animation-delay: .30s; }
+.ed-shell .ed-bars .ed-bar:nth-child(7) { animation-delay: .34s; }
+.ed-shell .ed-plan { animation: rd-rise .52s .34s cubic-bezier(.22,.61,.36,1) both; }
+.ed-shell .ed-plan-item { transition: background 180ms ease, padding-inline-start 180ms ease; }
+.ed-shell .ed-plan-item:hover { background: color-mix(in srgb, var(--rd-accent) 7%, transparent); }
+.ed-shell a, .ed-shell button { transition: color 180ms ease, border-color 180ms ease, background 180ms ease, transform 180ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .ed-shell .ed-mast, .ed-shell .ed-hero, .ed-shell .ed-lead, .ed-shell .ed-rail,
+  .ed-shell .ed-bars .ed-bar, .ed-shell .ed-plan { animation: none !important; }
+  .ed-shell a, .ed-shell button, .ed-shell .ed-plan-item { transition: none !important; }
+}
+
+/* ==== DASHBOARD DIRECTION A — "the dose" =================================
+   Follows the reference pattern: display headline, one filled action, the
+   product object beside it, then one row of equal cards. */
+.ed-shell:not(.ed-shell--b) .ed-main { display: block !important; }
+.ed-headline {
+  font-family: Manrope, sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 4.6vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -.032em;
+  color: var(--rd-text);
+  margin: 12px 0 14px;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.ed-reassure { color: var(--rd-muted); font-size: 16px; line-height: 1.55; max-width: 48ch; margin: 0 0 24px; }
+.ed-dose {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  flex-wrap: wrap;
+  border: 1px solid var(--rd-border);
+  border-radius: 20px;
+  padding: 26px clamp(20px, 2.4vw, 30px);
+  background: color-mix(in srgb, var(--rd-text) 3%, var(--rd-panel));
+}
+.ed-dose .ed-big { display: flex; align-items: baseline; gap: 14px; margin: 0 !important; }
+.ed-dose .ed-num { font-size: clamp(56px, 6.4vw, 92px) !important; line-height: .86 !important; }
+.ed-dose .ed-biglabel { font-size: 15px !important; max-width: 12ch; }
+.ed-dose .ed-actions { margin: 0 !important; }
+.ed-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+  align-items: stretch;
+}
+.ed-card {
+  border: 1px solid var(--rd-border);
+  border-radius: 16px;
+  padding: 20px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 !important;
+}
+.ed-card .ed-plan-head { margin-bottom: 4px; }
+.ed-card .ed-plan-head h2 { font-size: 17px; }
+.ed-shell:not(.ed-shell--b) .ed-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--rd-border);
+  border-radius: 16px;
+  margin-top: 18px;
+  padding: 6px 20px;
+  border-inline-start: 1px solid var(--rd-border) !important;
+}
+.ed-shell:not(.ed-shell--b) .ed-rail-row { border-top: 0; padding: 14px 0; }
+
+/* ==== DASHBOARD DIRECTION B — "the week as spine" ========================
+   The week is the page. The dose is a band above it, the rest is a margin. */
+.ed-shell--b .ed-main { display: block !important; }
+.ed-shell--b .ed-kicker { margin-bottom: 6px; }
+.ed-shell--b .ed-headline { font-size: clamp(30px, 3vw, 42px); max-width: 24ch; margin-bottom: 8px; }
+.ed-shell--b .ed-reassure { margin-bottom: 18px; max-width: 56ch; }
+.ed-shell--b .ed-dose { border: 0; padding: 0; background: none; gap: 22px; }
+.ed-shell--b .ed-dose .ed-num { font-size: clamp(44px, 4.4vw, 60px) !important; }
+.ed-shell--b .ed-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 18px;
+}
+.ed-shell--b .ed-week {
+  order: -1;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 0 8px !important;
+  margin: 4px 0 22px !important;
+  border-bottom: 1px solid var(--rd-border) !important;
+}
+.ed-shell--b .ed-week .ed-label { font-size: 10px; letter-spacing: .18em; }
+.ed-shell--b .ed-bars { gap: clamp(8px, 1.6vw, 20px) !important; align-items: end; }
+.ed-shell--b .ed-bar-track { height: 132px !important; }
+.ed-shell--b .ed-bar-count { font-size: 13px !important; }
+.ed-shell--b .ed-bar-day { font-size: 12px !important; }
+.ed-shell--b .ed-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0;
+  border: 0 !important;
+  border-top: 1px solid var(--rd-border) !important;
+  margin-top: 22px;
+  padding: 8px 0 0 !important;
+}
+.ed-shell--b .ed-rail-row { border-top: 0; padding: 12px 0; }
+
+@media (max-width: 900px) {
+  .ed-cards, .ed-shell--b .ed-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .ed-headline { font-size: 32px; }
+  .ed-dose { padding: 18px; border-radius: 16px; gap: 14px; }
+  .ed-dose .ed-num { font-size: 52px !important; }
+  .ed-shell--b .ed-bar-track { height: 96px !important; }
+}
+/* B: the week spans the full width as the page's spine; the two remaining
+   cards sit beneath it as a pair. */
+.ed-shell--b .ed-cards { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 18px !important; }
+.ed-shell--b .ed-week { grid-column: 1 / -1 !important; order: -1 !important; }
+@media (max-width: 900px) {
+  .ed-shell--b .ed-cards { grid-template-columns: 1fr !important; }
+}
+.ed-shell--b .ed-subject.ed-card { display: flex !important; min-height: 132px; }
+.ed-shell--b .ed-plan.ed-card { min-height: 132px; }
+
+/* The dose object is sized to its content, not stretched to the grid, and the
+   heart line-art stops competing with the headline: it becomes a quiet rule
+   under the mast rather than a watermark behind the type. */
+.ed-dose { width: fit-content; max-width: 100%; }
+.ed-shell .ed-heart, .ed-shell .ed-watermark, .ed-shell .ed-heartline { display: none !important; }
+.ed-shell .ed-main::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 0 0 22px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--rd-accent) 55%, transparent) 0%,
+    color-mix(in srgb, var(--rd-accent) 12%, transparent) 42%,
+    transparent 100%);
+}
+/* The decorative anatomy SVGs are absolute children of the shell and sit right
+   behind the headline. On this page they are taken out rather than tamed: the
+   headline and the dose object are the composition. */
+.ed-shell > svg { display: none !important; }
+/* The anatomy line-art lives in a global atmosphere layer, not inside the
+   shell. On the dashboard it competes with the headline, so it goes. */
+body:has(.ed-shell) .rd-medical-atmosphere { display: none !important; }
+.ed-dose .ed-biglabel { max-width: none !important; white-space: nowrap; font-size: 14px !important; }
+@media (max-width: 720px) { .ed-dose .ed-biglabel { white-space: normal; max-width: 12ch !important; } }
+/* The toggle now lives in the mast on this page; the floating copy is a
+   duplicate button in the same corner. */
+body:has(.ed-shell) .rd-theme-floating { display: none !important; }
+.ed-shell--b .ed-dose .ed-big { gap: 18px; }
+.ed-shell--b .ed-biglabel { margin-inline-start: 2px; }
+.ed-shell:not(.ed-shell--b) .ed-main { padding-top: 26px !important; }
+.ed-shell:not(.ed-shell--b) .ed-headline { font-size: clamp(40px, 4.1vw, 58px); margin: 10px 0 12px; }
+.ed-shell:not(.ed-shell--b) .ed-reassure { margin-bottom: 18px; }
+.ed-shell:not(.ed-shell--b) .ed-dose { padding: 20px clamp(18px, 2.2vw, 26px); }
+.ed-shell:not(.ed-shell--b) .ed-cards { margin-top: 18px; }
+.ed-shell:not(.ed-shell--b) .ed-card { padding: 17px 18px; }
+.ed-shell:not(.ed-shell--b) .ed-rail { margin-top: 14px; padding: 4px 20px; }
+.ed-shell:not(.ed-shell--b) .ed-rail-row { padding: 11px 0; }
+@media (min-width: 1101px) {
+  .ed-shell--b .ed-main {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 236px;
+    column-gap: 44px;
+    align-items: start;
+  }
+  .ed-shell--b .ed-rail {
+    border-top: 0 !important;
+    border-left: 1px solid var(--rd-border) !important;
+    margin-top: 6px !important;
+    padding: 0 0 0 26px !important;
+    position: sticky;
+    top: 24px;
+  }
+  .ed-shell--b .ed-rail-row { border-top: 1px solid var(--rd-border); padding: 12px 0; }
+  .ed-shell--b .ed-rail-row:first-child { border-top: 0; }
+  .ed-shell--b .ed-bar-track { height: 116px !important; }
+  .ed-shell--b .ed-card { padding: 16px 18px; }
+}
+@media (min-width: 1101px) {
+  .ed-shell--b .ed-main { grid-auto-flow: row; }
+  .ed-shell--b .ed-left { grid-column: 1 !important; grid-row: 1 !important; min-width: 0; }
+  .ed-shell--b .ed-rail { grid-column: 2 !important; grid-row: 1 !important; }
+}
+@media (min-width: 1101px) {
+  .ed-shell--b .ed-rail { display: block !important; }
+  .ed-shell--b .ed-rail-row { display: flex; flex-direction: column; gap: 3px; }
+}
+html[data-theme="light"] .ed-dose .ed-biglabel { color: #443c5c !important; }
+html[data-theme="light"] .ed-foot { color: #5f5675 !important; opacity: 1; }
+/* Desktop: the seven columns were as wide as they were tall, which made the
+   week read as blocks rather than a week. The column keeps its share of the
+   card and its labels; only the bar inside it narrows. */
+@media (min-width: 721px) {
+  /* A fixed width, not a max-width: an auto inline margin on a cross-axis flex
+     item turns off stretch and collapses the track to nothing. */
+  .ed-shell:not(.ed-shell--b) .ed-bar-track { width: 26px; max-width: 100%; align-self: center; }
+  .ed-shell:not(.ed-shell--b) .ed-bars { gap: 12px; }
+}
+/* At 1024 the week card is narrow enough that "Today" was being cut to "To…".
+   Tighten the gaps rather than the type, so every day keeps its name. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .ed-shell:not(.ed-shell--b) .ed-bars { gap: 6px; }
+}
+/* The loading screen is the mark and the loop on a quiet surface. The anatomy
+   atmosphere (heart, helix, molecule) belongs to the marketing pages, not here. */
+body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
+/* ===== NAV — the approved structure ======================================
+   Phone: the row carries the brand and the avatar only; Practice, Exams and
+   Progress live in a fixed bar at the bottom, above the home bar.
+   Desktop: one row, links inline, theme toggle and avatar at the end. */
+.ed-shell { --rd-safe-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* The brand mark is the footer's tile, so the two never show different logos. */
+.ed-shell .ed-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #B3A6D9, #A06A93);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(179, 166, 217, 0.22);
+}
+.ed-shell .ed-mark-art { display: block; }
+
+.ed-tabbar { display: none; }
+
+@media (max-width: 720px) {
+  /* The row is the reference's inset rounded bar, so the panel can drop out
+     from directly under it at the same width. */
+  .ed-shell .ed-mast {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 50;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: 12px 16px 0;
+    padding: 10px 12px 10px 14px;
+    border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
+    border-radius: 16px;
+    background: var(--rd-panel, #1D1830);
+  }
+  .ed-shell .ed-nav { display: none; }
+  .ed-mast-right { margin-inline-start: auto; gap: 0; }
+  .ed-mast-right .ed-theme-toggle { display: none; }
+
+}
+
+/* ===== Desktop: the same system, floating ================================
+   One row that belongs to the phone's bar: inset from the top and the sides,
+   rounded, a soft edge, and the current section in the same tinted pill. */
+@media (min-width: 721px) {
+  .ed-shell .ed-mast {
+    margin: 16px 24px 0;
+    padding: 12px 18px;
+    border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.07));
+    border-radius: 16px;
+    /* The page's own colour, not a second surface: the hairline and the soft
+       shadow are what lift it off the page. */
+    background: var(--rd-bg, #14101F);
+    box-shadow: 0 14px 34px rgba(8, 6, 16, 0.28);
+  }
+  html[data-theme="light"] .ed-shell .ed-mast {
+    box-shadow: 0 12px 30px rgba(43, 33, 64, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  /* Measured on theirs at 1440: brand at 76, the link group starting at 464
+     (401px inside a 1304 bar, 30.8% of it), actions hard against the right
+     edge. The links are placed at that same offset and the actions take the
+     far edge, rather than being centred between the two. */
+  .ed-shell .ed-mast { justify-content: flex-start; }
+  .ed-shell .ed-nav { gap: 4px; margin-inline-start: 18.7%; }
+  .ed-shell .ed-mast-right { margin-inline-start: auto; }
+  .ed-shell .ed-nav > a {
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--rd-muted, #8D91A0);
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+  .ed-shell .ed-nav > a:hover {
+    color: var(--rd-text, #F5F5F7);
+    background: color-mix(in srgb, var(--rd-text, #F5F5F7) 6%, transparent);
+  }
+  .ed-shell .ed-nav > a.is-active {
+    color: var(--rd-accent, #B3A6D9);
+    font-weight: 800;
+    background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 15%, transparent);
+    border-color: color-mix(in srgb, var(--rd-accent, #B3A6D9) 30%, transparent);
+  }
+}
+
+
+/* ===== The row's own drop-down ===========================================
+   Measured on theirs at 1440: the panel hangs 12px under the trigger, its left
+   edge on the trigger's left, 360 wide, 12 padding, 20 radius, a hairline and a
+   long soft shadow, rows 60 tall with a 40px icon tile and a 12px gap. */
+.ed-nav-more { position: relative; display: flex; align-items: center; }
+.ed-nav-more-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--rd-muted, #8D91A0);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.ed-nav-more-trigger svg { transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1); opacity: 0.75; }
+.ed-nav-more-trigger:hover { color: var(--rd-text, #F5F5F7); background: color-mix(in srgb, var(--rd-text, #F5F5F7) 6%, transparent); }
+.ed-nav-more-trigger.is-open {
+  color: var(--rd-text, #F5F5F7);
+  background: color-mix(in srgb, var(--rd-text, #F5F5F7) 9%, transparent);
+  border-color: color-mix(in srgb, var(--rd-text, #F5F5F7) 12%, transparent);
+}
+.ed-nav-more-trigger.is-open svg { transform: rotate(180deg); }
+.ed-features-panel {
+  position: absolute;
+  /* The trigger sits 15px above the row's own bottom edge, so the panel hangs
+     the reference's 12px under the row rather than under the text. */
+  inset-block-start: calc(100% + 25px);
+  inset-inline-start: 0;
+  z-index: 60;
+  width: 360px;
+  padding: 12px;
+  border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
+  border-radius: 20px;
+  background: var(--rd-panel, #1D1830);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 24px 64px -16px rgba(8, 6, 16, 0.45);
+  animation: rd-features-in 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+html[data-theme="light"] .ed-features-panel { box-shadow: 0 24px 64px -16px rgba(43, 33, 64, 0.22); }
+@keyframes rd-features-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.ed-features-panel a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--rd-text, #F5F5F7);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.ed-features-panel a:hover { background: color-mix(in srgb, var(--rd-text, #F5F5F7) 7%, transparent); }
+.ed-features-tile {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 14%, transparent);
+  color: var(--rd-accent, #B3A6D9);
+}
+.ed-features-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ed-features-text b { font-size: 14px; font-weight: 600; line-height: 18px; }
+.ed-features-text small { font-size: 13px; line-height: 17px; color: var(--rd-muted, #8D91A0); }
+
+/* The visitor's action, in the slot the avatar takes when signed in. */
+.ed-signup {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: var(--rd-accent, #B3A6D9);
+  color: #14101F;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.ed-signup:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(179, 166, 217, 0.35); }
+html[data-theme="light"] .ed-signup { background: #6B4FA8; color: #ffffff; }
+/* Light theme: the visitor action takes the light primary treatment, so the
+   label stays readable. The computed colour here was resolving to the same
+   violet as the fill, which made the pill read as a blank block. */
+html[data-theme="light"] .ed-mast .ed-signup,
+html[data-theme="light"] .ed-mast .ed-signup:visited {
+  /* A flat primary, not a gradient. The old violet-to-mauve ramp faded into a
+     muddy grey-violet at one end, and mauve is the site's wrong-answer colour,
+     so the visitor's main action was ending on the colour that means "wrong". */
+  background: #6B4FA8 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(107, 79, 168, 0.18);
+}
+html[data-theme="light"] .ed-mast .ed-signup:hover {
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 24px rgba(107, 79, 168, 0.26);
+}
+html[data-theme="light"] .ed-mast .ed-signup:active { transform: translateY(0); }
+html[data-theme="dark"] .ed-mast .ed-signup,
+html[data-theme="dark"] .ed-mast .ed-signup:visited { color: #14101F !important; }
+html[data-theme="dark"] .ed-mast .ed-signup:hover { color: #14101F !important; }
+
+/* The avatar opens the menu, so it is a control now, not a link. */
+.ed-shell .ed-avatar { padding: 0; cursor: pointer; font-family: inherit; }
+.ed-mast-right .ed-avatar[aria-expanded="true"] {
+  border-color: var(--rd-accent, #B3A6D9);
+  color: var(--rd-accent, #B3A6D9);
+}
+
+/* The menu hangs off the avatar, in the site's own surfaces. */
+.ed-shell .ed-menu {
+  top: 76px;
+  inset-inline-start: auto;
+  inset-inline-end: 24px;
+  width: min(380px, calc(100vw - 32px));
+  background: var(--rd-panel, #0d0f17);
+  border-color: var(--rd-border, rgba(255, 255, 255, 0.09));
+  box-shadow: 0 24px 60px rgba(6, 4, 12, 0.45);
+}
+.ed-menu-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
+  border-radius: 12px;
+  color: var(--rd-text, #F5F5F7);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+.ed-menu-profile:hover { border-color: var(--rd-accent, #B3A6D9); color: var(--rd-accent, #B3A6D9); }
+.ed-menu-profile > svg { margin-inline-start: auto; opacity: 0.6; }
+.ed-menu-avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--rd-accent, #B3A6D9) 18%, transparent);
+  color: var(--rd-accent, #B3A6D9);
+  font-size: 11px;
+  font-weight: 800;
+}
+@media (max-width: 720px) {
+  .ed-menu {
+    top: 64px;
+    inset-inline: 12px;
+    width: auto;
+    max-height: calc(100vh - 170px);
+  }
+}
+
+/* ===== Phone menu: the reference's drop-down =============================
+   The row is the mark, the wordmark and the hamburger. The panel is the same
+   width as the row, 8px under it, rounded, and it appears the moment the row
+   is tapped, as theirs does. The page behind it does not move or scroll. */
+.ed-burger { display: none; }
+.ed-menu-sections { display: none; }
+.ed-menu-accordion { display: none; }
+.ed-menu-theme { display: none; }
+
+@media (max-width: 720px) {
+  .ed-shell { padding-top: 86px; }
+  .ed-shell:not(.ed-shell--b) .ed-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+  .ed-mast-right .ed-avatar { display: none; }
+  .ed-burger {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-inline-start: 2px;
+    padding: 0;
+    border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--rd-text, #F5F5F7) 6%, var(--rd-panel, #1D1830));
+    color: var(--rd-text, #F5F5F7);
+    cursor: pointer;
+    transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  /* Open, the button keeps its surface and takes the accent edge, as theirs
+     does; only the glyph changes. */
+  .ed-burger[aria-expanded="true"] {
+    border-color: var(--rd-accent, #B3A6D9);
+    color: var(--rd-accent, #B3A6D9);
+  }
+
+  /* Theme and the profile stay at the foot of the panel; only the list above
+     them scrolls, so both are always one tap away. */
+  .ed-shell .ed-menu {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline: -1px;
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-height: calc(100dvh - 7rem);
+    overflow: hidden;
+    padding: 0;
+    border-radius: 16px;
+    background: var(--rd-elevated, #1D1830);
+    box-shadow: 0 16px 24px rgba(17, 24, 39, 0.06), 0 8px 8px rgba(17, 24, 39, 0.04), 0 0 0 1px var(--rd-border, rgba(255, 255, 255, 0.09));
+  }
+  .ed-menu-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .ed-menu-theme, .ed-menu-profile { flex: 0 0 auto; }
+  .ed-shell .ed-menu-head { display: none; }
+  .ed-shell .ed-menu-scrim { background: transparent; }
+
+  .ed-menu-sections { display: block; }
+  .ed-menu-sections a,
+  .ed-menu-accordion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 15px 16px;
+    border: 0;
+    border-top: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
+    background: none;
+    color: var(--rd-text, #F5F5F7);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ed-menu-sections a:first-child { border-top: 0; }
+  .ed-menu-sections a.is-active { color: var(--rd-accent, #B3A6D9); }
+  .ed-menu-accordion svg { transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1); opacity: 0.7; }
+  .ed-menu-accordion svg.is-open { transform: rotate(180deg); }
+
+  .ed-menu-groups { display: none; border-top: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09)); padding: 6px 0 10px; }
+  .ed-menu-groups.is-open { display: block; }
+  .ed-shell .ed-menu-group { border-top: 0; padding: 6px 12px; }
+  .ed-shell .ed-menu-group a { padding: 9px 6px; border-radius: 9px; }
+
+  .ed-menu-theme {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-top: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
+    color: var(--rd-text, #F5F5F7);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .ed-menu .ed-theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--rd-text, #F5F5F7) 6%, var(--rd-panel, #1D1830)) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--rd-text, #F5F5F7) !important;
+  }
+  .ed-menu .ed-theme-toggle .rd-theme-toggle-icon {
+    width: 16px !important;
+    height: 16px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--rd-text, #F5F5F7) !important;
+  }
+  .ed-menu-profile {
+    margin: 0;
+    padding: 14px 16px;
+    border: 0;
+    border-top: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
+    border-radius: 0;
+  }
+}
+
+/* ===== Light theme: text that reads, measured ===========================
+   The muted token sat at 5.1:1 on the page and 4.5:1 on a panel, and the small
+   labels on the dose card at 3.1:1, so secondary text whispered. Measured after
+   this change: muted 7.8:1 on #F8F6FC and 7.0:1 on #EDE8F6; the accent, which
+   the small caps labels sit on, 5.9:1 and 5.3:1. Body text stays #2B2140 at
+   14:1. */
+:root[data-theme="light"] {
+  --rd-muted: #544868;
+  --rd-accent: #6B4FA8;
+}
+
+/* The older sheets declare the light tokens on these page elements themselves,
+   which beats an inherited value from :root. This states them once, on the
+   pages that carry the new system, with the measured contrast above. */
+:root[data-theme="light"] :where(.st-page.ed-shell, .lx-page.ed-shell, .insight-page.ed-shell, .plans-page.ed-shell, .mm-shell, .ed-shell) {
+  --rd-muted: #544868 !important;
+  --rd-accent: #6B4FA8 !important;
+}
+
+/* The dashboard's main action was white on a lilac gradient whose light end is
+   2.6:1. In light theme it takes the solid deep violet, 6.4:1 with white. */
+html[data-theme="light"] .ed-shell .ed-cta {
+  background: #6B4FA8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+/* Stated per page, because these sheets declare the light tokens on the page
+   element and that beats an inherited root value. */
+:root[data-theme="light"] .st-page.ed-shell,
+:root[data-theme="light"] .lx-page.ed-shell,
+:root[data-theme="light"] .insight-page.ed-shell,
+:root[data-theme="light"] .plans-page.ed-shell,
+:root[data-theme="light"] .mm-shell,
+:root[data-theme="light"] .ed-shell {
+  --rd-muted: #544868 !important;
+  --muted: #544868 !important;
+  --rd-accent: #6B4FA8 !important;
+}
+:root[data-theme="light"] { --muted: #544868; }
+
+/* Secondary text on the finished pages, stated on the elements themselves so no
+   older sheet can leave it at #6E6584 (4.5:1). #544868 measures 7.8:1 on the
+   page and 7.0:1 on a panel. */
+:root[data-theme="light"] .lx-page.ed-shell :is(.lx-note, .lx-heading p, .lx-result-head p, .lx-list small, .lx-why, .lx-quote, .lx-kicker),
+:root[data-theme="light"] .insight-page.ed-shell :is(.insight-note, .insight-explanation, .insight-explanation-source, .insight-page-heading p, .insight-caveat, .insight-panel-title small, .insight-empty p, .insight-state, .insight-mistake p),
+:root[data-theme="light"] .st-page.ed-shell :is(.st-figure-hint, .st-card-credit, .st-form-foot small, .st-note-item p, .st-note-meta, .st-card-bottom, .st-privacy, .st-flip-hint, .st-heading p),
+:root[data-theme="light"] .mm-page :is(.mm-note, .mm-head p, .mm-branch p, .mm-center span),
+:root[data-theme="light"] .plans-page.ed-shell :is(.plans-hero > p, .plans-subtitle, .plans-note, .plans-footnote, .plans-price span, .plans-features > p),
+:root[data-theme="light"] .ed-shell :is(.ed-reassure, .ed-ghost, .ed-biglabel, .ed-kicker, .ed-plan-item small) {
+  color: #544868 !important;
+}
+:root[data-theme="light"] .footer :is(.footer-column a, .footer-brand p, .footer-tagline, .footer-education-note, .footer-column p) {
+  color: #544868 !important;
+}
+
+/* Phone: the bar carries one menu. The horizontal section row is the desktop
+   entry point; on a phone the burger already holds the same three sections and
+   the whole feature list, so the row is taken out rather than wrapped. */
+@media (max-width: 900px) {
+  .ed-mast .ed-nav { display: none !important; }
+  .ed-mast .ed-nav-more { display: none !important; }
+}

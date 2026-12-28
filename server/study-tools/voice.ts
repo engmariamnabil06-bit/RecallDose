@@ -19,13 +19,58 @@
  * This is not a model call, so it does not count against the plan's AI
  * allowance.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 import { blobConfigured, keepOriginal, readOriginal } from "./file-store.js";
+import { teacherById, type Teacher } from "./teacher.js";
 
-const VOICE = process.env.CARD_VOICE?.trim() || "ar-EG-SalmaNeural";
-const VOICE_EN = process.env.CARD_VOICE_EN?.trim() || "en-GB-RyanNeural";
+/**
+ * The voice ids live in config/tts.json, next to the explainer's voice, so a
+ * voice changes in one place. The env vars stay as an override for a deployment
+ * that wants a different one without editing the file.
+ */
+function readTtsConfig(): { card?: { ar?: string; en?: string } } {
+  const candidates = [
+    path.join(process.cwd(), "config/tts.json"),
+    fileURLToPath(new URL("../../../config/tts.json", import.meta.url)),
+    fileURLToPath(new URL("../../config/tts.json", import.meta.url)),
+  ];
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(readFileSync(candidate, "utf8"));
+    } catch {
+      // try the next location
+    }
+  }
+  return {};
+}
 
-export const voicePathname = (userId: string, cardId: string) => `recalldose/voices/${userId}/${cardId}.mp3`;
+const TTS = readTtsConfig();
+const VOICE = process.env.CARD_VOICE?.trim() || TTS.card?.ar?.trim() || "ar-EG-SalmaNeural";
+const VOICE_EN = process.env.CARD_VOICE_EN?.trim() || TTS.card?.en?.trim() || "en-GB-RyanNeural";
+
+/** The resolved fallback voices, exposed so a check can confirm which file answered. */
+export const cardVoices = { ar: VOICE, en: VOICE_EN };
+
+/**
+ * The voice that reads this text: the student's own teacher when they have one,
+ * the configured fallback otherwise. Arabic text goes to the teacher's Arabic
+ * voice and English to their English one, so it is the same person either way.
+ */
+function voiceFor(text: string, teacher?: Teacher | null): string {
+  if (teacher) return isMostlyArabic(text) ? teacher.ar : teacher.en;
+  return isMostlyArabic(text) ? VOICE : VOICE_EN;
+}
+
+/**
+ * The cached MP3 is filed under the teacher as well as the card, so a student
+ * who changes their teacher hears the new one straight away instead of the old
+ * recording that is still sitting in the store.
+ */
+export const voicePathname = (userId: string, cardId: string, teacherId?: string | null) =>
+  `recalldose/voices/${userId}/${cardId}${teacherId ? `-${teacherId}` : ""}.mp3`;
 
 /** The text a card says out loud: the prompt, the line that makes it stick, the answer. */
 export function cardSpeech(input: { front: string; mnemonic?: string | null; back: string }): string {
@@ -40,9 +85,9 @@ export function isMostlyArabic(text: string): boolean {
 }
 
 /** Synthesises one MP3. Throws when the engine refuses; the caller degrades. */
-export async function synthesise(text: string): Promise<Buffer> {
+export async function synthesise(text: string, teacher?: Teacher | null): Promise<Buffer> {
   const tts = new MsEdgeTTS();
-  const voice = isMostlyArabic(text) ? VOICE : VOICE_EN;
+  const voice = voiceFor(text, teacher);
   await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
   const { audioStream } = tts.toStream(text.slice(0, 2000));
   const chunks: Buffer[] = [];
@@ -70,21 +115,23 @@ export async function voiceForCard(
   userId: string,
   cardId: string,
   input: { front: string; mnemonic?: string | null; back: string },
+  teacher?: Teacher | null,
 ): Promise<VoiceResult> {
-  const pathname = voicePathname(userId, cardId);
+  const pathname = voicePathname(userId, cardId, teacher?.id);
   const url = `/api/study-tools/cards/${cardId}/voice`;
+  const text = cardSpeech(input);
+  const voice = voiceFor(text, teacher);
 
   if (blobConfigured()) {
     const existing = await readOriginal(pathname);
-    if (existing) return { available: true, url, cached: true, voice: VOICE };
+    if (existing) return { available: true, url, cached: true, voice };
   }
 
-  const text = cardSpeech(input);
   if (!text) return { available: false, reason: "This card has no words to read." };
 
   let audio: Buffer;
   try {
-    audio = await synthesise(text);
+    audio = await synthesise(text, teacher);
   } catch (error) {
     console.warn("card voice synthesis failed", error instanceof Error ? error.message : "unknown error");
     return { available: false, reason: "The voice is unavailable right now. The card still makes a silent video." };
@@ -97,11 +144,11 @@ export async function voiceForCard(
   if (!stored) {
     return { available: false, reason: "The voice could not be saved, so the video is silent." };
   }
-  return { available: true, url, cached: true, voice: isMostlyArabic(text) ? VOICE : VOICE_EN };
+  return { available: true, url, cached: true, voice };
 }
 
 /** The cached MP3 for a card, or null when it has never been made. */
-export async function readCardVoice(userId: string, cardId: string) {
+export async function readCardVoice(userId: string, cardId: string, teacher?: Teacher | null) {
   if (!blobConfigured()) return null;
-  return readOriginal(voicePathname(userId, cardId));
+  return readOriginal(voicePathname(userId, cardId, teacher?.id));
 }

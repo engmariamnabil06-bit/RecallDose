@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { BookOpen, BrainCircuit, Target, Trophy } from "lucide-react";
 
 const steps = [
@@ -33,6 +34,7 @@ const steps = [
 ];
 
 const Method = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -72,17 +74,16 @@ const Method = () => {
         <div className="method-heading">
 
           <span className="section-eyebrow">
-            THE RECALLDOSE METHOD
+            {t("THE RECALLDOSE METHOD")}
           </span>
 
           <h2>
-            A smarter way
-            <span>to remember medicine.</span>
+            {t("A smarter way")}
+            <span>{t("to remember medicine.")}</span>
           </h2>
 
           <p>
-            Don't just study more.
-            Study in a way that makes information stick.
+            {t("Don't just study more. Study in a way that makes information stick.")}
           </p>
 
         </div>
@@ -129,11 +130,11 @@ const Method = () => {
               <div className="method-content">
 
                 <h3>
-                  {step.title}
+                  {t(step.title)}
                 </h3>
 
                 <p>
-                  {step.description}
+                  {t(step.description)}
                 </p>
 
               </div>
@@ -151,11 +152,11 @@ const Method = () => {
         <div className="method-bottom">
 
           <span>
-            Less passive studying.
+            {t("Less passive studying.")}
           </span>
 
           <strong>
-            More active recall.
+            {t("More active recall.")}
           </strong>
 
         </div>

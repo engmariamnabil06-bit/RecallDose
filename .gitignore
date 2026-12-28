@@ -19,3 +19,6 @@ api/_server
 /.claude/skills/
 /.cursor/skills/
 eng.traineddata
+
+# a local node_modules symlink must never be committed
+node_modules

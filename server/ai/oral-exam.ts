@@ -19,6 +19,7 @@
  * answer key.
  */
 import { Router, type Request } from "express";
+import M from "../messages.js";
 import { Temporal } from "@js-temporal/polyfill";
 import { consumeAiUse, refuse } from "../plans/entitlements.js";
 import { db } from "../db.js";
@@ -377,7 +378,7 @@ Return JSON only: {"score":0-10,"verdict":"correct|partial|incorrect","feedback"
 router.get("/oral-exam/subjects", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_sit });
   if (refuse(res, await consumeAiUse(user.id))) return;
   const all = (await db.orm.public.Question.where({ isActive: true }).all()) as QuestionRecord[];
   const counts = new Map<string, number>();
@@ -397,7 +398,7 @@ router.get("/oral-exam/subjects", async (req, res) => {
 router.get("/oral-exam/materials", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_sit });
   if (refuse(res, await consumeAiUse(user.id))) return;
 
   const notes = (await db.orm.public.StudyNote.where({ userId: user.id }).all()) as {
@@ -423,9 +424,9 @@ router.get("/oral-exam/materials", async (req, res) => {
 router.post("/oral-exam/start", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_sit });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id, 40)) return res.status(429).json({ message: "Too many oral exam requests. Wait a minute and try again." });
+  if (!rateAllowed(user.id, 40)) return res.status(429).json({ ...M.ai_too_many_oral_exam_requests });
 
   const language = languageOf(req.body?.language);
   const subject = clean(req.body?.subject, 120);
@@ -552,14 +553,14 @@ router.post("/oral-exam/start", async (req, res) => {
 router.post("/oral-exam/answer", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_sit });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  if (!rateAllowed(user.id)) return res.status(429).json({ message: "Too many oral exam requests. Wait a minute and try again." });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_too_many_oral_exam_requests });
 
   const language = languageOf(req.body?.language);
   const questionId = clean(req.body?.questionId, 16000);
   const transcript = clean(req.body?.transcript, 4000);
-  if (!questionId) return res.status(400).json({ message: "A question id is required." });
+  if (!questionId) return res.status(400).json({ ...M.ai_a_question_id_is_required });
   if (transcript.length < 1) return res.status(400).json({ message: language === "ar" ? "مفيش إجابة اتسمعت." : "No answer was captured." });
   const loaded = await loadQuestion(questionId, user.id);
   if (!loaded) {
@@ -636,7 +637,7 @@ router.post("/oral-exam/answer", async (req, res) => {
 router.post("/oral-exam/finish", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to sit an oral exam." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_sit });
   if (refuse(res, await consumeAiUse(user.id))) return;
 
   const language = languageOf(req.body?.language);
@@ -653,7 +654,7 @@ router.post("/oral-exam/finish", async (req, res) => {
       answerText: typeof item.answer === "string" ? item.answer.slice(0, 6000) : "",
     }];
   });
-  if (results.length === 0) return res.status(400).json({ message: "No marked answers to summarise." });
+  if (results.length === 0) return res.status(400).json({ ...M.ai_no_marked_answers_to_summarise });
 
   const ar = language === "ar";
   const total = results.reduce((sum: number, item: any) => sum + item.score, 0);
@@ -741,7 +742,7 @@ router.post("/oral-exam/finish", async (req, res) => {
 router.get("/oral-exam/reports", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to see your oral exam reports." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_see_2 });
   try {
     const rows = await db.orm.public.OralExamReport.where({ userId: user.id }).all();
     const reports = rows
@@ -762,7 +763,7 @@ router.get("/oral-exam/reports", async (req, res) => {
     return res.json({ reports });
   } catch (error) {
     console.error("oral exam reports list failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(500).json({ message: "Could not load your oral exam reports." });
+    return res.status(500).json({ ...M.ai_could_not_load_your_oral });
   }
 });
 
@@ -770,10 +771,10 @@ router.get("/oral-exam/reports", async (req, res) => {
 router.get("/oral-exam/reports/:reportId", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to see this report." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_see });
   try {
     const report = await db.orm.public.OralExamReport.where({ id: req.params.reportId, userId: user.id }).first();
-    if (!report) return res.status(404).json({ message: "That report is not in your account." });
+    if (!report) return res.status(404).json({ ...M.ai_that_report_is_not_in });
     const questions = await db.orm.public.OralExamReportQuestion.where({ reportId: report.id }).all();
     return res.json({
       report: {
@@ -791,7 +792,7 @@ router.get("/oral-exam/reports/:reportId", async (req, res) => {
     });
   } catch (error) {
     console.error("oral exam report read failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(500).json({ message: "Could not load that report." });
+    return res.status(500).json({ ...M.ai_could_not_load_that_report });
   }
 });
 

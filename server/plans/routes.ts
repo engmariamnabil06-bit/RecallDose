@@ -1,8 +1,9 @@
 import { Router, type Request } from "express";
+import M from "../messages.js";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
-import { entitlementsFor } from "./entitlements.js";
+import { entitlementsFor, aiUsageFor } from "./entitlements.js";
 
 const router = Router();
 
@@ -33,7 +34,7 @@ router.get("/me", async (req, res) => {
       trialDaysRemaining: 0,
       paymentEnabled: false,
       paymentMethods: ["FAWRY_PLUS", "ORANGE_WALLET"],
-      message: "Create a free account to start your 60-day trial.",
+      ...M.plan_create_a_free_account_to,
       guest: true,
     });
   }
@@ -54,7 +55,7 @@ router.get("/me", async (req, res) => {
       });
     }
 
-    if (!subscription) return res.status(500).json({ message: "Could not initialize your membership." });
+    if (!subscription) return res.status(500).json({ ...M.plan_could_not_initialize_your_membership });
 
     const currentSubscription = subscription;
     const now = Temporal.Now.instant();
@@ -86,6 +87,7 @@ router.get("/me", async (req, res) => {
       plan: entitlements.plan,
       status: trialActive ? "TRIALING" : activeSubscription.status,
       limits: { ai: entitlements.limits.ai, aiPerMonth: entitlements.limits.aiPerMonth, uploadsPerDay: entitlements.limits.uploadsPerDay, maxFileBytes: entitlements.limits.maxFileBytes },
+      aiUsage: await aiUsageFor(user.id),
       trialStartedAt: activeSubscription.trialStartedAt,
       trialEndsAt: activeSubscription.trialEndsAt,
       trialDaysRemaining: daysRemaining,
@@ -97,7 +99,7 @@ router.get("/me", async (req, res) => {
     });
   } catch (error) {
     console.error("load membership status", error);
-    return res.status(500).json({ message: "Could not load your membership status." });
+    return res.status(500).json({ ...M.plan_could_not_load_your_membership });
   }
 });
 

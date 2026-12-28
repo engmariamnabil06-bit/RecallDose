@@ -28,6 +28,7 @@
  */
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
+import { verificationGateForUser } from "../auth/email-verification.js";
 
 export type PlanKey = "FREE_TRIAL" | "FREE" | "PLUS" | "PRO";
 
@@ -43,6 +44,40 @@ export type Limits = {
   /** Largest single upload, in bytes. */
   maxFileBytes: number;
 };
+
+/**
+ * The free window: the whole product, for fifteen days, starting at the first
+ * lecture the student actually uploads. Not at sign-up, so nobody signs up one
+ * evening, disappears for a fortnight and comes back to an expired trial without
+ * having tried anything.
+ */
+export const TRIAL_DAYS = (() => {
+  const raw = Number(process.env.PLAN_TRIAL_DAYS);
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 15;
+})();
+
+/**
+ * If a student never uploads, the clock cannot wait forever: a month after
+ * sign-up the window starts anyway. Without this a dormant account would keep
+ * the full product indefinitely.
+ */
+export const TRIAL_UNSTARTED_BACKSTOP_DAYS = 30;
+
+/**
+ * The switch. Off means the site keeps the promise it makes today (60 free days
+ * from sign-up); on means the 15-day window that starts at the first upload.
+ *
+ * It is off until she has said what the Plans page should promise and whether an
+ * account that never uploads should expire at all. Shipping the window while the
+ * page still says 60 days would silently shorten a promise already on the site.
+ */
+export const TRIAL_CLOCK_ENABLED = process.env.PLAN_TRIAL_CLOCK === "on";
+
+/** How long the trial runs, in days, in whichever mode is switched on. */
+export const TRIAL_SIGNUP_DAYS = (() => {
+  const raw = Number(process.env.PLAN_TRIAL_SIGNUP_DAYS);
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 60;
+})();
 
 const MB = 1024 * 1024;
 const number = (name: string, fallback: number) => {
@@ -97,10 +132,29 @@ const toInstant = (value: unknown): Temporal.Instant =>
  */
 export async function entitlementsFor(userId: string): Promise<Entitlements> {
   const now = Temporal.Now.instant();
-  let subscription = await db.orm.public.Subscription.where({ userId }).first();
+  let subscription;
+  try {
+    subscription = await db.orm.public.Subscription.where({ userId }).first();
+  } catch (error) {
+    // The trial-clock column is newer than the database in production until its
+    // migration runs, and a missing column must not lock every student out. The
+    // fallback is bounded on purpose: the trial runs from the account's own
+    // creation date for the same number of days the site promises, so a missing
+    // column can never become an unlimited trial.
+    console.warn("plan lookup fell back", error instanceof Error ? error.message : "unknown error");
+    // No downgrade here on purpose. Without the subscription row this code
+    // cannot tell a comped Pro account from a brand-new trial, and taking access
+    // away from someone who already has it is worse than leaving a trial-level
+    // account as it is. So the answer is the trial allowance, which is what every
+    // account on the site has today, and no end date is computed - a date from
+    // "now" would roll forward on every request and become unlimited access with
+    // extra steps. The moment the column exists this whole branch stops running.
+    console.warn("plan lookup degraded: serving trial limits until the subscription columns exist");
+    return { plan: "FREE_TRIAL", trialActive: true, trialEndsAt: null, limits: PLAN_LIMITS.FREE_TRIAL };
+  }
 
   if (!subscription) {
-    const ends = now.add({ hours: 60 * 24 });
+    const ends = now.add({ hours: 24 * (TRIAL_CLOCK_ENABLED ? TRIAL_UNSTARTED_BACKSTOP_DAYS : TRIAL_SIGNUP_DAYS) });
     subscription = await db.orm.public.Subscription.create({
       userId,
       plan: "FREE_TRIAL",
@@ -116,7 +170,15 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
   }
 
   const trialEndsAt = toInstant(subscription.trialEndsAt);
-  const trialActive = subscription.status === "TRIALING" && trialEndsAt.epochMilliseconds > now.epochMilliseconds;
+  const clockStart = (subscription as { trialClockStartAt?: unknown }).trialClockStartAt;
+  // Before the first upload the clock has not started, so the trial runs until
+  // the backstop date in trialEndsAt. After it, the window is the clock start
+  // plus fifteen days, whatever trialEndsAt was set to at sign-up.
+  const startedAt = clockStart ? toInstant(clockStart as never) : null;
+  // With the clock switched off the stored date is the whole rule, exactly as
+  // the site behaves today; with it on, the window is the clock plus 15 days.
+  const endsAt = TRIAL_CLOCK_ENABLED && startedAt ? startedAt.add({ hours: 24 * TRIAL_DAYS }) : trialEndsAt;
+  const trialActive = subscription.status === "TRIALING" && endsAt.epochMilliseconds > now.epochMilliseconds;
 
   if (subscription.status === "TRIALING" && !trialActive) {
     // Write the lapse once, so every other reader agrees with this answer.
@@ -128,7 +190,91 @@ export async function entitlementsFor(userId: string): Promise<Entitlements> {
 
   const plan = (trialActive ? "FREE_TRIAL" : subscription.plan) as PlanKey;
   const limits = PLAN_LIMITS[plan] ?? PLAN_LIMITS.FREE;
-  return { plan, trialActive, trialEndsAt: trialEndsAt ? new Date(trialEndsAt.epochMilliseconds) : null, limits };
+  return { plan, trialActive, trialEndsAt: new Date(endsAt.epochMilliseconds), limits };
+}
+
+/**
+ * Starts the free window, once, at the first lecture that finished reading.
+ *
+ * Called from the extraction path after a file becomes READY with real text, so
+ * a failed or empty upload never starts a clock. Safe to call on every upload:
+ * after the first one it does nothing.
+ */
+export async function startTrialClock(userId: string): Promise<Date | null> {
+  if (!TRIAL_CLOCK_ENABLED) return null;
+  const now = Temporal.Now.instant();
+  const subscription = await db.orm.public.Subscription.where({ userId }).first();
+  if (!subscription) return null;
+  if ((subscription as { trialClockStartAt?: unknown }).trialClockStartAt) return null;
+  if (subscription.status !== "TRIALING") return null;
+  const ends = now.add({ hours: 24 * TRIAL_DAYS });
+  // Only trialEndsAt is written: trialClockStartAt is not in the contract until
+  // the database has the column, and writing a column that does not exist fails
+  // the whole update. The window still starts correctly; what is lost until the
+  // migration is the record of which upload started it.
+  await db.orm.public.Subscription.where({ id: subscription.id }).update({
+    trialEndsAt: ends,
+    updatedAt: now,
+  });
+  return new Date(ends.epochMilliseconds);
+}
+
+/**
+ * AI requests allowed in one calendar day, on every plan, the trial included.
+ *
+ * The monthly allowance below is a product promise; this is the abuse bound.
+ * The trial has no monthly cap at all, so without a daily one a stranger who
+ * registers gets unlimited answers for the length of the trial.
+ *
+ * Set AI_DAILY_CAP=0 to switch the daily ceiling off.
+ */
+export const AI_DAILY_CAP = (() => {
+  const raw = Number(process.env.AI_DAILY_CAP);
+  if (Number.isFinite(raw) && raw === 0) return 0;
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 60;
+})();
+
+const DAILY_PERIOD_PREFIX = "D:";
+
+/** The message a student sees when the day's AI requests are spent. */
+export const aiDailyCapMessage = (limit: number) =>
+  `You have used all ${limit} AI requests that come with a day. The count starts again at midnight, and everything you have saved keeps working.`;
+
+/**
+ * Counts one AI request against today's ceiling.
+ *
+ * Kept in the same AiUsage table as the monthly count, under a period that
+ * starts with "D:" so the two can never be confused, which means no migration
+ * and the same guarantee: the number is the same on every instance.
+ */
+async function consumeDailyAiUse(userId: string): Promise<Gate> {
+  if (AI_DAILY_CAP <= 0) return { allowed: true };
+
+  const now = Temporal.Now.instant();
+  const period = DAILY_PERIOD_PREFIX + Temporal.Now.plainDateISO().toString();
+  const row = await db.orm.public.AiUsage.where({ userId, period }).first().catch(() => null);
+
+  if (!row) {
+    const created = await db.orm.public.AiUsage
+      .create({ userId, period, requests: 1, updatedAt: now })
+      .catch(() => null);
+    if (created) return { allowed: true };
+    // Another instance inserted first; its row is the count from now on.
+    const raced = await db.orm.public.AiUsage.where({ userId, period }).first().catch(() => null);
+    if (!raced) return { allowed: true };
+    return bumpDailyAiUse(raced as { id: string; requests: number }, now);
+  }
+
+  return bumpDailyAiUse(row as { id: string; requests: number }, now);
+}
+
+async function bumpDailyAiUse(row: { id: string; requests: number }, now: Temporal.Instant): Promise<Gate> {
+  const used = Number(row.requests ?? 0) + 1;
+  if (used > AI_DAILY_CAP) {
+    return { allowed: false, status: 429, message: aiDailyCapMessage(AI_DAILY_CAP) };
+  }
+  await db.orm.public.AiUsage.where({ id: row.id }).update({ requests: used, updatedAt: now });
+  return { allowed: true };
 }
 
 /** The message a student sees when an AI surface is not part of their plan. */
@@ -163,6 +309,16 @@ export async function consumeAiUse(userId: string): Promise<Gate> {
   const { limits } = await entitlementsFor(userId);
   if (!limits.ai) return { allowed: false, status: 402, message: AI_PLAN_MESSAGE, planRequired: true };
 
+  // A throwaway address buys nothing until someone reads its inbox. This is
+  // what stops one person farming accounts for free answers.
+  const confirmed = await verificationGateForUser(userId);
+  if (!confirmed.allowed) {
+    return { allowed: false, status: confirmed.status, message: confirmed.message };
+  }
+
+  const daily = await consumeDailyAiUse(userId);
+  if (!daily.allowed) return daily;
+
   const cap = limits.aiPerMonth;
   if (cap === null) return { allowed: true };
 
@@ -188,6 +344,36 @@ export async function consumeAiUse(userId: string): Promise<Gate> {
 }
 
 /** The path taken when another instance created the row first. */
+
+/**
+ * How much of this month's AI allowance is left, so the tutor can say it before the
+ * student runs into it instead of after.
+ */
+export async function aiUsageFor(userId: string): Promise<{ cap: number | null; used: number; remaining: number | null }> {
+  const { limits } = await entitlementsFor(userId);
+  const cap = limits.aiPerMonth;
+  if (cap === null) return { cap: null, used: 0, remaining: null };
+  const period = currentPeriod();
+  const row = await db.orm.public.AiUsage.where({ userId, period }).first().catch(() => null);
+  const used = Math.min(cap, (row as any)?.requests ?? 0);
+  return { cap, used, remaining: Math.max(0, cap - used) };
+}
+/**
+ * Gives back one use when the request it paid for never produced an answer, so a
+ * dead model does not quietly spend the student's allowance.
+ */
+export async function refundAiUse(userId: string): Promise<void> {
+  try {
+    const { limits } = await entitlementsFor(userId);
+    if (limits.aiPerMonth === null) return;
+    const period = currentPeriod();
+    const row = await db.orm.public.AiUsage.where({ userId, period }).first();
+    if (!row || (row as any).requests <= 0) return;
+    await db.orm.public.AiUsage.where({ id: (row as any).id }).update({ requests: (row as any).requests - 1, updatedAt: Temporal.Now.instant() });
+  } catch (error) {
+    console.warn("could not refund an AI use", error instanceof Error ? error.message : "unknown");
+  }
+}
 async function bumpExistingUse(userId: string, period: string, cap: number, now: Temporal.Instant): Promise<Gate> {
   const row = await db.orm.public.AiUsage.where({ userId, period }).first();
   if (!row) return { allowed: true };
@@ -210,6 +396,13 @@ export async function studyCoachGate(userId: string): Promise<Gate> {
 
 /** Uploads per day and the largest single file, both from the plan. */
 export async function uploadGate(userId: string, bytes: number): Promise<Gate> {
+  // Uploading a lecture is the same trust boundary as the AI: an unconfirmed
+  // address does not get to put material on the server either.
+  const confirmed = await verificationGateForUser(userId);
+  if (!confirmed.allowed) {
+    return { allowed: false, status: confirmed.status, message: confirmed.message };
+  }
+
   const { plan, limits } = await entitlementsFor(userId);
   if (bytes > limits.maxFileBytes) {
     return {

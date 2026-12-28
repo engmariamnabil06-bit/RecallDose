@@ -1,0 +1,8 @@
+.qt-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:18px;text-align:start}
+.qt-item{padding:14px 15px;border:1px solid rgba(162,181,226,.16);border-radius:14px;background:rgba(255,255,255,.025)}
+.qt-stem{margin:0;font-size:15px;line-height:1.7;color:#eef2fb;font-weight:600}
+.qt-number{color:#9fc2ff;font-weight:800}
+.qt-options{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.qt-options li{font-size:14px;line-height:1.6;color:#cdd7ea;font-weight:400}
+.qt-letter{color:#8fa8cc;font-weight:700;margin-inline-end:4px}
+@media(max-width:520px){.qt-item{padding:12px}.qt-stem{font-size:14px}.qt-options li{font-size:13px}}

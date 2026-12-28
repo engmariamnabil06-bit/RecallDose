@@ -1,15 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
+import { ThemeToggleButton } from "../components/ThemeProvider";
+import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import {
-  Activity, Atom, Bell, BookOpen, Brain, CalendarDays, CheckCircle2,
-  ChevronDown, ClipboardList, CloudUpload, Dna, FlaskConical, GraduationCap,
-  HeartPulse, Home, LayoutDashboard, LogOut, Microscope, Pill,
-  Search, Settings, Sparkles, Stethoscope, Target, TrendingUp, UserRound,
-  Users, X, Zap, BookMarked, ChartNoAxesCombined, CircleHelp, Clock3,
-  MessageSquareText, ArrowRight, Trophy, FileText, ShieldCheck, CreditCard,
+  Activity, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight,
+  ClipboardList, CloudUpload, CreditCard, FileText, GraduationCap, Home, LayoutDashboard,
+  LogOut, Pill, Search, ShieldCheck, Sparkles, X, Zap, ArrowRight, CircleHelp, Microscope, Library, Menu,
 } from "lucide-react";
 import "./dashboard-refresh.css";
+import "./editorial-home.css";
+import { subjectIcon, accuracyTone } from "../components/SubjectVisual";
+import ExamDate, { type Outlook } from "../components/ExamDate";
+import { hasEnoughForPercent } from "../lib/accuracy";
+import { asArray, asNumber, asRecord } from "../lib/safe-payload";
+import { countWord } from "../lib/plural";
+import "../components/subject-visual.css";
+import { apiMessage } from "../lib/apiMessage";
 
 type User = { id: string; email: string; firstName: string; lastName: string; role: string; emailVerified: boolean };
 type Weakness = {
@@ -33,65 +42,55 @@ type DashboardData = {
   sessions: { total: number; completed: number; completedToday: number };
 };
 
-const navGroups = [
-  { label: "LEARN", items: [
-    { label: "Home", to: "/dashboard", icon: Home },
-    { label: "AI Tutor", to: "/ai-tutor", icon: Sparkles, tag: "NEW" },
-    { label: "Exams", to: "/exams", icon: ClipboardList },
-    { label: "Subjects & Curriculum", to: "/curriculum", icon: GraduationCap },
-    { label: "Pharma Memory Lab", to: "/pharma-memory", icon: Pill },
-    { label: "Anatomy Lab", to: "/curriculum", icon: Activity },
-  ]},
-  { label: "YOUR PROGRESS", items: [
-    { label: "Recall Twin", to: "/dr-recall", icon: Brain },
-    { label: "Mistake Bank", to: "/mistakes", icon: ShieldCheck },
-    { label: "Review Schedule", to: "/review-schedule", icon: CalendarDays },
-    { label: "Flashcards", to: "/study-tools", icon: BookMarked },
-    { label: "Analytics", to: "/progress", icon: ChartNoAxesCombined },
-  ]},
-];
-
-const motivationalLines = [
-  "You’re not behind. You’re building.",
-  "One day, your patients will thank you.",
-  "Small steps today. Strong knowledge tomorrow.",
-];
-
-function useTypewriterOnce(text: string, speed = 115) {
-  const [typed, setTyped] = useState("");
-  useEffect(() => {
-    // Arabic letters change shape depending on their neighbours, so revealing
-    // the string one character at a time shows broken, unjoined letters while
-    // it types. Show Arabic at once instead of animating it.
-    if (/[\u0600-\u06FF]/.test(text)) {
-      setTyped(text);
-      return;
-    }
-    let index = 0;
-    const timer = window.setInterval(() => {
-      index += 1;
-      setTyped(text.slice(0, index));
-      if (index >= text.length) window.clearInterval(timer);
-    }, speed);
-    return () => window.clearInterval(timer);
-  }, [text, speed]);
-  return typed;
-}
-
 export default function Dashboard() {
+  const { t, tn, isArabic } = useLanguage();
+  const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const dirB = searchParams.get("dir") === "b";
+  // Design exploration: ?nav=1..4 renders alternate mast treatments for the
+  // nav comparison sheet. No effect on the shipped dashboard.
+  const weekdayLabel = (day: { date?: string; label?: string }, index: number) => {
+    if (index === 0) return t(day.label || "Today");
+    const raw = (day.date || "").slice(0, 10);
+    const parsed = raw ? new Date(`${raw}T12:00:00`) : null;
+    if (parsed && !Number.isNaN(parsed.getTime())) {
+      try {
+        return new Intl.DateTimeFormat(isArabic ? "ar-EG" : "en-US", { weekday: "short" }).format(parsed);
+      } catch { /* fall through to the server's own label */ }
+    }
+    return t(day.label || "");
+  };
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [weakness, setWeakness] = useState<Weakness | null>(null);
-  const [weaknessLocked, setWeaknessLocked] = useState<string | null>(null);
   const [plan, setPlan] = useState<StudyPlan | null>(null);
-  const [planLocked, setPlanLocked] = useState<string | null>(null);
-  const [examDate, setExamDate] = useState<string>("");
+  const [profile, setProfile] = useState<{ faculty: string; year: string }>({ faculty: "", year: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [searchText, setSearchText] = useState("");
+  // The date card reads the outlook once; the rail reuses the late count from it
+  // instead of asking the server a second time.
+  const [late, setLate] = useState(0);
+  // The late count is read from the review schedule itself - the same list the
+  // plan's due count comes from - so the page and the plan cannot disagree about
+  // it. Late means a review whose due date passed more than two days ago.
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetch(apiUrl("/api/review-schedule"), { credentials: "include" });
+        const data = await res.json().catch(() => ({}));
+        if (!active || !res.ok) return;
+        const items = Array.isArray(data.items) ? data.items as Array<{ dueAt?: string; status?: string }> : [];
+        const cutoff = Date.now() - 2 * 24 * 60 * 60 * 1000;
+        setLate(items.filter((item) => item.dueAt && Date.parse(item.dueAt) < cutoff).length);
+      } catch { /* the page still works without it */ }
+    })();
+    return () => { active = false; };
+  }, []);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   // The search field advertises Cmd/Ctrl+K, so make that shortcut real.
@@ -105,10 +104,6 @@ export default function Dashboard() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const greetingName = user?.firstName || "Future Doctor";
-  const typedGreeting = useTypewriterOnce(`hey ${greetingName}`, 125);
-  const typedMotivation = useTypewriterOnce(motivationalLines[0], 48);
 
   useEffect(() => {
     let active = true;
@@ -116,20 +111,24 @@ export default function Dashboard() {
       try {
         setLoading(true); setError(null);
         const userRes = await fetch(apiUrl("/api/auth/me"), { credentials: "include" });
-        if (!userRes.ok) throw new Error("Your session could not be loaded. Please sign in again.");
+        if (!userRes.ok) throw new Error(t("Your session could not be loaded. Please sign in again."));
         const userData = await userRes.json();
-        const weakRes = await fetch(apiUrl("/api/weakness"), { credentials: "include" });
+        const [weakRes, dashRes, profileRes] = await Promise.all([
+          fetch(apiUrl("/api/weakness"), { credentials: "include" }),
+          fetch(apiUrl("/api/dashboard"), { credentials: "include" }),
+          fetch(apiUrl("/api/auth/profile"), { credentials: "include" }),
+        ]);
         const weakData = await weakRes.json().catch(() => ({}));
-        if (active) {
-          if (weakRes.ok) setWeakness(weakData as Weakness);
-          else setWeaknessLocked(typeof weakData.message === "string" ? weakData.message : "The weakness analysis is not part of this plan.");
-        }
-        const dashRes = await fetch(apiUrl("/api/dashboard"), { credentials: "include" });
         const dashData = await dashRes.json();
-        if (!dashRes.ok) throw new Error(dashData.message || "Unable to load dashboard data.");
-        if (active) { setUser(userData.user); setDashboard(dashData); }
+        const profileData = await profileRes.json().catch(() => ({}));
+        if (!dashRes.ok) throw new Error(apiMessage(dashData, t, "Unable to load dashboard data."));
+        if (!active) return;
+        setUser(userData.user);
+        setDashboard(dashData);
+        if (weakRes.ok) setWeakness(weakData as Weakness);
+        setProfile({ faculty: profileData?.profile?.faculty ?? "", year: profileData?.profile?.year ?? "" });
       } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : "Unable to load your dashboard.");
+        if (active) setError(e instanceof Error ? e.message : t("Unable to load your dashboard."));
       } finally { if (active) setLoading(false); }
     }
     void load();
@@ -138,168 +137,258 @@ export default function Dashboard() {
 
   useEffect(() => {
     let active = true;
-    async function loadPlan() {
-      const path = examDate ? `/api/planner?examDate=${encodeURIComponent(examDate)}` : "/api/planner";
+    void (async () => {
       try {
-        const res = await fetch(apiUrl(path), { credentials: "include" });
+        const res = await fetch(apiUrl("/api/planner"), { credentials: "include" });
         const data = await res.json().catch(() => ({}));
-        if (!active) return;
-        if (res.ok) {
-          const loaded = data as StudyPlan;
-          setPlan(loaded);
-          setPlanLocked(null);
-          if (loaded.examDate) setExamDate((current) => current || (loaded.examDate as string));
-        }
-        else setPlanLocked(typeof data.message === "string" ? data.message : "The study planner is not part of this plan.");
-      } catch {
-        if (active) setPlanLocked("Could not load your study plan right now.");
-      }
-    }
-    void loadPlan();
+        if (active && res.ok) setPlan(data as StudyPlan);
+      } catch { /* the card still works without the planner */ }
+    })();
     return () => { active = false; };
-  }, [examDate]);
+  }, []);
 
   const signOut = async () => {
     if (signingOut) return;
     setSigningOut(true);
     try {
       const response = await fetch(apiUrl("/api/auth/logout"), { method: "POST", credentials: "include" });
-      if (!response.ok) throw new Error("Could not sign out. Please try again.");
+      if (!response.ok) throw new Error(t("Could not sign out. Please try again."));
+      // Signing out has to take the student's own notes and flashcards with it:
+      // they live in localStorage and would otherwise stay readable on a shared
+      // laptop or a phone passed to a friend.
+      try {
+        localStorage.removeItem("recalldose.study-tools.notes.v1");
+        localStorage.removeItem("recalldose.study-tools.flashcards.v1");
+      } catch {}
       navigate("/login", { replace: true });
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not sign out."); }
+    } catch (e) { setError(e instanceof Error ? e.message : t("Could not sign out.")); }
     finally { setSigningOut(false); }
   };
 
-  const filteredSubjects = useMemo(() => (dashboard?.subjects || []).filter((item) => item.subject.toLowerCase().includes(searchText.toLowerCase())), [dashboard, searchText]);
+  const filteredSubjects = useMemo(() => (dashboard?.subjects || []).filter((item) => item.subject.toLowerCase().includes(searchText.trim().toLowerCase())), [dashboard, searchText]);
 
-  if (loading) return <div className="rd-loading"><div className="rd-logo">R</div><span>Preparing your recall space…</span><div className="rd-loading-line" /></div>;
-  if (!user || !dashboard) return <div className="rd-loading"><div className="rd-logo">R</div><h2>We couldn’t load your recall space</h2><p>{error || "Please sign in and try again."}</p><Link className="rd-primary-btn" to="/login">Back to login <ArrowRight size={16}/></Link></div>;
+  if (loading) return <div className="rd-loading"><div className="rd-logo">R</div><span>{t("Preparing your recall space…")}</span><div className="rd-loading-line" /></div>;
+  // No session here: the row still holds its shape, with the Sign up button in
+  // the place the avatar takes once a student is signed in.
+  if (!user || !dashboard) return <div className="ed-shell">
+    <AppMast />
+    <div className="rd-loading"><div className="rd-logo">R</div><h2>{t("We couldn’t load your recall space")}</h2><p>{error || t("Please sign in and try again.")}</p><Link className="rd-primary-btn" to="/login">Back to login <ArrowRight size={16}/></Link></div>
+  </div>;
 
-  const stats = dashboard.stats;
-  const initials = `${user.firstName?.[0] || "R"}${user.lastName?.[0] || "D"}`.toUpperCase();
-  const completedToday = dashboard.sessions?.completedToday || 0;
-  const tasks = dashboard.subjects.slice(0, 3).map((item) => ({
-    label: item.subject,
-    progress: Math.max(0, Math.min(100, item.accuracy)),
-    count: `${item.questionsSolved} answered`,
-    done: item.accuracy >= 85 && item.questionsSolved >= 5,
-  }));
+  // A payload without stats used to blank the page; it now reads as zeros and the
+  // page still renders, with the one honest line below explaining the numbers.
+  const stats = asRecord(dashboard.stats, {
+    recallStrength: 0, questionsRecalled: 0, correctAnswers: 0, wrongAnswers: 0,
+    weakSpots: 0, dayStreak: 0, flashcards: 0, notes: 0, subjectsTracked: 0, availableQuestions: 0,
+  });
+  const mistakes = asArray<{ resolved?: boolean }>(dashboard.mistakes);
+  const payloadIncomplete = !dashboard.stats || !Array.isArray(dashboard.mistakes);
+  // One letter only: two Arabic initials read as a typo, a single letter reads as a monogram.
+  const initials = (user.firstName?.[0] || user.lastName?.[0] || "R").toUpperCase();
+  const answered = asNumber(stats.correctAnswers) + asNumber(stats.wrongAnswers);
+  const accuracy = answered > 0 ? Math.round((asNumber(stats.correctAnswers) / answered) * 100) : 0;
+  const dueToday = plan?.days?.[0]?.reviewItems ?? 0;
+  const allMistakes = Array.isArray((dashboard as unknown as { allMistakes?: unknown[] }).allMistakes)
+    ? ((dashboard as unknown as { allMistakes: Array<{ resolved?: boolean }> }).allMistakes).filter((item) => !item.resolved).length
+    : mistakes.filter((item) => !item.resolved).length;
+  const openMistakes = allMistakes;
+  const weakSpotCount = asNumber(stats.weakSpots);
+  // Nothing has happened on this account yet: show the one thing worth doing
+  // rather than a row of zeros that reads as a broken page.
+  const hasActivity = answered > 0 || openMistakes > 0 || dueToday > 0 || asNumber(stats.dayStreak) > 0;
+  const nextUp = weakness?.nextUp?.[0] ?? null;
+  const context = [profile.year && profile.year !== t("Year not selected") ? t(profile.year) : "", profile.faculty ? t(profile.faculty) : ""].filter(Boolean).join(" · ");
+  const searchMatches = searchText.trim() ? filteredSubjects : [];
+  // "The next right thing, with a time on it." Until the app learns the hour a
+  // student actually studies, the card names the evening slot.
+  const suggestedTime = new Date(2020, 0, 1, 20, 0).toLocaleTimeString(isArabic ? "ar-EG-u-nu-latn" : "en-GB", { hour: "2-digit", minute: "2-digit" });
 
-  return <div className="rd-app rd-glow-on">
-    <aside className={`rd-sidebar ${mobileNav ? "rd-sidebar-open" : ""}`}>
-      <Link to="/dashboard" className="rd-brand"><span className="rd-logo">R</span><span>RECALLDOSE</span></Link>
-      <button className="rd-mobile-close" onClick={() => setMobileNav(false)} aria-label="Close menu"><X size={20}/></button>
-      <nav className="rd-navigation">
-        {navGroups.map((group) => <div className="rd-nav-group" key={group.label}>
-          <div className="rd-nav-caption">{group.label}</div>
-          {group.items.map(({ label, to, icon: Icon, tag }) => <Link onClick={() => setMobileNav(false)} key={label} to={to} className={`rd-nav-item ${label === "Home" ? "rd-nav-active" : ""}`}><Icon size={18}/><span>{label}</span>{tag && <small>{tag}</small>}</Link>)}
-        </div>)}
-        <div className="rd-nav-group"><div className="rd-nav-caption">WORKSPACE</div>
-          <Link className="rd-nav-item" to="/plans"><CreditCard size={18}/><span>Plans & Membership</span><small>NEW</small></Link>
-          <Link className="rd-nav-item" to="/study-tools"><FileText size={18}/><span>Notes & Flashcards</span></Link>
-          <Link className="rd-nav-item" to="/upload-ocr"><CloudUpload size={18}/><span>Upload & OCR</span><small>NEW</small></Link>
-          {user.role === "ADMIN" && <><Link className="rd-nav-item" to="/admin/questions"><ClipboardList size={18}/><span>Question Bank Admin</span></Link><Link className="rd-nav-item" to="/admin/exams"><ClipboardList size={18}/><span>Exam Builder</span></Link></>}
-        </div>
-      </nav>
-      <div className="rd-pro-card"><span className="rd-pro-icon"><Zap size={19}/></span><strong>Make every session count</strong><p>Build a consistent study rhythm, one recall at a time.</p><Link to="/progress">Explore your progress <ArrowRight size={14}/></Link></div>
-      <div className="rd-sidebar-bottom"><Link to="/profile" className="rd-profile-mini"><span className="rd-avatar">{initials}</span><span className="rd-profile-copy"><strong>{user.firstName} {user.lastName}</strong><small>Medical Student</small></span><ChevronDown size={16}/></Link><button className="rd-signout" onClick={signOut} disabled={signingOut}><LogOut size={16}/>{signingOut ? "Signing out…" : "Sign out"}</button></div>
-    </aside>
-    {mobileNav && <button className="rd-nav-backdrop" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
 
-    <main className="rd-main">
-      <header className="rd-topbar"><button className="rd-menu-button" onClick={() => setMobileNav(true)} aria-label="Open menu"><LayoutDashboard size={20}/></button><div className="rd-search"><Search size={18}/><input ref={searchInputRef} aria-label="Search your subjects" placeholder="Search your subjects…" value={searchText} onChange={(e) => setSearchText(e.target.value)}/><kbd>⌘ K</kbd></div><div className="rd-top-actions"><div className="rd-notification-wrap"><button className="rd-icon-button" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Notifications"><Bell size={19}/><i>{dashboard.mistakes.length}</i></button>{notificationsOpen && <div className="rd-notification-pop"><strong>Study reminders</strong><p>{dashboard.mistakes.length ? `${dashboard.mistakes.length} mistakes are ready to review.` : "Your study space is up to date."}</p><Link to="/review-schedule" onClick={() => setNotificationsOpen(false)}>Open review schedule</Link></div>}</div><Link to="/profile" className="rd-top-user"><span className="rd-avatar">{initials}</span><span><strong>{user.firstName} {user.lastName}</strong><small>Medical Student</small></span><ChevronDown size={15}/></Link></div></header>
+  // ---- the editorial home reads only what the plan already knows -------------
+  const days = Array.isArray(plan?.days) ? plan!.days : [];
+  const todayItems = days[0]?.reviewItems ?? 0;
+  const tomorrowItems = days[1]?.reviewItems ?? 0;
+  const cleanDay = todayItems === 0 && tomorrowItems > 0;
+  const nothingAtAll = !days.some((day) => (day.reviewItems ?? 0) > 0 || (day.blocks?.length ?? 0) > 0);
+  const headlineCount = cleanDay ? tomorrowItems : todayItems;
+  const week = days.slice(0, 7);
+  const tallest = Math.max(1, ...week.map((day) => day.reviewItems ?? 0));
+  const todayBlocks = days[0]?.blocks ?? [];
+  const todayMinutes = days[0]?.minutes ?? 0;
+  const locale = isArabic ? "ar-EG-u-nu-latn" : "en-GB";
+  const now = new Date();
+  const kicker = now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })
+    + " · " + now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  const examLabel = plan?.examDate ? new Date(plan.examDate + "T00:00:00Z").toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" }) : null;
+  const weakest = dashboard.weakestSubject;
 
-      <div className="rd-dashboard-content">
-        {error && <div className="rd-inline-error"><CircleHelp size={17}/>{error}<button onClick={() => setError(null)} aria-label="Dismiss"><X size={15}/></button></div>}
-        <section className="rd-hero-grid">
-          <div className="rd-hero-main"><div className="rd-hero-decor rd-decor-left"><Stethoscope/></div><div className="rd-hero-decor rd-decor-right"><Brain/></div><div className="rd-hero-kicker"><span className="rd-live-dot"/> YOUR NEXT CHAPTER STARTS HERE</div><h1><span>{typedGreeting}</span><i className="rd-heading-cursor" aria-hidden="true" /></h1><div className="rd-typed-line"><span>{typedMotivation}</span><i className="rd-cursor"/></div><p className="rd-hero-description">Every page you read, every question you try,<br className="rd-desktop-break"/> brings you closer to the doctor you dream of becoming.</p><p className="rd-hero-whisper">You’re capable of more than you think.</p><div className="rd-hero-actions"><Link className="rd-primary-btn" to="/recall"><Zap size={17}/> Start studying <ArrowRight size={16}/></Link><Link className="rd-secondary-btn" to="/ai-tutor"><Sparkles size={17}/> Ask your AI Tutor</Link></div></div>
-          <aside className="rd-today-card"><div className="rd-card-heading"><div><span className="rd-heading-icon"><CalendarDays size={18}/></span><div><h2>Today’s plan</h2><p>A little progress adds up.</p></div></div><Link to="/daily-dose">Edit</Link></div><div className="rd-task-list">{tasks.map((task) => <div className="rd-task" key={task.label}><div className="rd-task-top"><span className={`rd-task-check ${task.done ? "is-done" : ""}`}>{task.done && <CheckCircle2 size={14}/>}</span><span className="rd-task-name">{task.label}</span><small>{task.count}</small></div><div className="rd-progress-track"><span style={{ width: `${task.progress}%` }}/></div></div>)}</div><Link className="rd-plan-btn" to="/daily-dose"><ArrowRight size={17}/> Continue today’s plan</Link><div className="rd-plan-footer"><span><Clock3 size={14}/> 15–20 min</span><span><CheckCircle2 size={14}/> {completedToday} sessions completed</span></div></aside>
-        </section>
+  return <div className={`ed-shell has-rail ${dirB ? "ed-shell--b" : ""}`}>
+    <AppMast initials={initials} />
+    <AppRail initials={initials} />
 
-        <section className="rd-section-block" aria-label="Weakness analysis">
-          <div className="rd-section-title"><div><span className="rd-section-eyebrow">WEAKNESS ANALYSIS</span><h2>What to study next</h2></div><Link to="/mistakes">Mistake bank <ArrowRight size={14}/></Link></div>
-          {weaknessLocked ? (
-            <p className="rd-no-results">{weaknessLocked}</p>
-          ) : weakness ? (
-            <>
-              <div className="rd-weakness-summary">{weakness.summary.map((line) => <p key={line}>{line}</p>)}</div>
-              <ol className="rd-nextup">
-                {weakness.nextUp.map((item, index) => (
-                  <li key={item.subject + item.topic}>
-                    <strong>{index + 1}. {item.topic}</strong>
-                    <span> {item.subject}, {item.why}</span>
-                  </li>
-                ))}
-                {weakness.nextUp.length === 0 && <li>Nothing is flagged yet. Answer a few questions and this will name the three topics that need work.</li>}
-              </ol>
-              {weakness.gaps.length > 0 && <p className="rd-weakness-gaps">{weakness.gaps.join(" ")}</p>}
-            </>
-          ) : null}
-        </section>
-        <section className="rd-section-block" aria-label="Study plan">
-          <div className="rd-section-title"><div><span className="rd-section-eyebrow">STUDY PLANNER</span><h2>Your plan</h2></div>
-            <label className="rd-plan-date">Exam date
-              <input type="date" value={examDate} onChange={async (event) => {
-                const value = event.target.value;
-                setExamDate(value);
-                // Saved on the server, so the plan is still there after a reload.
-                if (value) {
-                  await fetch(apiUrl("/api/planner/dates"), {
-                    method: "POST",
-                    credentials: "include",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ examDate: value }),
-                  });
-                } else if (plan?.examDate) {
-                  await fetch(apiUrl(`/api/planner/dates?examDate=${encodeURIComponent(plan.examDate)}`), {
-                    method: "DELETE",
-                    credentials: "include",
-                  });
-                }
-              }} />
-            </label>
+
+    <main className="ed-main">
+      <div className="ed-left">
+        {error && <div className="ed-inline-error"><CircleHelp size={16} />{error}<button onClick={() => setError(null)} aria-label={t("Dismiss")}><X size={14} /></button></div>}
+        <p className="ed-kicker">{kicker}</p>
+          {/* The row carries only figures the plan already holds: the day's
+              totals above, and the seven-day review series behind them. A
+              sparkline is drawn only where a real per-day series exists; no
+              shape is invented for a number that has none. */}
+          <section className="ed-stats" data-reveal>
+            {[
+              { key: "strength", label: t("Recall strength"), value: `${asNumber(stats.recallStrength)}%`, note: t("across your material") },
+              { key: "recalled", label: t("Questions recalled"), value: asNumber(stats.questionsRecalled).toLocaleString(), note: t("since you started"), series: "volume" },
+              { key: "accuracy", label: t("Accuracy"), value: `${accuracy}%`, note: `${answered} ${t("answers recorded")}` },
+              { key: "streak", label: t("Day streak"), value: `${asNumber(stats.dayStreak)}`, note: t("days in a row"), series: "days" },
+            ].map((stat) => {
+              const volume = week.map((day) => Number(day.reviewItems ?? 0));
+              const peak = Math.max(1, ...volume);
+              const points = volume.map((value, index) => `${(index / Math.max(1, volume.length - 1)) * 86},${25 - (value / peak) * 21}`).join(" ");
+              return <article className="ed-stat" key={stat.key}>
+                <span className="ed-stat-label">{stat.label}</span>
+                <strong className="ed-stat-value" dir="ltr">{stat.value}</strong>
+                <span className="ed-stat-note">{stat.note}</span>
+                {stat.series === "volume" && <svg className="ed-spark" viewBox="0 0 88 30" preserveAspectRatio="none" aria-hidden="true">
+                  <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>}
+                {stat.series === "days" && <span className="ed-days" aria-hidden="true">
+                  {volume.map((value, index) => <i key={index} className={value > 0 ? "on" : ""} />)}
+                </span>}
+              </article>;
+            })}
+            <article className="ed-stat ed-stat-hero">
+              <span className="ed-stat-label">{t("Due this week")}</span>
+              <strong className="ed-stat-value" dir="ltr">{asNumber(week.reduce((sum, day) => sum + Number(day.reviewItems ?? 0), 0))}</strong>
+              <span className="ed-stat-note">{t("across the last seven days")}</span>
+              <Link className="ed-stat-cta" to="/progress">{t("See your progress")} <ArrowRight size={15} /></Link>
+            </article>
+          </section>
+
+        {nothingAtAll ? (
+          <div className="ed-none">
+            <p>{examLabel
+              ? tn("Nothing is scheduled yet. The next dated thing on your account is {date}.", { date: examLabel })
+              : t("Nothing is scheduled yet. Nothing on your account carries a date.")}</p>
+            <p className="ed-none-sub">{t("A lecture you upload becomes the first thing on the schedule.")}</p>
+            <div className="ed-actions">
+              <Link className="ed-cta" to="/upload-ocr">{t("Upload a lecture")} <ArrowRight size={16} /></Link>
+            </div>
           </div>
-          {planLocked ? (
-            <p className="rd-no-results">{planLocked}</p>
-          ) : plan ? (
-            <>
-              <div className="rd-plan-days">
-                {plan.days.map((day) => (
-                  <div className="rd-plan-day" key={day.date}>
-                    <strong>{day.label}</strong>
-                    <small>{day.date} · about {day.minutes} min{day.reviewItems > 0 ? ` · ${day.reviewItems} review${day.reviewItems === 1 ? "" : "s"} due` : ""}</small>
-                    {day.blocks.length > 0 ? (
-                      <ul>
-                        {day.blocks.map((block) => (
-                          <li key={block.subject + block.topic}><b>{block.topic}</b> <span>{block.subject}, {block.why}</span></li>
-                        ))}
-                      </ul>
-                    ) : <p className="rd-plan-empty">Nothing scheduled. Use the day for practice questions.</p>}
+        ) : <>
+          {/* The number belongs to the dose card. The headline carries the
+              promise instead of repeating the same fact a second time. */}
+          <h1 className="ed-headline">
+            {cleanDay ? t("Tomorrow is set.") : t("Today is set.")}
+          </h1>
+          <p className="ed-reassure">
+            {cleanDay
+              ? t("Nothing is late. A short review today keeps the week clear.")
+              : t("Your plan picks these from what you have studied, in the order that holds longest.")}
+          </p>
+
+          <section className="ed-dose" data-reveal>
+            <div className="ed-big">
+              <span className="ed-num" dir="ltr">{headlineCount}</span>
+              <p className="ed-biglabel">{cleanDay ? t("questions due tomorrow") : t("questions due today")}</p>
+            </div>
+
+          {!cleanDay && late > 0 && <p className="ed-late">
+            <b dir="ltr">{late}</b> {t("of them are more than two days late")}
+          </p>}
+
+          <div className="ed-actions">
+            <Link className="ed-cta" to="/recall">
+              {cleanDay
+                ? tn("Start tomorrow's {n}", { n: tomorrowItems })
+                : late > 0 ? tn("Review the {n} late first", { n: late }) : tn("Start today's {n}", { n: todayItems })}
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+          </section>
+
+          <div className="ed-cards">
+          {weakest && <section className="ed-subject ed-card" data-reveal data-reveal-delay="80">
+            <span className="ed-label">{t("WEAKEST SUBJECT")}</span>
+            <div className="ed-subject-row">
+              <strong>{t(weakest.subject)}</strong>
+              <span dir="ltr">{weakest.accuracy}%</span>
+              <span>{tn("{n} answers so far", { n: weakest.questionsSolved })}</span>
+            </div>
+            <div className="ed-subject-bar"><i style={{ width: `${Math.max(2, Math.min(100, weakest.accuracy))}%` }} /></div>
+          </section>}
+
+          {week.length > 0 && <section className="ed-week ed-card" data-reveal data-reveal-delay="140">
+            <span className="ed-label">{t("THE NEXT SEVEN DAYS")}</span>
+            <div className="ed-bars">
+              {week.map((day, index) => {
+                const count = day.reviewItems ?? 0;
+                const lateShare = index === 0 && !cleanDay ? Math.min(count, late) : 0;
+                const normalShare = Math.max(0, count - lateShare);
+                return <div className={`ed-bar ${index === 0 ? "is-today" : ""}`} key={day.date || index}>
+                  <div className={`ed-bar-track ${count === 0 ? "is-empty" : ""}`}>
+                    {normalShare > 0 && <div className="ed-bar-fill" style={{ height: `${(normalShare / tallest) * 70}px` }} />}
+                    {lateShare > 0 && <div className="ed-bar-late" style={{ height: `${(lateShare / tallest) * 70}px` }} />}
+                    {count === 0 && <span className="ed-bar-zero" aria-hidden="true" />}
                   </div>
-                ))}
-              </div>
-              {plan.notes.map((note) => <p className="rd-weakness-summary" key={note}>{note}</p>)}
-              {plan.gaps.length > 0 && <p className="rd-weakness-gaps">{plan.gaps.join(" ")}</p>}
-            </>
-          ) : null}
-        </section>
-        <section className="rd-stats-grid" aria-label="Learning statistics">
-          <Link to="/pharma-memory" className="rd-stat-card"><span className="rd-stat-icon icon-purple"><Pill/></span><div className="rd-stat-content"><span className="rd-stat-value">{stats.flashcards}</span><span className="rd-stat-label">Saved flashcards</span><p>Cards saved to your personal study workspace.</p></div><ArrowRight className="rd-stat-arrow" size={17}/></Link>
-          <Link to="/progress" className="rd-stat-card"><span className="rd-stat-icon icon-blue"><BookOpen/></span><div className="rd-stat-content"><span className="rd-stat-value">{stats.subjectsTracked}</span><span className="rd-stat-label">Subjects tracked</span><p>Subjects with recorded answers and progress.</p></div><ArrowRight className="rd-stat-arrow" size={17}/></Link>
-          <Link to="/recall" className="rd-stat-card"><span className="rd-stat-icon icon-pink"><Atom/></span><div className="rd-stat-content"><span className="rd-stat-value">{stats.availableQuestions}</span><span className="rd-stat-label">Available questions</span><p>Active questions currently in your learning bank.</p></div><ArrowRight className="rd-stat-arrow" size={17}/></Link>
-        </section>
+                  <span className="ed-bar-count" dir="ltr">{count}</span>
+                  {/* One label at both widths: the weekday's own name, with
+                      Today kept on the first bar. A bare date on the phone was
+                      a second way of saying the same thing. */}
+                  <span className="ed-bar-day">{weekdayLabel(day, index)}</span>
+                </div>;
+              })}
+            </div>
+          </section>}
 
-        <section className="rd-work-grid"><div className="rd-section-block"><div className="rd-section-title"><div><span className="rd-section-eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue learning</h2></div><Link to="/curriculum">View curriculum <ArrowRight size={14}/></Link></div><div className="rd-continue-grid">{dashboard.subjects.slice(0,4).map((item) => <Link className="rd-continue-card" to="/curriculum" key={item.subject}><div className="rd-continue-copy"><strong>{item.subject}</strong><span>{item.questionsSolved} questions answered</span><div className="rd-progress-track"><span style={{ width: `${Math.max(0,Math.min(100,item.accuracy))}%` }}/></div><small>{item.accuracy}% accuracy</small></div><span className="rd-continue-art blue"><BookOpen/></span></Link>)}{dashboard.subjects.length===0 && <p className="rd-no-results">Your learning topics will appear here after your first saved answer.</p>}</div></div>
-          <div className="rd-section-block rd-quick-block"><div className="rd-section-title"><div><span className="rd-section-eyebrow">ONE CLICK AWAY</span><h2>Quick actions</h2></div></div><div className="rd-quick-grid">{[
-            { label: "AI Tutor", icon: <MessageSquareText/>, to: "/ai-tutor" }, { label: "Exam Simulator", icon: <ClipboardList/>, to: "/exams" }, { label: "Upload Notes", icon: <CloudUpload/>, to: "/study-tools" }, { label: "Mistake Bank", icon: <Target/>, to: "/mistakes" }, { label: "Review Schedule", icon: <CalendarDays/>, to: "/review-schedule" }, { label: "Flashcards", icon: <BookMarked/>, to: "/study-tools" },
-          ].map((item) => <Link to={item.to} className="rd-quick-action" key={item.label}><span>{item.icon}</span>{item.label}<ArrowRight className="rd-quick-arrow" size={14}/></Link>)}</div></div></section>
+          <section className="ed-plan ed-card">
+            <div className="ed-plan-head">
+              <h2>{t("Today's plan")}</h2>
+              <Link to="/review-schedule">{t("Open the schedule")}</Link>
+            </div>
+            {todayBlocks.length === 0
+              ? <p className="ed-plan-empty">{t("Nothing on the plan for today.")}</p>
+              : <div className="ed-plan-items">
+                {todayBlocks.slice(0, 6).map((block, index) => <Link className="ed-plan-item" to="/recall" key={`${block.subject}-${block.topic}-${index}`}>
+                  <b>{t(block.subject)}</b>
+                  <small>{block.topic}</small>
+                  <em>{todayMinutes ? `${Math.round(todayMinutes / Math.max(1, todayBlocks.length))} ${t("min")}` : ""}</em>
+                </Link>)}
+              </div>}
+          </section>
+          </div>
+        </>}
 
-        <section className="rd-bottom-grid"><div className="rd-section-block"><div className="rd-section-title"><div><span className="rd-section-eyebrow">YOUR LEARNING MAP</span><h2>Explore subjects</h2></div><Link to="/curriculum">View all <ArrowRight size={14}/></Link></div><div className="rd-subject-grid">{filteredSubjects.map((subject) => <Link to="/curriculum" className="rd-subject-card" key={subject.subject}><span className="rd-subject-art blue"><BookOpen/></span><strong>{subject.subject}</strong><small>{subject.questionsSolved} answered · {subject.accuracy}% accuracy</small></Link>)}{filteredSubjects.length === 0 && <p className="rd-no-results">No tracked subjects yet. Start a recall session to build your learning map.</p>}</div></div>
-          <div className="rd-section-block rd-progress-panel"><div className="rd-section-title"><div><span className="rd-section-eyebrow">YOUR MOMENTUM</span><h2>Progress snapshot</h2></div><Link to="/progress">Details <ArrowRight size={14}/></Link></div><div className="rd-momentum-score"><div className="rd-ring" style={{ "--score": `${stats.recallStrength}%` } as React.CSSProperties}><div><strong>{stats.recallStrength}%</strong><small>recall strength</small></div></div><div className="rd-momentum-copy"><strong>{stats.dayStreak} day streak <TrendingUp size={16}/></strong><p>Consistency beats cramming. Keep your rhythm going.</p><Link to="/recall">Practice now <ArrowRight size={14}/></Link></div></div><div className="rd-progress-facts"><span><CheckCircle2 size={15}/> {stats.correctAnswers} correct answers</span><span><Target size={15}/> {stats.weakSpots} topics to revisit</span></div></div></section>
-
-        <footer className="rd-quote"><span className="rd-quote-mark">“</span><div><strong>Discipline today, save lives tomorrow.</strong><p>You’re not just studying for exams, you’re preparing to be someone’s hope.</p></div><span className="rd-quote-art"><HeartPulse/></span></footer>
-        <div className="rd-footer-line"><span>RECALLDOSE · Your knowledge, connected.</span><span><CircleHelp size={13}/> Educational support, not a substitute for clinical guidance.</span></div>
+        <p className="ed-foot">{t("RECALLDOSE · YOUR KNOWLEDGE, CONNECTED")}</p>
       </div>
+
+      <aside className="ed-rail">
+        {examLabel && <div className="ed-rail-row">
+          <span className="ed-label">{t("EXAM")}</span>
+          <strong>{examLabel}</strong>
+          {plan?.daysLeft !== null && plan?.daysLeft !== undefined && <span>{tn("{n} days left", { n: plan.daysLeft })}</span>}
+        </div>}
+        <div className="ed-rail-row">
+          <span className="ed-label">{t("ACCURACY")}</span>
+          <strong className="ed-rail-num" dir="ltr">{accuracy}%</strong>
+          <span>{tn("{n} answers recorded", { n: answered })}</span>
+        </div>
+        <div className="ed-rail-row">
+          <span className="ed-label">{t("MISTAKE BANK")}</span>
+          <strong className="ed-rail-num" dir="ltr">{openMistakes}</strong>
+          <span>{t("wrong answers waiting")}</span>
+        </div>
+        {weakSpotCount > 0 && <div className="ed-rail-row">
+          <span className="ed-label">{t("WEAK SPOTS")}</span>
+          <strong className="ed-rail-num" dir="ltr">{weakSpotCount}</strong>
+          <span>{t("topics to revisit")}</span>
+        </div>}
+        {nextUp && <div className="ed-rail-row">
+          <span className="ed-label">{t("NEXT TOPIC")}</span>
+          <strong>{nextUp.topic}</strong>
+          <span>{t(nextUp.subject)}</span>
+        </div>}
+      </aside>
     </main>
   </div>;
 }

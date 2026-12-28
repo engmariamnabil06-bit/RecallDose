@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { ArrowLeft, ClipboardList, Clock3, Edit3, PlayCircle, ShieldCheck, Shuffle } from "lucide-react";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 import "./admin-exam-builder.css";
 
 type Question = { id: string; text: string; subject: string | null; topic: string | null; difficulty: string; sourceTitle: string | null };
@@ -11,6 +14,8 @@ type Exam = {
   description: string | null;
   subject: string | null;
   topic: string | null;
+  faculty?: string | null;
+  year?: string | null;
   durationMinutes: number | null;
   status: string;
   questionCount: number;
@@ -19,6 +24,7 @@ type Exam = {
 };
 
 export default function AdminExamBuilder() {
+  const { t } = useLanguage();
   const [exams, setExams] = useState<Exam[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -31,6 +37,11 @@ export default function AdminExamBuilder() {
   const [description, setDescription] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
+  const [block, setBlock] = useState("");
+  const [blocks, setBlocks] = useState<{ block: string; count: number }[]>([]);
+  // Blank means the exam is for every faculty or every year.
+  const [faculty, setFaculty] = useState("");
+  const [year, setYear] = useState("");
   const [durationMinutes, setDurationMinutes] = useState("30");
   const [questionSearch, setQuestionSearch] = useState("");
 
@@ -64,11 +75,36 @@ export default function AdminExamBuilder() {
 
   useEffect(() => { void load(); }, []);
 
+  // Blocks that hold questions this exam can use, given the other filters.
+  // Reloaded when a constraint changes, so the count never promises more than
+  // the chosen subject, topic, faculty and year can deliver.
+  useEffect(() => {
+    let alive = true;
+    const query = new URLSearchParams();
+    if (subject.trim()) query.set("subject", subject.trim());
+    if (topic.trim()) query.set("topic", topic.trim());
+    if (faculty.trim()) query.set("faculty", faculty.trim());
+    if (year.trim()) query.set("year", year.trim());
+    fetch(apiUrl(`/api/admin/exams/blocks${query.toString() ? `?${query.toString()}` : ""}`), { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : { blocks: [] }))
+      .then((data) => {
+        if (!alive) return;
+        const list = Array.isArray(data?.blocks) ? data.blocks : [];
+        setBlocks(list);
+        setBlock((current) => (current && !list.some((entry: any) => entry.block === current) ? "" : current));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [subject, topic, faculty, year]);
+
   const visibleQuestions = useMemo(() => questions.filter((question) =>
     (!subject.trim() || question.subject === subject.trim()) &&
     (!topic.trim() || question.topic === topic.trim()) &&
+    (!block.trim() || (question as any).block === block.trim()) &&
     (!questionSearch.trim() || (question.text + " " + (question.subject || "") + " " + (question.topic || "")).toLowerCase().includes(questionSearch.trim().toLowerCase()))
-  ), [questions, subject, topic, questionSearch]);
+  ), [questions, subject, topic, block, questionSearch]);
 
   function editExam(exam: Exam) {
     setEditingExam(exam);
@@ -76,6 +112,9 @@ export default function AdminExamBuilder() {
     setDescription(exam.description || "");
     setSubject(exam.subject || "");
     setTopic(exam.topic || "");
+    setBlock((exam as any).block || "");
+    setFaculty(exam.faculty || "");
+    setYear(exam.year || "");
     setDurationMinutes(exam.durationMinutes ? String(exam.durationMinutes) : "");
     setQuestionSearch("");
     setError("");
@@ -89,6 +128,7 @@ export default function AdminExamBuilder() {
     setDescription("");
     setSubject("");
     setTopic("");
+    setBlock("");
     setDurationMinutes("30");
     setQuestionSearch("");
   }
@@ -110,7 +150,7 @@ export default function AdminExamBuilder() {
         method: editing ? "PUT" : "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, subject, topic, durationMinutes }),
+        body: JSON.stringify({ title, description, subject, topic, faculty, year, block, durationMinutes }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || "Could not save the exam.");
@@ -143,8 +183,9 @@ export default function AdminExamBuilder() {
   }
 
   return (
-    <main className="ae-page">
-      <header className="ae-top"><Link to="/dashboard"><ArrowLeft size={16} /> Dashboard</Link><Link to="/admin/questions">Question Bank →</Link><span><ShieldCheck size={16} /> ADMIN WORKSPACE</span></header>
+    <main className="ae-page ed-shell">
+      <><AppMast /><AppRail /></>
+      <div className="admin-crumbs"><Link to="/dashboard"><ArrowLeft size={16} /> Dashboard</Link><Link to="/admin/questions">Question Bank →</Link></div>
       <div className="ae-shell">
         <section className="ae-heading"><span><ClipboardList size={16} /> EXAM BUILDER</span><h1>Build a smart exam.</h1><p>Choose a subject and topic. Every attempt draws a fresh random set of up to 20 active, approved questions that match your filters.</p></section>
         {error && <p className="ae-error" role="alert">{error}</p>}
@@ -157,11 +198,17 @@ export default function AdminExamBuilder() {
             <section className="ae-panel">
               <h2>{editingExam ? `Edit exam · ${editingExam.title}` : "Create an exam"}</h2>
               <form className="ae-form" onSubmit={(event) => void saveExam(event)}>
-                <label>Exam title<input required maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Cardiovascular Pharmacology — Practice 1" /></label>
+                <label>Exam title<input required maxLength={180} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Cardiovascular Pharmacology, Practice 1" /></label>
                 <label>Description<textarea maxLength={1200} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What will this exam cover?" /></label>
                 <div className="ae-grid">
                   <label>Subject filter<input maxLength={120} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Exact subject name; blank = all subjects" /></label>
                   <label>Topic filter<input maxLength={160} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="Exact topic name; blank = all topics" /></label>
+                  <label>Block filter<select value={block} onChange={(event) => setBlock(event.target.value)}>
+                    <option value="">All blocks</option>
+                    {blocks.map((option) => <option key={option.block} value={option.block}>{option.block} ({option.count})</option>)}
+                  </select></label>
+                  <label>Faculty<input maxLength={120} value={faculty} onChange={(event) => setFaculty(event.target.value)} placeholder="Blank = every faculty" /></label>
+                  <label>Year<input maxLength={60} value={year} onChange={(event) => setYear(event.target.value)} placeholder="e.g. 3rd Year; blank = every year" /></label>
                   <label>Duration in minutes<input type="number" min={1} max={240} value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} placeholder="Blank = untimed" /></label>
                 </div>
                 <div className="ae-question-picker">
@@ -177,16 +224,16 @@ export default function AdminExamBuilder() {
                     {visibleQuestions.length === 0 && <p className="ae-empty">No active, approved questions match these filters.</p>}
                   </div>
                 </div>
-                <div className="ae-form-actions"><button className="ae-primary" type="submit" disabled={busy || !title.trim() || !visibleQuestions.length}>{busy ? "Saving…" : editingExam ? "Save exam settings" : "Publish exam"}</button>{editingExam && <button type="button" className="ae-cancel" onClick={clearForm} disabled={busy}>Cancel edit</button>}</div>
+                <div className="ae-form-actions"><button className="ae-primary" type="submit" disabled={busy || !title.trim() || !visibleQuestions.length}>{busy ? t("Saving…") : editingExam ? "Save exam settings" : "Publish exam"}</button>{editingExam && <button type="button" className="ae-cancel" onClick={clearForm} disabled={busy}>Cancel edit</button>}</div>
               </form>
             </section>
 
             <section className="ae-panel">
               <div className="ae-panel-head"><h2>Exam catalogue</h2><span>{exams.length} exams</span></div>
-              {loading ? <p>Loading exams…</p> : exams.length === 0 ? <p>No exams created yet. Add approved questions, then create an exam with matching filters.</p> : (
+              {loading ? <p>{t("Loading exams…")}</p> : exams.length === 0 ? <p>No exams created yet. Add approved questions, then create an exam with matching filters.</p> : (
                 <div className="ae-list">{exams.map((exam) => (
                   <article className="ae-item" key={exam.id}>
-                    <div className="ae-item-top"><div><h3>{exam.title}</h3><p>{[exam.subject, exam.topic].filter(Boolean).join(" · ") || "Mixed question pool"}</p></div><span className={exam.status === "PUBLISHED" ? "ae-live" : "ae-draft"}>{exam.status}</span></div>
+                    <div className="ae-item-top"><div><h3>{exam.title}</h3><p>{[exam.subject, exam.topic, (exam as any).block, exam.faculty, exam.year].filter(Boolean).join(" · ") || "Mixed question pool · all students"}</p></div><span className={exam.status === "PUBLISHED" ? "ae-live" : "ae-draft"}>{exam.status}</span></div>
                     <div className="ae-meta"><span><ClipboardList size={15} />{exam.questionCount} random questions / attempt</span><span><Shuffle size={15} />{exam.eligibleQuestionCount} eligible in pool</span><span><Clock3 size={15} />{exam.durationMinutes ? `${exam.durationMinutes} min` : "Untimed"}</span></div>
                     {exam.description && <p>{exam.description}</p>}
                     {exam.eligibleQuestionCount === 0 && <p className="ae-warning">No active, approved questions currently match these filters.</p>}

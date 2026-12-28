@@ -7,6 +7,7 @@
  * spends one more AI request and replaces the set.
  */
 import { Router } from "express";
+import M from "../messages.js";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -58,7 +59,9 @@ async function setPayload(setId: string, attemptId?: string) {
         stem: row.stem,
         options: row.options as string[],
         selectedIndex: mine?.selectedIndex ?? null,
-        answered: Boolean(mine),
+        // A row exists for every question the moment the attempt starts, so the
+        // row alone says nothing: answered means a choice was actually saved.
+        answered: mine ? mine.selectedIndex !== null && mine.selectedIndex !== undefined : false,
       };
     }),
     answeredCount: answered.filter((row: any) => row.selectedIndex !== null && row.selectedIndex !== undefined).length,
@@ -68,11 +71,11 @@ async function setPayload(setId: string, attemptId?: string) {
 /** Build the set for one lecture, or return the one that already exists. */
 router.post("/:fileId/generate", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to build a lecture exam." });
+  if (!user) return res.status(401).json({ ...M.lecture_please_sign_in_to_build });
   const lecture = await lectureFor(user.id, req.params.fileId);
-  if (!lecture) return res.status(404).json({ message: "That lecture is not in your material." });
+  if (!lecture) return res.status(404).json({ ...M.api_that_lecture_is_not_in });
   if (lecture.material.length < 200) {
-    return res.status(400).json({ message: "There is not enough readable text in this lecture to build an exam from." });
+    return res.status(400).json({ code: "SHORT_TEXT", message: "There is not enough readable text in this lecture to build an exam from." });
   }
   const fresh = req.body?.fresh === true;
   const count = Math.min(12, Math.max(4, Number(req.body?.count ?? 8)));
@@ -87,10 +90,13 @@ router.post("/:fileId/generate", async (req, res) => {
     }
 
     if (refuse(res, await consumeAiUse(user.id))) return;
-    const generated = await expectedChoiceQuestions(lecture.material, count);
+    // The student's own faculty and year constrain the questions, rather than being
+    // a hint to the model.
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    const generated = await expectedChoiceQuestions(lecture.material, count, { faculty: profile?.faculty ?? "", year: profile?.year ?? "" });
     if (generated.questions.length < 4) {
       return res.status(422).json({
-        message: "This lecture did not give enough grounded questions to build an exam. Upload a fuller lecture, or try again.",
+        ...M.lecture_this_lecture_did_not_give,
         droppedQuestions: generated.droppedQuestions,
       });
     }
@@ -124,15 +130,26 @@ router.post("/:fileId/generate", async (req, res) => {
       model: generated.model,
     });
   } catch (error) {
-    console.error("lecture exam generate failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(503).json({ message: "The lecture exam could not be built right now. Your lecture is untouched; try again in a minute." });
+    const reason = error instanceof Error ? error.message : "unknown error";
+    console.error("lecture exam generate failed", reason);
+    if (reason === "AI_QUOTA_EXHAUSTED") {
+      return res.status(429).json({
+        ...M.lecture_the_question_writer_has_used,
+        retryable: true,
+        quotaExhausted: true,
+      });
+    }
+    if (reason === "AI_NOT_CONFIGURED") {
+      return res.status(503).json({ ...M.lecture_building_an_exam_from_a, retryable: false });
+    }
+    return res.status(502).json({ ...M.lecture_the_question_writer_did_not, retryable: true });
   }
 });
 
 /** Every lecture exam this student has built, newest first. */
 router.get("/", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   try {
     const sets = await db.orm.public.LectureExamSet.where({ userId: user.id }).all();
     const rows = [];
@@ -155,19 +172,19 @@ router.get("/", async (req, res) => {
     return res.json({ sets: rows });
   } catch (error) {
     console.error("lecture exam list failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(500).json({ message: "Could not load your lecture exams." });
+    return res.status(500).json({ ...M.lecture_could_not_load_your_lecture });
   }
 });
 
 /** Start a sitting. */
 router.post("/:setId/start", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to sit this exam." });
+  if (!user) return res.status(401).json({ ...M.lecture_please_sign_in_to_sit });
   try {
     const set = await db.orm.public.LectureExamSet.where({ id: req.params.setId, userId: user.id }).first();
-    if (!set) return res.status(404).json({ message: "That lecture exam is not in your account." });
+    if (!set) return res.status(404).json({ ...M.lecture_that_lecture_exam_is_not });
     const questions = await db.orm.public.LectureExamQuestion.where({ setId: set.id }).all();
-    if (questions.length < 4) return res.status(409).json({ message: "This exam has no questions yet. Build it again from the lecture." });
+    if (questions.length < 4) return res.status(409).json({ ...M.lecture_this_exam_has_no_questions });
     const attempt = await db.orm.public.LectureExamAttempt.create({
       setId: set.id, userId: user.id, status: "IN_PROGRESS",
       total: questions.length, correct: 0, startedAt: Temporal.Now.instant(),
@@ -182,44 +199,44 @@ router.post("/:setId/start", async (req, res) => {
     });
   } catch (error) {
     console.error("lecture exam start failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(500).json({ message: "Could not start this exam." });
+    return res.status(500).json({ ...M.lecture_could_not_start_this_exam });
   }
 });
 
 /** Save one answer as the student picks it. */
 router.post("/attempts/:attemptId/answer", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   const questionId = typeof req.body?.questionId === "string" ? req.body.questionId : "";
   const selectedIndex = Number(req.body?.selectedIndex);
   if (!questionId || !Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3) {
-    return res.status(400).json({ message: "Pick one of the four answers." });
+    return res.status(400).json({ ...M.lecture_pick_one_of_the_four });
   }
   try {
     const attempt = await db.orm.public.LectureExamAttempt.where({ id: req.params.attemptId, userId: user.id }).first();
-    if (!attempt) return res.status(404).json({ message: "That exam sitting is not in your account." });
-    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ message: "This sitting is already finished." });
+    if (!attempt) return res.status(404).json({ ...M.lecture_that_exam_sitting_is_not });
+    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ ...M.lecture_this_sitting_is_already_finished });
     const question = await db.orm.public.LectureExamQuestion.where({ id: questionId, setId: attempt.setId }).first();
-    if (!question) return res.status(400).json({ message: "That question is not part of this exam." });
+    if (!question) return res.status(400).json({ ...M.lecture_that_question_is_not_part });
     const row = await db.orm.public.LectureExamAnswer.where({ attemptId: attempt.id, questionId }).first();
-    if (!row) return res.status(400).json({ message: "That question is not part of this sitting." });
+    if (!row) return res.status(400).json({ ...M.lecture_that_question_is_not_part_2 });
     await db.orm.public.LectureExamAnswer.where({ id: row.id }).update({
       selectedIndex, isCorrect: selectedIndex === question.correctIndex, answeredAt: Temporal.Now.instant(),
     });
     return res.json({ saved: true });
   } catch (error) {
     console.error("lecture exam answer failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(500).json({ message: "Could not save that answer." });
+    return res.status(500).json({ ...M.lecture_could_not_save_that_answer });
   }
 });
 
 /** Finish the sitting and hand back the marked paper. */
 router.post("/attempts/:attemptId/finish", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   try {
     const attempt = await db.orm.public.LectureExamAttempt.where({ id: req.params.attemptId, userId: user.id }).first();
-    if (!attempt) return res.status(404).json({ message: "That exam sitting is not in your account." });
+    if (!attempt) return res.status(404).json({ ...M.lecture_that_exam_sitting_is_not });
     const answers = await db.orm.public.LectureExamAnswer.where({ attemptId: attempt.id }).all();
     const questions = await db.orm.public.LectureExamQuestion.where({ setId: attempt.setId }).all();
     const byId = new Map(questions.map((row: any) => [row.id, row]));
@@ -252,17 +269,17 @@ router.post("/attempts/:attemptId/finish", async (req, res) => {
     return res.json({ attemptId: attempt.id, total, correct, percent, breakdown });
   } catch (error) {
     console.error("lecture exam finish failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(500).json({ message: "Could not finish this exam." });
+    return res.status(500).json({ ...M.lecture_could_not_finish_this_exam });
   }
 });
 
 /** One sitting, to resume it or read the marked paper again. */
 router.get("/attempts/:attemptId", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in." });
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   try {
     const attempt = await db.orm.public.LectureExamAttempt.where({ id: req.params.attemptId, userId: user.id }).first();
-    if (!attempt) return res.status(404).json({ message: "That exam sitting is not in your account." });
+    if (!attempt) return res.status(404).json({ ...M.lecture_that_exam_sitting_is_not });
     return res.json({
       attemptId: attempt.id,
       status: attempt.status,
@@ -272,7 +289,7 @@ router.get("/attempts/:attemptId", async (req, res) => {
     });
   } catch (error) {
     console.error("lecture exam read failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(500).json({ message: "Could not load that sitting." });
+    return res.status(500).json({ ...M.lecture_could_not_load_that_sitting });
   }
 });
 

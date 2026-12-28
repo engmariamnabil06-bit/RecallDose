@@ -9,7 +9,7 @@ The AI API now supports an ordered provider chain. The primary provider is tried
 ```env
 AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
 AI_API_KEY=your_google_ai_studio_key
-AI_MODEL=gemini-2.5-flash
+AI_MODEL=gemini-3.5-flash-lite
 AI_PROVIDER_LABEL=Google Gemini
 ```
 

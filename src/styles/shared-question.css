@@ -1,0 +1,29 @@
+/* The stranger's page: one question, one result, one quiet invitation. */
+.shq-page{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,rgba(76,39,160,.2),transparent 40%),#050610;color:#f7f6ff;font-family:'DM Sans',sans-serif}
+.shq-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,4vw,40px);border-bottom:1px solid #ffffff0f}
+.shq-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-weight:800;letter-spacing:.5px;font-size:15px}
+.shq-brand span{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(140deg,#6bb4ff,#4269db 62%,#59d6e8);font-weight:800}
+.shq-main{max-width:720px;margin:0 auto;padding:clamp(20px,5vw,48px) clamp(14px,4vw,24px) 64px}
+.shq-card{border:1px solid #ffffff14;border-radius:16px;background:#0e101c;padding:clamp(16px,4vw,26px)}
+.shq-kicker{display:block;font-size:10px;letter-spacing:.16em;font-weight:800;color:#a9a3e8;margin-bottom:10px;text-transform:uppercase}
+.shq-card h1{font-size:clamp(18px,4.4vw,23px);line-height:1.5;font-weight:700;margin:0 0 18px}
+.shq-options{display:grid;gap:9px}
+.shq-option{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start;padding:13px 14px;border:1px solid #ffffff17;border-radius:12px;background:#121425;color:#eceaf7;font-size:14px;line-height:1.5;cursor:pointer}
+.shq-option:hover{border-color:#8d84d8}
+.shq-option:disabled{cursor:default}
+.shq-option.is-picked{border-color:#7a6cff}
+.shq-option.is-right{border-color:#4fd1a5;background:#0f211c}
+.shq-option.is-wrong{border-color:#ff7a8f;background:#22101a}
+.shq-hint{margin:14px 0 0;font-size:12px;color:#8b8fa8}
+.shq-result{margin-top:16px;padding-top:14px;border-top:1px solid #ffffff10}
+.shq-result strong{font-size:15px}
+.shq-result strong.is-right{color:#5be0b4}
+.shq-result strong.is-wrong{color:#ff9aa9}
+.shq-why{display:block;margin:12px 0 4px;font-size:10px;letter-spacing:.14em;font-weight:800;color:#8b8fa8;text-transform:uppercase}
+.shq-result p{margin:0;font-size:14px;line-height:1.65;color:#c9c8dc}
+.shq-invite{margin-top:16px;padding:18px;border:1px solid #ffffff12;border-radius:16px;background:#0b0d19;text-align:center}
+.shq-invite p{margin:0 0 10px;font-size:14px;color:#d8d6ea}
+.shq-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border-radius:11px;background:linear-gradient(100deg,#8b5cf6,#4f7cf7);color:#fff;font-weight:800;font-size:14px;text-decoration:none}
+.shq-invite small{display:block;margin-top:10px;font-size:11px;color:#8b8fa8}
+.shq-loading{color:#9d9fbb;font-size:13px}
+.shq-error{margin:0;font-size:13px;color:#ffb0bb}

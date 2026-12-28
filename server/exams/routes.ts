@@ -1,4 +1,5 @@
 import { Router, type Request } from "express";
+import M from "../messages.js";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -6,6 +7,7 @@ import { updateProgress } from "../progress/service.js";
 import { detectWeakSpots } from "../weakspots/service.js";
 import { recordStudyActivity } from "../activity/service.js";
 import { callGemini, studyAiEnabled } from "../ai/study-ai.js";
+import { matchesStudent } from "../scoping.js";
 const router = Router();
 // Each attempt persists its freshly sampled questions as placeholder Answer rows (selectedOptionId=null).
 // This lets students resume the same attempt while future attempts receive a new random sample.
@@ -78,39 +80,85 @@ async function activeApprovedQuestionPool() {
       : [];
   });
 }
+/**
+ * The questions an exam may draw from.
+ *
+ * An exam that has its own questions uses exactly those: its selection is the
+ * syllabus it was written for, and a wider pool would put questions from other
+ * subjects in it. An exam with no questions of its own falls back to its
+ * subject and topic filters, which is how the catalogue exams work.
+ */
+async function eligibleForExam(exam: any, student: { faculty?: string; year?: string } | null = null) {
+  const pool = await activeApprovedQuestionPool();
+  const links = await db.orm.public.ExamQuestion.where({ examId: exam.id }).all();
+  const ownIds = new Set(links.map((link: any) => link.questionId));
+  // A question that names a faculty only belongs in a paper for that faculty, and a
+  // question that names a year only belongs in a paper for that year. This is what
+  // stops one "comprehensive" paper mixing nursing, pharmacy and dentistry items in
+  // front of a medicine student.
+  const belongsToStudent = (question: any) => {
+    if (!student) return true;
+    const faculty = String(question.faculty ?? "").trim();
+    const year = String(question.year ?? "").trim();
+    const examFaculty = String(exam.faculty ?? "").trim();
+    const examYear = String(exam.year ?? "").trim();
+    if (faculty && examFaculty && faculty !== examFaculty) return false;
+    if (year && examYear && year !== examYear) return false;
+    if (faculty && student.faculty && faculty !== student.faculty) return false;
+    if (year && student.year && year !== student.year) return false;
+    return true;
+  };
+  if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id) && belongsToStudent(question));
+  return pool.filter(({ question }: any) => belongsToStudent(question) && (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic) && (!(exam as any).block || question.block === (exam as any).block));
+}
+/**
+ * The general paper names no subject, topic, faculty or year, so it draws from
+ * the whole bank. Every exam payload carries this, so the page can write its own
+ * copy for that one paper instead of printing the stored English title.
+ */
+function examKind(exam: any): "comprehensive" | "subject" {
+  return (!exam?.subject && !exam?.topic && !exam?.faculty && !exam?.year) ? "comprehensive" : "subject";
+}
+
 router.get("/", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to view exams." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_view_2 });
   try {
     const exams = await db.orm.public.Exam.where({ status: "PUBLISHED" }).all();
-    const activeQuestions = await activeApprovedQuestionPool();
-    const visible = exams.map((exam: any) => {
-      const eligible = activeQuestions.filter(({ question }: any) => (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic)).length;
-      return { id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT };
-    }).filter((exam: any) => exam.eligibleQuestionCount > 0);
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    const student = { faculty: profile?.faculty ?? "", year: profile?.year ?? "" };
+    const visible = [];
+    for (const exam of exams as any[]) {
+      // Only the exams written for this student's faculty and year, plus the
+      // general ones that name neither.
+      if (!matchesStudent(exam, student)) continue;
+      const eligible = (await eligibleForExam(exam, student)).length;
+      visible.push({ kind: examKind(exam), id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
+    }
+    visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
+    return res.json({ exams: visible, student });
     return res.json({ exams: visible });
-  } catch (error) { console.error("list published exams", error); return res.status(500).json({ message: "Could not load exams." }); }
+  } catch (error) { console.error("list published exams", error); return res.status(500).json({ ...M.exam_could_not_load_exams }); }
 });
 router.post("/:examId/start", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to start an exam." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_start });
 
   let createdAttemptId: string | null = null;
   try {
     const exam = await db.orm.public.Exam.where({ id: req.params.examId, status: "PUBLISHED" }).first();
-    if (!exam) return res.status(404).json({ message: "This exam is not available." });
+    if (!exam) return res.status(404).json({ ...M.exam_this_exam_is_not_available });
 
     const active = await db.orm.public.ExamAttempt.where({
       examId: exam.id, userId: user.id, status: "IN_PROGRESS",
     }).first();
-    if (active) return res.status(409).json({ message: "You already have an active attempt. Finish it before starting another." });
+    if (active) return res.status(409).json({ ...M.exam_you_have_an_unfinished_attempt });
 
-    const candidates = await activeApprovedQuestionPool();
-    const eligible = candidates.filter(({ question }: any) =>
-      (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic)
-    );
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    const student = { faculty: profile?.faculty ?? "", year: profile?.year ?? "" };
+    const eligible = await eligibleForExam(exam, student);
     if (!eligible.length) {
-      return res.status(409).json({ message: "No active, approved questions with a configured answer match this exam's subject/topic filters. Ask an administrator to review the question bank." });
+      return res.status(409).json({ ...M.exam_no_active_approved_questions_with });
     }
 
     // Every new attempt receives a fresh random sample, capped at 20 questions.
@@ -149,12 +197,12 @@ router.post("/:examId/start", async (req, res) => {
       await db.orm.public.ExamAttempt.where({ id: createdAttemptId, userId: user.id }).delete().catch(() => undefined);
     }
     console.error("start random exam", error);
-    return res.status(500).json({ message: "Could not start this exam. Please try again." });
+    return res.status(500).json({ ...M.exam_could_not_start_this_exam });
   }
 });
 router.get("/active", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to resume exams." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_resume_2 });
 
   try {
     const attempts = await db.orm.public.ExamAttempt
@@ -169,6 +217,7 @@ router.get("/active", async (req, res) => {
       if (!exam) return null;
 
       return {
+        kind: examKind(exam),
         attemptId: attempt.id,
         examId: exam.id,
         title: exam.title,
@@ -184,22 +233,22 @@ router.get("/active", async (req, res) => {
     return res.json({ attempts: activeAttempts.filter(Boolean) });
   } catch (error) {
     console.error("list active exam attempts", error);
-    return res.status(500).json({ message: "Could not load active exam attempts." });
+    return res.status(500).json({ ...M.exam_could_not_load_active_exam });
   }
 });
 router.get("/:examId/:attemptId", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to resume an exam." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_resume });
 
   try {
     const attempt = await db.orm.public.ExamAttempt.where({
       id: req.params.attemptId, examId: req.params.examId, userId: user.id,
     }).first();
-    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
-    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ message: "This exam attempt is already closed." });
+    if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
+    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ ...M.exam_this_exam_attempt_is_already });
 
     const exam = await db.orm.public.Exam.where({ id: req.params.examId }).first();
-    if (!exam) return res.status(404).json({ message: "Exam not found." });
+    if (!exam) return res.status(404).json({ ...M.exam_exam_not_found });
 
     const rows = await db.orm.public.Answer.where({ attemptId: attempt.id }).all();
     const expectedCount = Number(attempt.totalQuestions || 0);
@@ -245,13 +294,71 @@ router.get("/:examId/:attemptId", async (req, res) => {
     });
   } catch (error) {
     console.error("resume exam", error);
-    return res.status(500).json({ message: "Could not resume this exam." });
+    return res.status(500).json({ ...M.exam_could_not_resume_this_exam });
   }
 });
-router.post("/:examId/answer",async(req,res)=>{const user=await userFor(req);if(!user)return res.status(401).json({message:"Please sign in to answer."});const {attemptId,questionId,selectedOptionId}=req.body??{};if(![attemptId,questionId,selectedOptionId].every(v=>typeof v==="string"&&v.trim()))return res.status(400).json({message:"attemptId, questionId and selectedOptionId are required."});try{const attempt=await db.orm.public.ExamAttempt.where({id:attemptId,examId:req.params.examId,userId:user.id}).first();if(!attempt)return res.status(404).json({message:"Exam attempt not found."});if(attempt.status!=="IN_PROGRESS")return res.status(409).json({message:"This attempt is already closed."});const exam=await db.orm.public.Exam.where({id:req.params.examId}).first();if(!exam)return res.status(404).json({message:"Exam not found."});if(exam.durationMinutes&&Date.now()>new Date(String(attempt.startedAt)).getTime()+exam.durationMinutes*60000)return res.status(409).json({message:"Time is up. Submit the exam to see your result."});const membership=await db.orm.public.Answer.where({attemptId:attempt.id,questionId}).first();if(!membership)return res.status(400).json({message:"Question is not part of this active exam session."});const q=await db.orm.public.Question.where({id:questionId,isActive:true}).first();if(!q||(exam.subject&&q.subject!==exam.subject)||(exam.topic&&q.topic!==exam.topic))return res.status(400).json({message:"Question does not match this exam."});const option=await db.orm.public.QuestionOption.where({id:selectedOptionId}).first();if(!option||option.questionId!==q.id)return res.status(400).json({message:"Selected option does not belong to this question."});const prior=await db.orm.public.Answer.where({attemptId:attempt.id,questionId:q.id}).first();if(prior?.selectedOptionId)return res.status(409).json({message:"This question has already been submitted."});const correct=await db.orm.public.QuestionOption.where({questionId:q.id,isCorrect:true}).first();if(!correct)return res.status(409).json({message:"Question has no configured correct answer."});const now=Temporal.Now.instant();if(prior) await db.orm.public.Answer.where({id:prior.id}).update({selectedOptionId:option.id,isCorrect:option.isCorrect===true,answeredAt:now}); else await db.orm.public.Answer.create({attemptId:attempt.id,questionId:q.id,selectedOptionId:option.id,isCorrect:option.isCorrect===true,answeredAt:now});if(option.isCorrect!==true)await db.orm.public.Mistake.create({userId:user.id,questionId:q.id,attemptId:attempt.id,type:"WRONG_ANSWER",selectedAnswer:option.text,correctAnswer:correct.text,reviewCount:0,resolved:false,createdAt:now,updatedAt:now});await updateProgress({userId:user.id,subject:q.subject,topic:q.topic,isCorrect:option.isCorrect===true});await detectWeakSpots({userId:user.id});return res.json({saved:true});}catch(e){console.error("save exam answer",e);return res.status(500).json({message:"Could not save this answer."});}});
+router.post("/:examId/answer", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_answer });
+  const { attemptId, questionId, selectedOptionId } = req.body ?? {};
+  if (![attemptId, questionId, selectedOptionId].every((v) => typeof v === "string" && v.trim())) {
+    return res.status(400).json({ ...M.exam_attemptid_questionid_and_selectedoptionid_are });
+  }
+  try {
+    const attempt = await db.orm.public.ExamAttempt.where({ id: attemptId, examId: req.params.examId, userId: user.id }).first();
+    if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
+    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ ...M.exam_this_attempt_is_already_closed });
+    const exam = await db.orm.public.Exam.where({ id: req.params.examId }).first();
+    if (!exam) return res.status(404).json({ ...M.exam_exam_not_found });
+    if (exam.durationMinutes && Date.now() > new Date(String(attempt.startedAt)).getTime() + exam.durationMinutes * 60000) {
+      return res.status(409).json({ ...M.exam_time_is_up_submit_the });
+    }
+    const sheetRow = await db.orm.public.Answer.where({ attemptId: attempt.id, questionId }).first();
+    if (!sheetRow) return res.status(400).json({ ...M.exam_question_is_not_part_of });
+    const q = await db.orm.public.Question.where({ id: questionId, isActive: true }).first();
+    if (!q || (exam.subject && q.subject !== exam.subject) || (exam.topic && q.topic !== exam.topic)) {
+      return res.status(400).json({ ...M.exam_question_does_not_match_this });
+    }
+    const option = await db.orm.public.QuestionOption.where({ id: selectedOptionId }).first();
+    if (!option || option.questionId !== q.id) return res.status(400).json({ ...M.exam_selected_option_does_not_belong });
+    const correct = await db.orm.public.QuestionOption.where({ questionId: q.id, isCorrect: true }).first();
+    if (!correct) return res.status(409).json({ ...M.exam_question_has_no_configured_correct });
+    // A student may change a choice as often as they like until the exam is
+    // submitted. The answer sheet row is rewritten in place, so the mark at
+    // submit is calculated from the last choice, not the first. Only the first
+    // pick counts toward progress and activity, so changing an answer cannot
+    // count the same question twice.
+    const changing = Boolean(sheetRow.selectedOptionId);
+    const now = Temporal.Now.instant();
+    await db.orm.public.Answer.where({ id: sheetRow.id }).update({
+      selectedOptionId: option.id, isCorrect: option.isCorrect === true, answeredAt: now,
+    });
+    // The mistake record follows the current answer, so a question the student
+    // has since corrected drops out of the mistake bank and a wrong final pick
+    // leaves exactly one entry.
+    const existingMistakes = (await db.orm.public.Mistake.where({ attemptId: attempt.id, questionId: q.id }).all()) as any[];
+    for (const mistake of existingMistakes) {
+      await db.orm.public.Mistake.where({ id: mistake.id }).delete().catch(() => undefined);
+    }
+    if (option.isCorrect !== true) {
+      await db.orm.public.Mistake.create({
+        userId: user.id, questionId: q.id, attemptId: attempt.id, type: "WRONG_ANSWER",
+        selectedAnswer: option.text, correctAnswer: correct.text, reviewCount: 0, resolved: false, createdAt: now, updatedAt: now,
+      });
+    }
+    if (!changing) {
+      await updateProgress({ userId: user.id, subject: q.subject, topic: q.topic, isCorrect: option.isCorrect === true });
+      await detectWeakSpots({ userId: user.id });
+    }
+    return res.json({ saved: true });
+  } catch (e) {
+    console.error("save exam answer", e);
+    return res.status(500).json({ ...M.exam_could_not_save_this_answer });
+  }
+});
 router.get("/history", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to view exam analytics." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_view });
   try {
     const attempts = await db.orm.public.ExamAttempt.where({ userId: user.id, status: "COMPLETED" }).all();
     // A written answer carries points, not a right-or-wrong mark, so the score
@@ -279,7 +386,7 @@ router.get("/history", async (req, res) => {
         }
       }
       return {
-        attemptId: attempt.id, examId: exam.id, title: exam.title,
+        kind: examKind(exam), attemptId: attempt.id, examId: exam.id, title: exam.title,
         subject: exam.subject, topic: exam.topic, score,
         pendingMarking: pending,
         writtenPoints: markedRows.length ? markedRows.reduce((sum, row) => sum + Number(row.score || 0), 0) : null,
@@ -339,20 +446,20 @@ router.get("/history", async (req, res) => {
     }});
   } catch (error) {
     console.error("load exam history", error);
-    return res.status(500).json({ message: "Could not load exam analytics." });
+    return res.status(500).json({ ...M.exam_could_not_load_exam_analytics });
   }
 });
 
 router.post("/:examId/:attemptId/finish", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to finish the exam." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_finish });
   try {
     const attempt = await db.orm.public.ExamAttempt.where({
       id: req.params.attemptId, examId: req.params.examId, userId: user.id,
     }).first();
-    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
+    if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
     const exam = await db.orm.public.Exam.where({ id: req.params.examId }).first();
-    if (!exam) return res.status(404).json({ message: "Exam not found." });
+    if (!exam) return res.status(404).json({ ...M.exam_exam_not_found });
 
     const allRows = await db.orm.public.Answer.where({ attemptId: attempt.id }).all();
     const total = Number(attempt.totalQuestions || allRows.length);
@@ -412,7 +519,7 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
     }});
   } catch (error) {
     console.error("finish exam", error);
-    return res.status(500).json({ message: "Could not finish the exam." });
+    return res.status(500).json({ ...M.exam_could_not_finish_the_exam });
   }
 });
 
@@ -496,11 +603,11 @@ ${JSON.stringify(payload)}`,
 /** Mark every written answer in this attempt that has not been marked yet. */
 router.post("/:examId/:attemptId/grade", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to mark your answers." });
-  if (!studyAiEnabled()) return res.status(503).json({ message: "Marking is not available right now. Your answers are saved; try again in a minute." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_mark });
+  if (!studyAiEnabled()) return res.status(503).json({ ...M.exam_marking_is_not_available_right_3 });
   try {
     const attempt = await db.orm.public.ExamAttempt.where({ id: req.params.attemptId, examId: req.params.examId, userId: user.id }).first();
-    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
+    if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
 
     const rows = (await db.orm.public.Answer.where({ attemptId: attempt.id }).all()) as any[];
     // A re-mark names the questions to mark again; those are marked even if they
@@ -557,23 +664,23 @@ router.post("/:examId/:attemptId/grade", async (req, res) => {
     return res.json({ graded: results });
   } catch (error) {
     console.error("mark written answers", error);
-    return res.status(500).json({ message: "Could not mark your written answers. Your answers are saved." });
+    return res.status(500).json({ ...M.exam_could_not_mark_your_written });
   }
 });
 
 /** Save a typed answer. Marking happens separately, on submission. */
 router.post("/:examId/:attemptId/answer-text", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to answer." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_answer });
   const { questionId, textAnswer } = req.body ?? {};
-  if (typeof questionId !== "string" || !questionId.trim()) return res.status(400).json({ message: "questionId is required." });
-  if (typeof textAnswer !== "string") return res.status(400).json({ message: "Write your answer first." });
+  if (typeof questionId !== "string" || !questionId.trim()) return res.status(400).json({ ...M.api_questionid_is_required });
+  if (typeof textAnswer !== "string") return res.status(400).json({ ...M.exam_write_your_answer_first });
   try {
     const attempt = await db.orm.public.ExamAttempt.where({ id: req.params.attemptId, examId: req.params.examId, userId: user.id }).first();
-    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
-    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ message: "This attempt is already closed." });
+    if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
+    if (attempt.status !== "IN_PROGRESS") return res.status(409).json({ ...M.exam_this_attempt_is_already_closed });
     const row = await db.orm.public.Answer.where({ attemptId: attempt.id, questionId }).first();
-    if (!row) return res.status(400).json({ message: "Question is not part of this attempt." });
+    if (!row) return res.status(400).json({ ...M.exam_question_is_not_part_of_2 });
     const text = textAnswer.slice(0, WRITTEN_MAX_CHARS);
     await db.orm.public.Answer.where({ id: (row as any).id }).update({
       textAnswer: text.trim() ? text : null,
@@ -583,22 +690,22 @@ router.post("/:examId/:attemptId/answer-text", async (req, res) => {
     return res.json({ saved: true, characters: text.length });
   } catch (error) {
     console.error("save written answer", error);
-    return res.status(500).json({ message: "Could not save this answer." });
+    return res.status(500).json({ ...M.exam_could_not_save_this_answer });
   }
 });
 
 /** Mark one answer again from the result screen. */
 router.post("/:examId/:attemptId/answers/:answerId/remark", async (req, res) => {
   const user = await userFor(req);
-  if (!user) return res.status(401).json({ message: "Please sign in to mark your answers." });
-  if (!studyAiEnabled()) return res.status(503).json({ message: "Marking is not available right now. Try again in a minute." });
+  if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_mark });
+  if (!studyAiEnabled()) return res.status(503).json({ ...M.exam_marking_is_not_available_right });
   try {
     const attempt = await db.orm.public.ExamAttempt.where({ id: req.params.attemptId, examId: req.params.examId, userId: user.id }).first();
-    if (!attempt) return res.status(404).json({ message: "Exam attempt not found." });
+    if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
     const row = await db.orm.public.Answer.where({ id: req.params.answerId, attemptId: attempt.id }).first();
-    if (!row || !(row as any).textAnswer) return res.status(404).json({ message: "That written answer was not found." });
+    if (!row || !(row as any).textAnswer) return res.status(404).json({ ...M.exam_that_written_answer_was_not });
     const question = await db.orm.public.Question.where({ id: (row as any).questionId }).first();
-    if (!question) return res.status(404).json({ message: "Question not found." });
+    if (!question) return res.status(404).json({ ...M.api_question_not_found });
     const points = pointsFor(question);
     const answers = new Map<string, string>([[(row as any).questionId, String((row as any).textAnswer)]]);
 
@@ -610,7 +717,7 @@ router.post("/:examId/:attemptId/answers/:answerId/remark", async (req, res) => 
         console.error("Re-marking failed:", error instanceof Error ? error.message.slice(0, 160) : "unknown");
       }
     }
-    if (!marked) return res.status(503).json({ message: "Marking is not available right now. Your answer is saved." });
+    if (!marked) return res.status(503).json({ ...M.exam_marking_is_not_available_right_2 });
 
     const state = marked.confident ? "GRADED" : "NOT_FINAL";
     await db.orm.public.Answer.where({ id: (row as any).id }).update({
@@ -620,7 +727,7 @@ router.post("/:examId/:attemptId/answers/:answerId/remark", async (req, res) => 
     return res.json({ state: state === "GRADED" ? "graded" : "not-final", awarded: marked.awarded, maxScore: points.length, feedback: marked.feedback, hit: marked.hit, missed: marked.missed });
   } catch (error) {
     console.error("re-mark written answer", error);
-    return res.status(500).json({ message: "Could not mark this answer again." });
+    return res.status(500).json({ ...M.exam_could_not_mark_this_answer });
   }
 });
 

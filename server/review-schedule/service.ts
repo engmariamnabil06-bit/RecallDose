@@ -93,8 +93,19 @@ export async function recordMistakeReview(userId: string, mistakeId: string) {
     return { id: mistake.id, resolved: true, reviewCount: mistake.reviewCount };
   }
   const now = Temporal.Now.instant();
+  const today = now.toString().slice(0, 10);
+  const lastDay = (mistake as any).lastReviewedAt
+    ? String((mistake as any).lastReviewedAt).slice(0, 10)
+    : null;
+  // The rule the page states: two correct answers on two different days. Two in
+  // the same sitting is one memory, not two.
+  const reviewDays = ((mistake as any).reviewDays ?? 0) + (lastDay === today ? 0 : 1);
+  const resolved = reviewDays >= 2;
   const updated = await db.orm.public.Mistake.where({ id: mistakeId }).update({
     reviewCount: (mistake.reviewCount ?? 0) + 1,
+    reviewDays,
+    lastReviewedAt: now,
+    resolved,
     updatedAt: now,
   });
   if (!updated) {

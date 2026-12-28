@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import ShareQuestion from "../components/ShareQuestion";
+import { useLanguage } from "../lib/i18n";
+import { ThemeToggleButton } from "../components/ThemeProvider";
+import { apiMessage } from "../lib/apiMessage";
 
 type RecallOption = {
   id: string;
@@ -51,9 +57,11 @@ type AnswerResult = {
 };
 
 const RecallSession = () => {
+  const { t, tn } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const dailyDoseId = searchParams.get("dailyDoseId");
+  const blockParam = searchParams.get("block");
 
   const [sessionData, setSessionData] =
     useState<RecallSessionData | null>(null);
@@ -97,6 +105,14 @@ const RecallSession = () => {
 
   const [error, setError] = useState<string | null>(null);
 
+  // Faculties that do hold usable questions, fetched only when the student's
+  // own faculty has none. Computed server-side from the bank, never hardcoded.
+  const [otherFaculties, setOtherFaculties] = useState<
+    { faculty: string; subjects: string[]; questions: number }[] | null
+  >(null);
+
+  const [switchingFaculty, setSwitchingFaculty] = useState<string | null>(null);
+
   // One session per visit: React re-runs this effect on remount and a fast
   // double tap can fire it twice, which used to create two IN_PROGRESS
   // sessions for a single Start tap.
@@ -121,6 +137,7 @@ const RecallSession = () => {
             body: JSON.stringify({
               count: 5,
               ...(dailyDoseId ? { dailyDoseId } : {}),
+              ...(blockParam ? { block: blockParam } : {}),
             }),
           }
         );
@@ -128,10 +145,7 @@ const RecallSession = () => {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.message ||
-              "Could not start recall session."
-          );
+          throw new Error(apiMessage(data, t, "Could not start recall session."));
         }
 
         setSessionData(data);
@@ -151,11 +165,32 @@ const RecallSession = () => {
           error
         );
 
+        const text =
+          error instanceof Error
+            ? error.message
+            : t("Something went wrong while starting your recall session.");
+
+        if (/no recall questions|no academic subjects|needs a faculty/i.test(text)) {
+          try {
+            const availability = await fetch(apiUrl("/api/recall/availability"), {
+              credentials: "include",
+            });
+            if (availability.ok) {
+              const payload = await availability.json();
+              if (Array.isArray(payload.faculties) && payload.faculties.length > 0) {
+                setOtherFaculties(payload.faculties);
+              }
+            }
+          } catch {
+            // The message still stands on its own if this check fails.
+          }
+        }
+
         if (error instanceof Error) {
           setError(error.message);
         } else {
           setError(
-            "Something went wrong while starting your recall session."
+            t("Something went wrong while starting your recall session.")
           );
         }
       } finally {
@@ -202,7 +237,7 @@ const RecallSession = () => {
 
       if (!response.ok) {
         throw new Error(
-          data.message || "Could not submit answer."
+          apiMessage(data, t, "Could not submit answer.")
         );
       }
 
@@ -222,7 +257,7 @@ const RecallSession = () => {
           .then(async (aiResponse) => {
             const payload = await aiResponse.json().catch(() => ({}));
             if (!aiResponse.ok || typeof payload.text !== "string") {
-              throw new Error(payload.message || "AI explanation unavailable");
+              throw new Error(apiMessage(payload, t, "AI explanation unavailable"));
             }
             return {
               text: payload.text as string,
@@ -252,7 +287,7 @@ const RecallSession = () => {
         setError(error.message);
       } else {
         setError(
-          "Something went wrong while submitting your answer."
+          t("Something went wrong while submitting your answer.")
         );
       }
     } finally {
@@ -292,14 +327,58 @@ const RecallSession = () => {
     setError(null);
   };
 
+  // The faculty step is a choice, not a wall: picking a faculty saves it to
+  // the profile and starts the session in the same tap.
+  const startSessionWithFaculty = async (faculty: string) => {
+    setSwitchingFaculty(faculty);
+    setError(null);
+
+    try {
+      const response = await fetch(apiUrl("/api/recall/session"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          count: 5,
+          faculty,
+          rememberFaculty: true,
+          ...(dailyDoseId ? { dailyDoseId } : {}),
+          ...(blockParam ? { block: blockParam } : {}),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(apiMessage(data, t, "Could not start recall session."));
+      }
+
+      setSessionData(data);
+      const firstUnanswered = data.questions.findIndex(
+        (question: RecallQuestion) => !question.answered
+      );
+      setCurrentQuestionIndex(firstUnanswered < 0 ? 0 : firstUnanswered);
+      setError(null);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : t("Could not start recall session.")
+      );
+    } finally {
+      setSwitchingFaculty(null);
+    }
+  };
+
   if (isLoading) {
     return (
-      <div className="recall-session-page">
+      <div className="recall-session-page ed-shell">
+        <><AppMast /><AppRail /></>
         <div className="recall-session-inner">
           <div className="session-loading">
             <span className="session-loading-line"></span>
 
-            <h1>Preparing your recall session.</h1>
+            <h1>{t(t("Preparing your recall session."))}</h1>
 
             <p>
               Selecting questions based on your current
@@ -311,25 +390,89 @@ const RecallSession = () => {
     );
   }
 
+  const needsFaculty = Boolean(error && /needs a faculty/i.test(error));
+  const facultyHasNoQuestions = Boolean(
+    error && /no recall questions|no academic subjects/i.test(error)
+  );
+  const facultyStep = needsFaculty || facultyHasNoQuestions;
+
   if (error && !sessionData) {
     return (
       <div className="recall-session-page">
-        <div className="recall-session-inner">
-          <div className="session-error">
-            <span className="feature-eyebrow">
-              RECALL ENGINE
+        <div className="recall-session-inner recall-session-inner--step">
+          <div className="session-step">
+            <span className="session-step-eyebrow">
+              {t("RECALL ENGINE")}
             </span>
 
-            <h1>We couldn't start your session.</h1>
+            {facultyStep ? (
+              <>
+                <h1>
+                  {t(
+                    needsFaculty
+                      ? "Pick your faculty to start."
+                      : "There are no questions for your faculty yet."
+                  )}
+                </h1>
 
-            <p>{error}</p>
+                <p className="session-step-line">
+                  {t(
+                    needsFaculty
+                      ? "We save it to your profile, then start the session with the questions ready for it."
+                      : "Pick a faculty that has questions ready, or upload a lecture and we write the questions from it."
+                  )}
+                </p>
 
-            <Link
-              to="/recall"
-              className="feature-primary-button"
-            >
-              Back to Recall
-            </Link>
+                {otherFaculties === null && (
+                  <p className="session-step-note">
+                    {t("Checking which faculties have questions ready…")}
+                  </p>
+                )}
+
+                {otherFaculties !== null && otherFaculties.length > 0 && (
+                  <div className="session-step-list">
+                    {otherFaculties.map((entry) => (
+                      <button
+                        key={entry.faculty}
+                        type="button"
+                        className="session-faculty"
+                        data-busy={switchingFaculty === entry.faculty}
+                        disabled={switchingFaculty !== null}
+                        onClick={() => startSessionWithFaculty(entry.faculty)}
+                      >
+                        <span className="session-faculty-name">
+                          {t(entry.faculty)}
+                        </span>
+                        <span className="session-faculty-count">
+                          {switchingFaculty === entry.faculty
+                            ? t("Starting…")
+                            : tn("{n} questions", { n: entry.questions })}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {otherFaculties !== null && otherFaculties.length > 0 && (
+                  <p className="session-step-note">
+                    {t("Your faculty isn't listed?")}{" "}
+                    <Link to="/upload-ocr">{t("Upload a lecture")}</Link>{" "}
+                    {t("and RecallDose writes the questions from it.")}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <h1>{t("We couldn't start your session.")}</h1>
+                <p className="session-step-line">{t(error)}</p>
+              </>
+            )}
+
+            <div className="session-step-foot">
+              <Link to="/recall" className="session-step-back">
+                {t("Back to Recall")}
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -345,22 +488,29 @@ const RecallSession = () => {
       <div className="recall-session-page">
         <div className="recall-session-inner">
           <main className="question-container session-summary-card">
-            <span className="feature-eyebrow">SESSION COMPLETE</span>
-            <h1>Your recall, measured.</h1>
-            <p className="session-summary-intro">A focused review is another step toward long-term retention.</p>
+            <div className="rs-mast rs-mast-summary">
+              <Link to="/dashboard" className="rs-brand" aria-label={t("RecallDose")}>
+                <span className="rs-mark" aria-hidden="true">R</span>
+                <span className="rs-word">RecallDose</span>
+              </Link>
+              <Link to="/dashboard" className="rs-mast-back">{t("Dashboard")}</Link>
+            </div>
+            <span className="feature-eyebrow">{t(t("SESSION COMPLETE"))}</span>
+            <h1>{t(t("Your recall, measured."))}</h1>
+            <p className="session-summary-intro">{t(t("A focused review is another step toward long-term retention."))}</p>
             <div className="session-summary-score">
               <strong>{accuracy}%</strong>
               <span>accuracy</span>
             </div>
             <div className="session-summary-stats">
-              <div><strong>{sessionSummary.correctAnswers}</strong><span>Correct</span></div>
-              <div><strong>{sessionSummary.wrongAnswers}</strong><span>Incorrect</span></div>
-              <div><strong>{sessionSummary.skippedAnswers}</strong><span>Skipped</span></div>
-              <div><strong>{sessionSummary.totalQuestions}</strong><span>Total</span></div>
+              <div><strong>{sessionSummary.correctAnswers}</strong><span>{t(t("Correct"))}</span></div>
+              <div><strong>{sessionSummary.wrongAnswers}</strong><span>{t(t("Incorrect"))}</span></div>
+              <div><strong>{sessionSummary.skippedAnswers}</strong><span>{t(t("Skipped"))}</span></div>
+              <div><strong>{sessionSummary.totalQuestions}</strong><span>{t(t("Total"))}</span></div>
             </div>
             <div className="session-summary-actions">
-              <Link to="/mistakes" className="feature-secondary-button">Review mistakes</Link>
-              <Link to="/dashboard" className="feature-primary-button">Back to dashboard</Link>
+              <Link to="/mistakes" className="feature-secondary-button">{t(t("Review mistakes"))}</Link>
+              <Link to="/dashboard" className="feature-primary-button">{t(t("Back to dashboard"))}</Link>
             </div>
           </main>
         </div>
@@ -373,7 +523,7 @@ const RecallSession = () => {
       <div className="recall-session-page">
         <div className="recall-session-inner">
           <div className="session-error">
-            <h1>No questions available.</h1>
+            <h1>{t(t("No questions available."))}</h1>
 
             <p>
               There are currently no questions available
@@ -398,32 +548,41 @@ const RecallSession = () => {
     100;
 
   const isCorrect =
-    answerResult?.answer.isCorrect ?? false;
+    answerResult?.answer?.isCorrect ?? false;
 
   const correctOption =
     answerResult &&
     currentQuestion.options.find(
       (option) =>
-        option.id === answerResult.question.correctOptionId
+        option.id === answerResult?.question?.correctOptionId
     );
 
   return (
     <div className="recall-session-page">
       <div className="recall-session-inner">
+        <div className="rs-mast">
+          <Link to="/dashboard" className="rs-brand" aria-label={t("RecallDose")}>
+            <span className="rs-mark" aria-hidden="true">R</span>
+            <span className="rs-word">RecallDose</span>
+          </Link>
+          <span className="rs-mast-actions">
+            <ThemeToggleButton className="rs-theme-toggle" compact />
+            <Link to="/dashboard" className="rs-mast-back">{t("Dashboard")}</Link>
+          </span>
+        </div>
+
         <header className="recall-session-header">
           <Link
             to="/recall"
             className="session-back"
           >
-            ← Exit session
+            ← {t("Exit session")}
           </Link>
 
           <div className="session-progress-info">
-            <span>
-              QUESTION {currentQuestionIndex + 1}
-            </span>
+            <span>{t("QUESTION")}</span>
 
-            <span>
+            <span dir="ltr">
               {currentQuestionIndex + 1} /{" "}
               {sessionData.questions.length}
             </span>
@@ -441,17 +600,27 @@ const RecallSession = () => {
         <main className="question-container">
           <div className="question-meta">
             {currentQuestion.subject && (
-              <span>{currentQuestion.subject}</span>
+              <span>{t(currentQuestion.subject)}</span>
             )}
 
             {currentQuestion.topic && (
-              <span>{currentQuestion.topic}</span>
+              <span>{t(currentQuestion.topic)}</span>
             )}
 
-            <span>{currentQuestion.difficulty}</span>
+            <span>{t(currentQuestion.difficulty)}</span>
           </div>
 
-          <h1>{currentQuestion.text}</h1>
+          <h1 dir="auto">{currentQuestion.text}</h1>
+
+          <ShareQuestion questionId={currentQuestion.id} />
+
+          {currentQuestion.options.length === 0 && (
+            <div className="answer-submit-error" role="status">
+              <p>
+                {t("This question has no answer options yet, so it cannot be answered. Move on to the next question; it is recorded for the question bank to fix.")}
+              </p>
+            </div>
+          )}
 
           <div className="question-options">
             {currentQuestion.options.map(
@@ -498,7 +667,21 @@ const RecallSession = () => {
                       {String.fromCharCode(65 + index)}
                     </span>
 
-                    <span className="option-text">
+                    {/* The mark carries the meaning; the colour only supports
+                        it, so the state survives for a colour-blind reader. */}
+                    {isCorrectOption && (
+                      <span className="option-mark option-mark-correct" aria-hidden="true">✓</span>
+                    )}
+                    {isWrongSelectedOption && (
+                      <span className="option-mark option-mark-wrong" aria-hidden="true">✕</span>
+                    )}
+                    {(isCorrectOption || isWrongSelectedOption) && (
+                      <span className="sr-only">
+                        {isCorrectOption ? t("Correct") : t("Incorrect")}
+                      </span>
+                    )}
+
+                    <span className="option-text" dir="auto">
                       {option.text}
                     </span>
                   </button>
@@ -513,7 +696,15 @@ const RecallSession = () => {
             </div>
           )}
 
-          {!submitted ? (
+          {!submitted && currentQuestion.options.length === 0 ? (
+            <button
+              type="button"
+              className="submit-answer-button"
+              onClick={() => void handleNext()}
+            >
+              {t("Next question →")}
+            </button>
+          ) : !submitted ? (
             <button
               type="button"
               className="submit-answer-button"
@@ -523,8 +714,8 @@ const RecallSession = () => {
               onClick={handleSubmit}
             >
               {isSubmitting
-                ? "Checking..."
-                : "Check Answer →"}
+                ? t("Checking...")
+                : t("Check Answer →")}
             </button>
           ) : (
             <div
@@ -537,23 +728,23 @@ const RecallSession = () => {
               <div className="answer-feedback-content">
                 <strong>
                   {isCorrect
-                    ? "Correct answer."
-                    : "Incorrect answer."}
+                    ? t("Correct answer.")
+                    : t("Incorrect answer.")}
                 </strong>
 
                 {!isCorrect && correctOption && (
                   <p className="correct-answer-reveal">
-                    <strong>Correct answer:</strong>{" "}
-                    {correctOption.text}
+                    <strong>{t(t("Correct answer:"))}</strong>{" "}
+                    <span dir="auto">{correctOption.text}</span>
                   </p>
                 )}
 
                 {!isCorrect && aiExplanation ? (
                   <div className="answer-ai-explanation">
                     <span className="answer-ai-label">
-                      Dr. Subject explains
+                      {t("Dr. Subject explains")}
                     </span>
-                    <p>{aiExplanation.text}</p>
+                    <p dir="auto">{aiExplanation.text}</p>
                     {aiExplanation.citations.length > 0 && (
                       <ul className="lesson-citations">
                         {aiExplanation.citations.map((citation) => (
@@ -571,34 +762,31 @@ const RecallSession = () => {
                     )}
                     <small>
                       {aiExplanation.usedFallback
-                        ? "Your own material does not cover this point. This comes from the question's own course explanation. Not medical advice."
+                        ? t("Your own material does not cover this point. This comes from the question's own course explanation.")
                         : aiExplanation.citations.length > 0
-                          ? "Study aid only, quoted from your own material. It is not medical advice."
-                          : "Study aid only. It is not medical advice."}
+                          ? t("Quoted from your own material.")
+                          : t("Explanation of the question above.")}
                     </small>
                   </div>
                 ) : (
-                  <p>
-                    {answerResult?.question
-                      .explanation ||
+                  <p dir="auto">
+                    {answerResult?.question?.explanation ||
                       (isCorrect
-                        ? "Good recall. Keep building on this concept."
-                        : "This question has been added to your mistake history for review.")}
+                        ? t("Good recall. Keep building on this concept.")
+                        : t("This question has been added to your mistake history for review."))}
                   </p>
                 )}
 
                 {!isCorrect &&
                   aiExplanationState === "loading" && (
                     <p className="answer-ai-pending">
-                      Dr. Subject is writing a deeper explanation from this
-                      question…
+                      {t("Dr. Subject is writing a deeper explanation from this question…")}
                     </p>
                   )}
 
                 {!isCorrect && aiExplanationState === "error" && (
                   <p className="answer-ai-pending">
-                    The AI tutor could not answer just now. The course
-                    explanation above still applies.
+                    {t("The AI tutor could not answer just now. The course explanation above still applies.")}
                   </p>
                 )}
               </div>
@@ -610,8 +798,8 @@ const RecallSession = () => {
               >
                 {currentQuestionIndex ===
                 sessionData.questions.length - 1
-                  ? "Finish Session"
-                  : "Next Question →"}
+                  ? t("Finish Session")
+                  : t("Next Question →")}
               </button>
             </div>
           )}

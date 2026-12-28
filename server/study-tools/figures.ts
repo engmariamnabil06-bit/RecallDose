@@ -16,6 +16,8 @@
  * the caller decides whether it is good enough to show a student.
  */
 import { createCanvas } from "@napi-rs/canvas";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 
 export type Figure = {
@@ -36,8 +38,39 @@ type PdfImage = {
   bitmap?: unknown;
 };
 
-async function pdfjs() {
-  return import("pdfjs-dist/legacy/build/pdf.mjs");
+/**
+ * pdfjs loads its worker as a separate module. In the serverless bundle the
+ * worker sits where the traced package was copied, not beside the compiled
+ * file, so the default resolution misses it and every PDF fails to open. Point
+ * the worker at the first candidate path that exists.
+ */
+export async function pdfjs() {
+  const lib: any = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  if (!lib.GlobalWorkerOptions.workerSrc) {
+    const candidates = [
+      "../../../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+      "../../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+      "../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+    ];
+    try {
+      const resolved = (import.meta as any).resolve?.("pdfjs-dist/legacy/build/pdf.worker.mjs");
+      if (resolved) candidates.unshift(resolved);
+    } catch {
+      // Older runtimes have no import.meta.resolve; the paths above still work.
+    }
+    for (const candidate of candidates) {
+      try {
+        const path = candidate.startsWith("file:") ? fileURLToPath(candidate) : fileURLToPath(new URL(candidate, import.meta.url));
+        if (existsSync(path)) {
+          lib.GlobalWorkerOptions.workerSrc = path;
+          break;
+        }
+      } catch {
+        // Try the next candidate.
+      }
+    }
+  }
+  return lib;
 }
 
 /** Turns one decoded PDF image into a PNG, or null when the data is not usable. */
@@ -72,11 +105,15 @@ function toPng(image: PdfImage): Buffer | null {
  */
 export async function extractFigures(
   buffer: Buffer,
-  options: { maxPages?: number; maxFigures?: number; minSide?: number } = {},
+  options: { maxPages?: number; maxFigures?: number; minSide?: number; fromPage?: number; toPage?: number } = {},
 ): Promise<Figure[]> {
   const maxPages = options.maxPages ?? 40;
   const maxFigures = options.maxFigures ?? 60;
   const minSide = options.minSide ?? MIN_SIDE;
+  // A page window lets a long lecture be walked a few pages at a time, so no single
+  // request has to finish a whole document before the host cuts it off.
+  const fromPage = Math.max(1, Math.floor(options.fromPage ?? 1));
+  const toPageOption = Number.isFinite(options.toPage) ? Math.floor(options.toPage as number) : null;
   const lib = await pdfjs();
   const task = lib.getDocument({
     data: new Uint8Array(buffer),
@@ -85,8 +122,11 @@ export async function extractFigures(
   const doc = await task.promise;
 
   const figures: Figure[] = [];
-  const pageCount = Math.min(doc.numPages, maxPages);
-  for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+  const lastPage = toPageOption ?? Math.min(doc.numPages, fromPage + maxPages - 1);
+  const pageCount = Math.min(doc.numPages, lastPage);
+  (figures as Figure[] & { totalPages?: number; lastPage?: number }).totalPages = doc.numPages;
+  (figures as Figure[] & { totalPages?: number; lastPage?: number }).lastPage = pageCount;
+  for (let pageNumber = fromPage; pageNumber <= pageCount; pageNumber += 1) {
     if (figures.length >= maxFigures) break;
     const page = await doc.getPage(pageNumber);
     const operators = await page.getOperatorList();

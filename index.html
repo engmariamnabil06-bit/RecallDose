@@ -3,21 +3,149 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B1425" />
-    <meta name="description" content="A personalized medical learning platform built around active recall, spaced review, and smarter practice." />
+    <meta name="theme-color" content="#14101F" />
+    <meta name="description" content="RecallDose is an integrated medical learning workspace for active recall, exam practice, lecture-based study tools and AI-assisted learning." />
     <meta name="referrer" content="no-referrer" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://recall-dose.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RecallDose" />
+    <meta property="og:title" content="RecallDose" />
+    <meta property="og:description" content="Learn Smarter. Understand Deeper. Remember Longer. An integrated medical learning workspace for active recall, exam practice, lecture-based study tools and AI-assisted learning." />
+    <meta property="og:url" content="https://recall-dose.vercel.app/" />
+    <meta property="og:image" content="https://recall-dose.vercel.app/og/og-1200x630.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="RecallDose: the R mark with its loop, and the wordmark, on violet-black." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RecallDose" />
+    <meta name="twitter:description" content="Learn Smarter. Understand Deeper. Remember Longer. An integrated medical learning workspace for active recall, exam practice, lecture-based study tools and AI-assisted learning." />
+    <meta name="twitter:image" content="https://recall-dose.vercel.app/og/og-1200x630.png" />
+    <meta name="twitter:image:alt" content="RecallDose: the R mark with its loop, and the wordmark, on violet-black." />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-v4.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RecallDose" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Recalldose — Medical learning that stays with you</title>
+    <script>
+      // The theme is set before the first paint, so a dark-palette visit never
+      // flashes a light page on the way in.
+      try {
+        const savedTheme = localStorage.getItem("rd-theme");
+        const theme = savedTheme === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+    <style>
+      /* Boot screen: painted from the HTML itself, before any CSS or JS
+         arrives, so a refresh never shows a blank dark rectangle. It is
+         removed by the app once the first screen has rendered. */
+      #boot-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: #14101F;
+        font-family: Manrope, Inter, system-ui, -apple-system, sans-serif;
+        transition: opacity 380ms ease;
+      }
+      #boot-screen.boot-out { opacity: 0; pointer-events: none; }
+      /* The same treatment as the in-app route loader: the mark in the footer's
+         rounded tile, the endless loop under it, and one word under that. */
+      #boot-screen .boot-mark-tile {
+        width: 56px; height: 56px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #B3A6D9, #A06A93);
+        box-shadow: 0 0 25px rgba(179, 166, 217, 0.25);
+      }
+      #boot-screen .boot-mark {
+        width: 30px; height: 30px;
+        fill: none;
+        stroke: #ffffff;
+        stroke-width: 2.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #boot-screen .boot-loop {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        color: #B3A6D9;
+      }
+      #boot-screen .boot-infinity { width: 96px; height: 71px; overflow: visible; display: block; }
+      #boot-screen .boot-infinity .base {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 0.42;
+        stroke-linecap: round;
+        opacity: 0.16;
+      }
+      #boot-screen .boot-infinity .run {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 0.55;
+        stroke-linecap: round;
+        stroke-dasharray: 26 74;
+        animation: boot-run 2.6s linear infinite;
+      }
+      #boot-screen .boot-word {
+        font-size: 10px;
+        letter-spacing: .34em;
+        text-transform: uppercase;
+        opacity: 0.55;
+      }
+      /* A light-palette visit gets a light boot screen: the theme is already
+         known before the first paint, so it never flashes dark on the way in. */
+      html[data-theme="light"] #boot-screen { background: #F8F6FC; }
+      html[data-theme="light"] #boot-screen .boot-loop { color: #6f5fa8; }
+      @keyframes boot-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-screen .boot-infinity .run { animation: none; stroke-dasharray: none; stroke: rgba(207,196,236,.55); filter: none; }
+        #boot-screen { transition: none; }
+      }
+    </style>
+    <title>RecallDose: a smarter way to learn medicine</title>
   </head>
 
   <body id="top">
+    <div id="boot-screen" role="status" aria-label="Loading RecallDose">
+      <div class="boot-mark-tile">
+        <svg class="boot-mark" viewBox="4 3 17.4 17.4" aria-hidden="true">
+          <path d="M7 19.4 V4.6 H11.2 A4.4 4.4 0 0 1 11.2 13.4 H7" />
+          <path d="M11.2 13.4 L15 18.6 C17.8 18.6 19.2 15.8 17 14.6 C15 13.6 13.4 15.4 14.4 17.6" />
+        </svg>
+      </div>
+      <div class="boot-loop">
+        <svg class="boot-infinity" viewBox="4 6 16 12" aria-hidden="true">
+          <path class="base" pathLength="100" d="M4 12 C4 6 10 6 12 12 C14 18 20 18 20 12 C20 6 14 6 12 12 C10 18 4 18 4 12 Z" />
+          <path class="run" pathLength="100" d="M4 12 C4 6 10 6 12 12 C14 18 20 18 20 12 C20 6 14 6 12 12 C10 18 4 18 4 12 Z" />
+        </svg>
+        <div class="boot-word">RecallDose</div>
+      </div>
+    </div>
     <div id="root"></div>
+
+    <script>
+      // If the app never mounts, the screen still leaves rather than trapping
+      // the page behind it.
+      window.__rdBootStart = Date.now();
+      setTimeout(function () {
+        var el = document.getElementById("boot-screen");
+        if (el) { el.className = "boot-out"; setTimeout(function () { el.remove(); }, 420); }
+      }, 8000);
+    </script>
 
     <script type="module" src="/src/main.tsx"></script>
   </body>

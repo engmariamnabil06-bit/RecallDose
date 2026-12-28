@@ -1,4 +1,5 @@
 import { Router, type Request } from "express";
+import M from "../messages.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { refuse, studyCoachGate } from "../plans/entitlements.js";
 import { weaknessReport } from "./service.js";
@@ -14,13 +15,13 @@ function sessionToken(req: Request): string | null {
 router.get("/", async (req, res) => {
   const token = sessionToken(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to see your weakness analysis." });
+  if (!user) return res.status(401).json({ ...M.weakness_please_sign_in_to_see });
   if (refuse(res, await studyCoachGate(user.id))) return;
   try {
     return res.json(await weaknessReport(user.id));
   } catch (error) {
     console.error("weakness report", error);
-    return res.status(500).json({ message: "Could not build your weakness analysis right now. Try again in a moment." });
+    return res.status(500).json({ ...M.weakness_could_not_build_your_weakness });
   }
 });
 

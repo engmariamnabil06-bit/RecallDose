@@ -1,0 +1,161 @@
+[
+  {
+    "id": "table.MindMap",
+    "label": "Create table \"MindMap\"",
+    "summary": "Creates table \"MindMap\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MindMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MindMap\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MindMap\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MindMap\"",
+        "sql": "CREATE TABLE \"public\".\"MindMap\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"createdByUserId\" text,\n  \"error\" text,\n  \"id\" text NOT NULL,\n  \"language\" text DEFAULT 'ar' NOT NULL,\n  \"mapJson\" text NOT NULL,\n  \"model\" text,\n  \"sourceCharacters\" int4 DEFAULT 0 NOT NULL,\n  \"sourceFileId\" text,\n  \"sourceLectureName\" text,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"MindMap_status_check_c7044dde\" CHECK (\"status\" IN ('DRAFT', 'READY', 'FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MindMap\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MindMap\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Subscription.trialClockStartAt",
+    "label": "Add column \"trialClockStartAt\" to \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "trialClockStartAt",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"trialClockStartAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Subscription",
+          "trialClockStartAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"trialClockStartAt\"",
+        "sql": "ALTER TABLE \"public\".\"Subscription\" ADD COLUMN \"trialClockStartAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"trialClockStartAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Subscription",
+          "trialClockStartAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MindMap.MindMap_createdByUserId_createdAt_idx_c7fac170",
+    "label": "Create index \"MindMap_createdByUserId_createdAt_idx_c7fac170\" on \"MindMap\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MindMap_createdByUserId_createdAt_idx_c7fac170",
+        "table": "MindMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MindMap_createdByUserId_createdAt_idx_c7fac170\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MindMap_createdByUserId_createdAt_idx_c7fac170\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MindMap_createdByUserId_createdAt_idx_c7fac170\"",
+        "sql": "CREATE INDEX \"MindMap_createdByUserId_createdAt_idx_c7fac170\" ON \"public\".\"MindMap\" (\"createdByUserId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MindMap_createdByUserId_createdAt_idx_c7fac170\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MindMap_createdByUserId_createdAt_idx_c7fac170\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MindMap.MindMap_sourceFileId_idx_ed7a4057",
+    "label": "Create index \"MindMap_sourceFileId_idx_ed7a4057\" on \"MindMap\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MindMap_sourceFileId_idx_ed7a4057",
+        "table": "MindMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MindMap_sourceFileId_idx_ed7a4057\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MindMap_sourceFileId_idx_ed7a4057\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MindMap_sourceFileId_idx_ed7a4057\"",
+        "sql": "CREATE INDEX \"MindMap_sourceFileId_idx_ed7a4057\" ON \"public\".\"MindMap\" (\"sourceFileId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MindMap_sourceFileId_idx_ed7a4057\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MindMap_sourceFileId_idx_ed7a4057\""
+        ]
+      }
+    ]
+  }
+]

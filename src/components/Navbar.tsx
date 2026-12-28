@@ -1,30 +1,55 @@
-const Navbar = () => {
-  return (
-    <header className="navbar">
-      <div className="navbar-container">
+import { useState } from "react";
+import RdMark from "./RdMark";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ThemeToggleButton } from "./ThemeProvider";
+import { LanguageToggle, useLanguage } from "../lib/i18n";
 
-        <a href="/" className="logo">
-          <span className="logo-mark">R</span>
+const Navbar = () => {
+  const { t } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <header className="navbar rd-navbar">
+      <div className="navbar-container rd-navbar-container">
+        <a href="/" className="logo rd-logo" onClick={closeMenu} aria-label="RecallDose home">
+          <span className="logo-mark"><RdMark size={22} className="logo-loop" /></span>
           <span className="logo-text">RECALLDOSE</span>
         </a>
 
-        <nav className="nav-links">
-          <a href="#features">Features</a>
-          <a href="#exams">Exams</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#plans">Plans</a>
+        <nav
+          className={menuOpen ? "nav-links rd-nav-links is-open" : "nav-links rd-nav-links"}
+          id="rd-primary-navigation"
+          aria-label="Main navigation"
+        >
+          <a href="#how-it-works" onClick={closeMenu}>{t("How it works")}</a>
+          <a href="#question-bank" onClick={closeMenu}>{t("Study areas")}</a>
+          <a href="#clinical-practice" onClick={closeMenu}>{t("Oral practice")}</a>
+          <a href="#features" onClick={closeMenu}>{t("Platform")}</a>
+          <a href="#plans" onClick={closeMenu}>{t("Plans")}</a>
+          <a href="#faq" onClick={closeMenu}>{t("FAQ")}</a>
+          <div className="rd-nav-menu-extras"><LanguageToggle /></div>
         </nav>
 
-        <div className="nav-actions">
-          <a href="/login" className="login-link">
-            Log in
-          </a>
-
-          <a href="/register" className="nav-button">
-            Start your journey
+        <div className="nav-actions rd-nav-actions">
+          <LanguageToggle />
+          <ThemeToggleButton className="rd-theme-nav-toggle" compact />
+          <a href="/login" className="login-link" onClick={closeMenu}>{t("Log in")}</a>
+          <a href="/register" className="nav-button" onClick={closeMenu}>
+            {t("Start your journey")} <ArrowUpRight size={15} />
           </a>
         </div>
 
+        <button
+          type="button"
+          className="rd-nav-toggle"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-controls="rd-primary-navigation"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
     </header>
   );

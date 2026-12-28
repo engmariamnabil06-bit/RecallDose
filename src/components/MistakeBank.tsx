@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
+import { Link } from "react-router-dom";
 
 type Mistake = {
   id: number;
@@ -61,6 +63,7 @@ const mistakes: Mistake[] = [
 ];
 
 const MistakeBank = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
 
   const [isVisible, setIsVisible] = useState(false);
@@ -117,19 +120,13 @@ const MistakeBank = () => {
 
         <div className="mistake-bank-heading">
           <span className="section-eyebrow">
-            YOUR MISTAKE BANK
+            {t("YOUR MISTAKE BANK")}
           </span>
 
-          <h2>
-            Every mistake
-            <span>becomes a lesson.</span>
+          <h2>{t("Every mistake")}<span>{t("becomes a lesson.")}</span>
           </h2>
 
-          <p>
-            Don't let wrong answers disappear.
-            <br />
-            Recalldose keeps them where you can turn them into progress.
-          </p>
+          <p>{t("Don't let wrong answers disappear.")}<br />{t("Recalldose keeps them where you can turn them into progress.")}</p>
         </div>
 
         {/* Main Area */}
@@ -142,15 +139,15 @@ const MistakeBank = () => {
 
             <div className="mistake-list-header">
               <div>
-                <span>RECENT MISTAKES</span>
+                <span>{t("RECENT MISTAKES")}</span>
                 <h3>
-                  Your recall gaps
+                  {t("Your recall gaps")}
                 </h3>
               </div>
 
               <div className="mistake-counter">
                 {mistakes.length}
-                <span>saved</span>
+                <span>{t("saved")}</span>
               </div>
             </div>
 
@@ -178,16 +175,16 @@ const MistakeBank = () => {
 
                     <div className="mistake-item-top">
                       <span>
-                        {mistake.topic}
+                        {t(mistake.topic)}
                       </span>
 
                       <small>
-                        {mistake.mistakes}x missed
+                        {mistake.mistakes}{t("x missed")}
                       </small>
                     </div>
 
                     <strong>
-                      {mistake.question}
+                      {t(mistake.question)}
                     </strong>
 
                   </div>
@@ -218,11 +215,11 @@ const MistakeBank = () => {
 
                 <div>
                   <span>
-                    {currentMistake.subject}
+                    {t(currentMistake.subject)}
                   </span>
 
                   <strong>
-                    {currentMistake.topic}
+                    {t(currentMistake.topic)}
                   </strong>
                 </div>
               </div>
@@ -230,7 +227,7 @@ const MistakeBank = () => {
               <span
                 className={`difficulty difficulty-${currentMistake.difficulty.toLowerCase()}`}
               >
-                {currentMistake.difficulty}
+                {t(currentMistake.difficulty)}
               </span>
 
             </div>
@@ -238,11 +235,11 @@ const MistakeBank = () => {
             <div className="review-question">
 
               <span className="question-label">
-                QUESTION
+                {t("QUESTION")}
               </span>
 
               <h3>
-                {currentMistake.question}
+                {t(currentMistake.question)}
               </h3>
 
             </div>
@@ -257,11 +254,11 @@ const MistakeBank = () => {
 
                 <div>
                   <span>
-                    YOUR ANSWER
+                    {t("YOUR ANSWER")}
                   </span>
 
                   <p>
-                    {currentMistake.yourAnswer}
+                    {t(currentMistake.yourAnswer)}
                   </p>
                 </div>
 
@@ -281,13 +278,13 @@ const MistakeBank = () => {
 
                 <div>
                   <span>
-                    CORRECT ANSWER
+                    {t("CORRECT ANSWER")}
                   </span>
 
                   <p>
                     {showAnswer
-                      ? currentMistake.correctAnswer
-                      : "Reveal the correct answer"}
+                      ? t(currentMistake.correctAnswer)
+                      : t("Reveal the correct answer")}
                   </p>
                 </div>
 
@@ -304,11 +301,11 @@ const MistakeBank = () => {
 
                 <div>
                   <span>
-                    WHY?
+                    {t("WHY?")}
                   </span>
 
                   <p>
-                    {currentMistake.explanation}
+                    {t(currentMistake.explanation)}
                   </p>
                 </div>
 
@@ -325,7 +322,7 @@ const MistakeBank = () => {
               >
                 {showAnswer
                   ? "Hide explanation"
-                  : "Reveal answer"}
+                  : t("Reveal answer")}
 
                 <span>
                   {showAnswer ? "↑" : "↓"}
@@ -338,9 +335,7 @@ const MistakeBank = () => {
                   setShowAnswer(false);
                   handleNext();
                 }}
-              >
-                Practice Again
-                <span>→</span>
+              >{t("Practice Again")}<span>→</span>
               </button>
 
             </div>
@@ -349,7 +344,7 @@ const MistakeBank = () => {
 
               <button
                 onClick={handlePrevious}
-                aria-label="Previous mistake"
+                aria-label={t("Previous mistake")}
               >
                 ←
               </button>
@@ -369,7 +364,7 @@ const MistakeBank = () => {
 
               <button
                 onClick={handleNext}
-                aria-label="Next mistake"
+                aria-label={t("Next mistake")}
               >
                 →
               </button>
@@ -392,20 +387,19 @@ const MistakeBank = () => {
 
             <div>
               <span>
-                READY TO FIX YOUR WEAK SPOTS?
+                {t("READY TO FIX YOUR WEAK SPOTS?")}
               </span>
 
               <h3>
-                Turn your mistakes into mastery.
+                {t("Turn your mistakes into mastery.")}
               </h3>
             </div>
 
           </div>
 
-          <button className="mistake-cta-button">
-            Practice My Mistakes
-            <span>→</span>
-          </button>
+          {/* This was a button with no handler, so on the live site it did nothing. */}
+          <Link to="/mistakes" className="mistake-cta-button">{t("Practice My Mistakes")}<span>→</span>
+          </Link>
 
         </div>
 
@@ -413,11 +407,11 @@ const MistakeBank = () => {
 
         <div className="mistake-bank-bottom">
           <span>
-            Wrong answers aren't failures.
+            {t("Wrong answers aren't failures.")}
           </span>
 
           <strong>
-            They're directions.
+            {t("They're directions.")}
           </strong>
         </div>
 

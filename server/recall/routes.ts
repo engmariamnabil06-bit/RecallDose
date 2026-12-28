@@ -1,6 +1,7 @@
 import { Router } from "express";
+import M from "../messages.js";
 import { getSessionUser } from "../auth/sessionUser.js";
-import { createRecallSession } from "./service.js";
+import { createRecallSession, recallAvailability, recallBlocks } from "./service.js";
 import { submitRecallAnswer } from "./answer.js";
 
 function getSessionTokenFromCookie(
@@ -27,6 +28,36 @@ function getSessionTokenFromCookie(
 
 const router = Router();
 
+/** Curriculum blocks that hold usable questions for this student's faculty. */
+router.get("/blocks", async (req, res) => {
+  try {
+    const token = getSessionTokenFromCookie(req.headers.cookie);
+    if (!token) return res.status(401).json({ ...M.not_authenticated });
+    const user = await getSessionUser(token);
+    if (!user) return res.status(401).json({ ...M.invalid_or_expired_session });
+
+    const facultyName =
+      typeof req.query?.faculty === "string" && req.query.faculty.trim().length > 0
+        ? req.query.faculty.trim()
+        : null;
+
+    res.json(await recallBlocks(facultyName, user.id));
+  } catch (error) {
+    console.error("GET /api/recall/blocks error:", error);
+    res.status(503).json({ ...M.recall_could_not_read_the_blocks });
+  }
+});
+
+/** Which faculties hold usable recall questions, computed from the bank. */
+router.get("/availability", async (_req, res) => {
+  try {
+    res.json({ faculties: await recallAvailability() });
+  } catch (error) {
+    console.error("GET /api/recall/availability error:", error);
+    res.status(503).json({ ...M.recall_could_not_check_question_availability });
+  }
+});
+
 router.post("/session", async (req, res) => {
   try {
     const token =
@@ -36,7 +67,7 @@ router.post("/session", async (req, res) => {
 
     if (!token) {
       return res.status(401).json({
-        message: "Not authenticated",
+        ...M.not_authenticated,
       });
     }
 
@@ -68,6 +99,17 @@ router.post("/session", async (req, res) => {
           : 5,
         {
           dailyDoseId,
+          facultyName:
+            typeof req.body?.faculty === "string" &&
+            req.body.faculty.trim().length > 0
+              ? req.body.faculty.trim()
+              : null,
+          rememberFaculty: req.body?.rememberFaculty === true,
+          block:
+            typeof req.body?.block === "string" &&
+            req.body.block.trim().length > 0
+              ? req.body.block.trim()
+              : null,
         }
       );
 
@@ -115,7 +157,7 @@ router.post(
 
       if (!token) {
         return res.status(401).json({
-          message: "Not authenticated",
+          ...M.not_authenticated,
         });
       }
 

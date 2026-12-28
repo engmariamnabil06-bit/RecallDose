@@ -1,5 +1,5 @@
 /* RecallDose service worker: app shell cached, API always live, offline page fallback. */
-const CACHE = "recalldose-v1";
+const CACHE = "recalldose-v2";
 const SHELL = ["/", "/offline.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

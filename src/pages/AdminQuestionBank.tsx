@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import AppMast from "../components/AppMast";
+import AppRail from "../components/AppRail";
 import { ArrowLeft, BookOpenCheck, CheckCircle2, ClipboardList, PenLine, Plus, ShieldCheck } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import "./admin-question-bank.css";
@@ -12,6 +14,8 @@ type QuestionRecord = {
   difficulty: string;
   type?: string;
   markingPoints?: string[] | null;
+  faculty?: string | null;
+  year?: string | null;
   reviewStatus: "DRAFT" | "APPROVED" | "ARCHIVED";
   sourceTitle: string | null;
   sourceReference: string | null;
@@ -32,12 +36,18 @@ export default function AdminQuestionBank() {
   const [explanation, setExplanation] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
+  const [faculty, setFaculty] = useState("");
+  const [year, setYear] = useState("");
   const [difficulty, setDifficulty] = useState("MEDIUM");
   const [sourceTitle, setSourceTitle] = useState("");
   const [sourceReference, setSourceReference] = useState("");
   const [sourcePage, setSourcePage] = useState("");
   const [options, setOptions] = useState(emptyOptions);
   const [correctIndex, setCorrectIndex] = useState(0);
+  // The bank is meant to be filled per faculty and year, so the list has to be
+  // filterable the same way an exam is scoped.
+  const [filterFaculty, setFilterFaculty] = useState("");
+  const [filterYear, setFilterYear] = useState("");
   const [wText, setWText] = useState("");
   const [wSubject, setWSubject] = useState("");
   const [wTopic, setWTopic] = useState("");
@@ -74,6 +84,14 @@ export default function AdminQuestionBank() {
 
   useEffect(() => { void loadQuestions(); }, []);
 
+  const shownQuestions = questions.filter((question) => {
+    const faculty = filterFaculty.trim().toLowerCase();
+    const year = filterYear.trim().toLowerCase();
+    const matchesFaculty = !faculty || (question.faculty || "").toLowerCase().includes(faculty);
+    const matchesYear = !year || (question.year || "").toLowerCase().includes(year);
+    return matchesFaculty && matchesYear;
+  });
+
   async function createDraft(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
@@ -83,7 +101,7 @@ export default function AdminQuestionBank() {
         method: "POST", credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text, explanation, subject, topic, difficulty, sourceTitle, sourceReference, sourcePage,
+          text, explanation, subject, topic, faculty, year, difficulty, sourceTitle, sourceReference, sourcePage,
           options: options.map((option, index) => ({ text: option, isCorrect: index === correctIndex })),
         }),
       });
@@ -139,8 +157,9 @@ export default function AdminQuestionBank() {
     } finally { setBusy(false); }
   }
 
-  return <main className="aq-page">
-    <header className="aq-top"><Link to="/dashboard"><ArrowLeft size={16}/> Dashboard</Link><span><ShieldCheck size={16}/> RECALLDOSE · ADMIN</span><Link to="/admin/exams">Exam Builder →</Link></header>
+  return <main className="aq-page ed-shell">
+      <><AppMast /><AppRail /></>
+    <div className="admin-crumbs"><Link to="/dashboard"><ArrowLeft size={16}/> Dashboard</Link><Link to="/admin/exams">Exam Builder →</Link></div>
     <div className="aq-shell">
       <section className="aq-heading"><span className="aq-kicker"><BookOpenCheck size={16}/> CONTENT QUALITY WORKSPACE</span><h1>Question bank <em>review.</em></h1><p>Create source-linked questions, check their answers, and approve them before they become available to learners.</p></section>
       {allowed === false ? <section className="aq-panel aq-denied"><ShieldCheck size={24}/><h2>Administrator access required</h2><p>This area is restricted to accounts with the ADMIN role.</p><Link to="/dashboard">Return to dashboard</Link></section> : <>
@@ -153,6 +172,8 @@ export default function AdminQuestionBank() {
             <div className="aq-grid">
               <label>Subject<input required maxLength={120} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="e.g. Pharmacology"/></label>
               <label>Topic<input required maxLength={160} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Beta blockers"/></label>
+              <label>Faculty<input maxLength={120} value={faculty} onChange={(event) => setFaculty(event.target.value)} placeholder="Blank = every faculty"/></label>
+              <label>Year<input maxLength={60} value={year} onChange={(event) => setYear(event.target.value)} placeholder="e.g. 3rd Year; blank = every year"/></label>
               <label>Difficulty<select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="EASY">Easy</option><option value="MEDIUM">Medium</option><option value="HARD">Hard</option></select></label>
             </div>
             <fieldset className="aq-options"><legend>Answer options · choose exactly one correct answer</legend>{options.map((option, index) => <div className="aq-option" key={index}><input aria-label={`Option ${index + 1}`} required maxLength={1200} value={option} onChange={(event) => setOptions((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))}/><label><input type="radio" name="correct-option" checked={correctIndex === index} onChange={() => setCorrectIndex(index)}/> Correct</label></div>)}</fieldset>
@@ -187,8 +208,13 @@ export default function AdminQuestionBank() {
         </section>
         <section className="aq-panel">
           <div className="aq-panel-title"><ClipboardList size={19}/><div><h2>Review queue</h2><p>{questions.length} questions in the bank</p></div></div>
-          {loading ? <p className="aq-empty">Loading questions…</p> : questions.length === 0 ? <p className="aq-empty">No questions have been added yet.</p> : <div className="aq-list">{questions.map((question) => <article className="aq-question" key={question.id}>
-            <div className="aq-question-meta"><span>{question.subject || "Uncategorized"} · {question.topic || "General"}</span><b className={`aq-status aq-${question.reviewStatus.toLowerCase()}`}>{question.reviewStatus}</b></div>
+          <div className="aq-filters">
+            <label>Filter by faculty<input maxLength={120} value={filterFaculty} onChange={(event) => setFilterFaculty(event.target.value)} placeholder="Any faculty"/></label>
+            <label>Filter by year<input maxLength={60} value={filterYear} onChange={(event) => setFilterYear(event.target.value)} placeholder="Any year"/></label>
+            <small>{shownQuestions.length} of {questions.length} questions</small>
+          </div>
+          {loading ? <p className="aq-empty">Loading questions…</p> : questions.length === 0 ? <p className="aq-empty">No questions have been added yet.</p> : <div className="aq-list">{shownQuestions.map((question) => <article className="aq-question" key={question.id}>
+            <div className="aq-question-meta"><span>{question.subject || "Uncategorized"} · {question.topic || "General"} · {[question.faculty, question.year].filter(Boolean).join(" · ") || "All students"}</span><b className={`aq-status aq-${question.reviewStatus.toLowerCase()}`}>{question.reviewStatus}</b></div>
             <h3>{question.text}</h3>
             <p>{question.sourceTitle || "No source title"}{question.sourcePage ? ` · ${question.sourcePage}` : ""}</p>
             <small>{question.sourceReference || "Source reference missing"} · {question.type === "SHORT_ANSWER" ? `written · ${question.markingPoints?.length ?? 0} marking points` : `${question.options.length} options`}</small>

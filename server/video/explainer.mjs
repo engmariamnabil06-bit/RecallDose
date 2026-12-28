@@ -14,6 +14,7 @@
  * Usage: node server/video/explainer.mjs --notes-file notes.txt --topic "..." --out out.mp4
  */
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -21,7 +22,22 @@ import os from "node:os";
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
 const SCRIPT_MODEL = process.env.GEMINI_MODEL_SCRIPT || "gemini-3-flash-preview";
 const TTS_MODEL = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts";
-const VOICE = process.env.GEMINI_TTS_VOICE || "Kore";
+/** Voice ids live in config/tts.json so there is one place to change a voice. */
+function readTtsConfig() {
+  const candidates = [
+    path.join(process.cwd(), "config/tts.json"),
+    new URL("../../config/tts.json", import.meta.url).pathname,
+  ];
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(readFileSync(candidate, "utf8"));
+    } catch {
+      // try the next location
+    }
+  }
+  return {};
+}
+const VOICE = process.env.GEMINI_TTS_VOICE?.trim() || readTtsConfig().explainer?.voice?.trim() || "Kore";
 const DISCLAIMER = "مادة مساعدة للمذاكرة فقط، مش نصيحة طبية.";
 
 function run(cmd, args) {

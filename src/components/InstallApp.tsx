@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
+import { useLanguage } from "../lib/i18n";
 import "./install-app.css";
 
 type InstallPrompt = Event & { prompt(): Promise<{ outcome: "accepted" | "dismissed" }> };
@@ -18,6 +19,7 @@ function isStandalone() {
 }
 
 export default function InstallApp() {
+  const { t } = useLanguage();
   const [installed, setInstalled] = useState(isStandalone);
   const [showHelp, setShowHelp] = useState(false);
   useEffect(() => {
@@ -41,12 +43,12 @@ export default function InstallApp() {
   return installed ? null : (
     <div className="rd-install">
       <button type="button" className="rd-install-button" aria-expanded={showHelp} aria-controls="rd-install-help" onClick={() => void install()}>
-        <Download size={17} aria-hidden="true" /> Install RecallDose
+        <Download size={17} aria-hidden="true" /> {t("Install RecallDose")}
       </button>
       <div id="rd-install-help" className="rd-install-help" hidden={!showHelp}>
-        <p><strong>Android:</strong> In Chrome, tap ⋮, then Add to Home screen → Install.</p>
-        <p><strong>iPhone:</strong> In Safari, tap Share, then Add to Home Screen.</p>
-        <p>If you opened the site inside another app, open it in Chrome or Safari first.</p>
+        <p><strong>{t("Android:")}</strong> {t("In Chrome, tap ⋮, then Add to Home screen → Install.")}</p>
+        <p><strong>{t("iPhone:")}</strong> {t("In Safari, tap Share, then Add to Home Screen.")}</p>
+        <p>{t("If you opened the site inside another app, open it in Chrome or Safari first.")}</p>
       </div>
     </div>
   );

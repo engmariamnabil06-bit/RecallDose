@@ -43,6 +43,18 @@ export async function getSessionUser(token: string) {
     return null;
   }
 
+  // "Last active" is a real field, refreshed on any authenticated request but at
+  // most every ten minutes so a busy session does not write on every call.
+  try {
+    const last = (user as any).lastActiveAt ? Temporal.Instant.from(String((user as any).lastActiveAt)) : null;
+    const now = Temporal.Now.instant();
+    if (!last || now.epochMilliseconds - last.epochMilliseconds > 10 * 60 * 1000) {
+      await db.orm.public.User.where({ id: user.id }).update({ lastActiveAt: now });
+    }
+  } catch (error) {
+    console.warn("could not record last active", error instanceof Error ? error.message.slice(0, 120) : "unknown");
+  }
+
   return {
     id: user.id,
     email: user.email,

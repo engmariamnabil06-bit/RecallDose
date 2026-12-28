@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../lib/i18n";
 
 const FinalCTA = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -32,26 +34,28 @@ const FinalCTA = () => {
       <div className="final-cta-orb final-cta-orb-two"></div>
 
       <div className="final-cta-container">
+      {/* Outlined anatomical line-art as depth around the headline, the same
+          drawn register as the step visuals: no fill, no photograph. */}
+      <img className="final-cta-lineart final-cta-lineart--left" src="/landing/line-heart.png" alt="" aria-hidden="true" loading="lazy" />
+      <img className="final-cta-lineart final-cta-lineart--right" src="/landing/line-neuron.png" alt="" aria-hidden="true" loading="lazy" />
 
         <div className="final-cta-icon">
           <span>✦</span>
         </div>
 
         <span className="section-eyebrow">
-          YOUR NEXT RECALL STARTS HERE
+          {t("YOUR NEXT RECALL STARTS HERE")}
         </span>
 
         <h2>
-          Ready to become
-          <span>harder to forget?</span>
+          {t("Ready to become")}
+          <span>{t("harder to forget?")}</span>
         </h2>
 
         <p>
-          Learn it.
-          Recall it.
-          Practice it.
+          {t("Learn it. Recall it. Practice it.")}
           <br />
-          Master it.
+          {t("Master it.")}
         </p>
 
         <div className="final-cta-actions">
@@ -59,7 +63,7 @@ const FinalCTA = () => {
             href="/register"
             className="final-primary-button"
           >
-            Start Your Journey
+            {t("Start Your Journey")}
             <span>→</span>
           </a>
 
@@ -67,8 +71,8 @@ const FinalCTA = () => {
             href="/login"
             className="final-login-link"
           >
-            Already have an account?
-            <span>Log in</span>
+            {t("Already have an account?")}
+            <span>{t("Log in")}</span>
           </a>
         </div>
 

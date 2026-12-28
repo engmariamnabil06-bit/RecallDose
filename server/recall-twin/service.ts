@@ -71,7 +71,22 @@ export async function buildRecallTwin(input: RecallTwinInput) {
     .sort((a, b) => b.accuracy - a.accuracy)
     .slice(0, 3);
 
-  const weakestAreas = weakSpots
+  // Stored weak-spot rows are only written when the weakness job has run, so the
+  // twin could read "0 weak spots" while the dashboard listed three in the same
+  // minute. Both now derive from the same progress records.
+  const derivedWeakSpots = weakSpots.length > 0
+    ? weakSpots
+    : progressRecords
+        .filter((item) => item.questionsSolved >= 2 && (item.accuracy < 70 || item.wrongAnswers >= 2))
+        .map((item) => ({
+          subject: item.subject,
+          topic: item.topic,
+          accuracy: item.accuracy,
+          mistakeCount: item.wrongAnswers,
+          priority: Math.min(100, (item.accuracy < 50 ? 50 : item.accuracy < 70 ? 35 : 20) + Math.min(item.wrongAnswers * 5, 50)),
+        }));
+
+  const weakestAreas = derivedWeakSpots
     .sort((a, b) => b.priority - a.priority)
     .slice(0, 5)
     .map((item) => ({

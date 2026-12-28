@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { useLanguage } from "../lib/i18n";
 
 type AdminRouteProps = {
   children: React.ReactNode;
@@ -13,6 +14,7 @@ type AdminRouteProps = {
  * from pretending otherwise.
  */
 const AdminRoute = ({ children }: AdminRouteProps) => {
+  const { t } = useLanguage();
   const [state, setState] = useState<"checking" | "admin" | "student">("checking");
 
   useEffect(() => {
@@ -41,13 +43,13 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
 
   if (state === "checking") {
     return (
-      <div className="auth-page">
+      <div className="auth-page admin-denied">
         <div className="auth-container">
           <div className="auth-card">
             <div className="auth-welcome">
               <span className="auth-eyebrow">RECALLDOSE</span>
-              <h1>Checking your access...</h1>
-              <p>One moment.</p>
+              <h1>{t("Checking your access...")}</h1>
+              <p>{t("One moment.")}</p>
             </div>
           </div>
         </div>
@@ -56,7 +58,28 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
   }
 
   if (state === "student") {
-    return <Navigate to="/dashboard" replace />;
+    // A silent redirect looks like a broken link. Say what the page is and give
+    // the student one obvious way back to their own workspace.
+    return (
+      <div className="auth-page admin-denied">
+        <div className="auth-container">
+          <div className="auth-card">
+            <div className="auth-welcome">
+              <span className="auth-eyebrow">RECALLDOSE</span>
+              <h1>{t("This page is for admins.")}</h1>
+              <p>
+                You are signed in as a student, so the admin screens are closed
+                to you. Your notes, recall sessions and mistake bank are
+                untouched.
+              </p>
+              <Link to="/dashboard" className="feature-primary-button" style={{ marginTop: 18, alignSelf: "stretch", textAlign: "center", justifyContent: "center" }}>
+                {t("Back to my dashboard")}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return <>{children}</>;

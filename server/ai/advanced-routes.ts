@@ -1,7 +1,8 @@
 import { Router, type Request } from "express";
+import M from "../messages.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
-import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE } from "./providers.js";
+import { getTutorProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE } from "./providers.js";
 const router = Router();
 const windows = new Map<string, number[]>();
 type Turn = { role: "user" | "assistant"; content: string };
@@ -20,14 +21,14 @@ function systemPrompt(mode: "oral-exam" | "lecture-grounded", source: string): s
 router.post("/advanced-chat", async (req, res) => {
   const token = tokenFrom(req);
   const user = token ? await getSessionUser(token) : null;
-  if (!user) return res.status(401).json({ message: "Please sign in to use RecallDose AI." });
+  if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use_3 });
   res.setHeader("Cache-Control", "no-store");
   const now = Date.now();
   const configuredLimit = Number.parseInt(process.env.AI_USER_RATE_LIMIT || "12", 10);
   const limit = Number.isFinite(configuredLimit) ? Math.max(1, Math.min(120, configuredLimit)) : 12;
   const active = (windows.get(user.id) || []).filter((stamp) => now - stamp < 60_000);
   if (active.length >= limit) {
-    return res.status(429).json({ message: "AI request limit reached. Please wait a minute and try again." });
+    return res.status(429).json({ ...M.ai_ai_request_limit_reached_please });
   }
   active.push(now);
   windows.set(user.id, active);
@@ -44,10 +45,10 @@ router.post("/advanced-chat", async (req, res) => {
     const content = turn.content.trim().slice(0, 3000);
     return content ? [{ role: turn.role as "user" | "assistant", content }] : [];
   }) : [];
-  if (!mode) return res.status(400).json({ message: "Choose a supported learning mode." });
-  if (message.length < 2) return res.status(400).json({ message: "Enter a question or answer first." });
-  if (mode === "lecture-grounded" && source.length < 80) return res.status(400).json({ message: "Upload or paste a lecture section first." });
-  const pool = getMedicalAIProviders();
+  if (!mode) return res.status(400).json({ ...M.ai_choose_a_supported_learning_mode });
+  if (message.length < 2) return res.status(400).json({ ...M.ai_enter_a_question_or_answer });
+  if (mode === "lecture-grounded" && source.length < 80) return res.status(400).json({ ...M.ai_upload_or_paste_a_lecture });
+  const pool = getTutorProviders();
   if (!pool.length) return res.status(503).json({ message: MEDICAL_MODEL_CONFIGURATION_MESSAGE });
   let rateLimitedCount = 0;
   for (const provider of pool) {
@@ -76,7 +77,7 @@ router.post("/advanced-chat", async (req, res) => {
       const raw = payload.choices?.[0]?.message?.content;
       const answer = Array.isArray(raw) ? raw.map((part) => part.text || "").join("\n") : raw;
       if (typeof answer === "string" && answer.trim()) {
-        return res.json({ answer: answer.trim(), mode, disclaimer: "Educational simulation only; not for patient care." });
+        return res.json({ answer: answer.trim(), mode, disclaimer: "" });
       }
       console.warn(`Advanced AI provider returned an empty answer (${provider.name}); trying next provider.`);
     } catch (error) {
@@ -84,8 +85,8 @@ router.post("/advanced-chat", async (req, res) => {
     }
   }
   if (rateLimitedCount === pool.length) {
-    return res.status(429).json({ message: "All configured AI providers are temporarily rate-limiting requests. Please wait a moment and try again." });
+    return res.status(429).json({ ...M.ai_all_configured_ai_providers_are });
   }
-  return res.status(502).json({ message: "No configured AI provider responded successfully. RecallDose tried each configured provider; please try again shortly." });
+  return res.status(502).json({ ...M.ai_the_tutor_is_not_answering });
 });
 export default router;

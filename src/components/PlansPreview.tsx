@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useLanguage } from "../lib/i18n";
 import { ArrowRight, Check, Clock3, Crown, GraduationCap, WalletCards, Zap } from "lucide-react";
 
 const plans = [
@@ -55,6 +56,7 @@ const plans = [
 ];
 
 export default function PlansPreview() {
+  const { t } = useLanguage();
   return (
     <section className="home-plans-section" id="plans" aria-labelledby="home-plans-title">
       <div className="home-plans-orb home-plans-orb-one" aria-hidden="true" />
@@ -62,8 +64,8 @@ export default function PlansPreview() {
       <div className="home-plans-inner">
         <div className="home-plans-heading">
           <span className="home-plans-eyebrow"><WalletCards size={15} /> RECALLDOSE MEMBERSHIP</span>
-          <h2 id="home-plans-title">A plan for every <em>study stage.</em></h2>
-          <p>New accounts get 60 days to explore the available study features, then keep the essential Free workspace. Student Plus and Pro are being prepared, with their benefits and prices shown before paid access opens.</p>
+          <h2 id="home-plans-title">{t("A plan for every")} <em>{t("study stage.")}</em></h2>
+          <p>{t("New accounts get 60 days to explore the available study features, then keep the essential Free workspace. Student Plus and Pro are being prepared, with their benefits and prices shown before paid access opens.")}</p>
         </div>
 
         <div className="home-plans-grid">
@@ -75,19 +77,19 @@ export default function PlansPreview() {
                   <span className="home-plan-icon"><Icon size={20} /></span>
                   <span className={`home-plan-status ${plan.statusClass}`}>
                     {plan.status === "AVAILABLE" ? <Check size={12} /> : <Clock3 size={12} />}
-                    {plan.status}
+                    {t(plan.status)}
                   </span>
                 </div>
                 <h3>{plan.name}</h3>
-                <p className="home-plan-description">{plan.description}</p>
-                <div className="home-plan-price">{plan.price}</div>
+                <p className="home-plan-description">{t(plan.description)}</p>
+                <div className="home-plan-price">{t(plan.price)}</div>
                 <ul>
                   {plan.features.map((feature) => (
-                    <li key={feature}><Check size={15} /><span>{feature}</span></li>
+                    <li key={feature}><Check size={15} /><span>{t(feature)}</span></li>
                   ))}
                 </ul>
                 <Link className={`home-plan-action ${plan.id === "free" ? "primary" : "secondary"}`} to={plan.href}>
-                  {plan.action}<ArrowRight size={15} />
+                  {t(plan.action)}<ArrowRight size={15} />
                 </Link>
               </article>
             );
@@ -96,14 +98,14 @@ export default function PlansPreview() {
 
         <div className="home-plans-payments">
           <div>
-            <strong>Payment options planned for Egypt</strong>
-            <span>No payment is collected now. Checkout will open only after provider onboarding and security checks.</span>
+            <strong>{t("Payment options planned for Egypt")}</strong>
+            <span>{t("No payment is collected now. Checkout will open only after provider onboarding and security checks.")}</span>
           </div>
           <div className="home-payment-badges">
-            <span>Fawry Plus <b>Coming soon</b></span>
-            <span>Orange Wallet <b>Coming soon</b></span>
+            <span>Fawry Plus <b>{t("Coming soon")}</b></span>
+            <span>Orange Wallet <b>{t("Coming soon")}</b></span>
           </div>
-          <Link to="/plans">Compare all plan benefits <ArrowRight size={15} /></Link>
+          <Link to="/plans">{t("Compare all plan benefits")} <ArrowRight size={15} /></Link>
         </div>
       </div>
     </section>

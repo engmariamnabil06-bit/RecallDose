@@ -1,0 +1,296 @@
+/* ===== Cards =============================================================
+   Loaded after every other stylesheet so a card rule here settles a card
+   question once. The section files above it still own layout; this file owns
+   the surface, the padding, the border and the text contrast of a card.
+   ========================================================================= */
+
+/* The stage card on the how-it-works section.
+   In dark mode it sat a step lighter than the page around it, which reads as a
+   washed-out block; the stages that are not active were too dim to read at
+   11px; and the step cards ran their text into the edge because the padding
+   was vertical only. */
+html[data-theme="dark"] .rd-journey-sticky {
+  background: color-mix(in srgb, var(--rd-panel) 55%, var(--rd-bg)) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 20%, transparent) !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .34) !important;
+}
+html[data-theme="dark"] .rd-journey-step {
+  background: color-mix(in srgb, var(--rd-panel) 50%, var(--rd-bg)) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
+  opacity: .82;
+}
+html[data-theme="dark"] .rd-journey-step.is-active { opacity: 1; }
+html[data-theme="dark"] .rd-journey-nav button:not(.is-active) { color: #C2B9D4 !important; }
+html[data-theme="dark"] .rd-journey-nav button:not(.is-active) > span { color: #C2B9D4 !important; }
+html[data-theme="dark"] .rd-journey-nav button:not(.is-active) > i { background: #C2B9D4 !important; opacity: .55 !important; }
+html[data-theme="light"] .rd-journey-nav button:not(.is-active) { color: #544868 !important; }
+html[data-theme="light"] .rd-journey-nav button:not(.is-active) > span { color: #6B4FA8 !important; }
+html[data-theme="light"] .rd-journey-nav button:not(.is-active) > i { background: #6B4FA8 !important; opacity: .45 !important; }
+.rd-journey-sticky-top { padding-left: 2px !important; }
+.rd-journey-sticky-top span { font-size: 9.5px !important; letter-spacing: .14em !important; }
+.rd-journey-nav button { min-height: 52px !important; padding: 12px 14px !important; }
+.rd-journey-nav button > b { font-size: 12px !important; }
+.rd-journey-step { padding: 30px 28px !important; }
+@media (max-width: 700px) { .rd-journey-step { padding: 24px 18px !important; } }
+
+/* ===== The AI tutor composer ============================================
+   The mode cards were rendered as small chips with a 48px icon inside the text
+   column, so every description was clipped and the copy ran under the icon.
+   The composer had no rules at all: its title inherited a page heading size,
+   its action row was a bare div, and the notes toggle was an unstyled button
+   that landed on top of the row below it. */
+.ai-mode-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px !important; margin: 22px 0 !important; }
+.ai-mode-grid button {
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 3px;
+  align-items: center;
+  padding: 14px 16px !important;
+  min-height: 0 !important;
+  text-align: start;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.ai-mode-grid .ai-mode-icon { grid-row: 1 / span 2; width: 42px !important; height: 42px !important; border-radius: 12px !important; display: grid; place-items: center; }
+.ai-mode-grid button > strong { font-size: 13px !important; line-height: 1.35; white-space: normal !important; }
+.ai-mode-grid button > small { display: block; font-size: 11.5px !important; line-height: 1.45; color: var(--rd-muted); white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+html[data-theme="dark"] .ai-mode-grid button > small { color: #BDB4D0; }
+html[data-theme="light"] .ai-mode-grid button > small { color: #544868; }
+
+.ai-more-modes {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  width: auto !important;
+  padding: 9px 14px !important;
+  margin: 0 0 18px;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 11px !important;
+  background: color-mix(in srgb, var(--rd-panel) 70%, var(--rd-bg)) !important;
+  color: var(--rd-text) !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-theme="light"] .ai-more-modes { background: #F3EFFA !important; }
+.ai-more-modes:hover { border-color: var(--rd-accent) !important; color: var(--rd-accent) !important; }
+
+.ai-compose { padding: 22px 22px 18px !important; }
+.ai-compose-title { font-size: 20px !important; line-height: 1.25 !important; font-weight: 800 !important; margin: 0 0 12px !important; letter-spacing: 0 !important; }
+.ai-compose-actions { display: flex !important; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.ai-context-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  width: auto !important;
+  margin-top: 14px !important;
+  padding: 9px 14px !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  color: var(--rd-muted) !important;
+  font-size: 12px !important;
+}
+.ai-context-toggle:hover { color: var(--rd-text) !important; border-color: var(--rd-accent) !important; }
+@media (max-width: 620px) { .ai-mode-grid { grid-template-columns: 1fr; } }
+
+/* ===== Light-mode text that sat too pale on its own card ==================
+   The dashboard stat labels and the empty/notice panels inside the insight
+   cards used the dark theme's muted grey on a pale surface, which measures
+   about 2.5:1. They take the deeper light muted, and the active AI mode card
+   takes dark ink so the selected mode reads as selected. */
+html[data-theme="light"] .ed-stat-label,
+html[data-theme="light"] .ed-stat-note { color: #544868 !important; }
+html[data-theme="light"] .insight-panel :is(p, small),
+html[data-theme="light"] .insight-empty :is(p, small),
+html[data-theme="light"] .insight-note { color: #544868 !important; }
+html[data-theme="light"] .ai-mode-grid button.active { background: #E7E0F5 !important; border-color: #7A60B8 !important; }
+html[data-theme="light"] .ai-mode-grid button.active > strong { color: #2B2140 !important; }
+html[data-theme="light"] .ai-mode-grid button.active > small { color: #4A3E63 !important; }
+
+/* ===== Light mode as a system ============================================
+   On a near-white page the cards were pale lavender with a hairline that
+   disappeared, body copy sat at a light grey, and the icon tiles washed out.
+   The page keeps its tint; the cards come forward as white surfaces with a
+   real edge, and the text steps up to a readable grey with near-black
+   headings. Dark mode is untouched. */
+html[data-theme="light"] {
+  --rd-muted: #4C4166;
+  --rd-text: #1C1529;
+  --rd-border: rgba(92, 68, 148, .22);
+}
+html[data-theme="light"][data-theme="light"] :where(p, small, li, .muted) { color: #453A5E; }
+html[data-theme="light"][data-theme="light"] :where(h1, h2, h3, h4, strong, b) { color: #1C1529; }
+html[data-theme="light"][data-theme="light"] :where([class*="card"], [class*="panel"], [class*="tile"], [class*="box"], [class*="sheet"]):not(button):not(a) {
+  background: #FFFFFF !important;
+  border-color: rgba(92, 68, 148, .20) !important;
+  box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
+}
+html[data-theme="light"][data-theme="light"] :where([class*="icon"], [class*="mark-tile"], .rd-demo-mark, .ai-mode-icon) {
+  background: #E4DBF4 !important;
+  color: #3D2E66 !important;
+}
+html[data-theme="light"][data-theme="light"] :where([class*="eyebrow"], [class*="kicker"]) { color: #5B4491 !important; }
+
+/* The light-mode card surface, at a weight that beats the component
+   stylesheets that load after this file. Same intent as the rule above, but
+   written so a later chunk cannot take the surface back. */
+html[data-theme="light"] body :where([class*="card"], [class*="panel"], [class*="tile"], [class*="box"], [class*="sheet"]):not(button):not(a) {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(92, 68, 148, .20) !important;
+  box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
+}
+
+/* ===== Decoration that reads as generated ==============================
+   Three stylesheets draw the same tell in the corner of a card: a hairline
+   circle with two spread rings around it, and a blurred orb behind the plans
+   panel. It is pure decoration, it says nothing, and it is the first thing
+   that makes a page look machine-made. Removed at the source of the visual,
+   not the rule that draws it, so no page keeps a ghost of it. */
+:is(.rd-feature-card, .pharma-flashcard)::before,
+:is(.rd-feature-card, .pharma-flashcard):before {
+  content: none !important;
+  display: none !important;
+}
+.home-plans-orb { display: none !important; }
+
+/* The /plans page carried a lavender radial wash behind the headline. In
+   light mode it read as a pale smear across an already pale page. The page
+   keeps its tint; the smear goes. Dark keeps its own glow for now - that is
+   a design call for her, not mine. */
+html[data-theme="light"] .plans-page { background-image: none !important; }
+
+/* The ring itself: .plans-hero::after is a 245px circle drawn with a
+   radial-gradient edge, sitting behind the headline. */
+.plans-hero::after { content: none !important; display: none !important; }
+
+/* The plan card's eyebrow was a block with a full-width hairline under it, so
+   "YOUR PERMANENT STUDY SPACE" looked like an empty text field with a cursor
+   line running to the card edge. It becomes a label with a short rule that
+   ends with the words. */
+.plans-card .plans-card-eyebrow {
+  display: inline-block !important;
+  width: fit-content !important;
+  border: 0 !important;
+  padding-bottom: 7px !important;
+  position: relative;
+}
+.plans-card .plans-card-eyebrow::after {
+  content: "" !important;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .5;
+}
+/* The small print under a plan name was 9px in one stylesheet and 12px in
+   another, both in the muted grey. It carries the one line that explains what
+   the plan is, so it reads at body size and body colour. */
+.plans-card .plans-subtitle { color: #4A3E63 !important; font-size: 12.5px !important; line-height: 1.65 !important; }
+html[data-theme="dark"] .plans-card .plans-subtitle { color: #C9C2DA !important; }
+
+/* Small muted labels on dark surfaces measured 4.22:1 to 4.34:1 - under the
+   4.5:1 bar at 11-12px, and the audit could not read them at all. They take a
+   lighter step of the same hue so they clear it without changing the palette. */
+html[data-theme="dark"] .ed-stat-label,
+html[data-theme="dark"] .ed-stat-note,
+html[data-theme="dark"] .contact-card-label { color: #948CAB !important; }
+
+/* ===== The auth container is a wrapper, not a surface ====================
+   The card is the only surface on the login page. The container used to paint
+   its own white box, which showed as a blank band above the card (measured:
+   container top 198, card top 295, at 1440 in light) and as a frame around the
+   other three sides. Clearing it lets the card sit alone on the page wash. */
+.auth-page .auth-container.auth-panel,
+:root[data-theme="light"] .auth-page .auth-container.auth-panel {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* An arrow that points forward points the other way in Arabic. The icon is a
+   right-pointing chevron; in a right-to-left page forward is to the left, so it
+   is mirrored rather than swapped for a different icon. */
+[dir="rtl"] .craft-arrow svg,
+[dir="rtl"] .auth-brand-pill span[aria-hidden="true"] {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .auth-brand-pill span[aria-hidden="true"] { display: inline-block; }
+
+/* The two floating notes are pinned to the corners of the desktop card. Below
+   the desktop breakpoint the card fills the width, so they land on top of the
+   trust line and the card itself. Hidden there rather than re-stacked: the same
+   two lines already appear inside the card. */
+@media (max-width: 820px) {
+  .rd-hero .rd-floating-note { display: none !important; }
+}
+
+/* ===== Two small corrections on the auth panel ==========================
+   1. The greeting icon was a low-contrast glyph on a lavender tile with a
+      purple glow behind it, which reads as a blurred ghost next to the
+      heading rather than as part of it. It keeps the mark, loses the tile and
+      the glow, and takes the accent colour so it belongs to the heading.
+   2. The switch button's arrow is a real icon now, not a 12.5px character
+      whose shaft read as a stray dash. */
+.auth-greeting-icon {
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  color: var(--rd-accent) !important;
+}
+:root[data-theme="light"] .auth-card .auth-greeting-icon,
+html[data-theme="light"] .auth-card .auth-greeting-icon { color: #6B4FA8 !important; }
+
+.auth-brand-pill svg { transition: transform 220ms ease; }
+.auth-brand-pill:hover svg { transform: translateX(3px); }
+[dir="rtl"] .auth-brand-pill svg { transform: scaleX(-1); }
+[dir="rtl"] .auth-brand-pill:hover svg { transform: scaleX(-1) translateX(3px); }
+
+/* The sweep used to start at 38% of the card's width, so the top-left of the
+   card stayed pure white and read as a bright empty strip above the diagonal -
+   the thing she has flagged three times. The diagonal now starts at the card's
+   own top-left corner, so the header band is covered and no white corner is
+   left over. Same shape, same direction, no bright strip. */
+.auth-card.auth-stage > .auth-stage-sweep {
+  /* Five points: the full top edge, the right edge, then a diagonal that starts
+     at the card's left edge 30% down. The header band - mark, language, tabs -
+     is covered end to end, so there is no white corner left above the diagonal. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 88% 100%, 0 30%) !important;
+}
+
+/* The header band is tinted now, so the inactive tab's track sits on lavender
+   rather than white. Its label moves one step darker to keep clear of 4.5:1 on
+   the darker surface. */
+:root[data-theme="light"] .auth-stage-top .auth-mobile-switch button:not(.is-active) {
+  color: #544868 !important;
+}
+
+/* The switch keeps a near-white track so its labels do not have to fight the
+   tinted header band behind them. */
+:root[data-theme="light"] .auth-stage-top .auth-mobile-switch {
+  background: #F7F5FC !important;
+  box-shadow: inset 0 0 0 1px rgba(107, 79, 168, 0.12);
+}
+
+/* ===== One primary fill in the light theme ==============================
+   Six separate stylesheets painted the light primary as a violet-to-mauve
+   ramp (#7A60B8 to #A06A93 or #9C6489). Painted-pixel samples of the login
+   button read (125,97,181) at the left edge and (153,99,140) at the right:
+   the button's main action faded into the colour this site reserves for a
+   wrong answer, and it read as muddy grey at that end. One flat fill instead.
+   background-image is cleared explicitly because the ramps were set through
+   the background shorthand. */
+:root[data-theme="light"] :where(
+  .rd-primary-btn, .rd-plan-btn, .nav-button, .primary-button, .rd-primary-button,
+  .final-primary-button, .auth-primary-button, .ed-signup, .feature-primary-button,
+  .insight-page .feature-primary-button, .ai-compose button, .at-compose-foot button,
+  .oe-primary, .plans-action-secondary, .st-primary, .uo-primary, .qr-primary,
+  .lx-primary, .ae-primary, .aq-primary, .curriculum-save-row button, .pharma-primary-btn
+) {
+  background: #6B4FA8 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}

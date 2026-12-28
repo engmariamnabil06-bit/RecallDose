@@ -207,7 +207,9 @@ const COPY = {
       "Your material does not cover this point. None of your notes mention it, and I am not going to fill that gap from another source. Add the lecture that covers it and I will explain it from that.",
     partialTail: "It does not spell out the point this question tests, so check that part in the lecture itself.",
     absent: "Nothing in that passage supports the answer you chose.",
-    courseLead: "For now, the question's own course explanation says:",
+    courseLead: "This question comes from the RecallDose question bank, and its own explanation says:",
+    addLecture: "Add the lecture that covers this point and I will explain it from your own material next time.",
+    sourceIs: "The question's recorded source is",
     uncited: "The passages your notes hold do not support the wording the model produced, so I have not shown a quote.",
   },
   ar: {
@@ -217,7 +219,9 @@ const COPY = {
       "مادتك مش بتغطي النقطة دي. مفيش في مذكراتك حاجة عنها، ومش هكمّلها من مصدر تاني. ارفعي المحاضرة اللي بتشرحها وأنا أشرحلك منها.",
     partialTail: "مش موضّحة النقطة اللي السؤال بيقيسها، فراجعي الجزء ده في المحاضرة.",
     absent: "مفيش في المقطع ده حاجة تدعم الإجابة اللي اخترتيها.",
-    courseLead: "مؤقتًا، شرح السؤال نفسه بيقول:",
+    courseLead: "السؤال ده من بنك أسئلة RecallDose، وشرحه هو بيقول:",
+    addLecture: "ارفعي المحاضرة اللي بتغطي النقطة دي وأنا أشرحهالك من مادتك انتي المرة الجاية.",
+    sourceIs: "مصدر السؤال المسجّل هو",
     uncited: "المقاطع اللي في مذكراتك مش بتدعم الصياغة اللي كتبها الموديل، فمش بعرض اقتباس.",
   },
 } as const;
@@ -229,14 +233,30 @@ function quoteLine(passage: MaterialPassage) {
 function materialText(
   passages: MaterialPassage[],
   coverage: Coverage,
-  input: { correct: string; chosen: string; language: Language; courseExplanation?: string; fallback: boolean },
+  input: {
+    correct: string;
+    chosen: string;
+    language: Language;
+    courseExplanation?: string;
+    /** The source the question itself records, when it has one. */
+    sourceTitle?: string;
+    sourceReference?: string;
+  },
 ): string {
   const copy = COPY[input.language];
   if (coverage === "not-covered" || passages.length === 0) {
-    if (input.fallback && input.courseExplanation?.trim()) {
-      return `${copy.notCovered}\n\n${copy.courseLead} ${input.courseExplanation.trim()}`;
-    }
-    return copy.notCovered;
+    const explanation = input.courseExplanation?.trim();
+    // The question's own approved explanation is not an invented answer, so it
+    // is shown instead of leaving the student at a dead end. Anything else stays
+    // refused: nothing is filled in from a source nobody approved.
+    if (!explanation) return copy.notCovered;
+    const source = [input.sourceTitle, input.sourceReference].map((part) => (part ?? "").trim()).filter(Boolean).join(", ");
+    return [
+      copy.courseLead,
+      explanation,
+      source ? `${copy.sourceIs} ${source}.` : "",
+      copy.addLecture,
+    ].filter(Boolean).join("\n\n");
   }
   const top = passages[0];
   const chosenWords = tokens(input.chosen);
@@ -265,6 +285,9 @@ export async function explainFromMaterial(input: {
   subject?: string;
   topic?: string;
   courseExplanation?: string;
+  /** The source recorded on the question itself, when it has one. */
+  sourceTitle?: string;
+  sourceReference?: string;
   language?: Language;
 }): Promise<GroundedExplanation> {
   const language: Language = input.language === "ar" ? "ar" : "en";
@@ -280,14 +303,15 @@ export async function explainFromMaterial(input: {
   const coverage = coverageOf(passages, input.correct);
 
   if (coverage === "not-covered" || passages.length === 0) {
-    const useCourse = fallback && Boolean(input.courseExplanation?.trim());
+    const useCourse = Boolean(input.courseExplanation?.trim());
     return {
       text: materialText(passages, "not-covered", {
         correct: input.correct,
         chosen: input.chosen,
         language,
         courseExplanation: input.courseExplanation,
-        fallback,
+        sourceTitle: input.sourceTitle,
+        sourceReference: input.sourceReference,
       }),
       engine: useCourse ? "question-explanation" : "none",
       coverage: "not-covered",
@@ -304,7 +328,8 @@ export async function explainFromMaterial(input: {
     correct: input.correct,
     chosen: input.chosen,
     language,
-    fallback,
+    sourceTitle: input.sourceTitle,
+    sourceReference: input.sourceReference,
   });
   const baseCitations: Citation[] = passages.slice(0, 1).map((passage) => ({
     passageId: passage.id,

@@ -123,6 +123,16 @@ export async function studyPlan(userId: string, examDate?: string | null, now = 
   const daysLeft = validExam ? Math.round((validExam.getTime() - new Date(dateOnly(now)).getTime()) / DAY_MS) : null;
   const horizon = Math.min(MAX_HORIZON, Math.max(1, daysLeft === null ? 7 : daysLeft + 1));
 
+  // Reviews land on the day they are actually due. Before this, every due item
+  // was piled onto today and every later day was hard-coded to zero, so the week
+  // strip was one spike and six blanks and "Reviewed this week" read 0 for a
+  // student whose reviews were all still ahead of them.
+  const reviewsByDate = new Map<string, number>();
+  for (const item of upcoming) {
+    const day = dateOnly(new Date(item.dueAt));
+    reviewsByDate.set(day, (reviewsByDate.get(day) ?? 0) + 1);
+  }
+
   const days: PlanDay[] = [];
   let cursor = 0;
   for (let offset = 0; offset < horizon; offset += 1) {
@@ -145,7 +155,11 @@ export async function studyPlan(userId: string, examDate?: string | null, now = 
         blocks.push({ subject: row.subject, topic: row.topic, why: "clear the review queue" });
       }
     }
-    const reviewItems = offset === 0 ? due.length : 0;
+    // Today carries everything already due, including what is overdue, because
+    // that is the work that cannot wait. Later days carry what falls due on them.
+    const reviewItems = offset === 0
+      ? due.length + (reviewsByDate.get(dateOnly(date)) ?? 0)
+      : (reviewsByDate.get(dateOnly(date)) ?? 0);
     days.push({
       date: dateOnly(date),
       label: label(date, now),
@@ -164,7 +178,8 @@ export async function studyPlan(userId: string, examDate?: string | null, now = 
   if (due.length === 0 && weakness.nextUp.length === 0) {
     gaps.push("There is nothing to plan yet: no mistake is due for review and no topic has enough answers to be called weak. Answer a practice set first.");
   }
-  if (!validExam) gaps.push("No exam date is saved yet, so this covers the next seven days. Save a date and the plan spreads over the days you actually have.");
+  // The same sentence used to appear twice in two wordings, once as a note and
+  // once as a gap. The note above already says it, so the gap is not repeated.
 
   return {
     generatedAt: now.toISOString(),

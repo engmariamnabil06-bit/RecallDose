@@ -64,6 +64,12 @@ model User {
   isActive      Boolean              @default(true)
   createdAt     DateTime             @default(now())
   updatedAt     temporal.updatedAt()
+  // When the student was first shown the "upload a lecture" nudge. Kept on the
+  // account so it does not come back when they switch devices.
+  nudgeSeenAt   DateTime?
+  // Last authenticated request, so the owner can see who is still using the site
+  // without guessing from study activity alone.
+  lastActiveAt  DateTime?
 
   profile       Profile?
   sessions      Session[]
@@ -80,6 +86,8 @@ model User {
   studyActivities StudyActivity[]
   aiUsage         AiUsage[]
   examDates       ExamDate[]
+  shareLinks      ShareLink[]
+  pastPapers      PastPaper[]
   oralExamReports OralExamReport[]
   lectureExamSets  LectureExamSet[]
   lectureExamAttempts LectureExamAttempt[]
@@ -149,6 +157,11 @@ model StudyCard {
   nextReviewAt   DateTime?
   figureId       String?
   mnemonic       String?
+  // The full card shape the student sees: drug and class, the core idea, the exam
+  // point, the memory hook, one exam question with its answer, and the sentence
+  // from the lecture it all rests on. JSON text so the shape can grow without a
+  // migration for every block.
+  detail         String?
 
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   figure    Figure?  @relation(fields: [figureId], references: [id], onDelete: SetNull)
@@ -166,6 +179,13 @@ model Profile {
   university     String?
   year           String?
   specialization String?
+  // "en" or "ar". The site reads English unless the student switches it, and the
+  // choice follows them to another device.
+  language       String?
+  // The teacher voice this student hears, from the ready-made set in
+  // config/tts.json. Picked once at sign-up and kept, so the same student always
+  // hears the same tutor. Null means "use the one their account id maps to".
+  teacherVoice   String?
   createdAt      DateTime             @default(now())
   updatedAt      temporal.updatedAt()
 
@@ -242,10 +262,15 @@ model Question {
   difficulty  Difficulty           @default(MEDIUM)
   subject           String?
   topic             String?
+  // The faculty and year this question was written for. Blank means any.
+  faculty           String?
+  year              String?
   topicId           String?
   sourceTitle       String?
   sourceReference   String?
   sourcePage        String?
+  // Curriculum block the question belongs to, used by the recall block filter.
+  block             String?
   reviewStatus      QuestionReviewStatus @default(APPROVED)
   reviewedAt        DateTime?
   reviewedByUserId  String?
@@ -259,6 +284,7 @@ model Question {
   topicRef             Topic?               @relation(fields: [topicId], references: [id], onDelete: SetNull)
   recallSessionQuestions RecallSessionQuestion[]
   examQuestions          ExamQuestion[]
+  shareLinks             ShareLink[]
 
   @@index([subject])
   @@index([topic])
@@ -286,6 +312,11 @@ model Exam {
   description     String?
   subject         String?
   topic           String?
+  // Curriculum block the exam draws from. Blank means every block.
+  block           String?
+  // Which students this exam is for. Blank means every faculty or every year.
+  faculty         String?
+  year            String?
   durationMinutes Int?
   status          ExamStatus           @default(DRAFT)
   createdAt       DateTime             @default(now())
@@ -419,6 +450,16 @@ model Answer {
    @@unique([recallSessionId, questionId])
 }
 
+model MistakeExplanation {
+  id        String   @id @default(uuid())
+  mistakeId String   @unique
+  text      String
+  source    String   @default("GENERAL")
+  model     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
 model Mistake {
   id              String               @id @default(uuid())
   userId          String
@@ -430,6 +471,10 @@ model Mistake {
   correctAnswer   String?
   reviewCount     Int                  @default(0)
   resolved        Boolean              @default(false)
+  // The two-correct-answers-on-different-days rule needs to know which days the
+  // reviews happened on, not only how many there were.
+  reviewDays      Int                  @default(0)
+  lastReviewedAt  DateTime?
   createdAt       DateTime             @default(now())
   updatedAt       temporal.updatedAt()
 
@@ -659,6 +704,11 @@ model Subscription {
   status          SubscriptionStatus @default(TRIALING)
   trialStartedAt  DateTime           @default(now())
   trialEndsAt     DateTime
+  // When the 15 free days actually began: the first lecture that finished
+  // reading, not the sign-up. Null means the student has not uploaded anything
+  // yet, so the clock has not started and trialEndsAt holds the backstop date
+  // instead (a month from sign-up, so a trial can never sit unused forever).
+  trialClockStartAt DateTime?
   currentPeriodStart DateTime?
   currentPeriodEnd   DateTime?
   billingCycle    String?
@@ -784,4 +834,104 @@ model LectureExamAnswer {
 
   @@unique([attemptId, questionId])
   @@index([attemptId])
+}
+
+/// One tutor quiz in flight. The answers stay here, server-side, until the
+/// student answers; the browser only ever holds the id.
+model QuizAttempt {
+  id        String   @id @default(uuid())
+  userId    String
+  answers   String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+/// The original bytes of an upload, for hosts that have no object store.
+/// Kept small on purpose: a lecture PDF, not a video.
+model StoredFile {
+  pathname    String   @id
+  contentType String
+  size        Int
+  bytes       Bytes
+  createdAt   DateTime @default(now())
+}
+
+/// A generated artifact for one lecture, kept so the second student who opens
+/// the same lecture costs no model call. The key is a hash of the lecture text,
+/// the artifact kind and the prompt version, so an edited lecture regenerates.
+model GeneratedSet {
+  cacheKey  String   @id
+  userId    String
+  kind      String
+  payload   String
+  model     String?
+  createdAt DateTime @default(now())
+}
+
+/// One lecture turned into a map: a centre, a handful of branches, and the
+/// excerpt from the lecture each branch rests on. Private to the student who
+/// asked for it; there is no shared or public map.
+model MindMap {
+  id                String          @id @default(uuid())
+  title             String
+  language          String          @default("ar")
+  status            ExplainerStatus @default(DRAFT)
+  mapJson           String
+  sourceFileId      String?
+  sourceLectureName String?
+  sourceCharacters  Int             @default(0)
+  model             String?
+  error             String?
+  createdByUserId   String?
+  createdAt         DateTime        @default(now())
+  updatedAt         temporal.updatedAt()
+
+  @@index([createdByUserId, createdAt])
+  @@index([sourceFileId])
+}
+
+enum ExplainerStatus {
+  DRAFT
+  READY
+  FAILED
+}
+
+/// One public link to one question from the bank.
+///
+/// The token is the only thing a visitor holds, and it opens exactly one
+/// approved bank question. A student's own material, their answer history,
+/// their name and their institution are never reachable through it: those live
+/// in other tables that this link has no path to.
+model ShareLink {
+  id         String    @id @default(uuid())
+  token      String    @unique
+  questionId String
+  userId     String?
+  createdAt  DateTime  @default(now())
+  revokedAt  DateTime?
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([questionId])
+}
+
+/// A past paper a student uploaded, kept for that student only.
+///
+/// The questions are stored as one JSON document because a paper is read once
+/// and never edited question by question. There is no answer key: the faculty
+/// gave none, so the student marks their own sitting.
+model PastPaper {
+  id            String   @id @default(uuid())
+  userId        String
+  title         String
+  fileName      String?
+  questionCount Int      @default(0)
+  questions     String
+  createdAt     DateTime @default(now())
+  updatedAt     temporal.updatedAt()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
