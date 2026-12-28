@@ -1982,3 +1982,133 @@ html[data-theme="light"] .eq-chip.is-current {
    language starts on: right for Arabic, left for an English option. */
 .exam-option { text-align: start; }
 html[dir="rtl"] .exam-written textarea { text-align: right; }
+
+/* The study-cycle figure is a cut-out, not a picture in a frame: the student sits
+   on the section's own surface with nothing drawn around her. */
+.rd-night-plate.rd-night-cut,
+html[data-theme="light"] .rd-night-plate.rd-night-cut,
+html[data-theme="dark"] .rd-night-plate.rd-night-cut {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  max-width: 520px;
+  margin: 26px auto 30px;
+  display: flex;
+  justify-content: center;
+}
+.rd-night-plate.rd-night-cut::after { content: none; }
+.rd-night-plate.rd-night-cut img,
+html[data-theme="light"] .rd-night-plate.rd-night-cut img,
+html[data-theme="dark"] .rd-night-plate.rd-night-cut img {
+  width: auto;
+  height: clamp(190px, 22vw, 268px);
+  object-fit: contain;
+  filter: drop-shadow(0 18px 26px color-mix(in srgb, var(--rd-ink, #14101F) 22%, transparent));
+  -webkit-mask-image: none;
+  mask-image: none;
+  transform: translateZ(0);
+}
+html[data-theme="dark"] .rd-night-plate.rd-night-cut img {
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.55)) saturate(1.05);
+}
+@media (max-width: 720px) {
+  .rd-night-plate.rd-night-cut { margin: 20px auto 22px; max-width: 100%; }
+  .rd-night-plate.rd-night-cut img { height: clamp(160px, 42vw, 210px); }
+}
+
+/* The three study-cycle feature icons: one size, one stroke, one optical centre.
+   Earlier rules set the tile at 44px in one file and 40px in another, with two
+   radii and a gradient that only one of them shared. */
+.rd-exam-section .exam-feature-icon,
+html[data-theme="light"] .rd-exam-section .exam-feature-icon,
+html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--rd-accent) 12%, var(--rd-panel, transparent));
+  color: var(--rd-accent);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 0;
+}
+.rd-exam-section .exam-feature-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+  /* lucide glyphs sit a hair high inside a square; this is the optical nudge */
+  transform: translateY(0.5px);
+}
+@media (max-width: 720px) {
+  .rd-exam-section .exam-feature-icon,
+  html[data-theme="light"] .rd-exam-section .exam-feature-icon,
+  html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
+    width: 40px; height: 40px; min-width: 40px; border-radius: 11px;
+  }
+  .rd-exam-section .exam-feature-icon svg { width: 19px; height: 19px; }
+}
+
+/* --- Homepage batch from her live review --- */
+
+/* 3. The curriculum bar: the icon tile and its sentence need real space between
+   them, and the rule above the bar must not run through the copy. */
+.rd-bank-bottom {
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 10px;
+  padding-top: 20px;
+}
+.rd-bank-bottom > span {
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  line-height: 1.6;
+  font-size: 10px;
+}
+.rd-bank-bottom > span svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+.rd-bank-bottom > span > :last-child { min-width: 0; }
+
+/* 4. Dr. Recall: the header, the sender labels and the bubbles sit on one grid,
+   and the dead band under the header is closed. */
+.dr-ai-header,
+.dr-conversation,
+.dr-mode-area,
+.dr-memory-card,
+.dr-actions {
+  padding-left: clamp(18px, 3vw, 30px);
+  padding-right: clamp(18px, 3vw, 30px);
+}
+.dr-ai-header {
+  padding-top: clamp(16px, 2.4vw, 22px);
+  padding-bottom: clamp(14px, 2vw, 18px);
+  margin-bottom: 0;
+}
+.dr-conversation {
+  padding-top: 14px;
+  gap: 14px;
+}
+.dr-conversation .dr-message { margin: 0; }
+.dr-conversation .dr-message.user-message,
+.dr-conversation .dr-message.ai-message { align-self: stretch; }
+
+/* 5. FAQ: an open answer keeps its bottom padding and the panel contains the list. */
+.rd-faq-list { overflow: visible; }
+.rd-faq-item { overflow: visible; }
+.rd-faq-item[open],
+.rd-faq-item.is-open { padding-bottom: 18px; }
+.rd-faq-item .rd-faq-answer,
+.rd-faq-answer {
+  padding-bottom: 20px;
+  margin-bottom: 0;
+  overflow: visible;
+}
+.rd-faq-inner { overflow: visible; padding-bottom: clamp(20px, 3vw, 32px); }
