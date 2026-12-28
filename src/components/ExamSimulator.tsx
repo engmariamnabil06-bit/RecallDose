@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "../lib/i18n";
 import { ArrowRight, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck, RotateCcw, Target, Timer, TrendingUp } from "lucide-react";
 
 const stages = [
@@ -16,6 +17,7 @@ const sampleSystems = [
 ];
 
 const ExamSimulator = () => {
+  const { t } = useLanguage();
   const [activeStage, setActiveStage] = useState(0);
   const [questionCount, setQuestionCount] = useState("20");
   const [studyMode, setStudyMode] = useState("Study");
@@ -32,7 +34,10 @@ const ExamSimulator = () => {
           <p>A useful study cycle is more than a score: practise, understand your misses, then use them to shape the next session.</p>
         </div>
 
-        <figure className="rd-night-plate rd-plate-photo"><img src="/images/landing-histology-slide.jpg" alt="" loading="lazy" decoding="async" /></figure>
+        <figure className="rd-night-plate rd-plate-photo">
+          <img src="/images/landing-histology-slide.jpg" alt="" loading="lazy" decoding="async" />
+          <figcaption><span className="rd-plate-kicker">{t("SPECIMEN")}</span><span>{t("Histology slide · H&E stain")}</span></figcaption>
+        </figure>
 
         <div className="rd-exam-flow">
           <div className="rd-exam-flow-nav" role="tablist" aria-label="Study cycle stages">

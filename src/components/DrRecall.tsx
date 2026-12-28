@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
-import { Brain, Lightbulb } from "lucide-react";
+import { BookOpen, Brain, Lightbulb, Music, Smile, Type } from "lucide-react";
 
 type Mode = {
   name: string;
-  icon: string;
+  Icon: typeof Lightbulb;
 };
 
 const modes: Mode[] = [
-  { name: "Smart", icon: "◆" },
-  { name: "Funny", icon: "☻" },
-  { name: "Story", icon: "◌" },
-  { name: "Rhyme", icon: "♫" },
-  { name: "Acronym", icon: "A" },
+  { name: "Smart", Icon: Lightbulb },
+  { name: "Funny", Icon: Smile },
+  { name: "Story", Icon: BookOpen },
+  { name: "Rhyme", Icon: Music },
+  { name: "Acronym", Icon: Type },
 ];
 
 const modeResponses: Record<
@@ -251,7 +251,7 @@ const DrRecall = () => {
                     handleModeChange(mode.name)
                   }
                 >
-                  <span>{mode.icon}</span>
+                  <mode.Icon size={14} strokeWidth={1.8} aria-hidden="true" />
                   {t(mode.name)}
                 </button>
               ))}

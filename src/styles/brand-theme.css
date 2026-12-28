@@ -1983,17 +1983,20 @@ html[data-theme="light"] .eq-chip.is-current {
 .exam-option { text-align: start; }
 html[dir="rtl"] .exam-written textarea { text-align: right; }
 
-/* The study-cycle figure is a slide, not a cut-out: a picture in a quiet frame
-   that needs no mask, no filter and no rectangle to hide. */
+/* The study-cycle figure is a slide: a specimen in a card that matches the rest of
+   the page, with a hairline edge and a caption line so it does not read as a photo
+   dropped onto the background. */
 .rd-night-plate.rd-plate-photo,
 html[data-theme="light"] .rd-night-plate.rd-plate-photo,
 html[data-theme="dark"] .rd-night-plate.rd-plate-photo {
-  border: 1px solid color-mix(in srgb, var(--rd-accent) 22%, transparent);
-  background: none;
-  border-radius: 18px;
+  border: 1px solid var(--rd-border);
+  background: var(--rd-panel);
+  border-radius: 20px;
   overflow: hidden;
-  max-width: 640px;
-  margin: 28px auto 32px;
+  max-width: 660px;
+  margin: 28px auto 34px;
+  padding: 10px 10px 0;
+  box-shadow: 0 22px 44px -34px color-mix(in srgb, var(--rd-text) 40%, transparent);
   display: block;
 }
 .rd-night-plate.rd-plate-photo::after { content: none; }
@@ -2005,13 +2008,33 @@ html[data-theme="dark"] .rd-night-plate.rd-plate-photo img {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: 44% 50%;
+  border-radius: 13px;
   filter: none;
   -webkit-mask-image: none;
   mask-image: none;
 }
+.rd-plate-photo figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 11px 4px 12px;
+  border-top: 1px solid var(--rd-border);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--rd-muted);
+}
+.rd-plate-photo .rd-plate-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rd-accent);
+}
 @media (max-width: 720px) {
-  .rd-night-plate.rd-plate-photo { margin: 20px auto 22px; border-radius: 14px; }
-  .rd-night-plate.rd-plate-photo img { aspect-ratio: 4 / 3; object-position: 42% 50%; }
+  .rd-night-plate.rd-plate-photo { margin: 20px auto 24px; border-radius: 16px; padding: 8px 8px 0; }
+  .rd-night-plate.rd-plate-photo img { aspect-ratio: 4 / 3; object-position: 42% 50%; border-radius: 11px; }
+  .rd-plate-photo figcaption { font-size: 11.5px; gap: 8px; padding: 9px 2px 10px; }
 }
 
 /* The three study-cycle feature icons: one size, one stroke, one optical centre.
@@ -2205,4 +2228,110 @@ html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
   font-size: 12px;
   line-height: 1.5;
   padding: 6px 12px;
+}
+
+/* The 404 borrowed the plans shell, which carries the dark marketing surface in its
+   own stylesheet, so the page rendered near-black in the light theme. */
+.rd-notfound,
+html[data-theme="light"] .rd-notfound,
+html[data-theme="dark"] .rd-notfound {
+  background: var(--rd-bg) !important;
+  color: var(--rd-text);
+  min-height: 100vh;
+}
+.rd-notfound :is(h1, h2, h3, strong) { color: var(--rd-text) !important; }
+.rd-notfound :is(p, small, span, a) { color: var(--rd-muted); }
+.rd-notfound .plans-eyebrow { color: var(--rd-accent) !important; }
+.rd-notfound a { color: var(--rd-accent) !important; text-decoration: none; }
+.rd-notfound a:hover { text-decoration: underline; }
+
+/* Dr. Recall in the light theme. The chat shell kept its dark surfaces, so the
+   header and the reply card read as grey and black slabs on a pale page, the reply's
+   first line was cut off by a fixed height, and the avatar sat at the opposite end
+   of the header from the name it belongs to. */
+html[data-theme="light"] .dr-ai-header {
+  background: var(--rd-panel) !important;
+  border: 1px solid var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+html[data-theme="light"] .dr-ai-header :is(.dr-ai-name-row, .dr-ai-name-row *, .dr-ai-status, span, strong) {
+  color: var(--rd-text) !important;
+}
+html[data-theme="light"] .dr-ai-avatar {
+  background: color-mix(in srgb, var(--rd-accent) 16%, #fff) !important;
+  color: var(--rd-accent) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 26%, transparent) !important;
+}
+html[data-theme="light"] .dr-conversation {
+  background: var(--rd-bg) !important;
+  border-color: var(--rd-border) !important;
+}
+html[data-theme="light"] .dr-message.user-message,
+html[data-theme="light"] .dr-message.user-message > * {
+  background: color-mix(in srgb, var(--rd-accent) 14%, #fff) !important;
+  color: var(--rd-text) !important;
+}
+html[data-theme="light"] .dr-message.ai-message,
+html[data-theme="light"] .dr-message.ai-message > * {
+  background: var(--rd-panel) !important;
+  color: var(--rd-text) !important;
+}
+html[data-theme="light"] .dr-message.ai-message :is(p, span, strong, li) { color: var(--rd-text) !important; }
+html[data-theme="light"] .exam-tip {
+  background: color-mix(in srgb, var(--rd-accent) 10%, #fff) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 22%, transparent) !important;
+  color: var(--rd-text) !important;
+}
+html[data-theme="light"] .message-label { color: var(--rd-muted) !important; }
+.dr-ai-profile { display: flex; align-items: center; gap: 10px; }
+.dr-message.ai-message {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-top: 14px !important;
+}
+html[data-theme="light"] .dr-mode { background: var(--rd-panel) !important; border-color: var(--rd-border) !important; color: var(--rd-muted) !important; }
+html[data-theme="light"] .dr-mode svg { color: currentColor; }
+html[data-theme="light"] .dr-mode-active,
+html[data-theme="light"] .dr-mode-active svg {
+  color: var(--rd-accent) !important;
+  border-color: var(--rd-accent) !important;
+  background: color-mix(in srgb, var(--rd-accent) 12%, #fff) !important;
+}
+/* FAQ: the list ran at 10px questions and 9px answers, and the answer line spanned
+   the whole card, which is too small to read and too long a measure. */
+.rd-faq-item button { text-align: start; }
+.rd-faq-item button > b { font-size: 14px; line-height: 1.55; }
+.rd-faq-answer { padding-top: 2px; }
+.rd-faq-answer p { font-size: 13px; line-height: 1.75; max-width: 68ch; }
+@media (max-width: 640px) {
+  .rd-faq-item button > b { font-size: 13.5px; }
+  .rd-faq-answer p { font-size: 12.5px; }
+}
+/* Plan cards in the light theme: the price line and the secondary action kept their
+   near-white dark-theme colour, so both were invisible on a pale card. */
+html[data-theme="light"] .home-plan-price {
+  color: var(--rd-text) !important;
+  border-color: var(--rd-border) !important;
+}
+html[data-theme="light"] .home-plan-action.secondary {
+  color: var(--rd-accent) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 34%, transparent) !important;
+  background: color-mix(in srgb, var(--rd-accent) 6%, #fff) !important;
+}
+/* The plan status chip kept its dark-theme near-white label, so on a pale card only
+   its icon showed and the word was invisible. */
+html[data-theme="light"] .home-plan-status {
+  font-size: 9.5px;
+  letter-spacing: .4px;
+}
+html[data-theme="light"] .home-plan-status.is-available {
+  color: #1F7A4D !important;
+  background: color-mix(in srgb, #2FBF71 12%, #fff) !important;
+  border-color: color-mix(in srgb, #2FBF71 34%, transparent) !important;
+}
+html[data-theme="light"] .home-plan-status.is-coming {
+  color: var(--rd-accent) !important;
+  background: color-mix(in srgb, var(--rd-accent) 8%, #fff) !important;
+  border-color: color-mix(in srgb, var(--rd-accent) 26%, transparent) !important;
 }

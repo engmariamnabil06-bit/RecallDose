@@ -4,7 +4,7 @@ import { useLanguage } from "../lib/i18n";
 const NotFound = () => {
   const { t } = useLanguage();
   return (
-  <main className="plans-page">
+  <main className="plans-page rd-notfound">
     <header className="plans-top">
       <Link to="/">{t("Back to RecallDose")}</Link>
       <Link to="/" className="plans-brand" aria-label="RecallDose home"><span>R</span> RECALLDOSE</Link>

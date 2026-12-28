@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
 import { ArrowDownRight, ArrowUpRight, BookOpenCheck, GraduationCap, ShieldCheck } from "lucide-react";
 
@@ -27,19 +28,20 @@ const questions = [
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { t } = useLanguage();
 
   return (
     <section className="rd-faq-section" id="faq">
       <div className="rd-faq-inner">
         <div className="rd-faq-intro">
-          <span className="rd-section-kicker"><BookOpenCheck size={15}/> BEFORE YOU START</span>
-          <h2>Good questions.<span className="rd-gradient-ink"> Clear answers.</span></h2>
-          <p>What students should know about the RecallDose study workspace, its academic context and its learning tools.</p>
+          <span className="rd-section-kicker"><BookOpenCheck size={15}/> {t("BEFORE YOU START")}</span>
+          <h2>{t("Good questions.")}<span className="rd-gradient-ink"> {t("Clear answers.")}</span></h2>
+          <p>{t("What students should know about the RecallDose study workspace, its academic context and its learning tools.")}</p>
           <div className="rd-faq-trust">
-            <span><GraduationCap size={16}/> Education-first</span>
-            <span><ShieldCheck size={16}/> Clear boundaries for AI</span>
+            <span><GraduationCap size={16}/> {t("Education-first")}</span>
+            <span><ShieldCheck size={16}/> {t("Clear boundaries for AI")}</span>
           </div>
-          <Link to="/terms">Read the platform terms <ArrowUpRight size={15}/></Link>
+          <Link to="/terms">{t("Read the platform terms")} <ArrowUpRight size={15}/></Link>
         </div>
         <div className="rd-faq-list">
           {questions.map((item, index) => {
@@ -48,10 +50,10 @@ export default function FAQSection() {
               <article className={"rd-faq-item " + (isOpen ? "is-open" : "")} key={item.question}>
                 <button type="button" aria-expanded={isOpen} onClick={() => setOpenIndex(isOpen ? null : index)}>
                   <span className="rd-faq-number">0{index+1}</span>
-                  <b>{item.question}</b>
+                  <b>{t(item.question)}</b>
                   <ArrowDownRight className="rd-faq-chevron" size={18}/>
                 </button>
-                {isOpen && <div className="rd-faq-answer"><p>{item.answer}</p></div>}
+                {isOpen && <div className="rd-faq-answer"><p>{t(item.answer)}</p></div>}
               </article>
             );
           })}
