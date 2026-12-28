@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { useLanguage } from "../../lib/i18n";
+
 /**
  * The pinned run: the section holds still while the scroll walks through one
  * lecture's life inside RecallDose. The plate on the right is the subject, the
@@ -38,6 +40,7 @@ const STEPS = [
 ];
 
 const PinnedRun = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -81,7 +84,7 @@ const PinnedRun = () => {
   const step = STEPS[active];
 
   return (
-    <section className="craft-pinned" id="inside-the-app" ref={sectionRef} aria-label="Inside RecallDose, step by step">
+    <section className="craft-pinned" id="inside-the-app" ref={sectionRef} aria-label={t("Inside RecallDose, step by step")}>
       <div className="craft-pinned-sticky">
         <div className="craft-pinned-stage">
           {STEPS.map((item, index) => (
@@ -98,7 +101,7 @@ const PinnedRun = () => {
         </div>
 
         <div className="craft-pinned-copy">
-          <span className="craft-kicker">INSIDE THE APP</span>
+          <span className="craft-kicker">{t("INSIDE THE APP")}</span>
           <div className="craft-pinned-track" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={active + 1}>
             {STEPS.map((item, index) => (
               <span key={item.tag} className={index <= active ? "is-done" : ""} style={{ ["--fill" as string]: index < active ? "100%" : index === active ? `${((progress * STEPS.length) % 1) * 100}%` : "0%" }} />
@@ -106,9 +109,9 @@ const PinnedRun = () => {
           </div>
           {STEPS.map((item, index) => (
             <article className={"craft-pinned-step" + (index === active ? " is-on" : "")} key={item.title} aria-hidden={index !== active}>
-              <span className="craft-pinned-tag">{item.tag}</span>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
+              <span className="craft-pinned-tag">{t(item.tag)}</span>
+              <h3>{t(item.title)}</h3>
+              <p>{t(item.body)}</p>
             </article>
           ))}
           <span className="craft-pinned-count">

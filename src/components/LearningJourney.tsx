@@ -61,19 +61,19 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
 
   if (step === 1) return (
     <div className="rd-journey-screen rd-screen-date">
-      <div className="rd-screen-top"><span className="rd-screen-live"><i /> YOUR EXAM PLAN</span><span>02 / 04</span></div>
+      <div className="rd-screen-top"><span className="rd-screen-live"><i /> {t("YOUR EXAM PLAN")}</span><span>02 / 04</span></div>
       <div className="rd-screen-heading"><span className="rd-screen-icon"><CalendarDays size={22}/></span><div><small>{t("SET YOUR TARGET")}</small><strong>{t("When is your exam?")}</strong><p>{t("Choose a date to focus your preparation.")}</p></div></div>
-      <label className="rd-date-control"><span>EXAM DATE</span><input type="date" lang="en-GB" value={examDate} min={new Date().toISOString().slice(0,10)} onChange={(event) => setExamDate(event.target.value)}/>{examDate && <em className="rd-date-readable">{new Date(examDate + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}</em>}</label>
-      <div className="rd-countdown-card"><span className="rd-countdown-number">{daysUntil >= 0 ? daysUntil : "—"}</span><span><strong>{daysUntil === 1 ? "day until your exam" : "days until your exam"}</strong><small>{daysUntil < 0 ? "Choose a future date" : "A clear target for the next study session."}</small></span><CalendarDays size={25}/></div>
-      <div className="rd-date-plan-links"><Link to="/daily-dose">{t("Plan today's dose")} <ArrowRight size={14}/></Link><Link to="/review-schedule">Open review schedule <ArrowRight size={14}/></Link></div>
-      <div className="rd-screen-foot"><ShieldCheck size={14}/> Your date is a planning aid, not a guarantee of readiness.</div>
+      <label className="rd-date-control"><span>{t("EXAM DATE")}</span><input type="date" lang="en-GB" value={examDate} min={new Date().toISOString().slice(0,10)} onChange={(event) => setExamDate(event.target.value)}/>{examDate && <em className="rd-date-readable">{new Date(examDate + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}</em>}</label>
+      <div className="rd-countdown-card"><span className="rd-countdown-number">{daysUntil >= 0 ? daysUntil : "—"}</span><span><strong>{daysUntil === 1 ? t("day until your exam") : t("days until your exam")}</strong><small>{daysUntil < 0 ? t("Choose a future date") : t("A clear target for the next study session.")}</small></span><CalendarDays size={25}/></div>
+      <div className="rd-date-plan-links"><Link to="/daily-dose">{t("Plan today's dose")} <ArrowRight size={14}/></Link><Link to="/review-schedule">{t("Open review schedule")} <ArrowRight size={14}/></Link></div>
+      <div className="rd-screen-foot"><ShieldCheck size={14}/> {t("Your date is a planning aid, not a guarantee of readiness.")}</div>
     </div>
   );
 
   if (step === 2) return (
     <div className="rd-journey-screen rd-screen-question">
-      <div className="rd-screen-top"><span className="rd-screen-live"><i /> SAMPLE QUESTION</span><span>03 / 04</span></div>
-      <div className="rd-screen-question-meta"><span>PHYSIOLOGY</span><span>ACTIVE RECALL</span></div>
+      <div className="rd-screen-top"><span className="rd-screen-live"><i /> {t("SAMPLE QUESTION")}</span><span>03 / 04</span></div>
+      <div className="rd-screen-question-meta"><span>{t("PHYSIOLOGY")}</span><span>{t("ACTIVE RECALL")}</span></div>
       <h4>Which receptor directly mediates vagal slowing at the sinoatrial node?</h4>
       <div className="rd-screen-options">
         {questionOptions.map((option) => {
@@ -81,7 +81,7 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
           return <button type="button" key={option.id} onClick={() => setSelectedAnswer(option.id)} className={chosen ? (option.id === "B" ? "is-right" : "is-wrong") : ""}><b>{option.id}</b><span>{option.label}</span>{chosen && (option.id === "B" ? <Check size={16}/> : <RotateCcw size={15}/>)}</button>;
         })}
       </div>
-      {selectedAnswer && <div className={"rd-screen-explanation " + (selectedAnswer === "B" ? "is-correct" : "is-review")} role="status" aria-live="polite"><strong>{selectedAnswer === "B" ? "Correct. M₂ muscarinic." : "Not quite. Review the pathway."}</strong><p>Vagal postganglionic fibres release acetylcholine, which acts on M₂ receptors in the sinoatrial node and slows pacemaker activity.</p></div>}
+      {selectedAnswer && <div className={"rd-screen-explanation " + (selectedAnswer === "B" ? "is-correct" : "is-review")} role="status" aria-live="polite"><strong>{selectedAnswer === "B" ? t("Correct. M₂ muscarinic.") : t("Not quite. Review the pathway.")}</strong><p>{t("Vagal postganglionic fibres release acetylcholine, which acts on M₂ receptors in the sinoatrial node and slows pacemaker activity.")}</p></div>}
       <div className="rd-screen-foot"><span>{t("Educational sample only · not a live student result")}</span><button type="button" onClick={() => setSelectedAnswer(null)}>{t("Reset question")} <RotateCcw size={13}/></button></div>
     </div>
   );
@@ -99,7 +99,7 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
       <div className="rd-miss-list">
         {misses.map((item, index) => <button key={item.topic} type="button" className={activeMiss === item.topic ? "is-active" : ""} onClick={() => setActiveMiss(item.topic)}><span className={"rd-miss-number miss-" + index}>0{index+1}</span><span><strong>{t(item.topic)}</strong><small>{t(item.status)}</small></span><ArrowRight size={15}/></button>)}
       </div>
-      <div className="rd-miss-detail"><b>{current.topic}</b><p>{current.note}</p></div>
+      <div className="rd-miss-detail"><b>{t(current.topic)}</b><p>{t(current.note)}</p></div>
       <div className="rd-date-plan-links"><Link to="/mistakes">Open Mistake Bank <ArrowRight size={14}/></Link><Link to="/weak-spots">View weak spots <ArrowRight size={14}/></Link></div>
       <div className="rd-screen-foot"><ShieldCheck size={14}/> Only topics recorded in your account appear in your real review tools.</div>
     </div>
