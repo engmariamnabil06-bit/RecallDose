@@ -883,6 +883,15 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
+.home-plans-heading h2 em {
+  font-style: normal;
+  color: var(--rd-accent);
+  background: linear-gradient(95deg, var(--rd-accent), var(--rd-mauve));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .problem-heading p,
 .method-heading p,
 .daily-dose-heading p,
