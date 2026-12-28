@@ -2135,3 +2135,63 @@ html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
 :where(span, strong, b, em, small, a, label, figcaption, div, td, th, dd, dt, mark, q, cite) {
   unicode-bidi: plaintext;
 }
+
+/* Curriculum map. The term headers were 26px-tall buttons carrying 16px text, so
+   the term name and its subject count ran into the row beneath, and the faculty
+   and year picks sat on top of their own labels at 390. */
+.curriculum-term-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 56px;
+  padding: 14px 16px;
+  line-height: 1.45;
+  text-align: start;
+}
+.curriculum-term-head strong { font-size: 15px; line-height: 1.4; }
+.curriculum-term-head span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.curriculum-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.curriculum-picks label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.curriculum-picks label > span { font-size: 11px; letter-spacing: 0.08em; }
+.curriculum-picks select { width: 100%; }
+@media (max-width: 620px) {
+  .curriculum-picks { grid-template-columns: 1fr; }
+  .curriculum-term-head { min-height: 0; padding: 12px 14px; }
+  .curriculum-term-head strong { flex: 1 1 100%; font-size: 14px; }
+  .curriculum-subjects article { min-height: 0 !important; padding: 12px 14px !important; }
+}
+
+/* The curriculum term buttons kept the browser's own 2px black border and hugged
+   their text instead of filling the column; the subject rows had been forced down
+   to 10px and 8px type, which is why the Arabic name and its English label ran
+   into each other. */
+.curriculum-term-head {
+  width: 100%;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 14px;
+  background: var(--rd-panel);
+  color: var(--rd-text);
+  cursor: pointer;
+}
+.curriculum-term-head:hover { border-color: color-mix(in srgb, var(--rd-accent) 40%, transparent) !important; }
+.curriculum-subject-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: start;
+}
+.curriculum-subject-row > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+.curriculum-subjects strong { font-size: 14px !important; line-height: 1.35; }
+.curriculum-subjects article span,
+.curriculum-subjects article small { font-size: 11px !important; line-height: 1.4; }
