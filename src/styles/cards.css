@@ -126,7 +126,7 @@ html[data-theme="light"][data-theme="light"] :where([class*="card"], [class*="pa
   border-color: rgba(92, 68, 148, .20) !important;
   box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
 }
-html[data-theme="light"][data-theme="light"] :where([class*="icon"], [class*="mark-tile"], .rd-demo-mark, .ai-mode-icon) {
+html[data-theme="light"][data-theme="light"] :where([class*="icon"]:not([class*="icons"]), [class*="mark-tile"], .rd-demo-mark, .ai-mode-icon) {
   background: #E4DBF4 !important;
   color: #3D2E66 !important;
 }
