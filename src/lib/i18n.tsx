@@ -1963,6 +1963,7 @@ const ARABIC: Record<string, string> = {
   "cropped and scaled": "مقصوص ومكبّر",
   "This browser cannot draw the video.": "المتصفح ده مش قادر يرسم الفيديو.",
   "Explain this note step by step, and tell me what I am most likely to forget from it.": "اشرح الملاحظة دي خطوة بخطوة، وقوللي إيه أكتر حاجة ممكن أنساها منها.",
+  "Only the first {n} characters of your notes are sent with a question. Longer material is read from the beginning, so keep the part you are asking about in it.": "أول {n} حرف بس من ملاحظاتك هما اللي بيتبعتوا مع السؤال. المادة الأطول بتتقري من الأول، فخلّي الجزء اللي بتسأل عنه جوّاها.",
 };
 
 function readStored(): Language {

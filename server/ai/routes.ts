@@ -65,7 +65,28 @@ function cleanText(value: unknown, max = 8000): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function systemPrompt(mode: AIMode, context: string, examDifficulty: "university" | "medium" | "hard" = "university"): string {
+/** How much of the student's material one request may carry. */
+const CONTEXT_LIMIT = 60000;
+
+/**
+ * The material, and whether it had to be cut. A cut that nobody mentions is worse
+ * than no answer: the model truthfully reports that the material does not cover a
+ * point that was in the part it never saw, and the student is told their own
+ * lecture does not say what it says.
+ */
+function readContext(value: unknown): { context: string; total: number } {
+  const raw = typeof value === "string" ? value.trim() : "";
+  const cut = raw.length > CONTEXT_LIMIT;
+  const body = raw.slice(0, CONTEXT_LIMIT);
+  return {
+    context: cut
+      ? `[Only part of the student's material was sent: the first ${CONTEXT_LIMIT} characters of ${raw.length}. Never say the material does not cover something unless it is absent from this part, and say plainly that the rest was not sent when the answer may be in it.]\n\n${body}`
+      : body,
+    total: raw.length,
+  };
+}
+
+function systemPrompt(mode: AIMode, context: string, examDifficulty: "university" | "medium" | "hard" = "university", contextTotal = context.length): string {
   const tasks: Record<AIMode, string> = {
     tutor: "Teach the requested medical or health-science concept step by step. Define difficult terms, connect mechanism to function, use an example and finish with one retrieval question.",
     explain: "Explain the learner's mistake kindly. Identify the misconception, explain the correct reasoning, contrast plausible distractors and finish with one check-for-understanding question.",
@@ -408,7 +429,7 @@ router.post("/chat/stream", async (req, res) => {
   if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
 
   const prompt = cleanText(req.body?.message, 4000);
-  const context = cleanText(req.body?.context, 10000);
+  const { context, total: contextTotal } = readContext(req.body?.context);
   const mode = supportedModes.includes(req.body?.mode) ? req.body.mode as AIMode : "tutor";
   if (prompt.length < 2) return res.status(400).json({ ...M.ai_enter_a_question_or_concept });
   const history = Array.isArray(req.body?.history)
@@ -574,7 +595,7 @@ router.post("/chat", async (req, res) => {
   if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
 
   const prompt = cleanText(req.body?.message, 4000);
-  const context = cleanText(req.body?.context, 10000);
+  const { context, total: contextTotal } = readContext(req.body?.context);
   const mode = supportedModes.includes(req.body?.mode) ? req.body.mode as AIMode : "tutor";
   if (prompt.length < 2) return res.status(400).json({ ...M.ai_enter_a_question_or_concept });
   const history = Array.isArray(req.body?.history)

@@ -266,6 +266,36 @@ export async function callGroqStudy(prompt: string, options: { json?: boolean; m
  * fails does this throw, and the caller turns that into a calm message rather
  * than a stack trace.
  */
+/**
+ * The material as the model sees it.
+ *
+ * Taking the first N characters was quietly unfair: two lectures on the same
+ * topic share their opening, so a 26,000-character lecture and a 2,000-character
+ * one produced the same questions, and a student was examined on the introduction
+ * twice. A long document is sampled across its whole length instead, with the
+ * joins marked so the model can tell the passages are not contiguous.
+ */
+export function sampleMaterial(material: string, limit = 12000): string {
+  const text = String(material ?? "");
+  if (text.length <= limit) return text;
+  const head = Math.floor(limit * 0.45);
+  const rest = limit - head;
+  const tailStart = Math.max(head, text.length - Math.floor(rest * 0.25));
+  const middleRoom = rest - (text.length - tailStart);
+  const parts: string[] = [text.slice(0, head)];
+  if (middleRoom > 200) {
+    const windows = 4;
+    const size = Math.floor(middleRoom / windows);
+    const span = tailStart - head;
+    for (let i = 1; i <= windows; i += 1) {
+      const start = head + Math.floor((span * i) / (windows + 1)) - Math.floor(size / 2);
+      parts.push(text.slice(Math.max(head, start), Math.max(head, start) + size));
+    }
+  }
+  parts.push(text.slice(tailStart));
+  return parts.join("\n…\n");
+}
+
 export async function callGemini(options: CallOptions): Promise<StudyAiResult> {
   const key = process.env.GEMINI_API_KEY?.trim();
   const chain = modelChain(options.surface);
@@ -280,7 +310,7 @@ ${options.instruction}
 
 STUDENT MATERIAL
 """
-${options.material.slice(0, 12000)}
+${sampleMaterial(options.material, 12000)}
 """`;
 
   const started = Date.now();
