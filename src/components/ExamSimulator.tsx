@@ -28,11 +28,11 @@ const ExamSimulator = () => {
       <div className="exam-container">
         <div className="exam-heading rd-exam-heading">
           <span className="section-eyebrow">FROM PRACTICE TO PROGRESS</span>
-          <h2>Walk into exam week<span> with a clearer plan.</span></h2>
+          <h2 dir="auto">Walk into exam week<span dir="auto"> with a clearer plan.</span></h2>
           <p>A useful study cycle is more than a score: practise, understand your misses, then use them to shape the next session.</p>
         </div>
 
-        <figure className="rd-night-plate rd-night-cut"><img src="/images/landing-night-study-cut.png" alt="" loading="lazy" decoding="async" /></figure>
+        <figure className="rd-night-plate rd-plate-photo"><img src="/images/landing-histology-slide.jpg" alt="" loading="lazy" decoding="async" /></figure>
 
         <div className="rd-exam-flow">
           <div className="rd-exam-flow-nav" role="tablist" aria-label="Study cycle stages">

@@ -92,7 +92,7 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
   return (
     <div className="rd-journey-screen rd-screen-misses">
       <div className="rd-screen-top"><span className="rd-screen-live"><i /> REVIEW YOUR MISSES</span><span>04 / 04</span></div>
-      <div className="rd-screen-heading"><span className="rd-screen-icon"><Target size={22}/></span><div><small>ILLUSTRATIVE REVIEW</small><strong>What needs another look?</strong><p>Example review topics, not account data.</p></div></div>
+      <div className="rd-screen-heading"><span className="rd-screen-icon"><Target size={22}/></span><div><small>ILLUSTRATIVE REVIEW</small><strong dir="auto">What needs another look?</strong><p>Example review topics, not account data.</p></div></div>
       <div className="rd-miss-list">
         {misses.map((item, index) => <button key={item.topic} type="button" className={activeMiss === item.topic ? "is-active" : ""} onClick={() => setActiveMiss(item.topic)}><span className={"rd-miss-number miss-" + index}>0{index+1}</span><span><strong>{item.topic}</strong><small>{item.status}</small></span><ArrowRight size={15}/></button>)}
       </div>
