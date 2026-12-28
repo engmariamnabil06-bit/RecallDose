@@ -36,7 +36,7 @@ export default function FAQSection() {
         <div className="rd-faq-intro">
           <span className="rd-section-kicker"><BookOpenCheck size={15}/> {t("BEFORE YOU START")}</span>
           <h2>{t("Good questions.")}<span className="rd-gradient-ink"> {t("Clear answers.")}</span></h2>
-          <p>{t("What students should know about the RecallDose study workspace, its academic context and its learning tools.")}</p>
+          <p>{t("What RecallDose does with your lectures, where the answers come from, and what it will not do.")}</p>
           <div className="rd-faq-trust">
             <span><GraduationCap size={16}/> {t("Education-first")}</span>
             <span><ShieldCheck size={16}/> {t("Clear boundaries for AI")}</span>

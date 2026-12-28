@@ -150,10 +150,10 @@ const DrRecall = () => {
         <div className="dr-recall-heading">
           <span className="section-eyebrow">{t("MEET DR. RECALL · INTERACTIVE PREVIEW")}</span>
 
-          <h2>{t("Your AI study partner")}<span>{t("for smarter recall.")}</span>
+          <h2>{t("Ask why")}<span>{t("you got it wrong.")}</span>
           </h2>
 
-          <p>{t("Not just answers.")}<br />{t("Explanations, memory tricks, and questions that help information actually stick.")}</p>
+          <p>{t("Starts with the option you picked.")}<br />{t("Then it explains why it fails and gives you a hook: a sentence, a contrast, or a mnemonic you can repeat in the exam.")}</p>
         </div>
         </div>
 

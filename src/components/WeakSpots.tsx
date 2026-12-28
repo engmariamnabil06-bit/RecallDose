@@ -110,7 +110,7 @@ const WeakSpots = () => {
           <h2>{t("See what needs attention.")}<span>{t("Then decide what to practise.")}</span>
           </h2>
 
-          <p>{t("Every exam tells you more than a number.")}<br />{t("Recalldose shows you exactly where your knowledge stands.")}</p>
+          <p>{t("Every exam tells you more than a number.")}<br />{t("Accuracy per topic, sorted. The topic at the top is the one to open today, and the number under it says how many answers it is built on, so you know when a figure is still thin.")}</p>
         </div>
 
         {/* Main Analytics Dashboard */}

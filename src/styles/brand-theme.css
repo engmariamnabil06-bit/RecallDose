@@ -2384,3 +2384,21 @@ html[data-theme="light"] .card-status.strong,
 html[data-theme="light"] .dr-ai-online,
 html[data-theme="light"] .dr-memory-card :is(span, strong) { color: #1B6B44 !important; }
 html[data-theme="light"] .home-plans-payments a { color: var(--rd-accent) !important; }
+/* The hero headline is a run of inline-block word masks. In an RTL line the browser
+   kept placing the first word on the left, so the sentence read backwards; a flex row
+   follows the paragraph direction and keeps the masks intact. */
+.rd-hero-title .rd-title-main { display: flex !important; flex-wrap: wrap; }
+.craft-word { max-width: 100%; }
+/* The install button is a dark chip in every theme, which read as a hole punched in
+   the pale hero. */
+html[data-theme="light"] .rd-install-button {
+  background: var(--rd-panel) !important;
+  border-color: var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+html[data-theme="light"] .rd-install-button:hover { background: color-mix(in srgb, var(--rd-accent) 8%, #fff) !important; }
+html[data-theme="light"] .rd-install-help {
+  background: var(--rd-panel) !important;
+  border-color: var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}

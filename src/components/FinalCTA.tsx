@@ -49,9 +49,9 @@ const FinalCTA = () => {
         </h2>
 
         <p>
-          {t("Learn it. Recall it. Practice it.")}
+          {t("Open today's dose.")}
           <br />
-          {t("Master it.")}
+          {t("Answer what is due.")}
         </p>
 
         <div className="final-cta-actions">
@@ -59,7 +59,7 @@ const FinalCTA = () => {
             href="/register"
             className="final-primary-button"
           >
-            {t("Start Your Journey")}
+            {t("Start today's dose")}
             <span>→</span>
           </a>
 
