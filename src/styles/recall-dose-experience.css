@@ -2057,19 +2057,9 @@ body:has(.rd-navbar) .rd-theme-floating {
     radial-gradient(ellipse at 5% 12%, color-mix(in srgb, var(--rd-accent) 10%, transparent), transparent 34%),
     var(--rd-bg);
 }
-.rd-feature-suite::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 510px;
-  height: 510px;
-  top: 8%;
-  right: -250px;
-  border: 1px solid var(--rd-border);
-  border-radius: 50%;
-  box-shadow: 0 0 0 42px color-mix(in srgb, var(--rd-accent) 3%, transparent), 0 0 0 92px color-mix(in srgb, var(--rd-mauve) 3%, transparent);
-  pointer-events: none;
-}
+/* The hairline ring with two spread rings used to sit in the corner here. It is
+   the same tell the card sheets dropped: pure decoration, and below 560px the
+   510px circle crops into a stray diagonal line across the headline. Removed. */
 .rd-suite-inner,
 .rd-journey-inner {
   width: min(1240px, 100%);
