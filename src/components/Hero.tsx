@@ -112,8 +112,6 @@ const Hero = () => {
         <div className="hero-visual rd-hero-visual" aria-label={t("Interactive RecallDose sample question")}>
           <div className="rd-visual-orbit rd-visual-orbit-one" aria-hidden="true" />
           <div className="rd-visual-orbit rd-visual-orbit-two" aria-hidden="true" />
-          <div className="rd-visual-spark rd-visual-spark-one" aria-hidden="true">✦</div>
-          <div className="rd-visual-spark rd-visual-spark-two" aria-hidden="true">✧</div>
 
           <div className="rd-question-card">
             <div className="rd-question-topline">
