@@ -137,3 +137,33 @@
    page because of its blend mode. It is a two-card utility page, so the art sits
    out, the same way it already sits out on the app shell. */
 body:has(.contact-page) .rd-medical-atmosphere { display: none !important; }
+
+/* The 404's two actions, built from the same tokens as the contact cards. */
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.contact-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #fff;
+  background: var(--rd-accent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 72%, transparent);
+  transition: filter 160ms ease;
+}
+.contact-action:hover { filter: brightness(1.07); }
+.contact-action.secondary {
+  color: var(--rd-accent);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--rd-accent) 34%, transparent);
+}
+.contact-action.secondary:hover {
+  background: color-mix(in srgb, var(--rd-accent) 7%, transparent);
+}

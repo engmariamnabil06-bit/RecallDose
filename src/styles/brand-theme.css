@@ -2230,21 +2230,6 @@ html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
   padding: 6px 12px;
 }
 
-/* The 404 borrowed the plans shell, which carries the dark marketing surface in its
-   own stylesheet, so the page rendered near-black in the light theme. */
-.rd-notfound,
-html[data-theme="light"] .rd-notfound,
-html[data-theme="dark"] .rd-notfound {
-  background: var(--rd-bg) !important;
-  color: var(--rd-text);
-  min-height: 100vh;
-}
-.rd-notfound :is(h1, h2, h3, strong) { color: var(--rd-text) !important; }
-.rd-notfound :is(p, small, span, a) { color: var(--rd-muted); }
-.rd-notfound .plans-eyebrow { color: var(--rd-accent) !important; }
-.rd-notfound a { color: var(--rd-accent) !important; text-decoration: none; }
-.rd-notfound a:hover { text-decoration: underline; }
-
 /* Dr. Recall in the light theme. The chat shell kept its dark surfaces, so the
    header and the reply card read as grey and black slabs on a pale page, the reply's
    first line was cut off by a fixed height, and the avatar sat at the opposite end
@@ -2334,44 +2319,6 @@ html[data-theme="light"] .home-plan-status.is-coming {
   color: var(--rd-accent) !important;
   background: color-mix(in srgb, var(--rd-accent) 8%, #fff) !important;
   border-color: color-mix(in srgb, var(--rd-accent) 26%, transparent) !important;
-}
-/* The dark wash behind the 404 came from the page shell rather than the main element,
-   so painting .rd-notfound alone left a violet-black body showing through. */
-html[data-theme="light"] body:has(.rd-notfound) {
-  background: var(--rd-bg) !important;
-  color: var(--rd-text) !important;
-}
-html[data-theme="light"] body:has(.rd-notfound)::before,
-html[data-theme="light"] body:has(.rd-notfound)::after,
-html[data-theme="light"] .rd-notfound::before,
-html[data-theme="light"] .rd-notfound::after,
-html[data-theme="light"] .rd-notfound .plans-hero::before,
-html[data-theme="light"] .rd-notfound .plans-hero::after {
-  background: none !important;
-  background-image: none !important;
-  display: none !important;
-}
-html[data-theme="light"] .rd-notfound .plans-top {
-  background: transparent !important;
-  border-bottom: 1px solid var(--rd-border) !important;
-}
-html[data-theme="light"] .rd-notfound .plans-brand span {
-  background: var(--rd-accent) !important;
-  color: #fff !important;
-}
-.rd-notfound .plans-hero h1 { color: var(--rd-text) !important; }
-.rd-notfound .plans-hero > p { color: var(--rd-muted) !important; }
-/* A later stylesheet paints .plans-page itself, so the 404 needed to out-rank that
-   rule rather than only style its own element. */
-html[data-theme="light"] .rd-notfound.plans-page,
-html[data-theme="light"] main.rd-notfound {
-  background: var(--rd-bg) !important;
-  background-image: none !important;
-  color: var(--rd-text) !important;
-}
-html[data-theme="dark"] .rd-notfound.plans-page {
-  background: var(--rd-bg) !important;
-  background-image: none !important;
 }
 /* Light theme accent text. The mint and amber status colours were tuned for the
    violet-black surface and measured 1.6-1.7:1 on white, which is unreadable; the
