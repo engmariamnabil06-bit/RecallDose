@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import { useLanguage } from "../../lib/i18n";
+
 /**
  * The anatomy band: the one place on the page where the subject itself is the
  * picture. The plates are Servier Medical Art, CC BY 4.0, credited in the
@@ -26,6 +28,7 @@ const MODULES = [
 ];
 
 const AnatomyBand = () => {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -69,14 +72,11 @@ const AnatomyBand = () => {
     <section className="craft-anatomy" id="anatomy" ref={sectionRef}>
       <div className="craft-anatomy-body">
       <div className="craft-anatomy-head">
-        <span className="craft-kicker">THE ANATOMY YOU ARE ACTUALLY EXAMINED ON</span>
+        <span className="craft-kicker">{t("THE ANATOMY YOU ARE ACTUALLY EXAMINED ON")}</span>
         <h2>
-          Understand it. <span className="rd-gradient-ink">Then remember it.</span>
+          {t("Understand it.")} <span className="rd-gradient-ink">{t("Then remember it.")}</span>
         </h2>
-        <p>
-          Every question in RecallDose sits on a real subject: the heart you are tracing, the neuron you keep
-          getting wrong, the renal tubule you read twice and still could not say out loud.
-        </p>
+        <p>{t("Every question in RecallDose sits on a real subject: the heart you are tracing, the neuron you keep getting wrong, the renal tubule you read twice and still could not say out loud.")}</p>
       </div>
       <div className="craft-anatomy-rail" aria-hidden="true">
         {PLATES.map((plate) => (
@@ -90,19 +90,19 @@ const AnatomyBand = () => {
       </div>
 
       <aside className="craft-anatomy-panel">
-        <p className="craft-anatomy-panel-title">Inside the platform</p>
+        <p className="craft-anatomy-panel-title">{t("Inside the platform")}</p>
         <ul>
           {MODULES.map((m) => (
             <li key={m.label}>
               <a href={m.href}>
-                <span className="craft-anatomy-panel-label">{m.label}</span>
-                <span className="craft-anatomy-panel-note">{m.note}</span>
+                <span className="craft-anatomy-panel-label">{t(m.label)}</span>
+                <span className="craft-anatomy-panel-note">{t(m.note)}</span>
               </a>
             </li>
           ))}
         </ul>
         <a className="craft-anatomy-panel-link" href="#features">
-          See everything inside <span aria-hidden="true">→</span>
+          {t("See everything inside")} <span aria-hidden="true">→</span>
         </a>
       </aside>
       </div>

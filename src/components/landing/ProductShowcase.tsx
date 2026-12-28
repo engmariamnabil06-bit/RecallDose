@@ -29,17 +29,21 @@ const BANDS = [
   },
 ];
 
-const ProductShowcase = () => (
+import { useLanguage } from "../../lib/i18n";
+
+const ProductShowcase = () => {
+  const { t } = useLanguage();
+  return (
   <section className="craft-showcase" id="product">
     {BANDS.map((band, index) => (
       <article className={"craft-show" + (index % 2 === 1 ? " craft-show--flip" : "")} key={band.id} id={band.id}>
         <div className="craft-show-copy">
-          <span className="craft-kicker">{band.kicker}</span>
-          <h2>{band.title}</h2>
-          <p>{band.body}</p>
+          <span className="craft-kicker">{t(band.kicker)}</span>
+          <h2>{t(band.title)}</h2>
+          <p>{t(band.body)}</p>
           <ul className="craft-show-points">
             {band.points.map((point) => (
-              <li key={point}>{point}</li>
+              <li key={point}>{t(point)}</li>
             ))}
           </ul>
         </div>
@@ -50,7 +54,7 @@ const ProductShowcase = () => (
               <i />
               <i />
             </span>
-            <img src={band.shot} alt={band.alt} loading="lazy" decoding="async" />
+            <img src={band.shot} alt={t(band.alt)} loading="lazy" decoding="async" />
           </div>
           {band.phone && (
             <div className="craft-frame-phone" aria-hidden="true">
@@ -61,6 +65,7 @@ const ProductShowcase = () => (
       </article>
     ))}
   </section>
-);
+  );
+};
 
 export default ProductShowcase;
