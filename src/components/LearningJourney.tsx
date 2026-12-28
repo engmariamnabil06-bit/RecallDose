@@ -100,8 +100,8 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
         {misses.map((item, index) => <button key={item.topic} type="button" className={activeMiss === item.topic ? "is-active" : ""} onClick={() => setActiveMiss(item.topic)}><span className={"rd-miss-number miss-" + index}>0{index+1}</span><span><strong>{t(item.topic)}</strong><small>{t(item.status)}</small></span><ArrowRight size={15}/></button>)}
       </div>
       <div className="rd-miss-detail"><b>{t(current.topic)}</b><p>{t(current.note)}</p></div>
-      <div className="rd-date-plan-links"><Link to="/mistakes">Open Mistake Bank <ArrowRight size={14}/></Link><Link to="/weak-spots">View weak spots <ArrowRight size={14}/></Link></div>
-      <div className="rd-screen-foot"><ShieldCheck size={14}/> Only topics recorded in your account appear in your real review tools.</div>
+      <div className="rd-date-plan-links"><Link to="/mistakes">{t("Open Mistake Bank")} <ArrowRight size={14}/></Link><Link to="/weak-spots">{t("View weak spots")} <ArrowRight size={14}/></Link></div>
+      <div className="rd-screen-foot"><ShieldCheck size={14}/> {t("Only topics recorded in your account appear in your real review tools.")}</div>
     </div>
   );
 }

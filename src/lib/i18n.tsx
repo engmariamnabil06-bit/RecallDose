@@ -2120,6 +2120,8 @@ const ARABIC: Record<string, string> = {
   "Before the exam": "قبل الامتحان",
   "Check your progress and practise again.": "شوف تقدمك واتمرن تاني.",
   "Your schedule is personal to your saved activity.": "جدولك مبني على نشاطك المحفوظ.",
+  "View weak spots": "شوف النقط الضعيفة",
+  "Only topics recorded in your account appear in your real review tools.": "المواضيع اللي متسجلة في حسابك بس هي اللي بتظهر في أدوات المراجعة الحقيقية.",
   "Open review schedule": "افتح جدول المراجعة",
   "Previous step": "الخطوة السابقة",
   "Next step": "الخطوة الجاية",
