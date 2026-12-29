@@ -1964,6 +1964,33 @@ const ARABIC: Record<string, string> = {
   "This browser cannot draw the video.": "المتصفح ده مش قادر يرسم الفيديو.",
   "Explain this note step by step, and tell me what I am most likely to forget from it.": "اشرح الملاحظة دي خطوة بخطوة، وقوللي إيه أكتر حاجة ممكن أنساها منها.",
   "Only the first {n} characters of your notes are sent with a question. Longer material is read from the beginning, so keep the part you are asking about in it.": "أول {n} حرف بس من ملاحظاتك هما اللي بيتبعتوا مع السؤال. المادة الأطول بتتقري من الأول، فخلّي الجزء اللي بتسأل عنه جوّاها.",
+  // Free resources: the directory that replaced the question-resources page.
+  "Free resources": "مصادر مجانية",
+  "Free medical resources": "مصادر طبية مجانية",
+  "FREE EGYPTIAN SOURCES": "مصادر مصرية مجانية",
+  "Free sources from": "مصادر مجانية من",
+  "Egyptian teachers.": "دكاترة مصريين.",
+  "Channels and pages from Egyptian medical schools and lecturers, open to any student right now. Every link here was opened and checked.": "قنوات وصفحات من كليات الطب والدكاترة في مصر، مفتوحة لأي طالب دلوقتي. كل لينك هنا اتفتح واتأكدنا منه.",
+  "All stages": "كل المراحل",
+  "Basic sciences (years 1-3)": "سنوات أساسية (١–٣)",
+  "Clinical years (years 4-6)": "سنوات إكلينيكية (٤–٦)",
+  "Year": "السنة",
+  "{n} sources": "{n} مصادر",
+  "{n} source": "{n} مصدر",
+  "Links, not copies": "لينكات، مش نسخ",
+  "Everything here is free and public: channels and pages their owners put out themselves. RecallDose links to them and does not copy, re-upload or resell any of their material. If a source stops being free, tell us and it comes down.": "كل اللي هنا مجاني ومتاح للعامة: قنوات وصفحات أصحابها ناشرينها بنفسهم. RecallDose بتحط اللينك بس، ومش بتنقل أو ترفع أو تبيع أي محتوى منهم. ولو مصدر بقى مش مجاني، قوللنا وبنشيله.",
+  "Faculty page": "صفحة الكلية",
+  "Open the source": "افتح المصدر",
+  "Nothing under this filter yet. Pick another subject or stage.": "مفيش حاجة تحت الفلتر ده لسه. اختار مادة أو مرحلة تانية.",
+  "Checked by hand, December 2026": "اتأكدنا منها بإيدينا، ديسمبر ٢٠٢٦",
+  "Each source was opened and read before it was listed, and the teacher's faculty is written as they state it. Know a free Egyptian source that should be here? Send it and we will check it the same way.": "كل مصدر اتفتح واتقرأ قبل ما يتحط، والكلية مكتوبة زي ما صاحبها بيقولها. عارف مصدر مصري مجاني يستاهل يبقى هنا؟ ابعته وهنراجعه بنفس الطريقة.",
+  "Free Egyptian channels and faculty pages, sorted by subject and year, opened and checked before they were listed.": "قنوات وصفحات كليات مصرية، مرتبة بالمادة والسنة، وكل واحدة اتفتحت واتأكدنا منها قبل ما تتحط.",
+  "Open free sources": "افتح المصادر المجانية",
+
+  // Password recovery without the email provider: a working route, not a dead end.
+  "Password reset emails cannot be sent right now. Send a message to the platform owner and she will send you a one-time reset link.": "إيميلات إعادة التعيين مش شغالة دلوقتي. ابعت رسالة لمسؤولة المنصة وهي هتبعتلك لينك إعادة تعيين صالح مرة واحدة.",
+  "Message the owner": "كلّم مسؤولة المنصة",
+
 };
 
 function readStored(): Language {

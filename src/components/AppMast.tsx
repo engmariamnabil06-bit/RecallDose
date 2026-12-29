@@ -30,7 +30,7 @@ const navGroups = [
 const workspaceGroup = { label: "WORKSPACE", items: [
   { label: "Upload & OCR", to: "/upload-ocr", icon: CloudUpload },
   { label: "Oral exam", to: "/oral-exam", icon: Microscope },
-  { label: "Question resources", to: "/question-resources", icon: Library },
+  { label: "Free resources", to: "/question-resources", icon: Library },
   { label: "Plans & Membership", to: "/plans", icon: CreditCard },
 ] };
 

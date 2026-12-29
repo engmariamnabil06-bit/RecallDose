@@ -89,9 +89,10 @@ export default function ForgotPassword() {
             </div>
 
             {mailDown && (
-              <p className="form-error" role="status">
-                {t("Password reset emails cannot be sent right now. Nothing on your account changed. Please try again in a few minutes.")}
-              </p>
+              <div className="form-error" role="status">
+                <p>{t("Password reset emails cannot be sent right now. Send a message to the platform owner and she will send you a one-time reset link.")}</p>
+                <Link to="/contact">{t("Message the owner")}</Link>
+              </div>
             )}
 
             {error && <p className="form-error" role="alert">{error}</p>}
@@ -104,9 +105,11 @@ export default function ForgotPassword() {
               </div>
             )}
 
-            <button type="submit" className="auth-primary-button" disabled={busy || !email.trim()}>
-              {busy ? t("Sending…") : t("Send reset link")}
-            </button>
+            {!mailDown && (
+              <button type="submit" className="auth-primary-button" disabled={busy || !email.trim()}>
+                {busy ? t("Sending…") : t("Send reset link")}
+              </button>
+            )}
           </form>
 
           <div className="auth-switch">

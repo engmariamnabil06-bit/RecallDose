@@ -21,7 +21,7 @@ export default function StudyModeShowcase() {
           <span className="rd-section-kicker"><BookOpen size={15}/> LEARN IT. TEST IT. UNDERSTAND IT.</span>
           <h2>One topic.<span className="rd-gradient-ink"> Two ways to learn.</span></h2>
           <p>Move between active recall and clear study notes. Use the question to challenge your memory, then read the key points to connect the mechanism.</p>
-          <div className="rd-study-showcase-links"><Link to="/question-resources">Explore question resources <ArrowRight size={15}/></Link><Link to="/study-tools">Open study workspace <ArrowRight size={15}/></Link></div>
+          <div className="rd-study-showcase-links"><Link to="/question-resources">Explore free resources <ArrowRight size={15}/></Link><Link to="/study-tools">Open study workspace <ArrowRight size={15}/></Link></div>
           <div className="rd-study-showcase-trust"><span><ShieldCheck size={15}/> Learning support</span><span><GraduationCap size={15}/> Health-science students</span></div>
           <figure className="rd-atlas-plate"><img src="/images/landing-atlas.jpg" alt="" loading="lazy" decoding="async" /></figure>
         </div>
