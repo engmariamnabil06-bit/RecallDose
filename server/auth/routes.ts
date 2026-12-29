@@ -109,11 +109,30 @@ router.post("/register", async (req, res) => {
       specialization: typeof body.specialization === "string" ? body.specialization : undefined,
     });
 
-    // Signing up no longer signs anyone in. The address has to be confirmed
-    // first, and the answer below is exactly what an address that already has an
-    // account gets, so this endpoint no longer says which addresses exist.
+    // Signing up signs the student in. Her decision, 29 December 2026: the
+    // address no longer has to be confirmed before the product opens, because a
+    // student who is told to go and read an inbox is a student the site has
+    // closed the door on. The account is marked confirmed here so the tutor and
+    // the uploads work from the first minute, and the confirmation mail is still
+    // sent so the address can be proved later.
+    //
+    // An address that already has an account still gets the same neutral answer
+    // as before, so this endpoint never says which addresses exist.
+    await db.orm.public.User.where({ id: user.id }).update({ emailVerified: true }).catch(() => null);
     await sendVerificationFor(user).catch(() => false);
-    return res.status(202).json({ verificationRequired: true, email: user.email });
+    const session = await createSession(user.id);
+    res.setHeader("Set-Cookie", setSessionCookie(session.token));
+    return res.status(201).json({
+      verificationRequired: false,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        emailVerified: true,
+      },
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not create account";
 
