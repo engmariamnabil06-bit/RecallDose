@@ -23,6 +23,7 @@ import plannerRoutes from "./planner/routes.js";
 import lectureExamRoutes from "./lecture-exam/routes.js";
 import overviewRoutes from "./admin/overview-routes.js";
 import mindMapRoutes from "./mindmaps/routes.js";
+import explainerRoutes from "./explainers/routes.js";
 import pastPaperRoutes from "./past-papers/routes.js";
 import { shareRouter, publicShareRouter } from "./share/routes.js";
 dotenv.config();
@@ -101,6 +102,7 @@ app.use("/api/admin/questions", adminQuestionRoutes);
 app.use("/api/admin/exams", adminExamRoutes);
 app.use("/api/plans", plansRoutes);
 app.use("/api/mindmaps", mindMapRoutes);
+app.use("/api/explainers", explainerRoutes);
 app.use("/api/past-papers", pastPaperRoutes);
 app.use("/api/share", shareRouter);
 // No session on anything under /api/public: a stranger holding a link is the

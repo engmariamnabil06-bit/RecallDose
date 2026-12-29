@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   BookMarked, Brain, ChartNoAxesCombined, ClipboardList, CreditCard, Home,
-  Library, Microscope, Pill, ShieldCheck, Sparkles,
+  Film, Library, Microscope, Pill, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
@@ -18,6 +18,7 @@ const railItems = [
   { label: "Mistake Bank", to: "/mistakes", icon: ShieldCheck },
   { label: "Pharma Lab", to: "/pharma-memory", icon: Pill },
   { label: "Oral exam", to: "/oral-exam", icon: Microscope },
+  { label: "Videos", to: "/videos", icon: Film },
   { label: "Resources", to: "/question-resources", icon: Library },
   { label: "Plans", to: "/plans", icon: CreditCard },
 ];

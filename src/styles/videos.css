@@ -1,0 +1,362 @@
+/* Explanation videos: the list, the build state, and the stage. */
+
+.vd-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.vd-head { margin-bottom: 26px; }
+
+.vd-head--tight { display: flex; flex-direction: column; gap: 10px; }
+
+.vd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.vd-back:hover { color: var(--text); }
+
+.vd-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.vd-head h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.15;
+}
+
+.vd-head p { color: var(--muted); max-width: 62ch; line-height: 1.7; }
+
+.vd-topic {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--primary);
+}
+
+.vd-panel {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.vd-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+
+.vd-form {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.vd-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.vd-form select,
+.vd-form input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.vd-form select:focus,
+.vd-form input:focus { outline: 1px solid var(--primary); }
+
+.vd-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: none;
+  background: var(--gradient);
+  color: #14101f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.vd-go.is-off { opacity: 0.45; pointer-events: none; }
+
+.vd-note { margin-top: 12px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.vd-note a { color: var(--primary); }
+
+.vd-error {
+  margin-top: 12px;
+  color: var(--error);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.vd-list { list-style: none; display: grid; gap: 10px; }
+
+.vd-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.vd-list a:hover { border-color: var(--primary); }
+
+.vd-list-title { font-weight: 600; font-size: 15px; }
+.vd-list-meta { font-size: 12px; color: var(--muted); }
+
+.vd-build-line { font-size: 14.5px; margin-bottom: 12px; }
+
+.vd-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.vd-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gradient);
+  transition: width 0.4s ease;
+}
+
+.vd-stage-wrap { display: grid; gap: 14px; }
+
+.vd-stage {
+  position: relative;
+  /* The stage is a card, not a phone screen: the controls have to stay in
+     view without scrolling, so its height is capped. A long scene scrolls
+     inside the card rather than pushing the controls off the page. */
+  min-height: 300px;
+  max-height: 56vh;
+  overflow-y: auto;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 520px;
+  background: linear-gradient(160deg, #191428, #221a38);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vd-scene-count {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 20px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.vd-stage h2 { font-size: clamp(20px, 3vw, 26px); line-height: 1.3; }
+
+.vd-stage ul { display: grid; gap: 8px; padding-inline-start: 18px; }
+
+.vd-stage li { font-size: 15px; line-height: 1.6; }
+
+.vd-narration {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.vd-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.vd-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.vd-controls button.is-main {
+  background: var(--gradient);
+  color: #14101f;
+  border: none;
+  font-weight: 600;
+  min-width: 116px;
+  justify-content: center;
+}
+
+.vd-dots { display: flex; justify-content: center; gap: 8px; }
+
+.vd-dots button {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.vd-dots button.is-on { background: var(--primary); border-color: var(--primary); }
+
+@media (max-width: 760px) {
+  .vd-form { grid-template-columns: 1fr; }
+  .vd-go { width: 100%; }
+  .vd-stage { max-height: 52vh; max-width: none; padding: 22px 18px; }
+}
+
+/* The drawing is the scene; the words under it are the caption.
+   The plate and its names share the card: the drawing on one side, the names in
+   a column beside it, so no word is ever printed across the anatomy. */
+.dg-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.dg-plate {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dg-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+.dg-labels {
+  flex: 0 0 34%;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+}
+
+.dg-labels li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid transparent;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.dg-labels li.is-on {
+  color: var(--text);
+  background: rgba(179, 166, 217, 0.16);
+  border-color: rgba(179, 166, 217, 0.45);
+}
+
+.dg-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.5;
+}
+
+.dg-labels li.is-on .dg-dot { opacity: 1; }
+
+.dg-caption {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.vd-stage:has(.dg-wrap) .vd-narration {
+  font-size: 12.5px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+@media (max-width: 560px) {
+  .dg-wrap { flex-direction: column; gap: 10px; }
+  .dg-plate { width: 100%; }
+  .dg-labels { flex: 0 0 auto; width: 100%; flex-direction: row; flex-wrap: wrap; }
+  .dg-labels li { font-size: 12px; padding: 4px 8px; }
+}
+
+/* A scene with a drawing gets the taller card: the plate is the lesson. */
+.vd-stage:has(.dg-wrap) { max-height: 64vh; }
+.dg-svg { width: 100%; height: 100%; }
+
+/* A wide drawing (a membrane strip) gets its own frame, so the empty space
+   above and below it reads as a margin rather than a mistake. */
+.dg-plate.is-wide .dg-svg {
+  max-height: 58%;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 10px;
+}

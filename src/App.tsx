@@ -61,6 +61,8 @@ import {
   WeakSpotsPage,
 } from "./pages/Insights";
 import LectureExams from "./pages/LectureExams";
+import Videos from "./pages/Videos";
+import VideoPlayer from "./pages/VideoPlayer";
 import MindMap from "./pages/MindMap";
 import SharedQuestion from "./pages/SharedQuestion";
 import AdminRetention from "./pages/AdminRetention";
@@ -157,6 +159,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/practice": "Practice · RecallDose",
   "/exams": "Exam practice · RecallDose",
   "/lecture-exams": "Lecture exams · RecallDose",
+  "/videos": "Explanation videos · RecallDose",
   "/recall": "Active recall · RecallDose",
   "/recall/session": "Recall session · RecallDose",
   "/mistakes": "Mistake bank · RecallDose",
@@ -256,6 +259,8 @@ function App() {
           <Route path="/exams" element={<ProtectedRoute><ExamsPage /></ProtectedRoute>} />
           <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
           <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
+        <Route path="/videos" element={<ProtectedRoute><Videos /></ProtectedRoute>} />
+        <Route path="/videos/play" element={<ProtectedRoute><VideoPlayer /></ProtectedRoute>} />
           <Route path="/recall/session" element={<ProtectedRoute><RecallSession /></ProtectedRoute>} />
           <Route path="/maps/:id" element={<ProtectedRoute><MindMap /></ProtectedRoute>} />
           {/* One shared question, open to anyone holding the link. Deliberately
