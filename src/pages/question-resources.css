@@ -222,6 +222,17 @@
   text-align: start;
 }
 
+.qr-page .fr-card-art {
+  display: block;
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+  height: 92px;
+  margin: 0 0 12px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(43, 33, 64, .14));
+}
+
 .fr-card-icon {
   display: grid;
   place-items: center;

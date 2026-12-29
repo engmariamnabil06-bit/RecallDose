@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
-import { ExternalLink, GraduationCap, Library, PlayCircle, ShieldCheck, Stethoscope } from "lucide-react";
+import { ExternalLink, GraduationCap, Library, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../lib/i18n";
 import "./question-resources.css";
 
@@ -17,20 +17,21 @@ type Source = {
   url: string;
 };
 
-/** Subjects in the order a student meets them, with the English term beside the Arabic. */
-const SUBJECTS: { key: SubjectKey; ar: string; en: string }[] = [
-  { key: "anatomy", ar: "تشريح", en: "Anatomy" },
-  { key: "histology", ar: "هستولوجي", en: "Histology" },
-  { key: "physiology", ar: "فسيولوجي", en: "Physiology" },
-  { key: "biochemistry", ar: "كيمياء حيوية", en: "Biochemistry" },
-  { key: "pathology", ar: "باثولوجي", en: "Pathology" },
-  { key: "pharmacology", ar: "فارماكولوجي", en: "Pharmacology" },
-  { key: "microbiology", ar: "ميكروبيولوجي ومناعة", en: "Microbiology & Immunology" },
-  { key: "clinical", ar: "مهارات إكلينيكية", en: "Clinical skills" },
-  { key: "orthopaedics", ar: "عظام", en: "Orthopaedics" },
-  { key: "pediatrics", ar: "أطفال", en: "Pediatrics" },
-  { key: "cardiology", ar: "قلب", en: "Cardiology" },
-  { key: "faculty", ar: "مصادر الكليات", en: "Faculty resources" },
+/** Subjects in the order a student meets them, with the English term beside the Arabic.
+ *  Each subject carries the illustration its cards show, cut out on transparency. */
+const SUBJECTS: { key: SubjectKey; ar: string; en: string; art: string }[] = [
+  { key: "anatomy", ar: "تشريح", en: "Anatomy", art: "/landing/fr-anatomy.png" },
+  { key: "histology", ar: "هستولوجي", en: "Histology", art: "/landing/fr-histology.png" },
+  { key: "physiology", ar: "فسيولوجي", en: "Physiology", art: "/landing/fr-physiology.png" },
+  { key: "biochemistry", ar: "كيمياء حيوية", en: "Biochemistry", art: "/landing/fr-biochemistry.png" },
+  { key: "pathology", ar: "باثولوجي", en: "Pathology", art: "/landing/fr-pathology.png" },
+  { key: "pharmacology", ar: "فارماكولوجي", en: "Pharmacology", art: "/landing/fr-pharmacology.png" },
+  { key: "microbiology", ar: "ميكروبيولوجي ومناعة", en: "Microbiology & Immunology", art: "/landing/fr-microbiology.png" },
+  { key: "clinical", ar: "مهارات إكلينيكية", en: "Clinical skills", art: "/landing/fr-clinical.png" },
+  { key: "orthopaedics", ar: "عظام", en: "Orthopaedics", art: "/landing/fr-orthopaedics.png" },
+  { key: "pediatrics", ar: "أطفال", en: "Pediatrics", art: "/landing/fr-pediatrics.png" },
+  { key: "cardiology", ar: "قلب", en: "Cardiology", art: "/landing/fr-cardiology.png" },
+  { key: "faculty", ar: "مصادر الكليات", en: "Faculty resources", art: "/landing/fr-faculty.png" },
 ];
 
 const STAGE_LABEL: Record<Stage, { ar: string; en: string }> = {
@@ -305,9 +306,14 @@ export default function QuestionResources() {
             <div className="fr-grid">
               {group.sources.map((item) => (
                 <article className="fr-card" key={item.name}>
-                  <div className="fr-card-icon">
-                    {item.platform === "youtube" ? <PlayCircle size={20}/> : item.stage === "clinical" ? <Stethoscope size={20}/> : <GraduationCap size={20}/>}
-                  </div>
+                  <img
+                    className="fr-card-art"
+                    src={SUBJECTS.find((entry) => entry.key === item.subject)?.art}
+                    alt=""
+                    loading="lazy"
+                    width={240}
+                    height={240}
+                  />
                   <span className="fr-category">{subjectName(item.subject)}</span>
                   <h3>{item.name}</h3>
                   <p>{isArabic ? item.desc.ar : item.desc.en}</p>
