@@ -1783,6 +1783,7 @@ const ARABIC: Record<string, string> = {
   "Too many oral exam requests. Wait a minute and try again.": "طلبات الامتحان الشفهي كتير. استنى دقيقة وجرّب تاني.",
   "Upload or paste a lecture section first.": "ارفع أو الصق جزء من محاضرة الأول.",
   "You've reached the short-term AI request limit. Please wait a minute and try again.": "وصلت لحد طلبات الذكاء الاصطناعي القصير. استنى دقيقة وجرّب تاني.",
+  "You have asked your {n} tutor questions for today. The count starts again at midnight, and everything else keeps working now: quizzes, flashcards, your notes, recall sessions and practice exams.": "خلصت أسئلتك الـ{n} للمدرّس النهاردة. العدّ بيرجع من أول الليل، وكل حاجة تانية شغالة دلوقتي: الكويزات، الفلاش كاردز، مذكراتك، جلسات التذكّر، وامتحانات التدريب.",
   "Question not found.": "السؤال مش موجود.",
   "questionId is required.": "السؤال مطلوب.",
   "That lecture is not in your material.": "المحاضرة دي مش من موادك.",

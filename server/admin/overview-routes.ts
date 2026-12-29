@@ -4,6 +4,7 @@ import { adminOverview } from "./overview.js";
 import { db } from "../db.js";
 import { getActivityDateKey } from "../activity/service.js";
 import { buildResetLinkForEmail } from "../auth/password-reset.js";
+import { readReview, reviewDay } from "../ai/review-log.js";
 
 const router = Router();
 
@@ -103,6 +104,24 @@ router.get("/retention", async (req, res) => {
   } catch (error) {
     console.error("admin retention", error instanceof Error ? error.message : "unknown");
     return res.status(500).json({ message: "Could not build the retention view right now." });
+  }
+});
+
+/**
+ * The tutor review for one day: the questions that touched a dose, a direction of
+ * effect or a drug interaction, with the answer beside each, and a random sample
+ * of the day's answers so a quiet day still shows what students are being told.
+ * Students appear as a short pseudonym, never a name or an address.
+ */
+router.get("/ai-review", async (req, res) => {
+  const owner = await ownerFor(req);
+  if (!owner) return res.status(403).json({ message: "This page is for the RecallDose owner." });
+  const requested = typeof req.query.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.day) ? req.query.day : reviewDay();
+  try {
+    return res.json(await readReview(requested));
+  } catch (error) {
+    console.error("admin ai review", error);
+    return res.status(500).json({ message: "Could not read the tutor review right now." });
   }
 });
 
