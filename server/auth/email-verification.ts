@@ -53,7 +53,9 @@ function verificationSecret(): string {
 }
 
 export function isEmailVerificationEnforced(): boolean {
-  return process.env.EMAIL_VERIFICATION_ENFORCED?.trim().toLowerCase() !== "off";
+  // Off by default: a student who signs up is inside the product immediately.
+  // The owner can turn the gate back on with EMAIL_VERIFICATION_ENFORCED=on.
+  return process.env.EMAIL_VERIFICATION_ENFORCED?.trim().toLowerCase() === "on";
 }
 
 export function emailVerificationCutoff(): Temporal.Instant {

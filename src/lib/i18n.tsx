@@ -1991,6 +1991,8 @@ const ARABIC: Record<string, string> = {
   "Password reset emails cannot be sent right now. Send a message to the platform owner and she will send you a one-time reset link.": "إيميلات إعادة التعيين مش شغالة دلوقتي. ابعت رسالة لمسؤولة المنصة وهي هتبعتلك لينك إعادة تعيين صالح مرة واحدة.",
   "Message the owner": "كلّم مسؤولة المنصة",
 
+  "This email already has an account. Sign in instead.": "الإيميل ده عليه حساب بالفعل. سجّل الدخول بدل ما تعمل حساب جديد.",
+
 };
 
 function readStored(): Language {
