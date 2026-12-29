@@ -94,13 +94,22 @@ export function loginAddressAllowed(address: string): boolean {
   return allowInProcess("login:" + address, limit, LOCK_WINDOW_MINUTES * 60_000);
 }
 
-/** Account creation from one address. */
+/**
+ * Account creation from one address: five an hour, then a polite pause.
+ *
+ * Signing up now signs the student in without confirming an address, so this is
+ * the bound that stops one connection farming accounts. Five is more than a
+ * household, a study group or a lecture hall behind one address will ever need,
+ * and the pause is an hour rather than a ban: the message tells the person to
+ * try again later or to sign in to the account they already have.
+ */
+export const REGISTER_ATTEMPTS_PER_HOUR = (() => {
+  const raw = Number(process.env.REGISTER_ATTEMPTS_PER_HOUR);
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 5;
+})();
+
 export function registerAddressAllowed(address: string): boolean {
-  const limit = (() => {
-    const raw = Number(process.env.REGISTER_ATTEMPTS_PER_HOUR);
-    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 10;
-  })();
-  return allowInProcess("register:" + address, limit, 60 * 60_000);
+  return allowInProcess("register:" + address, REGISTER_ATTEMPTS_PER_HOUR, 60 * 60_000);
 }
 
 /** Confirmation and resend attempts from one address. */

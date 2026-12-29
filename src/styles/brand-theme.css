@@ -1785,6 +1785,16 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr) !important;
 }
 
+/* The split above is !important and sits after the phone-width rule that
+   collapses the stage to one column, so it won at every width: at 390 the sign
+   up form was squeezed into a 167px column and its fields were cut off. The
+   brand half is hidden under 900px, so one column is the whole layout there. */
+@media (max-width: 900px) {
+  .auth-stage[data-mode="signup"] .auth-stage-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 /* The exam-cycle preview never became visible: globals.css hides .exam-preview
    until an ancestor carries .exam-visible, and nothing ever sets that class, so
    the whole right column of "Walk into exam week" rendered as empty space. It

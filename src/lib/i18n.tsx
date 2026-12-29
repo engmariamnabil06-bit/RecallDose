@@ -1717,7 +1717,7 @@ const ARABIC: Record<string, string> = {
   "Upload or text extraction failed.": "الرفع أو استخراج النص فشل.",
   // The API's own messages, rendered by code so the server can reword its
   // English without dropping a student back into it.
-  "Too many accounts were created from this connection. Please try again in an hour.": "اتعمل حسابات كتير من الاتصال ده. جرّب تاني بعد ساعة.",
+  "A few accounts were already created from this connection, so new ones are paused for an hour. If you already have an account, sign in and keep going.": "اتعمل كام حساب من الاتصال ده، فالحسابات الجديدة واقفة ساعة بس. لو عندك حساب بالفعل، ادخل بيه وكمّل عادي.",
   "Password recovery is temporarily unavailable. Please try again later.": "استرجاع كلمة السر مش متاح دلوقتي. جرّب تاني بعدين.",
   "Too many attempts. Request a new reset link later.": "محاولات كتير. اطلب لينك استرجاع جديد بعدين.",
   "This password reset link is invalid or has expired. Request a new one.": "لينك استرجاع كلمة السر ده مش صحيح أو وقته خلص. اطلب واحد جديد.",

@@ -4,7 +4,7 @@
  * to the text the server sent if the code is one this build does not know.
  */
 export const API_MESSAGE_TEXT: Record<string, string> = {
-  "auth.too_many_accounts_were_created": "Too many accounts were created from this connection. Please try again in an hour.",
+  "auth.too_many_accounts_were_created": "A few accounts were already created from this connection, so new ones are paused for an hour. If you already have an account, sign in and keep going.",
   "auth.please_enter_a_valid_email": "Please enter a valid email address.",
   "auth.password_recovery_is_temporarily_unavailable": "Password recovery is temporarily unavailable. Please try again later.",
   "auth.too_many_attempts_request_a": "Too many attempts. Request a new reset link later.",
