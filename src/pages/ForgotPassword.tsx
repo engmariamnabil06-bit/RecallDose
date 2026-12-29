@@ -41,7 +41,12 @@ export default function ForgotPassword() {
         body: JSON.stringify({ email: email.trim() }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(apiMessage(payload, t, "Could not request a password reset."));
+      if (!response.ok) {
+        // The server says recovery is not configured or the provider refused:
+        // switch to the route that works instead of leaving a dead end.
+        if (typeof payload?.code === "string" && payload.code === "auth.password_recovery_is_temporarily_unavailable") setMailDown(true);
+        throw new Error(apiMessage(payload, t, "Could not request a password reset."));
+      }
       setMessage(apiMessage(payload, t, "Check your inbox for password recovery instructions."));
       if (typeof payload.developmentResetUrl === "string") {
         setDevelopmentResetUrl(payload.developmentResetUrl);
@@ -89,9 +94,10 @@ export default function ForgotPassword() {
             </div>
 
             {mailDown && (
-              <p className="form-error" role="status">
-                {t("Password reset emails cannot be sent right now. Nothing on your account changed. Please try again in a few minutes.")}
-              </p>
+              <div className="form-error" role="status">
+                <p>{t("Password reset emails cannot be sent right now. Send a message to the platform owner and she will send you a one-time reset link.")}</p>
+                <Link to="/contact" className="forgot-owner-link">{t("Message the owner")}</Link>
+              </div>
             )}
 
             {error && <p className="form-error" role="alert">{error}</p>}
@@ -104,9 +110,11 @@ export default function ForgotPassword() {
               </div>
             )}
 
-            <button type="submit" className="auth-primary-button" disabled={busy || !email.trim()}>
-              {busy ? t("Sending…") : t("Send reset link")}
-            </button>
+            {!mailDown && (
+              <button type="submit" className="auth-primary-button" disabled={busy || !email.trim()}>
+                {busy ? t("Sending…") : t("Send reset link")}
+              </button>
+            )}
           </form>
 
           <div className="auth-switch">

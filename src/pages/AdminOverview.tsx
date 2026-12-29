@@ -47,6 +47,38 @@ export default function AdminOverview() {
     return () => { active = false; };
   }, []);
 
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetLink, setResetLink] = useState<string | null>(null);
+  const [resetNote, setResetNote] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+
+  /**
+   * While the email provider is not configured, the owner builds the same
+   * one-time link the email would carry and hands it to the student herself.
+   */
+  async function buildResetLink(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setResetBusy(true);
+    setResetLink(null);
+    setResetNote(null);
+    try {
+      const response = await fetch(apiUrl("/api/admin/password-reset-link"), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof body.message === "string" ? body.message : "Could not build a link.");
+      if (body.found && typeof body.url === "string") setResetLink(body.url);
+      else setResetNote("No active account with that email.");
+    } catch (e) {
+      setResetNote(e instanceof Error ? e.message : "Could not build a link.");
+    } finally {
+      setResetBusy(false);
+    }
+  }
+
   return (
     <main className="plans-page ed-shell">
       <><AppMast /><AppRail /></>
@@ -54,6 +86,33 @@ export default function AdminOverview() {
         <span className="plans-eyebrow">OWNER VIEW</span>
         <h1>Who is using <em>RecallDose.</em></h1>
       </section>
+      <section className="plans-grid" aria-label="Password recovery">
+        <div className="plan-card">
+          <h2>Password reset for a student</h2>
+          <p>Builds the same one-time link the recovery email would carry, so a student who forgot their password can still get back in while email is not configured.</p>
+          <form onSubmit={buildResetLink}>
+            <input
+              type="email"
+              required
+              placeholder="student@example.com"
+              value={resetEmail}
+              onChange={(event) => setResetEmail(event.target.value)}
+              aria-label="Student email"
+            />
+            <button type="submit" disabled={resetBusy || !resetEmail.trim()}>
+              {resetBusy ? "Building…" : "Build reset link"}
+            </button>
+          </form>
+          {resetLink && (
+            <p className="rd-no-results">
+              Send this to the student. It expires in 30 minutes and works once:{" "}
+              <a href={resetLink}>{resetLink}</a>
+            </p>
+          )}
+          {resetNote && <p className="rd-no-results">{resetNote}</p>}
+        </div>
+      </section>
+
       {error && <p className="rd-no-results">{error}</p>}
       {data && (
         <section className="plans-grid" aria-label="RecallDose numbers">

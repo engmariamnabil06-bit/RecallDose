@@ -261,7 +261,9 @@ router.post("/forgot-password", async (req, res) => {
  */
 router.get("/email-status", (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  return res.json({ passwordResetEmail: emailDeliveryIsDown() ? "unavailable" : "available" });
+  // Missing configuration is as much of an outage as a refused send: the student
+  // must not be promised an email the server cannot produce.
+  return res.json({ passwordResetEmail: !isPasswordRecoveryConfigured() || emailDeliveryIsDown() ? "unavailable" : "available" });
 });
 
 router.post("/reset-password", async (req, res) => {

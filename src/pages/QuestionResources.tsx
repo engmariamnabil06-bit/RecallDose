@@ -1,186 +1,331 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
-import { Link } from "react-router-dom";
-import { ArrowLeft, ExternalLink, BookOpen, GraduationCap, Library, ShieldCheck, FileQuestion, Microscope } from "lucide-react";
-import { useLanguage, LanguageToggle } from "../lib/i18n";
+import { ExternalLink, GraduationCap, Library, PlayCircle, ShieldCheck, Stethoscope } from "lucide-react";
+import { useLanguage } from "../lib/i18n";
 import "./question-resources.css";
 
-type Resource = {
+type Stage = "basic" | "clinical" | "all";
+type SubjectKey = "anatomy" | "histology" | "physiology" | "biochemistry" | "pathology" | "pharmacology" | "microbiology" | "clinical" | "orthopaedics" | "pediatrics" | "cardiology" | "faculty";
+
+type Source = {
   name: string;
-  category: string;
-  description: string;
+  subject: SubjectKey;
+  stage: Stage;
+  platform: "youtube" | "site";
+  desc: { en: string; ar: string };
   url: string;
-  access: string;
-  note: string;
-  kind: "bank" | "reference" | "open";
 };
 
-const items: Resource[] = [
-  {
-    name: "EnterMedSchool.org",
-    category: "Open medical-education resource catalog",
-    description: "An educator-focused catalog with medical teaching resources, question-bank materials, flashcards, visual assets and tools. Availability and permissions vary by individual resource.",
-    url: "https://www.entermedschool.org/en",
-    access: "Free resource catalog · non-commercial terms on the .org resource collection",
-    note: "The .org collection states non-commercial use and attribution. Because RecallDose may offer paid plans, do not adapt or redistribute these materials in paid product content without separate written permission. Link out only.",
-    kind: "open",
-  },
-  {
-    name: "SimpleMed+ Question Bank",
-    category: "Pre-clinical medical MCQs",
-    description: "Subject-based SBA practice across anatomy, physiology, pathology, pharmacology, embryology and body systems, with explanations.",
-    url: "https://plus.simplemed.co.uk/quizzes",
-    access: "Free sample sets · account/premium limits apply",
-    note: "External practice only. Free access does not grant RecallDose permission to reproduce the questions or explanations.",
-    kind: "bank",
-  },
-  {
-    name: "Elsevier ClinicalKey Student — Sample Questions",
-    category: "Publisher sample questions",
-    description: "Sample questions across anatomy, biochemistry and genetics, with access to broader learning tools through institutional subscriptions.",
-    url: "https://studenthub.elsevier.com/en/question-bank-medical/",
-    access: "Free sample questions · wider access may require institutional subscription",
-    note: "Publisher content is protected. Do not import, scrape, reproduce or use the sample questions as RecallDose question-bank content.",
-    kind: "bank",
-  },
-  {
-    name: "Pathway to Medicine",
-    category: "Multi-program practice",
-    description: "Free practice tracks across medicine, nursing, dental, pharmacy, therapy and rehabilitation, plus other health and science pathways.",
-    url: "https://pathwaytomedicine.com/study/",
-    access: "Free account-based practice",
-    note: "A useful destination for students in several health programs. Link to the provider; no redistribution rights are assumed.",
-    kind: "bank",
-  },
-  {
-    name: "MDnerd MCQ Bank",
-    category: "Clinical and specialty MCQs",
-    description: "Open-access medical practice organized by medicine, surgery, acute care, pediatrics, O&G, mental health and other specialties.",
-    url: "https://www.mdnerd.org/mcqs",
-    access: "Free open-access practice",
-    note: "The provider warns that content may contain errors or become outdated. Use for supplementary practice, not as a sole clinical authority; no copying permission is assumed.",
-    kind: "bank",
-  },
-  {
-    name: "DrSAQ",
-    category: "Short-answer and clinical reasoning",
-    description: "Free short-answer practice covering basic sciences and clinical reasoning, including mock papers and answer feedback.",
-    url: "https://drsaq.com/",
-    access: "Free practice",
-    note: "External practice only. Students should verify explanations against their course materials and current references.",
-    kind: "bank",
-  },
-  {
-    name: "PYQPrep",
-    category: "Exam-style question practice",
-    description: "Question practice for several international medical and healthcare exams, organized by exam, subject and topic.",
-    url: "https://pyqprep.in/",
-    access: "Free access according to provider",
-    note: "Past-paper claims and exam relevance are provider-managed. RecallDose does not claim these questions are official Egyptian university exams or licensed for republication.",
-    kind: "bank",
-  },
-  {
-    name: "OpenStax — Anatomy & Physiology (1e)",
-    category: "Open textbook for original question writing",
-    description: "A freely accessible anatomy and physiology textbook. Its first edition is CC BY 4.0, which permits adaptation and redistribution with attribution.",
-    url: "https://openstax.org/books/anatomy-and-physiology/pages/preface",
-    access: "Open textbook · CC BY 4.0",
-    note: "When adapting material, credit OpenStax and contributors, identify changes, and link the license. This is a textbook, not an official question bank; write original questions and review them.",
-    kind: "open",
-  },
-  {
-    name: "NCBI Bookshelf",
-    category: "Biomedical reference library",
-    description: "Books, reviews, manuals and reference documents from the U.S. National Library of Medicine collection.",
-    url: "https://www.ncbi.nlm.nih.gov/books/",
-    access: "Free reading · rights vary by title",
-    note: "Check the copyright and license on each title before adapting any text or figures.",
-    kind: "reference",
-  },
-  {
-    name: "PubMed Central — Open Access",
-    category: "Research-backed references",
-    description: "Full-text biomedical research articles that can support source-linked explanations and evidence-based study.",
-    url: "https://pmc.ncbi.nlm.nih.gov/",
-    access: "Free reading · reuse depends on each article license",
-    note: "Only reuse articles whose individual license permits the intended use. Cite the article and its license.",
-    kind: "reference",
-  },
-  {
-    name: "PubMed",
-    category: "Research discovery",
-    description: "Search biomedical literature citations and abstracts, with links to full text where available.",
-    url: "https://pubmed.ncbi.nlm.nih.gov/",
-    access: "Free search",
-    note: "A citation or abstract is not a question bank. Use it to locate sources, then create original questions with traceable references.",
-    kind: "reference",
-  },
+/** Subjects in the order a student meets them, with the English term beside the Arabic. */
+const SUBJECTS: { key: SubjectKey; ar: string; en: string }[] = [
+  { key: "anatomy", ar: "تشريح", en: "Anatomy" },
+  { key: "histology", ar: "هستولوجي", en: "Histology" },
+  { key: "physiology", ar: "فسيولوجي", en: "Physiology" },
+  { key: "biochemistry", ar: "كيمياء حيوية", en: "Biochemistry" },
+  { key: "pathology", ar: "باثولوجي", en: "Pathology" },
+  { key: "pharmacology", ar: "فارماكولوجي", en: "Pharmacology" },
+  { key: "microbiology", ar: "ميكروبيولوجي ومناعة", en: "Microbiology & Immunology" },
+  { key: "clinical", ar: "مهارات إكلينيكية", en: "Clinical skills" },
+  { key: "orthopaedics", ar: "عظام", en: "Orthopaedics" },
+  { key: "pediatrics", ar: "أطفال", en: "Pediatrics" },
+  { key: "cardiology", ar: "قلب", en: "Cardiology" },
+  { key: "faculty", ar: "مصادر الكليات", en: "Faculty resources" },
 ];
 
-const groups = [
-  { title: "Question banks & practice academies", description: "External platforms where students can practise. These are links, not imported question collections.", kinds: ["bank"] },
-  { title: "Open materials for building RecallDose content", description: "Resources whose individual license can support carefully attributed adaptation. Review each asset's terms before reuse.", kinds: ["open"] },
-  { title: "Academic and biomedical references", description: "Reference sources for writing, checking and citing original educational questions.", kinds: ["reference"] },
+const STAGE_LABEL: Record<Stage, { ar: string; en: string }> = {
+  basic: { ar: "سنوات أساسية", en: "Basic sciences" },
+  clinical: { ar: "سنوات إكلينيكية", en: "Clinical years" },
+  all: { ar: "كل السنوات", en: "All years" },
+};
+
+/**
+ * Every entry below was opened and checked before it went in (December 2026).
+ * Only free, public channels and pages: no paid question banks, no book
+ * repositories, no invite links. Adding one? Open it first, then add it.
+ */
+const items: Source[] = [
+  {
+    name: "Prof. Ayman Khanfour",
+    subject: "anatomy",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "محاضرات تشريح وأجنة كاملة بالعربي، من أستاذ التشريح والأجنة بجامعة العلمين الدولية.",
+      en: "Full Arabic anatomy and embryology lectures from a professor of anatomy and embryology at Alamein International University.",
+    },
+    url: "https://www.youtube.com/@Dr.Ayman_khanfour",
+  },
+  {
+    name: "Dr. Adel Bondok",
+    subject: "anatomy",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "قناة التشريح اللي كلية طب المنصورة بتوصي بيها على صفحتها الرسمية.",
+      en: "The anatomy channel Mansoura Faculty of Medicine recommends on its own page.",
+    },
+    url: "https://www.youtube.com/c/DrAdelBondok",
+  },
+  {
+    name: "Dr. Iman Nabil",
+    subject: "histology",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "أستاذة الهستولوجي وبيولوجيا الخلية بكلية طب الإسكندرية؛ شرح لكل الأجهزة وأسئلة مع كل جزء.",
+      en: "Professor of Histology and Cell Biology at Alexandria Faculty of Medicine; system-by-system lectures with questions.",
+    },
+    url: "https://www.youtube.com/@dr.imannabil",
+  },
+  {
+    name: "Prof. Khaled Elmosalamy",
+    subject: "histology",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "أستاذ الهستولوجي بجامعة الزقازيق؛ هستولوجي للفرقة الأولى والتانية طب وصيدلة وأسنان.",
+      en: "Histology professor at Zagazig University; first- and second-year histology for medicine, pharmacy and dentistry.",
+    },
+    url: "https://www.youtube.com/@prof.dr.khaledelmosalamy-histo",
+  },
+  {
+    name: "Dr. Nagi Iskander",
+    subject: "physiology",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "محاضرات فسيولوجي مسجّلة بالعربي، من أشهر قنوات الفسيولوجي لطلبة الطب في مصر.",
+      en: "Recorded Arabic physiology lectures from one of Egypt's best-known physiology channels for medical students.",
+    },
+    url: "https://www.youtube.com/@PhysiologybyDoctorNagi",
+  },
+  {
+    name: "Assiut Faculty of Medicine — Physiology playlist",
+    subject: "physiology",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "بلاي ليست الفسيولوجي على قناة كلية الطب جامعة أسيوط الرسمية.",
+      en: "The physiology playlist on Assiut Faculty of Medicine's official channel.",
+    },
+    url: "https://www.youtube.com/playlist?list=PL-fKvJvgnzGJhE4pFKwp7UA6sATmu9_JP",
+  },
+  {
+    name: "Prof. Yasser Kandil",
+    subject: "biochemistry",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "كيمياء حيوية وكيمياء حيوية إكلينيكية بشرح مبسّط لطلبة الطب والصيدلة والأسنان.",
+      en: "Biochemistry and clinical biochemistry in simple sessions for medicine, pharmacy and dentistry students.",
+    },
+    url: "https://www.youtube.com/@biochemistry_yasser_kandil",
+  },
+  {
+    name: "Prof. Abdel-Motaal Fouda",
+    subject: "pharmacology",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "فارماكولوجي إكلينيكي من أستاذ الفارماكولوجي الإكلينيكي بكلية طب المنصورة.",
+      en: "Clinical pharmacology from a professor of clinical pharmacology at Mansoura Faculty of Medicine.",
+    },
+    url: "https://www.youtube.com/@AM_Fouda",
+  },
+  {
+    name: "Prof. Wafaey Badawy",
+    subject: "pathology",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "محاضرات هستوباثولوجي كلاسيكية، من أستاذ الباثولوجي بكلية طب المنصورة.",
+      en: "Classic histopathology lectures from a pathology professor at Mansoura Faculty of Medicine.",
+    },
+    url: "https://www.youtube.com/@wafaeybadawy",
+  },
+  {
+    name: "Dr. Mohamed Sherif",
+    subject: "microbiology",
+    stage: "basic",
+    platform: "youtube",
+    desc: {
+      ar: "ميكروبيولوجي ومناعة من أستاذ في المجال خبرته أكتر من ٤٠ سنة.",
+      en: "Microbiology and immunology from a professor with more than 40 years in the field.",
+    },
+    url: "https://www.youtube.com/@drmohamedsheriflectures",
+  },
+  {
+    name: "Beni-Suef Faculty of Medicine — first-year lectures",
+    subject: "faculty",
+    stage: "basic",
+    platform: "site",
+    desc: {
+      ar: "أرشيف محاضرات الفرقة الأولى على موقع الكلية: تشريح، فسيولوجي، فارما، باثولوجي وميكروبيولوجي.",
+      en: "The faculty's own archive of first-year lectures: anatomy, physiology, pharmacology, pathology and microbiology.",
+    },
+    url: "https://fmed.bu.edu.eg/the-lectures/1st-year-lectures",
+  },
+  {
+    name: "Mansoura Faculty of Medicine — teaching channels",
+    subject: "faculty",
+    stage: "all",
+    platform: "site",
+    desc: {
+      ar: "صفحة الكلية الرسمية اللي بتجمع قنواتها التعليمية على يوتيوب.",
+      en: "The faculty's own page collecting its teaching channels on YouTube.",
+    },
+    url: "https://medfac.mans.edu.eg/index.php/youtube-channels-ar",
+  },
+  {
+    name: "Ain Shams Faculty of Medicine — e-Learning Center",
+    subject: "clinical",
+    stage: "clinical",
+    platform: "youtube",
+    desc: {
+      ar: "قناة مركز التعليم الإلكتروني بكلية الطب جامعة عين شمس: الفحص الإكلينيكي والمهارات خطوة بخطوة.",
+      en: "Ain Shams Faculty of Medicine e-Learning Center: clinical examination and skills, step by step.",
+    },
+    url: "https://www.youtube.com/channel/UCzsUdySJ3mMdcqg-oRN3BfQ",
+  },
+  {
+    name: "Kasr Al Ainy Orthopaedics — CORE",
+    subject: "orthopaedics",
+    stage: "clinical",
+    platform: "site",
+    desc: {
+      ar: "بورتال قسم العظام بكلية طب قصر العيني جامعة القاهرة على يوتيوب.",
+      en: "Cairo University Kasr Al Ainy orthopaedics department's e-learning portal.",
+    },
+    url: "https://orthopaedics.kasralainy.edu.eg/e-channel",
+  },
+  {
+    name: "Pediatrics' Cairo University",
+    subject: "pediatrics",
+    stage: "clinical",
+    platform: "youtube",
+    desc: {
+      ar: "محاضرات قسم الأطفال بكلية طب قصر العيني: جراند راندز وعرض حالات.",
+      en: "Cairo University pediatrics department: grand rounds and case presentations.",
+    },
+    url: "https://www.youtube.com/@pedcairo",
+  },
+  {
+    name: "Cardiology Department, Cairo University",
+    subject: "cardiology",
+    stage: "clinical",
+    platform: "youtube",
+    desc: {
+      ar: "قناة قسم القلب بكلية طب قصر العيني.",
+      en: "The cardiology department channel at Kasr Al Ainy Faculty of Medicine.",
+    },
+    url: "https://www.youtube.com/channel/UCd2kdXmMLYgfLXXrn6Y3nxQ",
+  },
 ];
 
 export default function QuestionResources() {
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
-  const { t } = useLanguage();
+  const { t, tn, isArabic } = useLanguage();
+  const [stage, setStage] = useState<"all" | "basic" | "clinical">("all");
+  const [subject, setSubject] = useState<SubjectKey | "all">("all");
+
+  const shown = useMemo(
+    () => items.filter((item) => (stage === "all" || item.stage === stage || item.stage === "all") && (subject === "all" || item.subject === subject)),
+    [stage, subject],
+  );
+
+  const groups = useMemo(
+    () =>
+      SUBJECTS.map((entry) => ({ ...entry, sources: shown.filter((item) => item.subject === entry.key) })).filter(
+        (entry) => entry.sources.length > 0,
+      ),
+    [shown],
+  );
+
+  const subjectName = (key: SubjectKey) => {
+    const entry = SUBJECTS.find((candidate) => candidate.key === key);
+    if (!entry) return "";
+    return isArabic ? `${entry.ar} · ${entry.en}` : entry.en;
+  };
+
   return (
     <main className="qr-page ed-shell">
       <><AppMast /><AppRail /></>
-      <header className="qr-top">
-        <Link to="/study-tools"><ArrowLeft size={16}/> {t("Study workspace")}</Link>
-        <span><b>R</b> <em>RECALLDOSE</em></span>
-        <LanguageToggle />
-      </header>
       <section className="qr-shell">
         <div className="qr-heading">
-          <span><Library size={15}/> {t("ACADEMIC RESOURCE DIRECTORY")}</span>
-          <h1>{t("Build knowledge from")} <em>{t("trusted sources.")}</em></h1>
-          <p>{t("Curated question banks, medical academies and academic references for students across health-science programs.")}</p>
+          <span><Library size={15}/> {t("FREE EGYPTIAN SOURCES")}</span>
+          <h1>{t("Free sources from")} <em>{t("Egyptian teachers.")}</em></h1>
+          <p>{t("Channels and pages from Egyptian medical schools and lecturers, open to any student right now. Every link here was opened and checked.")}</p>
         </div>
+
+        <div className="qr-filters">
+          <div className="qr-filter-row" role="group" aria-label={t("Year")}>
+            {(["all", "basic", "clinical"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`qr-chip ${stage === value ? "is-on" : ""}`}
+                onClick={() => setStage(value)}
+              >
+                {value === "all" ? t("All stages") : value === "basic" ? t("Basic sciences (years 1-3)") : t("Clinical years (years 4-6)")}
+              </button>
+            ))}
+          </div>
+          <div className="qr-filter-row" role="group" aria-label={t("Subject")}>
+            <button type="button" className={`qr-chip qr-chip-quiet ${subject === "all" ? "is-on" : ""}`} onClick={() => setSubject("all")}>
+              {t("All subjects")}
+            </button>
+            {SUBJECTS.map((entry) => (
+              <button
+                key={entry.key}
+                type="button"
+                className={`qr-chip qr-chip-quiet ${subject === entry.key ? "is-on" : ""}`}
+                onClick={() => setSubject(entry.key)}
+              >
+                {isArabic ? `${entry.ar} · ${entry.en}` : entry.en}
+              </button>
+            ))}
+          </div>
+          <small className="qr-count">{shown.length === 1 ? tn("{n} source", { n: shown.length }) : tn("{n} sources", { n: shown.length })}</small>
+        </div>
+
         <div className="qr-note">
           <ShieldCheck size={19}/>
           <div>
-            <strong>{t("Important: external access is not a content license")}</strong>
-            <p>{t("RecallDose links to these providers; it does not scrape or claim ownership of their questions. We can only import or adapt material when its exact license or written permission allows it. Imported questions must retain attribution, source URL, license details and academic-review status. Paid question banks and university exams are not copied into RecallDose.")}</p>
+            <strong>{t("Links, not copies")}</strong>
+            <p>{t("Everything here is free and public: channels and pages their owners put out themselves. RecallDose links to them and does not copy, re-upload or resell any of their material. If a source stops being free, tell us and it comes down.")}</p>
           </div>
         </div>
+
         {groups.map((group) => (
-          <section className="qr-group" key={group.title}>
-            <div className="qr-group-heading">
-              <h2>{t(group.title)}</h2>
-              <p>{t(group.description)}</p>
+          <section className="fr-group" key={group.key}>
+            <div className="fr-group-heading">
+              <h2>{isArabic ? group.ar : group.en}</h2>
+              <p>{isArabic ? `${group.en} · ${group.sources.length}` : `${group.ar} · ${group.sources.length}`}</p>
             </div>
-            <div className="qr-grid">
-              {items.filter((item) => group.kinds.includes(item.kind)).slice(0, openGroups[group.title] ? undefined : 4).map((item) => (
-                <article className="qr-card" key={item.name}>
-                  <div className="qr-card-icon">
-                    {item.kind === "reference" ? <Microscope size={20}/> : item.kind === "open" ? <BookOpen size={20}/> : <FileQuestion size={20}/>}
+            <div className="fr-grid">
+              {group.sources.map((item) => (
+                <article className="fr-card" key={item.name}>
+                  <div className="fr-card-icon">
+                    {item.platform === "youtube" ? <PlayCircle size={20}/> : item.stage === "clinical" ? <Stethoscope size={20}/> : <GraduationCap size={20}/>}
                   </div>
-                  <span className="qr-category">{t(item.category)}</span>
+                  <span className="fr-category">{subjectName(item.subject)}</span>
                   <h3>{item.name}</h3>
-                  <p>{t(item.description)}</p>
-                  <small>{t(item.access)}</small>
-                  <div className="qr-caution">{t(item.note)}</div>
-                  <a href={item.url} target="_blank" rel="noopener noreferrer">{t("Open resource")} <ExternalLink size={14}/></a>
+                  <p>{isArabic ? item.desc.ar : item.desc.en}</p>
+                  <small>{STAGE_LABEL[item.stage][isArabic ? "ar" : "en"]} · {item.platform === "youtube" ? "YouTube" : t("Faculty page")}</small>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer">{t("Open the source")} <ExternalLink size={14}/></a>
                 </article>
               ))}
-              {items.filter((item) => group.kinds.includes(item.kind)).length > 4 ? (
-                <button type="button" className="insight-more" onClick={() => setOpenGroups((current: Record<string, boolean>) => ({ ...current, [group.title]: !current[group.title] }))}>
-                  {openGroups[group.title] ? t("Show fewer") : t("Show all in this group")}
-                </button>
-              ) : null}
             </div>
           </section>
         ))}
+
+        {groups.length === 0 ? <p className="qr-empty">{t("Nothing under this filter yet. Pick another subject or stage.")}</p> : null}
+
         <div className="qr-note qr-next-step">
           <GraduationCap size={20}/>
           <div>
-            <strong>{t("How RecallDose will build its own trusted question bank")}</strong>
-            <p>{t("Prioritize original faculty/educator-written questions, student-contributed drafts and questions adapted from explicitly compatible open licenses. Keep every submission as DRAFT until the answer, explanation, source and academic reviewer are recorded and approved.")}</p>
+            <strong>{t("Checked by hand, December 2026")}</strong>
+            <p>{t("Each source was opened and read before it was listed, and the teacher's faculty is written as they state it. Know a free Egyptian source that should be here? Send it and we will check it the same way.")}</p>
           </div>
         </div>
       </section>

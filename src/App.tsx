@@ -168,7 +168,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/ai-tutor": "Medical AI tutor · RecallDose",
   "/advanced-tutor": "Advanced tutor · RecallDose",
   "/dr-recall": "Dr Recall · RecallDose",
-  "/question-resources": "Question resources · RecallDose",
+  "/question-resources": "Free resources · RecallDose",
   "/curriculum": "Curriculum · RecallDose",
   "/oral-exam": "Oral exam · RecallDose",
   "/pharma-memory": "Pharma memory · RecallDose",

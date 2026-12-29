@@ -228,3 +228,19 @@ export async function resetPassword(token: string, newPassword: string): Promise
   });
   return true;
 }
+
+/**
+ * The same one-time link the email would carry, built without sending anything.
+ * The owner hands it to a student over whatever channel they already talk on, so
+ * password recovery still works while the email provider is not configured.
+ */
+export async function buildResetLinkForEmail(emailInput: string): Promise<string | null> {
+  const email = emailInput.trim().toLowerCase();
+  if (!email) return null;
+  const user = await db.orm.public.User.where({ email, isActive: true }).first();
+  if (!user) return null;
+  const token = createToken(user.id, user.passwordHash);
+  const link = new URL("/reset-password", publicAppUrl());
+  link.searchParams.set("token", token);
+  return link.toString();
+}

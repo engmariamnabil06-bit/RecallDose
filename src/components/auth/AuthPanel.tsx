@@ -31,6 +31,12 @@ export default function AuthPanel() {
     : { tagline: t("Learn. Recall. Practice. Master."), pill: t("Sign in"), to: "login" as const };
 
   return <div className="auth-page">
+    {/* The home page's starfield, carried onto the auth stage. It keeps moving in
+        both themes; the light theme gets darker ink so it reads on white. */}
+    <div className="auth-stars" aria-hidden="true">
+      <span className="auth-stars-layer auth-stars-far" />
+      <span className="auth-stars-layer auth-stars-near" />
+    </div>
     <AppMast />
 
     <div className="auth-lang"><LanguageToggle /></div>
