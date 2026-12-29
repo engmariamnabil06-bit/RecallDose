@@ -30,18 +30,9 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RecallDose" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script>
-      // The theme is set before the first paint, so a dark-palette visit never
-      // flashes a light page on the way in.
-      try {
-        const savedTheme = localStorage.getItem("rd-theme");
-        const theme = savedTheme === "light" ? "light" : "dark";
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme;
-      } catch {
-        document.documentElement.dataset.theme = "dark";
-      }
-    </script>
+    <!-- Served as a file, not inline: the production CSP allows scripts from
+         this origin only, and an inline copy was blocked there. -->
+    <script src="/boot-theme.js"></script>
     <style>
       /* Boot screen: painted from the HTML itself, before any CSS or JS
          arrives, so a refresh never shows a blank dark rectangle. It is
@@ -137,15 +128,7 @@
     </div>
     <div id="root"></div>
 
-    <script>
-      // If the app never mounts, the screen still leaves rather than trapping
-      // the page behind it.
-      window.__rdBootStart = Date.now();
-      setTimeout(function () {
-        var el = document.getElementById("boot-screen");
-        if (el) { el.className = "boot-out"; setTimeout(function () { el.remove(); }, 420); }
-      }, 8000);
-    </script>
+    <script src="/boot-fallback.js"></script>
 
     <script type="module" src="/src/main.tsx"></script>
   </body>
