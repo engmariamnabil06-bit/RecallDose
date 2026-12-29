@@ -2199,6 +2199,13 @@ html[data-theme="light"] .ed-shell .ed-cta {
   color: #ffffff !important;
 }
 
+/* In the dark theme the main action is white on the lilac end of the gradient,
+   which is 2.2:1. The gradient stays; the label takes the same dark ink as the
+   brand mark, about 7:1 on the light end. */
+:root[data-theme="dark"] .ed-shell .ed-cta {
+  color: #241A38 !important;
+}
+
 /* Stated per page, because these sheets declare the light tokens on the page
    element and that beats an inherited root value. */
 :root[data-theme="light"] .st-page.ed-shell,
