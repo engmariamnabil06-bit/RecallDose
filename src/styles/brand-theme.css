@@ -923,6 +923,14 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   }
 }
 
+/* The active tab is white on the lilac accent, which is 2.2:1 in the dark
+   theme. It takes the same dark ink as the brand mark, 7.3:1. */
+:root[data-theme="dark"] .auth-stage-top .auth-mobile-switch button.is-active,
+:root[data-theme="dark"] .auth-single .auth-mobile-switch button.is-active,
+:root[data-theme="dark"] .auth-mobile-switch button.is-active {
+  color: #241A38 !important;
+}
+
 /* Phone: one column, always. The split panel's two halves were still laying
    out side by side on a 390px screen, which squeezed the form into a sliver
    and clipped every label at the card edge. */
@@ -1346,13 +1354,14 @@ body:has(.auth-stage) .auth-page .auth-container.auth-panel {
   overflow: hidden !important;
   padding: 0 !important;
   border-radius: 22px !important;
-  border: 1px solid color-mix(in srgb, var(--rd-accent) 30%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 46%, transparent) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--rd-accent) 10%, transparent),
               0 22px 60px rgba(74, 53, 115, 0.14),
               0 0 38px color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
 }
 :root[data-theme="light"] .auth-card.auth-stage {
   background: #FFFFFF !important;
+  border-color: rgba(92, 68, 148, .34) !important;
   box-shadow: 0 0 0 1px rgba(107, 79, 168, 0.12),
               0 18px 46px rgba(43, 33, 64, 0.11),
               0 0 30px rgba(107, 79, 168, 0.10) !important;
