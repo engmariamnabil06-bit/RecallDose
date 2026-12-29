@@ -141,6 +141,29 @@ html[data-theme="light"] body :where([class*="card"], [class*="panel"], [class*=
   box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
 }
 
+/* The guard above skips any class that contains "card-" so a card's sub-parts
+   (a card top, a card head) never take the surface. That also skipped
+   .progress-card-analysis, which is a whole card: it stayed on the dark surface
+   while the theme's text rules made its heading and body dark. Whitened here. */
+html[data-theme="light"] .performance-card {
+  background: #FFFFFF !important;
+  border-color: rgba(92, 68, 148, .20) !important;
+  box-shadow: 0 12px 34px rgba(65, 49, 91, .07) !important;
+}
+/* The weak-spots eyebrows are bare spans with no class, so the light-theme
+   eyebrow rule above never reached them and they kept the dark theme's grey
+   (#8D91A0) on white - about 3:1, which nearly disappears at 11px. Given the
+   same violet the other eyebrows take in light. */
+html[data-theme="light"] :is(.accuracy-top > span:first-child, .topic-header > div > span, .analytics-label) {
+  color: #5B4491 !important;
+}
+html[data-theme="light"] .card-action,
+html[data-theme="light"] .insight-button { color: #6B4FA8 !important; }
+html[data-theme="light"] .insight-button {
+  border-color: rgba(107, 79, 168, .32) !important;
+  background: rgba(107, 79, 168, .07) !important;
+}
+
 /* ===== Decoration that reads as generated ==============================
    Three stylesheets draw the same tell in the corner of a card: a hairline
    circle with two spread rings around it, and a blurred orb behind the plans

@@ -4291,13 +4291,13 @@ a {
 }
 
 .topic-icon.blue {
-  color: #A06A93;
-  background: rgba(76, 201, 240, 0.08);
+  color: #B3A6D9;
+  background: rgba(179, 166, 217, 0.1);
 }
 
 .topic-icon.purple {
-  color: #F2EFF8;
-  background: rgba(124, 108, 255, 0.1);
+  color: #A06A93;
+  background: rgba(160, 106, 147, 0.12);
 }
 
 .topic-icon.orange {
@@ -4355,8 +4355,8 @@ a {
 }
 
 .topic-bar-fill.blue {
-  background: #A06A93;
-  box-shadow: 0 0 12px rgba(76, 201, 240, 0.35);
+  background: #B3A6D9;
+  box-shadow: 0 0 12px rgba(179, 166, 217, 0.3);
 }
 
 .topic-bar-fill.purple {
