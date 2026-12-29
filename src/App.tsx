@@ -5,6 +5,7 @@ import {
   Routes,
   Route,
   useNavigate,
+  Navigate,
 } from "react-router-dom";
 import { apiUrl } from "./lib/api";
 
@@ -242,6 +243,7 @@ function App() {
           <Route path="/advanced-tutor" element={<ProtectedRoute><AdvancedTutor /></ProtectedRoute>} />
           <Route path="/oral-exam" element={<ProtectedRoute><OralExam /></ProtectedRoute>} />
           <Route path="/question-resources" element={<ProtectedRoute><QuestionResources /></ProtectedRoute>} />
+          <Route path="/sources" element={<Navigate to="/question-resources" replace />} />
           <Route path="/admin/questions" element={<AdminRoute><AdminQuestionBank /></AdminRoute>} />
           <Route path="/admin/exams" element={<AdminRoute><AdminExamBuilder /></AdminRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

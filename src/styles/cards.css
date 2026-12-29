@@ -268,6 +268,12 @@ html[data-theme="light"] .auth-card .auth-greeting-icon { color: #6B4FA8 !import
   color: #544868 !important;
 }
 
+/* Dark theme paints the auth card lavender, so the inactive tab cannot borrow
+   the muted grey text: ink on the tinted track reads at 7:1 or better. */
+:root[data-theme="dark"] .auth-stage-top .auth-mobile-switch button:not(.is-active) {
+  color: #33284B !important;
+}
+
 /* The switch keeps a near-white track so its labels do not have to fight the
    tinted header band behind them. */
 :root[data-theme="light"] .auth-stage-top .auth-mobile-switch {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck,
-  RotateCcw, Target, Timer, TrendingUp,
+  Compass, RotateCcw, Target, Timer,
 } from "lucide-react";
 
 const stages = [
@@ -35,7 +35,7 @@ const ExamSimulator = () => {
           <p>A useful study cycle is more than a score: practise, understand your misses, then use them to shape the next session.</p>
         </div>
 
-        <figure className="rd-night-plate"><img src="/images/landing-night-study.jpg" alt="" loading="lazy" decoding="async" /></figure>
+        <figure className="rd-night-plate"><img src="/images/landing-night-study-cutout.png" alt="" loading="lazy" decoding="async" /></figure>
 
         <div className="rd-exam-flow">
           <div className="rd-exam-flow-nav" role="tablist" aria-label="Study cycle stages">
@@ -97,9 +97,9 @@ const ExamSimulator = () => {
         </div>
 
         <div className="exam-features">
-          <div className="exam-feature"><div className="exam-feature-icon"><Timer size={20}/></div><div><h3>Focused practice</h3><p>Build a study session around a chosen topic and level.</p></div></div>
-          <div className="exam-feature"><div className="exam-feature-icon"><Target size={20}/></div><div><h3>Understand every miss</h3><p>Review your answers before choosing what to practise again.</p></div></div>
-          <div className="exam-feature"><div className="exam-feature-icon"><TrendingUp size={20}/></div><div><h3>A next step you can follow</h3><p>Connect mistakes, daily practice and your review schedule.</p></div></div>
+          <div className="exam-feature"><div className="exam-feature-icon"><Timer size={18} strokeWidth={1.9}/></div><div><h3>Focused practice</h3><p>Build a study session around a chosen topic and level.</p></div></div>
+          <div className="exam-feature"><div className="exam-feature-icon"><Target size={18} strokeWidth={1.9}/></div><div><h3>Understand every miss</h3><p>Review your answers before choosing what to practise again.</p></div></div>
+          <div className="exam-feature"><div className="exam-feature-icon"><Compass size={18} strokeWidth={1.9}/></div><div><h3>A next step you can follow</h3><p>Connect mistakes, daily practice and your review schedule.</p></div></div>
         </div>
         <div className="exam-bottom rd-exam-bottom"><span>Your next session starts with one clear step.</span><Link to="/review-schedule">Plan your next review <ArrowRight size={15}/></Link></div>
       </div>
