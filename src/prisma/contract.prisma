@@ -91,6 +91,7 @@ model User {
   oralExamReports OralExamReport[]
   lectureExamSets  LectureExamSet[]
   lectureExamAttempts LectureExamAttempt[]
+  lectureNotes    LectureNote[]
   subscription   Subscription?
 
   @@index([email])
@@ -934,4 +935,39 @@ model PastPaper {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// A recording turned into a note. The note is one JSON document because it is
+/// written once, read whole, and never queried by its inside.
+model LectureNote {
+  id            String   @id @default(uuid())
+  userId        String
+  title         String
+  sourceKind    String
+  sourceLabel   String
+  status        String   @default("queued")
+  note          String   @default("")
+  errorMessage  String   @default("")
+  /// Seconds of new audio this note actually cost the student. Zero when the
+  /// transcript came from the shared cache.
+  countedSeconds Int     @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     temporal.updatedAt()
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+/// A transcript kept for every student who has the same recording.
+/// Keyed by the audio's own fingerprint, so the same lecture uploaded by a
+/// second student is not transcribed a second time. It holds no student id.
+model LectureAudio {
+  fingerprint     String   @id
+  durationSeconds Int
+  transcript      String
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
 }

@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "server": "tsx watch server/index.ts",
-    "build": "tsc -b && vite build",
+    "build": "prisma contract emit && tsc -b && vite build",
     "typecheck:server": "tsc -p tsconfig.server.json",
     "preview": "vite preview",
     "postinstall": "prisma skills sync || exit 0",
-    "build:api": "tsc -p tsconfig.api.json && node -e \"const fs=require('fs');fs.mkdirSync('api/_server/src/prisma',{recursive:true});fs.cpSync('src/prisma/contract.json','api/_server/src/prisma/contract.json');\"",
+    "build:api": "prisma contract emit && tsc -p tsconfig.api.json && node -e \"const fs=require('fs');fs.mkdirSync('api/_server/src/prisma',{recursive:true});fs.cpSync('src/prisma/contract.json','api/_server/src/prisma/contract.json');\"",
     "test:isolation": "tsx scripts/tenant-isolation.ts"
   },
   "dependencies": {
@@ -31,7 +31,9 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.18.4",
-    "tesseract.js": "^6.0.1"
+    "tesseract.js": "^6.0.1",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",

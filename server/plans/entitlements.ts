@@ -39,6 +39,17 @@ export type Limits = {
   aiPerMonth: number | null;
   /** Weakness analysis and the study planner: the paid study tools. */
   studyCoach: boolean;
+  /**
+   * The full lecture note: details, key terms and the self-test questions.
+   * The lecture map is free for everyone and is not behind this flag.
+   */
+  fullNotes: boolean;
+  /**
+   * Minutes of *new* audio a student may turn into notes per rolling week.
+   * A recording already in the shared transcript cache costs nothing, so a
+   * student in a big class usually spends none of this.
+   */
+  audioMinutesPerWeek: number;
   /** Uploads allowed per calendar day. */
   uploadsPerDay: number;
   /** Largest single upload, in bytes. */
@@ -88,29 +99,37 @@ const number = (name: string, fallback: number) => {
 export const PLAN_LIMITS: Record<PlanKey, Limits> = {
   FREE_TRIAL: {
     ai: true,
+    fullNotes: true,
     aiPerMonth: null,
     studyCoach: true,
+    audioMinutesPerWeek: number("PLAN_TRIAL_AUDIO_MINUTES_PER_WEEK", 30),
     uploadsPerDay: number("PLAN_TRIAL_UPLOADS_PER_DAY", 20),
     maxFileBytes: number("PLAN_TRIAL_MAX_FILE_BYTES", 12 * MB),
   },
   FREE: {
     ai: true,
+    fullNotes: false,
     aiPerMonth: number("PLAN_FREE_AI_PER_MONTH", 200),
     studyCoach: false,
+    audioMinutesPerWeek: number("PLAN_FREE_AUDIO_MINUTES_PER_WEEK", 30),
     uploadsPerDay: number("PLAN_FREE_UPLOADS_PER_DAY", 5),
     maxFileBytes: number("PLAN_FREE_MAX_FILE_BYTES", 8 * MB),
   },
   PLUS: {
     ai: true,
+    fullNotes: true,
     aiPerMonth: null,
     studyCoach: true,
+    audioMinutesPerWeek: number("PLAN_PLUS_AUDIO_MINUTES_PER_WEEK", 240),
     uploadsPerDay: number("PLAN_PLUS_UPLOADS_PER_DAY", 40),
     maxFileBytes: number("PLAN_PLUS_MAX_FILE_BYTES", 12 * MB),
   },
   PRO: {
     ai: true,
+    fullNotes: true,
     aiPerMonth: null,
     studyCoach: true,
+    audioMinutesPerWeek: number("PLAN_PRO_AUDIO_MINUTES_PER_WEEK", 600),
     uploadsPerDay: number("PLAN_PRO_UPLOADS_PER_DAY", 80),
     maxFileBytes: number("PLAN_PRO_MAX_FILE_BYTES", 12 * MB),
   },

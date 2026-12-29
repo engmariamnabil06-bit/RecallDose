@@ -44,6 +44,7 @@ import LegalPage from "./pages/LegalPage";
 import ContactPage from "./pages/ContactPage";
 import CurriculumExplorer from "./pages/CurriculumExplorer";
 import StudyTools from "./pages/StudyTools";
+import LectureNotes from "./pages/LectureNotes";
 import UploadAndOCR from "./pages/UploadAndOCR";
 import AdvancedTutor from "./pages/AdvancedTutor";
 import OralExam from "./pages/OralExam";
@@ -238,6 +239,7 @@ function App() {
           <Route path="/curriculum" element={<ProtectedRoute><CurriculumExplorer /></ProtectedRoute>} />
           <Route path="/ai-tutor" element={<ProtectedRoute><AITutor /></ProtectedRoute>} />
           <Route path="/study-tools" element={<ProtectedRoute><StudyTools /></ProtectedRoute>} />
+          <Route path="/lecture-notes" element={<ProtectedRoute><LectureNotes /></ProtectedRoute>} />
           <Route path="/upload-ocr" element={<ProtectedRoute><UploadAndOCR /></ProtectedRoute>} />
           <Route path="/advanced-tutor" element={<ProtectedRoute><AdvancedTutor /></ProtectedRoute>} />
           <Route path="/oral-exam" element={<ProtectedRoute><OralExam /></ProtectedRoute>} />
