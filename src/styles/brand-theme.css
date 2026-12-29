@@ -912,6 +912,21 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   body .auth-page .auth-lang { display: none !important; }
 }
 
+/* Phone: one column, always. The split panel's two halves were still laying
+   out side by side on a 390px screen, which squeezed the form into a sliver
+   and clipped every label at the card edge. */
+@media (max-width: 900px) {
+  html body .auth-container.auth-panel .auth-split-cols {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px !important;
+  }
+  html body .auth-container.auth-panel .auth-split .auth-card,
+  html body .auth-container.auth-panel .auth-split .auth-card.register-card {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
 /* A redirect notice is a message about the page, not a field label. It sits
    above the card's own heading at body size, on its own tint, so it reads as
    something the page is telling you rather than part of the form. */
