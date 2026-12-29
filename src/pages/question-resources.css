@@ -301,6 +301,18 @@ html[data-theme="light"] .qr-page .fr-card:hover {
   letter-spacing: normal;
 }
 
+/* ---------- the fixed rail ---------- */
+
+/* From 1024px the app keeps a fixed rail down the left edge. The shared page
+   rules put the content back to zero inline padding, which leaves the rail
+   sitting on top of the first words of every row. */
+@media (min-width: 1024px) {
+  html body .qr-page.ed-shell {
+    padding-left: 100px;
+    padding-right: 22px;
+  }
+}
+
 /* ---------- small screens ---------- */
 
 @media (max-width: 640px) {
