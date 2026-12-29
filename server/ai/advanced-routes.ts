@@ -3,7 +3,7 @@ import M from "../messages.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getTutorProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE } from "./providers.js";
-import { consumeTutorQuestion, refundTutorQuestion, tutorDailyLimitMessage } from "../plans/entitlements.js";
+import { consumeAiUse, consumeTutorQuestion, refuse, refundAiUse, refundTutorQuestion, tutorDailyLimitMessage } from "../plans/entitlements.js";
 import { recordTutorTurn } from "./review-log.js";
 const router = Router();
 const windows = new Map<string, number[]>();
@@ -51,9 +51,11 @@ router.post("/advanced-chat", async (req, res) => {
   if (message.length < 2) return res.status(400).json({ ...M.ai_enter_a_question_or_answer });
   if (mode === "lecture-grounded" && source.length < 80) return res.status(400).json({ ...M.ai_upload_or_paste_a_lecture });
 
-  // The same day's question ceiling as the tutor page: a student must not find a
-  // limit on one page and an open door on another. The question is given back
-  // below when no provider produces an answer.
+  // One path for every count: the plan's monthly AI allowance, the shared daily
+  // ceiling and the tutor's own day all apply here exactly as they do on the
+  // tutor page. A student must not find a limit on one page and an open door on
+  // another. Both counts are given back below when no provider answers.
+  if (refuse(res, await consumeAiUse(user.id))) return;
   const allowance = await consumeTutorQuestion(user.id);
   if (!allowance.allowed) {
     return res.status(429).json({ code: "ai.tutor_daily_limit", limit: allowance.limit, retryable: true, message: tutorDailyLimitMessage(allowance.limit) });
@@ -98,9 +100,11 @@ router.post("/advanced-chat", async (req, res) => {
   }
   if (rateLimitedCount === pool.length) {
     await refundTutorQuestion(user.id);
+    await refundAiUse(user.id);
     return res.status(429).json({ ...M.ai_all_configured_ai_providers_are });
   }
   await refundTutorQuestion(user.id);
+  await refundAiUse(user.id);
   return res.status(502).json({ ...M.ai_the_tutor_is_not_answering });
 });
 export default router;
