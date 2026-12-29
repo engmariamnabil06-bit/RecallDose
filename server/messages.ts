@@ -74,6 +74,7 @@ const M = {
   ai_too_many_oral_exam_requests: { code: "ai.too_many_oral_exam_requests", message: "Too many oral exam requests. Wait a minute and try again." },
   ai_upload_or_paste_a_lecture: { code: "ai.upload_or_paste_a_lecture", message: "Upload or paste a lecture section first." },
   ai_you_ve_reached_the_short: { code: "ai.you_ve_reached_the_short", message: "You've reached the short-term AI request limit. Please wait a minute and try again." },
+  ai_tutor_daily_limit: { code: "ai.tutor_daily_limit", message: "You have asked your tutor questions for today. The count starts again at midnight, and everything else keeps working now: quizzes, flashcards, your notes, recall sessions and practice exams." },
   api_question_not_found: { code: "api.question_not_found", message: "Question not found." },
   api_questionid_is_required: { code: "api.questionid_is_required", message: "questionId is required." },
   api_that_lecture_is_not_in: { code: "api.that_lecture_is_not_in", message: "That lecture is not in your material." },

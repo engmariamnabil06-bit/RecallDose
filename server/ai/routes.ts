@@ -7,7 +7,8 @@ import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type MedicalAIProvider } from "./providers.js";
 import { recordEngineFailover } from "./engine-events.js";
-import { consumeAiUse, refuse, refundAiUse } from "../plans/entitlements.js";
+import { consumeAiUse, consumeTutorQuestion, refuse, refundAiUse, refundTutorQuestion, tutorDailyLimitMessage } from "../plans/entitlements.js";
+import { recordTutorTurn } from "./review-log.js";
 import { startQuiz, gradeAnswer } from "./quiz.js";
 
 const router = Router();
@@ -425,11 +426,23 @@ async function generate(
  * Gradio chunks are cumulative, so every event carries the text so far and the
  * student is reading seconds after asking instead of after the last token.
  */
+/** The answer a student gets when the day's tutor questions are spent. */
+function tutorLimitReply(res: import("express").Response, limit: number) {
+  return res.status(429).json({
+    code: "ai.tutor_daily_limit",
+    limit,
+    retryable: true,
+    message: tutorDailyLimitMessage(limit),
+  });
+}
+
 router.post("/chat/stream", async (req, res) => {
   const token = sessionToken(req);
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use_2 });
   if (refuse(res, await consumeAiUse(user.id))) return;
+  const streamAllowance = await consumeTutorQuestion(user.id);
+  if (!streamAllowance.allowed) return tutorLimitReply(res, streamAllowance.limit);
   if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
 
   const prompt = cleanText(req.body?.message, 4000);
@@ -461,6 +474,7 @@ router.post("/chat/stream", async (req, res) => {
     if (studyAiEnabled()) {
       try {
         const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: streamInstruction, maxOutputTokens: 1600 });
+        void recordTutorTurn({ userId: user.id, mode, question: prompt, answer: primary.text, engine: primary.model, generalAnswer: !grounded });
         send({ text: primary.text, done: true, generalAnswer: !grounded });
         res.end();
         return;
@@ -471,6 +485,7 @@ router.post("/chat/stream", async (req, res) => {
     if (process.env.GROQ_API_KEY?.trim()) {
       try {
         const second = await callGroq({ instruction: streamInstruction, material: context, maxOutputTokens: 1600 });
+        void recordTutorTurn({ userId: user.id, mode, question: prompt, answer: second.text, engine: "groq", generalAnswer: !grounded });
         send({ text: second.text, done: true, generalAnswer: !grounded });
         res.end();
         return;
@@ -487,6 +502,7 @@ router.post("/chat/stream", async (req, res) => {
           send({ text });
         }
         if (last.trim()) {
+          void recordTutorTurn({ userId: user.id, mode, question: prompt, answer: last, engine: provider.name, generalAnswer: !grounded });
           send({ done: true, engine: "medical" });
           res.end();
           return;
@@ -496,6 +512,7 @@ router.post("/chat/stream", async (req, res) => {
       }
     }
 
+    await refundTutorQuestion(user.id);
     send({ error: "The AI tutor is briefly unavailable. Your notes, recall sessions and mistake bank keep working, and the tutor comes back on its own. Try again in a minute." });
     res.end();
   } catch (error) {
@@ -596,6 +613,8 @@ router.post("/chat", async (req, res) => {
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_use_2 });
   if (refuse(res, await consumeAiUse(user.id))) return;
+  const chatAllowance = await consumeTutorQuestion(user.id);
+  if (!chatAllowance.allowed) return tutorLimitReply(res, chatAllowance.limit);
   if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
 
   const prompt = cleanText(req.body?.message, 4000);
@@ -634,6 +653,7 @@ router.post("/chat", async (req, res) => {
 
   try {
     const result = await generate(mode, prompt, context, examDifficulty, history, user.id);
+    void recordTutorTurn({ userId: user.id, mode, question: prompt, answer: result.answer, engine: result.engine, generalAnswer: Boolean(result.generalAnswer) });
     return res.json({
       answer: result.answer, mode,
       // The student is told when an answer is a general one rather than one built
@@ -646,6 +666,7 @@ router.post("/chat", async (req, res) => {
     const message = error instanceof Error ? error.message : "AI_PROVIDER_ERROR";
     // No answer means no charge: the use goes back on the student's allowance.
     await refundAiUse(user.id);
+    await refundTutorQuestion(user.id);
     if (message === "AI_NOT_CONFIGURED") return res.status(503).json({ message: MEDICAL_MODEL_CONFIGURATION_MESSAGE });
     if (message === "AI_RATE_LIMITED" || message === "AI_QUOTA_EXHAUSTED") return res.status(429).json({ ...M.ai_the_free_ai_allowance_is, retryable: true });
     console.error("AI generation error:", message);

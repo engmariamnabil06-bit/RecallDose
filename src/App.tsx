@@ -64,6 +64,7 @@ import LectureExams from "./pages/LectureExams";
 import MindMap from "./pages/MindMap";
 import SharedQuestion from "./pages/SharedQuestion";
 import AdminRetention from "./pages/AdminRetention";
+import AdminAiReview from "./pages/AdminAiReview";
 
 import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
 import { useRevealOnRoute } from "./lib/reveal";
@@ -227,6 +228,7 @@ function App() {
           <Route path="/admin" element={<AdminRoute><AdminOverview /></AdminRoute>} />
           <Route path="/admin/overview" element={<AdminRoute><AdminOverview /></AdminRoute>} />
           <Route path="/admin/retention" element={<AdminRoute><AdminRetention /></AdminRoute>} />
+          <Route path="/admin/ai-review" element={<AdminRoute><AdminAiReview /></AdminRoute>} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms" element={<LegalPage />} />
           <Route path="/privacy" element={<LegalPage />} />
