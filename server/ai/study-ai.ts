@@ -126,7 +126,10 @@ const OPENROUTER_PREFIX = "openrouter:";
 /** The OpenRouter model to fall back to, or null when this deployment has no key. */
 function openRouterModel(): string | null {
   if (!process.env.OPENROUTER_API_KEY?.trim()) return null;
-  return process.env.OPENROUTER_MODEL?.trim() || "google/gemini-2.5-flash";
+  // A free OpenRouter model, not a paid one: this entry sits last in the chain
+  // because free models are slow (24s measured) and one in two was rate-limited
+  // upstream. Override with OPENROUTER_MODEL to pin a different one.
+  return process.env.OPENROUTER_MODEL?.trim() || "recursive/flint-v1.1:free";
 }
 
 /**

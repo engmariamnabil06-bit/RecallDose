@@ -111,13 +111,29 @@ export function getGeneralTutorProviders(): MedicalAIProvider[] {
       "GEMINI_MODEL_FAST",
       "gemini-3.5-flash-lite",
     ),
+    // llama-3.3-70b-versatile is retired on this account: the key answers
+    // 404 model_not_found for it, which made this whole fallback dead weight.
+    // openai/gpt-oss-120b answers (measured 29 Dec: 2,677 in + 800 out in
+    // 1.25s), and it is what the study path already used.
     readGeneralProvider(
       "groq-general",
       "Groq",
       process.env.GROQ_API_BASE?.trim() || "https://api.groq.com/openai/v1",
       "GROQ_API_KEY",
       "GROQ_STUDY_MODEL",
-      "llama-3.3-70b-versatile",
+      "openai/gpt-oss-120b",
+    ),
+    // OpenRouter free last, on purpose. Its free models answer for nothing but
+    // are slow (measured 24s for a lecture-sized request) and one of the two
+    // tried was rate-limited upstream, so it is the engine of last resort, not
+    // an alternative to Gemini or Groq.
+    readGeneralProvider(
+      "openrouter-free",
+      "OpenRouter free",
+      process.env.OPENROUTER_API_BASE?.trim() || "https://openrouter.ai/api/v1",
+      "OPENROUTER_API_KEY",
+      "OPENROUTER_MODEL",
+      "recursive/flint-v1.1:free",
     ),
   ];
   return entries.filter((entry): entry is MedicalAIProvider => entry !== null);
