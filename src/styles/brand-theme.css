@@ -912,6 +912,17 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   body .auth-page .auth-lang { display: none !important; }
 }
 
+/* The signup stage redraws its body in two columns at a weight the smaller
+   breakpoints cannot take back, which leaves the form 125px wide on a phone.
+   On a narrow screen the stage is always one column. */
+@media (max-width: 900px) {
+  html body .auth-stage .auth-stage-body,
+  html body .auth-stage[data-mode="signup"] .auth-stage-body,
+  html body .auth-stage[data-mode="login"] .auth-stage-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 /* Phone: one column, always. The split panel's two halves were still laying
    out side by side on a 390px screen, which squeezed the form into a sliver
    and clipped every label at the card edge. */
