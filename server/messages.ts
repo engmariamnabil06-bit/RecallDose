@@ -6,7 +6,7 @@
 export type ApiMessage = { code: string; message: string };
 
 const M = {
-  too_many_accounts_were_created: { code: "auth.too_many_accounts_were_created", message: "Too many accounts were created from this connection. Please try again in an hour." },
+  too_many_accounts_were_created: { code: "auth.too_many_accounts_were_created", message: "A few accounts were already created from this connection, so new ones are paused for an hour. If you already have an account, sign in and keep going." },
   please_enter_a_valid_email: { code: "auth.please_enter_a_valid_email", message: "Please enter a valid email address." },
   password_recovery_is_temporarily_unavailable: { code: "auth.password_recovery_is_temporarily_unavailable", message: "Password recovery is temporarily unavailable. Please try again later." },
   too_many_attempts_request_a: { code: "auth.too_many_attempts_request_a", message: "Too many attempts. Request a new reset link later." },
