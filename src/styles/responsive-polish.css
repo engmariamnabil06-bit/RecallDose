@@ -584,3 +584,101 @@ table { max-width: 100%; }
   .curriculum-subject-action { align-self: flex-start; }
   .plans-card { padding: 18px; }
 }
+
+ 
+/* Homepage cohesion pass — visual surfaces only; all original copy and behaviour stay intact. */
+:where(.rd-feature-card,.rd-journey-sticky,.rd-journey-screen,.rd-exam-flow-nav button,
+  .rd-exam-preview,.rd-bank-workspace,.rd-bank-sidebar,.rd-bank-topic,
+  .rd-study-demo,.rd-lecture-window,.rd-lecture-sample,.rd-lecture-output,
+  .rd-station-card,.analytics-dashboard,.accuracy-card,.topic-performance,
+  .performance-card,.dr-recall-main,.dr-feature-card,.home-plan-card,
+  .rd-faq-list>*,.final-cta-container) {
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 18px;
+  min-width: 0;
+}
+:where(.rd-feature-card,.rd-journey-sticky,.rd-journey-screen,.rd-exam-preview,
+  .rd-bank-workspace,.rd-bank-sidebar,.rd-bank-topic,.rd-study-demo,
+  .rd-lecture-window,.rd-station-card,.analytics-dashboard,.accuracy-card,
+  .topic-performance,.performance-card,.dr-recall-main,.dr-feature-card,
+  .home-plan-card,.rd-faq-list>*,.final-cta-container) {
+  background: linear-gradient(150deg,var(--rd-elevated),var(--rd-panel)) !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.10), inset 0 1px rgba(255,255,255,.025);
+}
+.rd-feature-card { padding: clamp(20px,2.2vw,28px) !important; }
+.rd-feature-card-top { padding-bottom: 12px; border-bottom: 1px solid var(--rd-border) !important; }
+.rd-feature-card p { max-width: 58ch; }
+.rd-journey-sticky { padding: clamp(17px,2vw,22px); }
+.rd-journey-step { min-width: 0; }
+.rd-journey-screen { overflow: hidden; }
+.rd-bank-inner,.rd-bank-workspace,.rd-bank-content,.rd-bank-sidebar { min-width: 0; }
+.rd-bank-workspace { display: grid; gap: 14px; padding: clamp(14px,2vw,20px); }
+.rd-bank-sidebar { padding: 16px; }
+.rd-bank-content { padding: clamp(14px,2vw,20px); }
+.rd-bank-topic { padding: 13px; transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.rd-bank-topic:hover { border-color: var(--rd-accent) !important; transform: translateY(-2px); }
+.rd-bank-heading { margin-bottom: clamp(22px,3vw,34px); }
+.rd-lecture-workflow-inner { width: min(1240px,calc(100% - 48px)); margin-inline: auto; display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); gap: clamp(24px,5vw,64px); align-items: center; }
+.rd-lecture-window { padding: clamp(16px,2vw,24px); overflow: hidden; }
+.rd-lecture-window-top,.rd-lecture-output-head { min-width: 0; }
+.rd-lecture-sample,.rd-lecture-output { padding: 14px; border-radius: 13px; }
+.rd-lecture-steps { display: grid; gap: 10px; }
+.rd-lecture-steps>* { min-width: 0; }
+.rd-clinical-inner { width: min(1240px,calc(100% - 48px)); margin-inline: auto; display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); gap: clamp(24px,5vw,64px); align-items: center; }
+.rd-station-card { padding: clamp(17px,2vw,24px); overflow: hidden; }
+.rd-station-top,.rd-station-meta,.rd-station-bottom { min-width: 0; flex-wrap: wrap; }
+.analytics-dashboard { padding: clamp(16px,2vw,24px); }
+.analytics-main { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 14px; }
+.accuracy-card,.topic-performance { padding: 16px; }
+.performance-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.performance-card { padding: 15px; }
+.dr-recall-main { padding: clamp(16px,2vw,24px); overflow: hidden; }
+.dr-feature-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.dr-feature-card { padding: 15px; min-width: 0; }
+.home-plans-inner { width: min(1160px,calc(100% - 48px)); margin-inline: auto; }
+.home-plans-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; align-items: stretch; }
+.home-plan-card { display: flex; flex-direction: column; gap: 13px; padding: clamp(18px,2vw,25px); overflow: hidden; }
+.home-plan-card-top { display: flex; align-items: center; gap: 12px; }
+.home-plan-description { line-height: 1.7; }
+.home-plan-price { margin-top: auto; }
+.rd-faq-inner { width: min(1000px,calc(100% - 48px)); margin-inline: auto; }
+.rd-faq-list { display: grid; gap: 10px; }
+.rd-faq-list>* { overflow: hidden; }
+.rd-faq-list button { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px; text-align: start; }
+.rd-faq-answer { padding: 0 18px 18px; line-height: 1.75; }
+.final-cta-container { width: min(1100px,calc(100% - 48px)); margin-inline: auto; padding: clamp(24px,4vw,48px); }
+
+:where(.rd-feature-card,.rd-bank-topic,.rd-station-card,.dr-feature-card,.home-plan-card,
+  .rd-faq-list>*,.performance-card,.accuracy-card,.topic-performance) {
+  transition: transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+:where(.rd-feature-card,.rd-bank-topic,.rd-station-card,.dr-feature-card,.home-plan-card,
+  .performance-card):hover {
+  border-color: color-mix(in srgb,var(--rd-accent) 58%,var(--rd-border)) !important;
+  box-shadow: 0 18px 44px color-mix(in srgb,var(--rd-accent) 12%,transparent);
+}
+@media (max-width: 980px) {
+  .rd-lecture-workflow-inner,.rd-clinical-inner { grid-template-columns: minmax(0,1fr); }
+  .analytics-main { grid-template-columns: minmax(0,1fr); }
+  .performance-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dr-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .rd-suite-inner,.rd-journey-inner,.exam-container,.rd-study-showcase-inner,
+  .rd-lecture-workflow-inner,.rd-clinical-inner,.home-plans-inner,.rd-faq-inner {
+    width: calc(100% - 28px);
+  }
+  .rd-feature-card { min-height: 0; }
+  .rd-bank-workspace { grid-template-columns: minmax(0,1fr); }
+  .rd-bank-topic { padding: 12px; }
+  .rd-lecture-window,.rd-station-card,.analytics-dashboard,.dr-recall-main { border-radius: 16px; }
+  .performance-cards,.dr-feature-grid,.home-plans-grid { grid-template-columns: minmax(0,1fr); }
+  .home-plan-card { padding: 18px; }
+  .rd-faq-list button { padding: 14px; }
+  .rd-faq-answer { padding: 0 14px 14px; }
+  .final-cta-container { width: calc(100% - 28px); padding: 22px 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.rd-feature-card,.rd-bank-topic,.rd-station-card,.dr-feature-card,.home-plan-card,
+    .performance-card,.accuracy-card,.topic-performance) { transition: none !important; }
+}
