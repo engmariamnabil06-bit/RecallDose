@@ -81,7 +81,7 @@ html[data-theme="light"] .ed-kicker{color:#6F5AA8}
 .ed-bar-zero{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.22)}
 /* One encoding: height is the count, every bar the same lilac. */
 .ed-bar-fill{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);border-radius:12px 12px 0 0}
-.ed-bar-late{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--secondary,#A06A93) 90%,transparent);border-radius:0}
+.ed-bar-late{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--secondary,#A06A93) 90%,transparent);border-radius:12px}
 /* Today is marked by an outline and its label, not by a different colour. */
 .ed-bar.is-today .ed-bar-track{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--primary,#B3A6D9) 72%,transparent)}
 .ed-bar.is-today .ed-bar-day{font-weight:800;color:var(--text,#F5F5F7)}
