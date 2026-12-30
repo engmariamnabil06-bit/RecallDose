@@ -92,6 +92,7 @@ import "./styles/anatomy.css";
 import "./styles/motion.css";
 import "./styles/rail.css";
 import "./styles/cards.css";
+import "./styles/responsive-polish.css";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not
@@ -249,7 +250,7 @@ function App() {
           <Route path="/pharma-memory" element={<ProtectedRoute><PharmaMemoryLab /></ProtectedRoute>} />
           <Route path="/daily-dose" element={<ProtectedRoute><DailyDosePage /></ProtectedRoute>} />
           <Route path="/progress" element={<ProtectedRoute><ProgressPage /></ProtectedRoute>} />
-          <Route path="/weak-spots" element={<ProtectedRoute><WeakSpotsPage /></ProtectedRoute>} />
+          <Route path="/weak-spots" element={<ProtectedRoute><WeakSpotsPage /></Route>} />
           <Route path="/mistakes" element={<ProtectedRoute><MistakesPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/dr-recall" element={<ProtectedRoute><RecallTwinPage /></ProtectedRoute>} />
