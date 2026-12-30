@@ -3,6 +3,7 @@ import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
 import { ArrowDownRight, ArrowUpRight, BookOpenCheck, GraduationCap, ShieldCheck } from "lucide-react";
 
+import SectionScreen from "./landing/SectionScreen";
 const questions = [
   {
     question: "Who is RecallDose designed for?",
@@ -59,6 +60,12 @@ export default function FAQSection() {
           })}
         </div>
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-tutor.png"
+        alt="The AI tutor: the study modes and the question box."
+      />
     </section>
   );
 }

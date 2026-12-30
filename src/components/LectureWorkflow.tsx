@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2, FileText, Layers3, Lightbulb, ListC
 
 import { useLanguage } from "../lib/i18n";
 
+import SectionScreen from "./landing/SectionScreen";
 type OutputKey = "questions" | "flashcards" | "notes" | "mnemonics";
 const outputs: Array<{ id: OutputKey; label: string; icon: typeof ListChecks }> = [
   { id: "questions", label: "Questions", icon: ListChecks },
@@ -87,6 +88,12 @@ export default function LectureWorkflow() {
         </div>
       </div>
       <div className="rd-lecture-dna" aria-hidden="true"><svg viewBox="0 0 170 300" fill="none"><path d="M28 10C28 75 142 78 142 150C142 222 28 225 28 290M142 10C142 75 28 78 28 150C28 222 142 225 142 290" stroke="currentColor" strokeWidth="2"/><path d="M38 40H132M64 80H106M90 120H80M28 150H142M90 180H80M64 220H106M38 260H132" stroke="currentColor" strokeWidth="1.5" strokeOpacity=".65"/></svg></div>
+    
+
+      <SectionScreen
+        src="/landing/shot-lecture-import.png"
+        alt="Lecture import: upload a PDF, photo or text file and review the extracted text."
+      />
     </section>
   );
 }

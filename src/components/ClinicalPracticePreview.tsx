@@ -4,6 +4,7 @@ import { ArrowLeftRight, ArrowRight, Check, Clock3, Mic, Play, RotateCcw, Shield
 
 import { useLanguage } from "../lib/i18n";
 
+import SectionScreen from "./landing/SectionScreen";
 type Language = "en" | "ar";
 type StepStatus = "not-started" | "done" | "review";
 
@@ -106,6 +107,12 @@ const ClinicalPracticePreview = () => {
           {showGuidance && <div className="rd-station-guidance" dir={language === "ar" ? "rtl" : "ltr"}>{current.guidance}</div>}
         </div>
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-oral-exam.png"
+        alt="The oral exam: subject and material chosen, questions asked by voice."
+      />
     </section>
   );
 };

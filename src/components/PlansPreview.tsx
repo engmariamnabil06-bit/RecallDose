@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../lib/i18n";
 import { ArrowRight, Check, Clock3, Crown, GraduationCap, WalletCards, Zap } from "lucide-react";
 
+import SectionScreen from "./landing/SectionScreen";
 const plans = [
   {
     id: "free",
@@ -108,6 +109,12 @@ export default function PlansPreview() {
           <Link to="/plans">{t("Compare all plan benefits")} <ArrowRight size={15} /></Link>
         </div>
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-plans.png"
+        alt="The plans page: the free workspace and the paid levels still being prepared."
+      />
     </section>
   );
 }

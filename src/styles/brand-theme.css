@@ -2418,3 +2418,29 @@ html[data-theme="light"] .rd-install-help {
   border-color: var(--rd-border) !important;
   color: var(--rd-text) !important;
 }
+
+/* Every section that describes a feature shows that feature's real screen in
+   one shared frame: the product showcase's browser chrome, narrower, so the
+   page reads as one family instead of a stack of panels. */
+.rd-section-screen {
+  margin: 30px auto 34px;
+  width: 100%;
+  max-width: 640px;
+}
+.rd-section-screen .craft-frame { width: 100%; max-width: none; margin: 0; }
+.rd-section-screen img { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) {
+  .rd-section-screen { margin: 22px auto 26px; }
+}
+
+/* Step four of the pinned run is the schedule, not an organ: the screen sits in
+   a frame instead of a cut-out, so it reads as the product on purpose. */
+.craft-pinned-plate--framed {
+  border: 1px solid var(--rd-border);
+  border-radius: 18px;
+  background: var(--rd-panel);
+  box-shadow: 0 24px 48px -34px color-mix(in srgb, var(--rd-text) 45%, transparent);
+  filter: none;
+  object-fit: cover;
+}
+html[data-theme="dark"] .craft-pinned-plate--framed { filter: none; }

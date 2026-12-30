@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../lib/i18n";
 import { ArrowRight, BookOpenCheck, CalendarClock, CheckCircle2, ClipboardCheck, RotateCcw, Target, Timer, TrendingUp } from "lucide-react";
 
+import SectionScreen from "./landing/SectionScreen";
 const stages = [
   { number: "01", label: "Build a set", title: "Start with a focused session.", description: "Choose an area and build practice from the questions available in your workspace.", icon: ClipboardCheck },
   { number: "02", label: "Fix your misses", title: "Turn the debrief into a targeted set.", description: "A mock exam shows where answers need another look. Use the lowest-scoring topics to build the next practice set.", icon: Target },
@@ -34,10 +35,10 @@ const ExamSimulator = () => {
           <p>{t("A useful study cycle is more than a score: practise, understand your misses, then use them to shape the next session.")}</p>
         </div>
 
-        <figure className="rd-night-plate rd-plate-photo">
-          <img src="/images/landing-histology-slide.jpg" alt="" loading="lazy" decoding="async" />
-          <figcaption><span className="rd-plate-kicker">{t("SPECIMEN")}</span><span>{t("Histology slide · H&E stain")}</span></figcaption>
-        </figure>
+        <SectionScreen
+          src="/landing/shot-today.png"
+          alt="The RecallDose dashboard: today's questions, the exam countdown and the weakest subject."
+        />
 
         <div className="rd-exam-flow">
           <div className="rd-exam-flow-nav" role="tablist" aria-label="Study cycle stages">

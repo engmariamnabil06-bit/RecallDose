@@ -3,6 +3,7 @@ import { useLanguage } from "../lib/i18n";
 import { Flame, Brain } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import SectionScreen from "./landing/SectionScreen";
 const DailyDose = () => {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
@@ -212,6 +213,12 @@ const DailyDose = () => {
         </div>
 
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-daily-dose.png"
+        alt="The daily dose: the questions picked for today."
+      />
     </section>
   );
 };
