@@ -404,13 +404,32 @@ const SUPPORT_STOPWORDS = new Set([
  * A short option made only of stopwords or numbers (a date, a dose) has nothing
  * to match on, so it is not rejected by this rule.
  */
-export function optionSupportedBySource(option: string, answerQuote: string, questionQuote: string): boolean {
+export function optionSupportedBySource(
+  option: string,
+  answerQuote: string,
+  answerSpan: string,
+  questionQuote: string,
+  material: string,
+): boolean {
   const contentWords = normalise(option)
     .split(" ")
     .filter((word) => word.length > 3 && !SUPPORT_STOPWORDS.has(word));
   if (contentWords.length === 0) return true;
-  const source = normalise(`${answerQuote} ${questionQuote}`);
-  return contentWords.some((word) => source.includes(word));
+  const shares = (haystack: string) => {
+    const text = normalise(haystack);
+    return contentWords.some((word) => text.includes(word));
+  };
+  // The phrase the model offered for the correct option, once it has been found
+  // in the lecture, is the strongest evidence: the option has to say something
+  // that phrase says.
+  if (answerSpan.trim() && shares(answerSpan)) return true;
+  if (shares(questionQuote)) return true;
+  // A phrase was offered and it does not support the option: the option is not
+  // what the passage says, so the question is not answerable from the material.
+  if (answerQuote.trim()) return false;
+  // No phrase at all: fall back to the lecture itself, so a model that omits the
+  // field does not empty the whole set.
+  return shares(material);
 }
 
 /**
@@ -427,11 +446,11 @@ export async function expectedChoiceQuestions(material: string, count = 8, profi
   // Two spare questions: the guards below reject a question whose options give
   // the answer away, and a set that quietly comes back shorter than the number
   // the student chose is its own defect. The spares are dropped after filtering.
-  const askFor = Math.min(14, count + 2);
+  const askFor = Math.min(16, count + 4);
   const result = await callGemini({
     surface: "question-generation",
     json: true,
-    maxOutputTokens: 5600,
+    maxOutputTokens: 6400,
     instruction: `Write ${askFor} multiple-choice questions a professor would plausibly ask on this material.
 Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"why":"","quote":"","answerQuote":""}]}
 Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. Keep all four options close in length, within a couple of words of each other: never write the correct option as a longer, fuller sentence while the others are bare terms, and never write it as the shortest label among three described ones. Option length must give nothing away. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. "answerQuote" is the exact phrase from the material that states the point the correct option makes, copied word for word: if you cannot copy a phrase that says it, do not write the question. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${level} ${sameLanguageRule(material)}`,
@@ -459,8 +478,9 @@ Rules: exactly four options; exactly one is defensibly correct; the other three 
     if (!span) { dropped += 1; continue; }
     // The phrase that is supposed to state the correct option is checked against
     // the lecture like every other quote, and the option against that phrase.
-    const answerSpan = groundedSpan(asString(record.answerQuote), material) ?? "";
-    if (!optionSupportedBySource(rawOptions[correctIndex], answerSpan, span)) { dropped += 1; continue; }
+    const answerQuote = asString(record.answerQuote);
+    const answerSpan = groundedSpan(answerQuote, material) ?? "";
+    if (!optionSupportedBySource(rawOptions[correctIndex], answerQuote, answerSpan, span, material)) { dropped += 1; continue; }
     kept.push({ stem, options: rawOptions.map((option) => option.trim()), correctIndex, why, quote: span });
   }
   return { questions: kept.slice(0, count), practiceNotPrediction: true, droppedQuestions: dropped, model: result.model };
