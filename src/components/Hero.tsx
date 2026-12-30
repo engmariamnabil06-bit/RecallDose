@@ -41,7 +41,7 @@ const Hero = () => {
     };
   }, []);
 
-  const headline = t("Then say it out loud.");
+  const headline = t("Hey, future doctor.");
   const headlineWords = headline.split(" ");
   const answeredCorrectly = selectedAnswer === "B";
   const selectedOption = questionOptions.find((option) => option.id === selectedAnswer);
@@ -57,11 +57,11 @@ const Hero = () => {
         <div className="hero-content hero-copy rd-hero-copy">
           <span className="hero-eyebrow rd-hero-eyebrow">
             <span className="eyebrow-pulse" />
-            {t("MADE FOR EGYPTIAN MEDICAL FACULTIES")}
+            {t("YOUR DAILY DOSE OF MEDICAL RECALL")}
           </span>
 
           <h1 className="rd-hero-title">
-            <span className="rd-title-overline">{t("Read it once.")}</span>
+            <span className="rd-title-overline">{t("A smarter way to learn medicine")}</span>
             <span className="rd-title-main" aria-label={headline}>
               {headlineWords.map((word, index) => (
                 <span className="craft-word" aria-hidden="true" key={word + index}>
@@ -75,19 +75,19 @@ const Hero = () => {
           </h1>
 
           <p className="rd-hero-lead">
-            {t("Upload the lecture, answer questions made from it, and find the parts you still cannot say.")}
+            {t("Learn with intention. Recall with confidence.")}
           </p>
           <p className="hero-subtext rd-hero-description">
-            {t("A set of questions every day. Every wrong answer stays in your Mistake Bank until it holds.")}
+            {t("Active recall, exam practice, progress and AI study tools in one place, built for medical and health-science students and used daily.")}
           </p>
 
           <div className="hero-actions rd-hero-actions">
             <a href="/register" className="primary-button rd-primary-button">
-              {t("Start today's dose")}
+              {t("Start your journey")}
               <span className="craft-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
             </a>
             <a href="#features" className="rd-secondary-button">
-              {t("See a sample question")}
+              {t("Explore the platform")}
             </a>
           </div>
 
@@ -117,7 +117,7 @@ const Hero = () => {
             <div className="rd-question-topline">
               <div className="rd-question-brand" dir="auto">
                 <span className="rd-question-brand-icon"><Stethoscope size={17} /></span>
-                <span>RECALLDOSE <small>{t("SAMPLE QUESTION · PHYSIOLOGY")}</small></span>
+                <span>RECALLDOSE <small>{t("LEARNING PREVIEW")}</small></span>
               </div>
               <span className="rd-question-step" dir="auto">{t("SAMPLE · 01")}</span>
             </div>
