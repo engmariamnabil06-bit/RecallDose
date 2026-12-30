@@ -9,6 +9,7 @@ import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type Medica
 import { recordEngineFailover } from "./engine-events.js";
 import { consumeAiUse, consumeTutorQuestion, refuse, refundAiUse, refundTutorQuestion, tutorDailyLimitMessage } from "../plans/entitlements.js";
 import { recordTutorTurn } from "./review-log.js";
+import { plainSymbols } from "./plain-text.js";
 import { startQuiz, gradeAnswer } from "./quiz.js";
 
 const router = Router();
@@ -121,6 +122,7 @@ SAFETY, ACCURACY AND PRIVACY:
 - Label where the answer comes from, in one short line at the start and in the student's language: from their supplied material (naming the lecture or section when you can), or general medical knowledge outside it. When it mixes both, say which parts are which.
 - When a point is not in the supplied material, say so in one line, then answer it from general medical knowledge labelled as general.
 - Never assert a guess as fact. If the direction or the size of an effect is uncertain, say so, and never invent a number, a dose or a mechanism to complete an answer.
+- Write Greek letters, arrows and simple symbols as plain characters: β, α, γ, ↑, →, ±. Never write LaTeX or TeX markup (no $\beta$, no \( \beta \), no \alpha), because it reaches the student as a dollar sign and a backslash in the middle of a sentence.
 - For medication facts, be especially careful and advise verification against a current authoritative course reference.
 - Distinguish established facts from memory aids, assumptions and simplified explanations.
 - Do not create patient-identifiable content or ask the learner to share patient identifiers.
@@ -474,8 +476,9 @@ router.post("/chat/stream", async (req, res) => {
     if (studyAiEnabled()) {
       try {
         const primary = await callGemini({ surface: "lecture-summary", material: context, instruction: streamInstruction, maxOutputTokens: 1600 });
-        void recordTutorTurn({ userId: user.id, mode, question: prompt, answer: primary.text, engine: primary.model, generalAnswer: !grounded });
-        send({ text: primary.text, done: true, generalAnswer: !grounded });
+        const answer = plainSymbols(primary.text);
+        void recordTutorTurn({ userId: user.id, mode, question: prompt, answer, engine: primary.model, generalAnswer: !grounded });
+        send({ text: answer, done: true, generalAnswer: !grounded });
         res.end();
         return;
       } catch (error) {
@@ -485,8 +488,9 @@ router.post("/chat/stream", async (req, res) => {
     if (process.env.GROQ_API_KEY?.trim()) {
       try {
         const second = await callGroq({ instruction: streamInstruction, material: context, maxOutputTokens: 1600 });
-        void recordTutorTurn({ userId: user.id, mode, question: prompt, answer: second.text, engine: "groq", generalAnswer: !grounded });
-        send({ text: second.text, done: true, generalAnswer: !grounded });
+        const answer = plainSymbols(second.text);
+        void recordTutorTurn({ userId: user.id, mode, question: prompt, answer, engine: "groq", generalAnswer: !grounded });
+        send({ text: answer, done: true, generalAnswer: !grounded });
         res.end();
         return;
       } catch (error) {
