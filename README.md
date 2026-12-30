@@ -52,6 +52,23 @@ The product presents Free, Student Plus and Pro plan definitions. The 60-day tri
 
 Each newly started exam attempt selects up to 20 random active, approved questions matching that exam's subject and topic filters. The selected question set is saved with the attempt so a learner can resume the same attempt without changing its questions.
 
+## Password reset
+
+- Reset links are signed with `PASSWORD_RESET_SECRET`. It must be set in every environment, including development. There is no built-in fallback; until it is set, requesting a reset answers 503.
+- Use at least 32 random characters, for example `openssl rand -base64 48`. Keep it in the server environment only.
+- Production also needs `PUBLIC_APP_URL` (HTTPS), `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
+
+## Checks and tests
+
+- Unit tests (no database needed): `npm test`. They use Vitest and cover the password-reset token helpers.
+- Type checks: `npm run typecheck:server` for the API and `npm run build` for the frontend.
+- Tenant isolation (needs a running database and API): apply the migrations to a throwaway database, start the API, then run `npm run test:isolation`. Set `BASE_URL` to the API address (default `http://localhost:5077/api`). The script creates three test accounts. Set `TENANT_TEST_PASSWORD` to choose their password; otherwise a random one is generated for each run and never printed. Never point it at a database with real user data.
+- The GitHub Actions workflow runs the unit tests, builds, type checks, the Prisma migration check and the isolation test against a Postgres service container.
+
+## Project notes
+
+The `*.md` files in the repository root are dated working notes from earlier passes. `PROJECT_ROADMAP.md`, `PRODUCTION_READINESS.md` and `REVIEW_REPORT.md` are the current summaries. Where an older note disagrees with the code, the code is correct.
+
 ## Safety and database notes
 
 - Do not use this product for diagnosis, prescribing or patient-specific treatment.
