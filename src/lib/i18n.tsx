@@ -1290,6 +1290,8 @@ const ARABIC: Record<string, string> = {
   "Not yet": "لسه",
   "Performance by subject": "الأداء حسب المادة",
   "{a}% correct · {n} questions": "{a}% صح · {n} سؤال",
+  "{a}% correct · {n} exam": "{a}% صح · {n} امتحان",
+  "{a}% correct · {n} exams": "{a}% صح · {n} امتحانات",
   "Recent exam history": "آخر الامتحانات",
   "Marking pending": "التصحيح شغال",
   "{c} correct · {w} wrong · {s} skipped": "{c} صح · {w} غلط · {s} اتخطى",
