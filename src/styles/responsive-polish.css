@@ -15,7 +15,6 @@ img, video, canvas, svg { max-width: 100%; }
 img, video { height: auto; }
 button, input, select, textarea { max-width: 100%; }
 button, a { -webkit-tap-highlight-color: transparent; }
-p, li, label, small, strong, span { overflow-wrap: anywhere; }
 pre, code { max-width: 100%; overflow-x: auto; }
 table { max-width: 100%; }
 :where(.app, .rd-app, .auth-page, .ai-page, .at-page, .oe-page, .plans-page,
