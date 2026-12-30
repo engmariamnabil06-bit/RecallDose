@@ -1,0 +1,214 @@
+/* RecallDose responsive polish
+   A final, shared layout pass for every route. This file intentionally changes
+   presentation only: no component behaviour, API calls, or product copy. */
+
+:root {
+  --rd-content-gutter: clamp(14px, 3.2vw, 32px);
+  --rd-card-radius: 18px;
+  --rd-card-border: color-mix(in srgb, var(--rd-border, rgba(132,124,153,.23)) 92%, transparent);
+}
+
+*, *::before, *::after { min-width: 0; }
+html, body, #root { width: 100%; max-width: 100%; }
+body { overflow-x: clip; }
+img, video, canvas, svg { max-width: 100%; }
+img, video { height: auto; }
+button, input, select, textarea { max-width: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; }
+p, li, label, small, strong, span { overflow-wrap: anywhere; }
+pre, code { max-width: 100%; overflow-x: auto; }
+table { max-width: 100%; }
+:where(.app, .rd-app, .auth-page, .ai-page, .at-page, .oe-page, .plans-page,
+  .curriculum-page, .st-page, .uo-page, .qr-page, .lx-page, .pharma-page,
+  .ae-page, .aq-page, .insight-page, .legal-page, .recall-session-page) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Keep page content centred and prevent nested layouts from pushing past the viewport. */
+:where(.ai-shell, .at-shell, .uo-shell, .oe-shell, .lx-shell, .st-shell,
+  .qr-shell, .curriculum-shell, .pharma-shell, .plans-shell, .legal-shell,
+  .contact-shell, .auth-container, .ed-main) {
+  width: min(100%, 1240px);
+  min-width: 0;
+  margin-inline: auto;
+}
+:where(.ai-shell, .at-shell, .uo-shell, .oe-shell, .lx-shell, .st-shell,
+  .qr-shell, .curriculum-shell, .pharma-shell, .plans-shell, .legal-shell,
+  .contact-shell, .auth-container) > * {
+  min-width: 0;
+}
+:where(.ai-chat, .at-chat, .uo-panel, .oe-panel, .lx-panel, .st-panel,
+  .qr-panel, .ae-panel, .aq-panel, .plans-card, .plans-payments,
+  .curriculum-config, .curriculum-results, .pharma-workspace,
+  .pharma-stats, .rd-progress-panel, .rd-quote) {
+  min-width: 0;
+  border-radius: var(--rd-card-radius);
+}
+:where(.ai-chat, .at-chat, .uo-panel, .oe-panel, .lx-panel, .st-panel,
+  .qr-panel, .ae-panel, .aq-panel, .plans-card, .plans-payments,
+  .curriculum-config, .curriculum-results, .pharma-workspace) {
+  overflow-wrap: anywhere;
+}
+:where(.ai-chat, .at-chat, .uo-panel, .oe-panel, .lx-panel, .st-panel,
+  .qr-panel, .ae-panel, .aq-panel, .plans-card, .curriculum-config,
+  .curriculum-results, .pharma-workspace) :where(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+}
+:where(.ai-mode-grid, .at-tabs, .oe-row, .lx-build, .plans-grid,
+  .plans-features, .curriculum-subjects, .st-tabs, .ae-grid, .aq-grid) > * {
+  min-width: 0;
+}
+:where(.ai-message, .at-turn, .uo-list article, .oe-mark, .lx-list article,
+  .lx-questions > li, .lx-breakdown > li, .rd-stat-card, .rd-continue-card,
+  .rd-quick-action, .rd-subject-card) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:where(.ai-message, .at-turn-content, .oe-mark-body, .rd-stat-content,
+  .rd-continue-copy, .rd-momentum-copy) { min-width: 0; }
+:where(.ai-message-text, .at-turn-content, .oe-mark-body p, .lx-answer,
+  .lx-why, .uo-question, .rd-weakness-summary) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+:where(.ai-compose, .at-compose, .uo-result-head, .oe-question-actions,
+  .lx-result-head, .lx-build, .plans-actions, .rd-hero-actions) {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+:where(.ai-compose, .at-compose) textarea { min-width: 0; }
+
+/* Consistent, comfortable interior spacing instead of text touching card edges. */
+.uo-panel, .oe-panel, .lx-panel, .ae-panel, .aq-panel,
+.curriculum-config, .curriculum-results, .pharma-workspace {
+  padding: clamp(16px, 2.2vw, 26px);
+}
+.uo-question, .lx-questions > li, .lx-breakdown > li,
+.oe-mark, .ae-question-option, .aq-question-option {
+  padding: clamp(12px, 1.8vw, 18px);
+}
+:where(.uo-question, .lx-questions > li, .lx-breakdown > li,
+  .oe-mark, .ae-question-option, .aq-question-option) > * {
+  max-width: 100%;
+}
+:where(.uo-question, .lx-questions > li, .lx-breakdown > li,
+  .oe-question, .oe-mark, .lx-panel, .uo-panel) :where(p, li) {
+  line-height: 1.65;
+}
+
+/* Dashboard content: use the available width without shrinking text columns to zero. */
+.rd-dashboard-content { min-width: 0; width: 100%; }
+.rd-work-grid, .rd-bottom-grid, .rd-hero-grid { min-width: 0; }
+.rd-work-grid > *, .rd-bottom-grid > *, .rd-hero-grid > * { min-width: 0; }
+.rd-dashboard-content :where(input, select, textarea) { max-width: 100%; }
+
+/* Wide data tables remain usable on narrow screens. */
+:where(.insight-page, .ae-page, .aq-page, .st-page, .qr-page,
+  .curriculum-page, .pharma-page) table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Touch targets and visible keyboard focus. */
+:where(button, [role="button"], .rd-icon-button, .rd-menu-button,
+  .rd-mobile-close, .nav-button, .uo-open, .oe-ghost, .lx-secondary) {
+  touch-action: manipulation;
+}
+:where(button, [role="button"], input, select, textarea, a):focus-visible {
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  :where(.ai-page, .at-page, .oe-page, .plans-page, .curriculum-page,
+    .st-page, .uo-page, .qr-page, .lx-page, .pharma-page, .ae-page,
+    .aq-page, .insight-page, .legal-page) {
+    padding-inline: 16px;
+  }
+  :where(.ai-shell, .at-shell, .uo-shell, .oe-shell, .lx-shell, .st-shell,
+    .qr-shell, .curriculum-shell, .pharma-shell, .plans-shell, .legal-shell) {
+    max-width: 100%;
+  }
+  :where(.ai-mode-grid, .at-mode-grid, .curriculum-subjects) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :where(.ai-chat, .at-chat, .uo-panel, .oe-panel, .lx-panel, .st-panel,
+    .qr-panel, .ae-panel, .aq-panel, .plans-card, .curriculum-config,
+    .curriculum-results, .pharma-workspace) {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  :root { --rd-card-radius: 15px; }
+  :where(.ai-page, .at-page, .oe-page, .plans-page, .curriculum-page,
+    .st-page, .uo-page, .qr-page, .lx-page, .pharma-page, .ae-page,
+    .aq-page, .insight-page, .legal-page) {
+    padding-inline: 13px;
+  }
+  :where(.ai-shell, .at-shell, .uo-shell, .oe-shell, .lx-shell, .st-shell,
+    .qr-shell, .curriculum-shell, .pharma-shell, .plans-shell, .legal-shell) {
+    margin-top: 24px;
+  }
+  :where(.uo-panel, .oe-panel, .lx-panel, .ae-panel, .aq-panel,
+    .curriculum-config, .curriculum-results, .pharma-workspace) {
+    padding: 15px;
+  }
+  :where(.uo-question, .lx-questions > li, .lx-breakdown > li,
+    .oe-mark, .ae-question-option, .aq-question-option) {
+    padding: 12px;
+  }
+  :where(.oe-row, .lx-build, .lx-result-head, .uo-result-head,
+    .oe-mark, .plans-payments, .plans-card-header) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.oe-row, .lx-result-head, .uo-result-head) {
+    align-items: stretch;
+  }
+  :where(.oe-primary, .uo-primary, .lx-primary, .lx-secondary,
+    .plans-action, .plans-action-primary, .plans-action-secondary) {
+    min-height: 42px;
+    max-width: 100%;
+  }
+  :where(.oe-question h2, .lx-panel h2, .uo-panel h2) {
+    font-size: clamp(16px, 4.4vw, 20px);
+  }
+  :where(.ai-compose, .at-compose) {
+    gap: 8px;
+  }
+  :where(.ai-compose, .at-compose) button {
+    min-height: 42px;
+  }
+  .rd-dashboard-content { padding-inline: 12px; }
+  .rd-footer-line { flex-wrap: wrap; }
+}
+
+@media (max-width: 420px) {
+  :where(.ai-page, .at-page, .oe-page, .plans-page, .curriculum-page,
+    .st-page, .uo-page, .qr-page, .lx-page, .pharma-page, .ae-page,
+    .aq-page, .insight-page, .legal-page) {
+    padding-inline: 11px;
+  }
+  :where(.uo-panel, .oe-panel, .lx-panel, .ae-panel, .aq-panel,
+    .curriculum-config, .curriculum-results, .pharma-workspace) {
+    padding: 13px;
+  }
+  :where(.ai-mode-grid, .at-mode-grid, .curriculum-subjects) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.lx-list article, .uo-list article, .oe-mark) {
+    align-items: flex-start;
+  }
+  :where(.rd-continue-grid, .rd-quick-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Keep motion calm and respect the device preference. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
