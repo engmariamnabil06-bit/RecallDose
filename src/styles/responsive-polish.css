@@ -212,3 +212,271 @@ table { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Final visual consistency pass: layout, readable scale and balanced spacing.
+   Existing labels, copy, routes and component behaviour are intentionally untouched. */
+
+/* App workspaces */
+:where(.ai-shell,.at-shell,.oe-shell,.st-shell,.uo-shell,.lx-shell,.qr-shell,
+  .curriculum-shell,.plans-shell,.pharma-shell,.contact-shell,.legal-shell) {
+  padding-inline: clamp(16px, 2.4vw, 30px);
+}
+:where(.ai-heading,.at-heading,.oe-heading,.st-heading,.uo-heading,.lx-heading,
+  .curriculum-heading,.plans-hero,.qr-heading) {
+  margin-bottom: clamp(20px, 3vw, 34px);
+}
+:where(.ai-heading h1,.at-heading h1,.oe-heading h1,.st-heading h1,.uo-heading h1,
+  .lx-heading h1,.curriculum-heading h1,.plans-hero h1,.qr-heading h1) {
+  font-size: clamp(27px, 3.3vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+:where(.ai-heading p,.at-heading p,.oe-heading p,.st-heading p,.uo-heading p,
+  .lx-heading p,.curriculum-heading p,.plans-hero p,.qr-heading p) {
+  max-width: 760px;
+  line-height: 1.75;
+}
+:where(.ai-chat,.at-chat,.oe-panel,.st-panel,.uo-panel,.lx-panel,.qr-panel,
+  .curriculum-config,.curriculum-results,.pharma-workspace,.plans-card,
+  .plans-payments,.ae-panel,.aq-panel) {
+  box-shadow: 0 18px 48px rgba(0,0,0,.13);
+}
+:where(.ai-mode-tabs,.at-tabs,.st-tabs,.plans-cycle) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+:where(.ai-mode-tabs button,.at-tabs button,.st-tabs button,.plans-cycle button) {
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 11px;
+}
+:where(.ai-compose,.at-compose,.st-form-foot,.oe-question-actions,
+  .plans-actions,.ae-actions,.ae-form-actions,.lx-build,.uo-result-head) {
+  gap: 10px;
+}
+:where(.ai-compose textarea,.at-compose textarea,.st-form textarea,
+  .oe-field input,.oe-field textarea,.uo-panel input,.uo-panel textarea,
+  .lx-panel input,.lx-panel textarea,.plans-page input,.plans-page select) {
+  min-height: 44px;
+  border-radius: 11px;
+  line-height: 1.55;
+}
+:where(.ai-message,.at-turn,.oe-question,.oe-mark,.st-note-item,.st-lecture-item,
+  .uo-question,.lx-questions>li,.lx-breakdown>li,.ae-item,.aq-question) {
+  line-height: 1.65;
+}
+:where(.ai-message-text,.at-turn-content,.oe-answer,.oe-mark-body,
+  .st-question-stem,.st-question-why,.uo-question,.uo-why,.lx-answer,.lx-why) {
+  font-size: 14px;
+}
+:where(.ai-message,.at-turn,.st-note-item,.st-lecture-item,.uo-question,
+  .lx-questions>li,.lx-breakdown>li) {
+  overflow-wrap: anywhere;
+}
+:where(.ai-compose button,.at-compose button,.st-primary,.uo-primary,
+  .lx-primary,.oe-primary,.plans-action,.ae-primary,.aq-primary) {
+  min-height: 44px;
+}
+
+/* Dashboard: preserve its compact information architecture while improving scanability. */
+.rd-dashboard-content {
+  width: min(100%, 1560px);
+  margin-inline: auto;
+  padding-inline: clamp(18px, 2.2vw, 34px);
+}
+.rd-hero-grid {
+  gap: clamp(16px, 1.8vw, 26px);
+}
+.rd-hero-main,.rd-today-card,.rd-stat-card,.rd-continue-card,.rd-quick-action,
+.rd-subject-card,.rd-progress-panel,.rd-quote {
+  border-radius: 17px;
+}
+.rd-hero-main {
+  padding: clamp(24px, 2.6vw, 38px);
+}
+.rd-hero-main h1 span {
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.rd-hero-description,.rd-hero-whisper {
+  max-width: 680px;
+  line-height: 1.65;
+}
+.rd-stats-grid {
+  gap: 13px;
+}
+.rd-stat-card {
+  min-width: 0;
+  padding: clamp(13px, 1.3vw, 19px);
+}
+.rd-stat-value {
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.rd-stat-label {
+  line-height: 1.45;
+}
+.rd-work-grid,.rd-bottom-grid {
+  gap: clamp(18px, 2vw, 28px);
+}
+.rd-section-block {
+  min-width: 0;
+}
+.rd-section-title {
+  gap: 12px;
+  margin-bottom: 13px;
+}
+.rd-continue-grid {
+  gap: 12px;
+}
+.rd-continue-card {
+  padding: 15px;
+  gap: 12px;
+}
+.rd-continue-copy strong,.rd-continue-copy p {
+  line-height: 1.5;
+}
+.rd-quick-grid {
+  gap: 10px;
+}
+.rd-quick-action {
+  min-width: 0;
+  padding: 12px;
+  line-height: 1.4;
+}
+.rd-subject-grid {
+  gap: 10px;
+}
+.rd-subject-card {
+  padding: 12px 8px;
+  gap: 8px;
+}
+.rd-subject-card strong {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.rd-subject-card small {
+  font-size: 10px;
+}
+.rd-task-list {
+  gap: 12px;
+}
+.rd-task-name {
+  line-height: 1.45;
+}
+.rd-progress-panel {
+  padding: clamp(16px, 1.6vw, 22px);
+}
+.rd-footer-line {
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Landing page section rhythm: consistent vertical breathing room. */
+:where(.rd-feature-suite,.rd-journey-section,.rd-exam-section,.rd-study-showcase,
+  .rd-lecture-workflow,.weak-spots-section,.progress-section,.mistake-bank-section,
+  .dr-recall-section,.home-plans-section,.final-cta-section) {
+  padding-block: clamp(76px, 9vw, 132px);
+}
+:where(.rd-suite-heading,.rd-journey-heading,.rd-exam-heading,.rd-study-showcase-copy,
+  .rd-lecture-copy,.weak-spots-heading,.progress-heading,.mistake-bank-heading,
+  .dr-recall-heading,.home-plans-heading) {
+  margin-bottom: clamp(30px, 4vw, 58px);
+}
+:where(.rd-feature-card,.rd-journey-screen,.rd-exam-preview,.rd-study-demo,
+  .rd-lecture-window,.analytics-dashboard,.accuracy-card,.topic-performance,
+  .dr-recall-main,.progress-dashboard,.mistake-list,.mistake-review,.home-plan-card) {
+  min-width: 0;
+  overflow: hidden;
+}
+:where(.rd-feature-card,.rd-exam-preview,.rd-study-demo,.rd-lecture-window,
+  .analytics-dashboard,.accuracy-card,.topic-performance,.dr-recall-main,
+  .progress-dashboard,.mistake-list,.mistake-review,.home-plan-card) {
+  padding: clamp(18px, 2.2vw, 28px);
+}
+
+/* Admin and data-heavy screens */
+:where(.ae-page,.aq-page,.insight-page) {
+  min-width: 0;
+}
+:where(.ae-grid,.aq-grid) {
+  gap: 16px;
+}
+:where(.ae-item,.aq-question,.ae-question-option,.aq-question-option) {
+  min-width: 0;
+  line-height: 1.6;
+}
+:where(.ae-question-search,.aq-question-search,.rd-search) {
+  min-width: 0;
+}
+:where(.ae-page table,.aq-page table,.insight-page table) th,
+:where(.ae-page table,.aq-page table,.insight-page table) td {
+  padding: 11px 13px;
+  vertical-align: middle;
+}
+
+/* Auth and legal pages */
+:where(.auth-page,.legal-page,.contact-page) {
+  min-height: 100svh;
+  padding-block: clamp(26px, 5vw, 64px);
+}
+:where(.auth-card,.legal-card,.contact-card) {
+  width: min(100%, 720px);
+  margin-inline: auto;
+}
+:where(.auth-card input,.auth-card select,.auth-card textarea,
+  .contact-page input,.contact-page textarea) {
+  min-height: 46px;
+  border-radius: 11px;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .rd-dashboard-content { padding-inline: 20px; }
+  .rd-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .rd-hero-main { min-height: 270px; }
+  .rd-work-grid,.rd-bottom-grid { grid-template-columns: minmax(0, 1fr); }
+  .rd-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rd-subject-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :where(.ai-mode-grid,.at-mode-grid,.curriculum-subjects,.plans-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .rd-dashboard-content { padding: 14px 13px 24px; }
+  .rd-hero-main { padding: 22px 17px; }
+  .rd-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rd-stat-card { min-height: 100px; }
+  .rd-continue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rd-subject-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rd-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(.ai-mode-grid,.at-mode-grid,.curriculum-subjects,.plans-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.ai-heading h1,.at-heading h1,.oe-heading h1,.st-heading h1,
+    .uo-heading h1,.lx-heading h1,.curriculum-heading h1,.plans-hero h1) {
+    font-size: clamp(25px, 7vw, 34px);
+  }
+  :where(.ai-compose,.at-compose,.st-form-foot,.oe-question-actions,
+    .plans-actions,.ae-actions,.ae-form-actions) {
+    align-items: stretch;
+  }
+  :where(.ai-compose button,.at-compose button,.st-primary,.uo-primary,
+    .lx-primary,.oe-primary,.plans-action,.ae-primary,.aq-primary) {
+    justify-content: center;
+  }
+}
+@media (max-width: 420px) {
+  .rd-dashboard-content { padding-inline: 10px; }
+  .rd-stats-grid { gap: 8px; }
+  .rd-stat-card { padding: 11px; gap: 8px; }
+  .rd-stat-value { font-size: 21px; }
+  .rd-continue-card { padding: 10px; }
+  .rd-continue-copy strong { font-size: 11px; }
+  .rd-subject-grid { gap: 7px; }
+  .rd-subject-card { padding: 10px 5px; }
+  .rd-subject-card strong { font-size: 10px; }
+  .rd-quote { align-items: flex-start; }
+}
