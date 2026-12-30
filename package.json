@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "server": "tsx watch server/index.ts",
-    "build": "prisma contract emit && tsc -b && vite build",
+    "build": "tsc -b && vite build",
     "typecheck:server": "tsc -p tsconfig.server.json",
     "preview": "vite preview",
     "postinstall": "prisma skills sync || exit 0",
-    "build:api": "prisma contract emit && tsc -p tsconfig.api.json && node -e \"const fs=require('fs');fs.mkdirSync('api/_server/src/prisma',{recursive:true});fs.cpSync('src/prisma/contract.json','api/_server/src/prisma/contract.json');\"",
+    "build:api": "tsc -p tsconfig.api.json && node -e \"const fs=require('fs');fs.mkdirSync('api/_server/src/prisma',{recursive:true});fs.cpSync('src/prisma/contract.json','api/_server/src/prisma/contract.json');\"",
     "test:isolation": "tsx scripts/tenant-isolation.ts"
   },
   "dependencies": {
