@@ -359,6 +359,22 @@ export function optionSetIsWeak(stem: string, options: string[], correctIndex: n
   if (fillerCount > 0 && fillerCount < options.length) return true;
   const restated = options.filter((option, index) => index !== correctIndex && words(option).length === 1 && stemText.includes(words(option)[0])).length;
   if (restated >= 2) return true;
+  // Length is a giveaway too. When the correct option is much longer or much
+  // shorter than the other three, a student can pick it without knowing any
+  // medicine: the answer reads as the one that was explained. Both directions
+  // are rejected, and the margin has to be real (a few characters apart is
+  // ordinary writing, not a tell).
+  const correctLength = correct.trim().length;
+  const otherLengths = options
+    .filter((_, index) => index !== correctIndex)
+    .map((option) => option.trim().length)
+    .sort((a, b) => b - a);
+  if (otherLengths.length > 0) {
+    const longestOther = otherLengths[0];
+    const shortestOther = otherLengths[otherLengths.length - 1];
+    if (correctLength >= longestOther * 1.3 && correctLength - longestOther >= 15) return true;
+    if (shortestOther >= correctLength * 1.3 && shortestOther - correctLength >= 15) return true;
+  }
   return false;
 }
 /**
@@ -372,13 +388,17 @@ export async function expectedChoiceQuestions(material: string, count = 8, profi
   const level = faculty || year
     ? `The student is in ${[year, faculty].filter(Boolean).join(" of ")}. Write every question at that level and inside that field only: no question, option or example from another faculty (no nursing, pharmacy, dentistry, physiotherapy or veterinary content for a medicine student, and the reverse).`
     : "";
+  // Two spare questions: the guards below reject a question whose options give
+  // the answer away, and a set that quietly comes back shorter than the number
+  // the student chose is its own defect. The spares are dropped after filtering.
+  const askFor = Math.min(14, count + 2);
   const result = await callGemini({
     surface: "question-generation",
     json: true,
-    maxOutputTokens: 5000,
-    instruction: `Write ${count} multiple-choice questions a professor would plausibly ask on this material.
+    maxOutputTokens: 5600,
+    instruction: `Write ${askFor} multiple-choice questions a professor would plausibly ask on this material.
 Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"why":"","quote":""}]}
-Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${level} ${sameLanguageRule(material)}`,
+Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. Keep all four options close in length, within a couple of words of each other: never write the correct option as a longer, fuller sentence while the others are bare terms, and never write it as the shortest label among three described ones. Option length must give nothing away. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${level} ${sameLanguageRule(material)}`,
     material,
   });
 
