@@ -8,7 +8,7 @@
 .ar-controls label { color: var(--rd-muted); font-size: 13px; }
 .ar-controls input {
   border: 1px solid var(--rd-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--rd-panel);
   color: var(--rd-text);
   padding: 8px 10px;
@@ -19,7 +19,7 @@
 .ar-stat {
   padding: 14px 16px;
   border: 1px solid var(--rd-border);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--rd-panel);
 }
 .ar-stat span { display: block; color: var(--rd-muted); font-size: 12px; }
@@ -29,7 +29,7 @@
 .ar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .arow {
   border: 1px solid var(--rd-border);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--rd-panel);
   padding: 14px 16px;
 }

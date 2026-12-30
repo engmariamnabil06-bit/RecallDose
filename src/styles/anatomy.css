@@ -422,7 +422,7 @@ main > section.craft-showcase {
   width: clamp(96px, 12vw, 150px);
   overflow: hidden;
   border: 1px solid var(--craft-line-2);
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--craft-panel);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
 }
@@ -990,7 +990,7 @@ main > section.craft-anatomy .craft-anatomy-rail {
 .footer-brand { display: grid; gap: 12px; align-content: start; }
 .footer-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .footer-logo-mark {
-  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px;
   color: var(--rd-button-text);
   background: linear-gradient(135deg, var(--rd-accent), var(--rd-mauve));
   flex: 0 0 auto;
@@ -1192,7 +1192,7 @@ html[data-theme="light"] .auth-eyebrow { color:#8A7BAE !important; }
   display: inline-grid;
   place-content: center;
   border: 1px solid color-mix(in srgb, var(--rd-border) 78%, transparent);
-  border-radius: 4px !important;
+  border-radius:12px !important;
   background: var(--rd-field);
   cursor: pointer;
   transition: background 140ms cubic-bezier(.4,0,.2,1),
@@ -1315,7 +1315,7 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   justify-content: center;
   min-width: 26px;
   height: 26px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0;
@@ -1360,7 +1360,7 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
 .rs-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .rs-mark {
   display: inline-grid; place-items: center;
-  width: 28px; height: 28px; border-radius: 8px;
+  width: 28px; height: 28px; border-radius: 12px;
   background: var(--rd-accent); color: var(--rd-ink);
   font: 800 14px/1 Manrope, sans-serif;
 }
@@ -1514,7 +1514,7 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
 .ed-theme-toggle, .rs-theme-toggle {
   width: 32px; height: 32px;
   display: grid; place-items: center;
-  border-radius: 9px;
+  border-radius: 12px;
   border: 1px solid var(--rd-border);
   background: color-mix(in srgb, var(--rd-text) 5%, transparent);
   color: var(--rd-text);
@@ -1615,7 +1615,7 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   gap: clamp(20px, 3vw, 44px);
   flex-wrap: wrap;
   border: 1px solid var(--rd-border);
-  border-radius: 20px;
+  border-radius: 18px;
   padding: 26px clamp(20px, 2.4vw, 30px);
   background: color-mix(in srgb, var(--rd-text) 3%, var(--rd-panel));
 }
@@ -1632,7 +1632,7 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
 }
 .ed-card {
   border: 1px solid var(--rd-border);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 20px;
   background: transparent;
   display: flex;
@@ -1647,7 +1647,7 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 0;
   border: 1px solid var(--rd-border);
-  border-radius: 16px;
+  border-radius: 18px;
   margin-top: 18px;
   padding: 6px 20px;
   border-inline-start: 1px solid var(--rd-border) !important;
@@ -1695,7 +1695,7 @@ html:not([data-theme]) .ed-bar.is-today .ed-bar-track {
 }
 @media (max-width: 720px) {
   .ed-headline { font-size: 32px; }
-  .ed-dose { padding: 18px; border-radius: 16px; gap: 14px; }
+  .ed-dose { padding: 18px; border-radius: 18px; gap: 14px; }
   .ed-dose .ed-num { font-size: 52px !important; }
   .ed-shell--b .ed-bar-track { height: 96px !important; }
 }
@@ -1804,7 +1804,7 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
 .ed-shell .ed-mark {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #B3A6D9, #A06A93);
   color: #ffffff;
   box-shadow: 0 0 18px rgba(179, 166, 217, 0.22);
@@ -1826,7 +1826,7 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
     margin: 12px 16px 0;
     padding: 10px 12px 10px 14px;
     border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
-    border-radius: 16px;
+    border-radius: 18px;
     background: var(--rd-panel, #1D1830);
   }
   .ed-shell .ed-nav { display: none; }
@@ -1843,7 +1843,7 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
     margin: 16px 24px 0;
     padding: 12px 18px;
     border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.07));
-    border-radius: 16px;
+    border-radius: 18px;
     /* The page's own colour, not a second surface: the hairline and the soft
        shadow are what lift it off the page. */
     background: var(--rd-bg, #14101F);
@@ -1862,7 +1862,7 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
   .ed-shell .ed-nav > a {
     padding: 7px 12px;
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: 12px;
     color: var(--rd-muted, #8D91A0);
     transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
@@ -1890,7 +1890,7 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
   gap: 6px;
   padding: 7px 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   background: none;
   color: var(--rd-muted, #8D91A0);
   font-family: inherit;
@@ -1918,7 +1918,7 @@ body:has(.route-loading) .rd-medical-atmosphere { display: none !important; }
   width: 360px;
   padding: 12px;
   border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--rd-panel, #1D1830);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
@@ -1962,7 +1962,7 @@ html[data-theme="light"] .ed-features-panel { box-shadow: 0 24px 64px -16px rgba
   align-items: center;
   height: 32px;
   padding: 0 14px;
-  border-radius: 9px;
+  border-radius: 12px;
   background: var(--rd-accent, #B3A6D9);
   color: #14101F;
   font-size: 14px;
@@ -2093,7 +2093,7 @@ html[data-theme="dark"] .ed-mast .ed-signup:hover { color: #14101F !important; }
     max-height: calc(100dvh - 7rem);
     overflow: hidden;
     padding: 0;
-    border-radius: 16px;
+    border-radius: 18px;
     background: var(--rd-elevated, #1D1830);
     box-shadow: 0 16px 24px rgba(17, 24, 39, 0.06), 0 8px 8px rgba(17, 24, 39, 0.04), 0 0 0 1px var(--rd-border, rgba(255, 255, 255, 0.09));
   }
@@ -2129,7 +2129,7 @@ html[data-theme="dark"] .ed-mast .ed-signup:hover { color: #14101F !important; }
   .ed-menu-groups { display: none; border-top: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09)); padding: 6px 0 10px; }
   .ed-menu-groups.is-open { display: block; }
   .ed-shell .ed-menu-group { border-top: 0; padding: 6px 12px; }
-  .ed-shell .ed-menu-group a { padding: 9px 6px; border-radius: 9px; }
+  .ed-shell .ed-menu-group a { padding: 9px 6px; border-radius: 12px; }
 
   .ed-menu-theme {
     display: flex;
@@ -2147,7 +2147,7 @@ html[data-theme="dark"] .ed-mast .ed-signup:hover { color: #14101F !important; }
     width: 32px;
     height: 32px;
     border: 1px solid var(--rd-border, rgba(255, 255, 255, 0.09));
-    border-radius: 9px;
+    border-radius: 12px;
     background: color-mix(in srgb, var(--rd-text, #F5F5F7) 6%, var(--rd-panel, #1D1830)) !important;
     background-image: none !important;
     box-shadow: none !important;

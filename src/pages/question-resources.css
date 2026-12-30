@@ -60,7 +60,7 @@
   margin: 0 0 20px;
   padding: 16px;
   border: 1px solid var(--rd-border);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--rd-panel-soft);
   color: var(--rd-text);
 }
@@ -86,7 +86,7 @@
   margin: 0 0 18px;
   padding: 16px;
   border: 1px solid var(--rd-border);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--rd-panel);
 }
 
@@ -146,7 +146,7 @@
   margin: 30px 0;
   padding: 18px;
   border: 1px dashed var(--rd-border);
-  border-radius: 14px;
+  border-radius: 18px;
   color: var(--rd-muted);
   font-size: 13px;
   text-align: center;
@@ -205,7 +205,7 @@
   min-height: 0;
   padding: 19px;
   border: 1px solid color-mix(in srgb, var(--rd-accent) 30%, transparent);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--rd-panel);
   color: var(--rd-text);
   text-align: start;

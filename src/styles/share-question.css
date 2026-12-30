@@ -1,12 +1,12 @@
 /* The share row: one quiet button under the question, and three choices when
    it is opened. Nothing here competes with the question itself. */
 .sq-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 14px}
-.sq-toggle{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border:1px solid #8d84d8a6;border-radius:9px;background:#1a1b33;color:#f2f1fa;font-size:12.5px;font-weight:700;cursor:pointer}
+.sq-toggle{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border:1px solid #8d84d8a6;border-radius:12px;background:#1a1b33;color:#f2f1fa;font-size:12.5px;font-weight:700;cursor:pointer}
 .sq-toggle svg{color:#b3a8ff}
 .sq-toggle:hover{border-color:#b3a8ff;background:#22233f;color:#fff}
 .sq-toggle:disabled{opacity:.6;cursor:default}
 .sq-row{display:flex;flex-wrap:wrap;gap:6px}
-.sq-row button{min-height:32px;padding:0 11px;border:1px solid #ffffff1a;border-radius:9px;background:#121425;color:#e7e6f4;font-size:12px;font-weight:600;cursor:pointer}
+.sq-row button{min-height:32px;padding:0 11px;border:1px solid #ffffff1a;border-radius:12px;background:#121425;color:#e7e6f4;font-size:12px;font-weight:600;cursor:pointer}
 .sq-row button:hover{border-color:#8d84d8}
 .sq-note{flex-basis:100%;display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:11px;line-height:1.5;color:#8b8fa8}
 .sq-error{flex-basis:100%;margin:2px 0 0;font-size:12px;color:#ffb0bb}
