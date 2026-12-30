@@ -912,6 +912,40 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   body .auth-page .auth-lang { display: none !important; }
 }
 
+/* The signup stage redraws its body in two columns at a weight the smaller
+   breakpoints cannot take back, which leaves the form 125px wide on a phone.
+   On a narrow screen the stage is always one column. */
+@media (max-width: 900px) {
+  html body .auth-stage .auth-stage-body,
+  html body .auth-stage[data-mode="signup"] .auth-stage-body,
+  html body .auth-stage[data-mode="login"] .auth-stage-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* The active tab is white on the lilac accent, which is 2.2:1 in the dark
+   theme. It takes the same dark ink as the brand mark, 7.3:1. */
+:root[data-theme="dark"] .auth-stage-top .auth-mobile-switch button.is-active,
+:root[data-theme="dark"] .auth-single .auth-mobile-switch button.is-active,
+:root[data-theme="dark"] .auth-mobile-switch button.is-active {
+  color: #241A38 !important;
+}
+
+/* Phone: one column, always. The split panel's two halves were still laying
+   out side by side on a 390px screen, which squeezed the form into a sliver
+   and clipped every label at the card edge. */
+@media (max-width: 900px) {
+  html body .auth-container.auth-panel .auth-split-cols {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px !important;
+  }
+  html body .auth-container.auth-panel .auth-split .auth-card,
+  html body .auth-container.auth-panel .auth-split .auth-card.register-card {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
 /* A redirect notice is a message about the page, not a field label. It sits
    above the card's own heading at body size, on its own tint, so it reads as
    something the page is telling you rather than part of the form. */
@@ -1320,13 +1354,14 @@ body:has(.auth-stage) .auth-page .auth-container.auth-panel {
   overflow: hidden !important;
   padding: 0 !important;
   border-radius: 22px !important;
-  border: 1px solid color-mix(in srgb, var(--rd-accent) 30%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 46%, transparent) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--rd-accent) 10%, transparent),
               0 22px 60px rgba(74, 53, 115, 0.14),
               0 0 38px color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
 }
 :root[data-theme="light"] .auth-card.auth-stage {
   background: #FFFFFF !important;
+  border-color: rgba(92, 68, 148, .34) !important;
   box-shadow: 0 0 0 1px rgba(107, 79, 168, 0.12),
               0 18px 46px rgba(43, 33, 64, 0.11),
               0 0 30px rgba(107, 79, 168, 0.10) !important;
@@ -1750,6 +1785,16 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr) !important;
 }
 
+/* The split above is !important and sits after the phone-width rule that
+   collapses the stage to one column, so it won at every width: at 390 the sign
+   up form was squeezed into a 167px column and its fields were cut off. The
+   brand half is hidden under 900px, so one column is the whole layout there. */
+@media (max-width: 900px) {
+  .auth-stage[data-mode="signup"] .auth-stage-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 /* The exam-cycle preview never became visible: globals.css hides .exam-preview
    until an ancestor carries .exam-visible, and nothing ever sets that class, so
    the whole right column of "Walk into exam week" rendered as empty space. It
@@ -1875,38 +1920,51 @@ html[data-theme="dark"] .rd-atlas-plate::after {
   opacity: 0.5;
 }
 
+/* The study-cycle picture is a cut-out: the student and the desk sit straight
+   on the page. No plate, no frame, no dark slab behind the subject. */
 .rd-night-plate {
   position: relative;
-  margin: 30px auto 34px;
-  max-width: 760px;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid var(--rd-border);
-  background: #0d0a14;
+  margin: 26px auto 30px;
+  max-width: 540px;
+  display: flex;
+  justify-content: center;
 }
-.rd-night-plate img { width: 100%; height: clamp(190px, 24vw, 280px); object-fit: cover; object-position: 62% 58%; display: block; }
-/* The picture is almost all shadow. On a pale page a black slab reads as a hole,
-   so it is lifted and veiled with the accent instead of dropped in raw. */
-html[data-theme="light"] .rd-night-plate img {
-  height: clamp(150px, 17vw, 214px);
-  filter: brightness(1.85) contrast(0.84) saturate(0.75);
-  -webkit-mask-image: radial-gradient(74% 80% at 56% 56%, #000 34%, rgba(0, 0, 0, 0.62) 68%, transparent 100%);
-  mask-image: radial-gradient(74% 80% at 56% 56%, #000 34%, rgba(0, 0, 0, 0.62) 68%, transparent 100%);
-}
-html[data-theme="light"] .rd-night-plate { max-width: 660px; border-color: transparent; }
-html[data-theme="light"] .rd-night-plate { border-color: color-mix(in srgb, var(--rd-accent) 16%, transparent); background: transparent; }
-html[data-theme="light"] .rd-night-plate::after {
+.rd-night-plate::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, color-mix(in srgb, var(--rd-accent) 18%, transparent), transparent 62%);
-  mix-blend-mode: screen;
+  inset: 14% 6% 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rd-accent) 18%, transparent), transparent 76%);
+  filter: blur(16px);
   pointer-events: none;
 }
-html[data-theme="dark"] .rd-night-plate { border-color: color-mix(in srgb, var(--rd-accent) 18%, transparent); }
+.rd-night-plate img {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  max-height: clamp(230px, 29vw, 330px);
+  object-fit: contain;
+  object-position: 50% 50%;
+  display: block;
+  filter: drop-shadow(0 20px 36px rgba(43, 33, 64, 0.18));
+}
+html[data-theme="dark"] .rd-night-plate img { filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.55)); }
+/* On the pale page the cut-out gets no halo and no outline: the only shadow is
+   a deliberate soft ground shadow under the desk, where the light actually
+   falls off, so nothing traces the body's edge. */
+html[data-theme="light"] .rd-night-plate::before {
+  inset: auto 20% 1% 34%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(43, 33, 64, 0.15), rgba(43, 33, 64, 0.05) 58%, transparent 76%);
+  filter: blur(14px);
+}
+html[data-theme="light"] .rd-night-plate img { filter: none; }
 @media (max-width: 720px) {
   .rd-atlas-plate { aspect-ratio: 4 / 3; margin-top: 20px; }
-  .rd-night-plate { margin: 22px auto 26px; border-radius: 16px; }
+  .rd-night-plate { margin: 20px auto 24px; max-width: 400px; }
+  .rd-night-plate img { max-height: 250px; }
 }
 
 /* The demo's foot row had its two labels colliding. */

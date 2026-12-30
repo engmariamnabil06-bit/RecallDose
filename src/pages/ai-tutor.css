@@ -9,3 +9,29 @@
 .ai-page .ai-exam-level-options button.active{background:#241D37;border-color:#F2EFF8;color:#fff}
 .ai-page .ai-exam-level-options small{color:#F2EFF8;font-size:.72rem}
 .ai-page .ai-exam-level-options button:focus-visible{outline:2px solid #F2EFF8;outline-offset:2px}
+
+/* The quiet line under an answer that did not come from the student's own
+   material. It had no rule of its own, so the Arabic and English sentences and
+   the link ran together into one unreadable line. One sentence in the reader's
+   language, the link after it, on its own surface. */
+.ai-general-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--rd-border);
+  border-radius: 12px;
+  background: rgba(179, 166, 217, 0.08);
+  color: var(--rd-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ai-general-nudge a {
+  color: var(--rd-accent);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ai-general-nudge a:hover { text-decoration: underline; }

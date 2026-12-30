@@ -231,7 +231,9 @@ function normalizeRecallTwin(raw: unknown): Record<string, any> {
     predictions: arr(source.predictions),
     timeline: arr(source.timeline),
     topics: arr(source.topics),
-    payloadIncomplete: !Array.isArray(source.predictions) && !Array.isArray(source.topics),
+    // /api/recall-twin sends riskAreas and nextActions, never predictions or
+    // topics, so the old check was true on every load and warned every student.
+    payloadIncomplete: !Array.isArray(source.riskAreas) && !Array.isArray(source.nextActions),
   };
 }
 

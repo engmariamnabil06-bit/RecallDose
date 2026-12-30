@@ -5,6 +5,7 @@ import {
   Routes,
   Route,
   useNavigate,
+  Navigate,
 } from "react-router-dom";
 import { apiUrl } from "./lib/api";
 
@@ -64,6 +65,7 @@ import LectureExams from "./pages/LectureExams";
 import MindMap from "./pages/MindMap";
 import SharedQuestion from "./pages/SharedQuestion";
 import AdminRetention from "./pages/AdminRetention";
+import AdminAiReview from "./pages/AdminAiReview";
 
 import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
 import { useRevealOnRoute } from "./lib/reveal";
@@ -169,7 +171,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/ai-tutor": "Medical AI tutor · RecallDose",
   "/advanced-tutor": "Advanced tutor · RecallDose",
   "/dr-recall": "Dr Recall · RecallDose",
-  "/question-resources": "Question resources · RecallDose",
+  "/question-resources": "Free resources · RecallDose",
   "/curriculum": "Curriculum · RecallDose",
   "/oral-exam": "Oral exam · RecallDose",
   "/pharma-memory": "Pharma memory · RecallDose",
@@ -228,6 +230,7 @@ function App() {
           <Route path="/admin" element={<AdminRoute><AdminOverview /></AdminRoute>} />
           <Route path="/admin/overview" element={<AdminRoute><AdminOverview /></AdminRoute>} />
           <Route path="/admin/retention" element={<AdminRoute><AdminRetention /></AdminRoute>} />
+          <Route path="/admin/ai-review" element={<AdminRoute><AdminAiReview /></AdminRoute>} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms" element={<LegalPage />} />
           <Route path="/privacy" element={<LegalPage />} />
@@ -243,6 +246,7 @@ function App() {
           <Route path="/advanced-tutor" element={<ProtectedRoute><AdvancedTutor /></ProtectedRoute>} />
           <Route path="/oral-exam" element={<ProtectedRoute><OralExam /></ProtectedRoute>} />
           <Route path="/question-resources" element={<ProtectedRoute><QuestionResources /></ProtectedRoute>} />
+          <Route path="/sources" element={<Navigate to="/question-resources" replace />} />
           <Route path="/admin/questions" element={<AdminRoute><AdminQuestionBank /></AdminRoute>} />
           <Route path="/admin/exams" element={<AdminRoute><AdminExamBuilder /></AdminRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

@@ -3,6 +3,8 @@ import { getSessionUser } from "../auth/sessionUser.js";
 import { adminOverview } from "./overview.js";
 import { db } from "../db.js";
 import { getActivityDateKey } from "../activity/service.js";
+import { buildResetLinkForEmail } from "../auth/password-reset.js";
+import { readReview, reviewDay } from "../ai/review-log.js";
 
 const router = Router();
 
@@ -34,6 +36,27 @@ router.get("/overview", async (req, res) => {
  * have actually done, and how many separate days they studied in the last month.
  * Owner only; a student never sees another student here.
  */
+/**
+ * A one-time password reset link for one student, built here so the owner can
+ * hand it over herself while the email provider is not configured. Owner only;
+ * the link carries the same signature and 30-minute expiry the email would.
+ */
+router.post("/password-reset-link", async (req, res) => {
+  const owner = await ownerFor(req);
+  if (!owner) return res.status(403).json({ message: "This page is for the RecallDose owner." });
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ message: "Enter the student's email address." });
+  }
+  try {
+    const url = await buildResetLinkForEmail(email);
+    return res.json({ found: Boolean(url), url });
+  } catch (error) {
+    console.error("admin password reset link", error);
+    return res.status(500).json({ message: "Could not build a reset link right now." });
+  }
+});
+
 router.get("/retention", async (req, res) => {
   const owner = await ownerFor(req);
   if (!owner) return res.status(403).json({ message: "This page is for the RecallDose owner." });
@@ -81,6 +104,24 @@ router.get("/retention", async (req, res) => {
   } catch (error) {
     console.error("admin retention", error instanceof Error ? error.message : "unknown");
     return res.status(500).json({ message: "Could not build the retention view right now." });
+  }
+});
+
+/**
+ * The tutor review for one day: the questions that touched a dose, a direction of
+ * effect or a drug interaction, with the answer beside each, and a random sample
+ * of the day's answers so a quiet day still shows what students are being told.
+ * Students appear as a short pseudonym, never a name or an address.
+ */
+router.get("/ai-review", async (req, res) => {
+  const owner = await ownerFor(req);
+  if (!owner) return res.status(403).json({ message: "This page is for the RecallDose owner." });
+  const requested = typeof req.query.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.day) ? req.query.day : reviewDay();
+  try {
+    return res.json(await readReview(requested));
+  } catch (error) {
+    console.error("admin ai review", error);
+    return res.status(500).json({ message: "Could not read the tutor review right now." });
   }
 });
 

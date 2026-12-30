@@ -359,8 +359,79 @@ export function optionSetIsWeak(stem: string, options: string[], correctIndex: n
   if (fillerCount > 0 && fillerCount < options.length) return true;
   const restated = options.filter((option, index) => index !== correctIndex && words(option).length === 1 && stemText.includes(words(option)[0])).length;
   if (restated >= 2) return true;
+  // Length is a giveaway too. When the correct option is much longer or much
+  // shorter than the other three, a student can pick it without knowing any
+  // medicine: the answer reads as the one that was explained. Both directions
+  // are rejected, and the margin has to be real (a few characters apart is
+  // ordinary writing, not a tell).
+  const correctLength = correct.trim().length;
+  const otherLengths = options
+    .filter((_, index) => index !== correctIndex)
+    .map((option) => option.trim().length)
+    .sort((a, b) => b - a);
+  if (otherLengths.length > 0) {
+    const longestOther = otherLengths[0];
+    const shortestOther = otherLengths[otherLengths.length - 1];
+    if (correctLength >= longestOther * 1.3 && correctLength - longestOther >= 15) return true;
+    if (shortestOther >= correctLength * 1.3 && shortestOther - correctLength >= 15) return true;
+  }
   return false;
 }
+/**
+ * Words that carry no meaning of their own when matching an option to a passage.
+ */
+const SUPPORT_STOPWORDS = new Set([
+  "the", "that", "this", "with", "from", "they", "their", "them", "have", "has", "had",
+  "when", "which", "what", "into", "over", "than", "then", "there", "these", "those",
+  "being", "does", "must", "only", "some", "such", "also", "more", "most", "other",
+  "each", "both", "after", "before", "under", "about", "same", "very", "will", "would",
+  "because", "through", "where", "while", "whose", "your", "its", "for", "and", "not",
+]);
+
+/**
+ * Is the correct option actually said by the passage?
+ *
+ * A question can be well written, have four equal-length options and still be
+ * unanswerable from the student's own material: "What shapes the formal
+ * structure of a growing business?" offered office locations, hiring processes,
+ * market demands and industry sectors, and the section supports none of them.
+ * The model is asked for the phrase that states the correct option, that phrase
+ * is checked against the lecture like every other quote, and here the option's
+ * own content words are checked against it. An option that shares no content
+ * word with the phrase that is supposed to support it is not grounded, whatever
+ * the model says, and the question is dropped.
+ *
+ * A short option made only of stopwords or numbers (a date, a dose) has nothing
+ * to match on, so it is not rejected by this rule.
+ */
+export function optionSupportedBySource(
+  option: string,
+  answerQuote: string,
+  answerSpan: string,
+  questionQuote: string,
+  material: string,
+): boolean {
+  const contentWords = normalise(option)
+    .split(" ")
+    .filter((word) => word.length > 3 && !SUPPORT_STOPWORDS.has(word));
+  if (contentWords.length === 0) return true;
+  const shares = (haystack: string) => {
+    const text = normalise(haystack);
+    return contentWords.some((word) => text.includes(word));
+  };
+  // The phrase the model offered for the correct option, once it has been found
+  // in the lecture, is the strongest evidence: the option has to say something
+  // that phrase says.
+  if (answerSpan.trim() && shares(answerSpan)) return true;
+  if (shares(questionQuote)) return true;
+  // A phrase was offered and it does not support the option: the option is not
+  // what the passage says, so the question is not answerable from the material.
+  if (answerQuote.trim()) return false;
+  // No phrase at all: fall back to the lecture itself, so a model that omits the
+  // field does not empty the whole set.
+  return shares(material);
+}
+
 /**
  * Multiple-choice questions from one lecture, for a private exam. Same grounding
  * rule as the practice questions: a question survives only when its quote is
@@ -372,13 +443,17 @@ export async function expectedChoiceQuestions(material: string, count = 8, profi
   const level = faculty || year
     ? `The student is in ${[year, faculty].filter(Boolean).join(" of ")}. Write every question at that level and inside that field only: no question, option or example from another faculty (no nursing, pharmacy, dentistry, physiotherapy or veterinary content for a medicine student, and the reverse).`
     : "";
+  // Two spare questions: the guards below reject a question whose options give
+  // the answer away, and a set that quietly comes back shorter than the number
+  // the student chose is its own defect. The spares are dropped after filtering.
+  const askFor = Math.min(16, count + 4);
   const result = await callGemini({
     surface: "question-generation",
     json: true,
-    maxOutputTokens: 5000,
-    instruction: `Write ${count} multiple-choice questions a professor would plausibly ask on this material.
-Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"why":"","quote":""}]}
-Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${level} ${sameLanguageRule(material)}`,
+    maxOutputTokens: 6400,
+    instruction: `Write ${askFor} multiple-choice questions a professor would plausibly ask on this material.
+Return JSON: {"questions":[{"stem":"","options":["","","",""],"correctIndex":0,"why":"","quote":"","answerQuote":""}]}
+Rules: exactly four options; exactly one is defensibly correct; the other three are plausible and wrong for a real reason a student would recognise. Keep all four options close in length, within a couple of words of each other: never write the correct option as a longer, fuller sentence while the others are bare terms, and never write it as the shortest label among three described ones. Option length must give nothing away. "correctIndex" is the zero-based position of the correct option in your own options array. "why" says why the correct option is right and why the tempting one is wrong. "quote" is the exact phrase from the material the question rests on, copied word for word. "answerQuote" is the exact phrase from the material that states the point the correct option makes, copied word for word: if you cannot copy a phrase that says it, do not write the question. Ask nothing the material does not cover. These are practice questions, not a prediction of a real exam. ${level} ${sameLanguageRule(material)}`,
     material,
   });
 
@@ -401,6 +476,11 @@ Rules: exactly four options; exactly one is defensibly correct; the other three 
     if (optionSetIsWeak(stem, rawOptions, correctIndex)) { dropped += 1; continue; }
     const span = groundedSpan(quote, material);
     if (!span) { dropped += 1; continue; }
+    // The phrase that is supposed to state the correct option is checked against
+    // the lecture like every other quote, and the option against that phrase.
+    const answerQuote = asString(record.answerQuote);
+    const answerSpan = groundedSpan(answerQuote, material) ?? "";
+    if (!optionSupportedBySource(rawOptions[correctIndex], answerQuote, answerSpan, span, material)) { dropped += 1; continue; }
     kept.push({ stem, options: rawOptions.map((option) => option.trim()), correctIndex, why, quote: span });
   }
   return { questions: kept.slice(0, count), practiceNotPrediction: true, droppedQuestions: dropped, model: result.model };

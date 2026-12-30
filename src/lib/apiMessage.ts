@@ -4,7 +4,7 @@
  * to the text the server sent if the code is one this build does not know.
  */
 export const API_MESSAGE_TEXT: Record<string, string> = {
-  "auth.too_many_accounts_were_created": "Too many accounts were created from this connection. Please try again in an hour.",
+  "auth.too_many_accounts_were_created": "A few accounts were already created from this connection, so new ones are paused for an hour. If you already have an account, sign in and keep going.",
   "auth.please_enter_a_valid_email": "Please enter a valid email address.",
   "auth.password_recovery_is_temporarily_unavailable": "Password recovery is temporarily unavailable. Please try again later.",
   "auth.too_many_attempts_request_a": "Too many attempts. Request a new reset link later.",
@@ -71,6 +71,7 @@ export const API_MESSAGE_TEXT: Record<string, string> = {
   "ai.too_many_oral_exam_requests": "Too many oral exam requests. Wait a minute and try again.",
   "ai.upload_or_paste_a_lecture": "Upload or paste a lecture section first.",
   "ai.you_ve_reached_the_short": "You've reached the short-term AI request limit. Please wait a minute and try again.",
+  "ai.tutor_daily_limit": "You have asked your {n} tutor questions for today. The count starts again at midnight, and everything else keeps working now: quizzes, flashcards, your notes, recall sessions and practice exams.",
   "api.question_not_found": "Question not found.",
   "api.questionid_is_required": "questionId is required.",
   "api.that_lecture_is_not_in": "That lecture is not in your material.",
@@ -236,11 +237,14 @@ export const API_MESSAGE_TEXT: Record<string, string> = {
 };
 
 export function apiMessage(
-  payload: { code?: string; message?: string } | null | undefined,
+  payload: { code?: string; message?: string; limit?: number } | null | undefined,
   t: (english: string) => string,
   fallback = ""
 ): string {
   if (!payload) return fallback;
   const known = payload.code ? API_MESSAGE_TEXT[payload.code] : undefined;
-  return t(known ?? payload.message ?? fallback);
+  const text = t(known ?? payload.message ?? fallback);
+  // A few messages carry a number the server decides (the day's question
+  // ceiling, for one), so the copy holds a slot instead of a figure.
+  return typeof payload.limit === "number" ? text.replace(/\{n\}/g, String(payload.limit)) : text;
 }

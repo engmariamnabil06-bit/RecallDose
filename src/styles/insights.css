@@ -148,6 +148,14 @@
   font-size: 0.82rem;
 }
 
+/* The mauve meta line is 4.06:1 on the dark panel; this tone is 5.35:1 and
+   still reads as the same mauve. */
+:root[data-theme="dark"] .insight-subject-top span,
+:root[data-theme="dark"] .insight-weakspot-top span,
+:root[data-theme="dark"] .insight-weakspot small {
+  color: #B57FA6;
+}
+
 .insight-meter {
   height: 8px;
   overflow: hidden;

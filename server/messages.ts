@@ -6,7 +6,7 @@
 export type ApiMessage = { code: string; message: string };
 
 const M = {
-  too_many_accounts_were_created: { code: "auth.too_many_accounts_were_created", message: "Too many accounts were created from this connection. Please try again in an hour." },
+  too_many_accounts_were_created: { code: "auth.too_many_accounts_were_created", message: "A few accounts were already created from this connection, so new ones are paused for an hour. If you already have an account, sign in and keep going." },
   please_enter_a_valid_email: { code: "auth.please_enter_a_valid_email", message: "Please enter a valid email address." },
   password_recovery_is_temporarily_unavailable: { code: "auth.password_recovery_is_temporarily_unavailable", message: "Password recovery is temporarily unavailable. Please try again later." },
   too_many_attempts_request_a: { code: "auth.too_many_attempts_request_a", message: "Too many attempts. Request a new reset link later." },
@@ -74,6 +74,7 @@ const M = {
   ai_too_many_oral_exam_requests: { code: "ai.too_many_oral_exam_requests", message: "Too many oral exam requests. Wait a minute and try again." },
   ai_upload_or_paste_a_lecture: { code: "ai.upload_or_paste_a_lecture", message: "Upload or paste a lecture section first." },
   ai_you_ve_reached_the_short: { code: "ai.you_ve_reached_the_short", message: "You've reached the short-term AI request limit. Please wait a minute and try again." },
+  ai_tutor_daily_limit: { code: "ai.tutor_daily_limit", message: "You have asked your tutor questions for today. The count starts again at midnight, and everything else keeps working now: quizzes, flashcards, your notes, recall sessions and practice exams." },
   api_question_not_found: { code: "api.question_not_found", message: "Question not found." },
   api_questionid_is_required: { code: "api.questionid_is_required", message: "questionId is required." },
   api_that_lecture_is_not_in: { code: "api.that_lecture_is_not_in", message: "That lecture is not in your material." },

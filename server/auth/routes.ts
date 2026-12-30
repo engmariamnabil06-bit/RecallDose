@@ -109,11 +109,11 @@ router.post("/register", async (req, res) => {
       specialization: typeof body.specialization === "string" ? body.specialization : undefined,
     });
 
-    // Signing up no longer signs anyone in. The address has to be confirmed
-    // first, and the answer below is exactly what an address that already has an
-    // account gets, so this endpoint no longer says which addresses exist.
-    await sendVerificationFor(user).catch(() => false);
-    return res.status(202).json({ verificationRequired: true, email: user.email });
+    // Signing up signs the student in straight away. No confirmation step: the
+    // account works the moment it exists, and the student lands in the dashboard.
+    const session = await createSession(user.id);
+    res.setHeader("Set-Cookie", setSessionCookie(session.token));
+    return res.status(201).json({ user });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not create account";
 
@@ -121,10 +121,16 @@ router.post("/register", async (req, res) => {
     // caller is told what a new sign-up is told. Nothing here says whether the
     // account exists.
     if (message === "Email already registered") {
+      // Now that a new sign-up returns a session, the answer has to say plainly
+      // that this address is already taken, or the student would sit on a form
+      // that silently does nothing.
       if (submittedEmail && alreadyRegisteredNoticeAllowed(submittedEmail)) {
         await sendAlreadyRegisteredNotice(submittedEmail).catch(() => false);
       }
-      return res.status(202).json({ verificationRequired: true, email: submittedEmail });
+      return res.status(409).json({
+        code: "auth.email_already_registered",
+        message: "This email already has an account. Sign in instead.",
+      });
     }
 
     const isExpectedValidation = [
@@ -261,7 +267,9 @@ router.post("/forgot-password", async (req, res) => {
  */
 router.get("/email-status", (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  return res.json({ passwordResetEmail: emailDeliveryIsDown() ? "unavailable" : "available" });
+  // Missing configuration is as much of an outage as a refused send: the student
+  // must not be promised an email the server cannot produce.
+  return res.json({ passwordResetEmail: !isPasswordRecoveryConfigured() || emailDeliveryIsDown() ? "unavailable" : "available" });
 });
 
 router.post("/reset-password", async (req, res) => {
