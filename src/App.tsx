@@ -250,7 +250,7 @@ function App() {
           <Route path="/pharma-memory" element={<ProtectedRoute><PharmaMemoryLab /></ProtectedRoute>} />
           <Route path="/daily-dose" element={<ProtectedRoute><DailyDosePage /></ProtectedRoute>} />
           <Route path="/progress" element={<ProtectedRoute><ProgressPage /></ProtectedRoute>} />
-          <Route path="/weak-spots" element={<ProtectedRoute><WeakSpotsPage /></Route>} />
+          <Route path="/weak-spots" element={<ProtectedRoute><WeakSpotsPage /></ProtectedRoute>} />
           <Route path="/mistakes" element={<ProtectedRoute><MistakesPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/dr-recall" element={<ProtectedRoute><RecallTwinPage /></ProtectedRoute>} />
