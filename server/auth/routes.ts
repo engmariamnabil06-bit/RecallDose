@@ -261,7 +261,12 @@ router.post("/forgot-password", async (req, res) => {
  */
 router.get("/email-status", (_req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  return res.json({ passwordResetEmail: emailDeliveryIsDown() ? "unavailable" : "available" });
+  // "available" has to mean a reset email would actually leave the server. A
+  // deployment with no reset secret, no public URL or no provider answers 503 to
+  // every request, so answering "available" there hides the outage behind a
+  // failed attempt and the page never warns the student.
+  const configured = isPasswordRecoveryConfigured();
+  return res.json({ passwordResetEmail: configured && !emailDeliveryIsDown() ? "available" : "unavailable" });
 });
 
 router.post("/reset-password", async (req, res) => {

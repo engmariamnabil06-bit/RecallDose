@@ -13,6 +13,33 @@ const router = Router();
 // This lets students resume the same attempt while future attempts receive a new random sample.
 function token(req: Request) { const p=req.headers.cookie?.split(";").find(x=>x.trim().startsWith("session=")); if(!p)return null; try{return decodeURIComponent(p.trim().slice(8));}catch{return null;} }
 async function userFor(req: Request) { const t=token(req); return t?getSessionUser(t):null; }
+
+/**
+ * Written answers are marked by the paid model, and the student can ask for a
+ * re-mark as often as they press the button, so both marking routes count per
+ * user. The window lives in this process, the same trade-off the AI routes
+ * already make: on Vercel each instance counts on its own, and the attempt
+ * lookup below it is what stops one student reaching another's paper.
+ */
+const MARKING_WINDOW_MS = 60_000;
+const MARKING_REQUESTS_PER_WINDOW = Number(process.env.EXAM_MARKING_RATE_LIMIT || 6);
+const markingWindows = new Map<string, number[]>();
+function markingAllowed(userId: string): boolean {
+  const now = Date.now();
+  const active = (markingWindows.get(userId) ?? []).filter((stamp) => now - stamp < MARKING_WINDOW_MS);
+  if (active.length >= MARKING_REQUESTS_PER_WINDOW) {
+    markingWindows.set(userId, active);
+    return false;
+  }
+  active.push(now);
+  markingWindows.set(userId, active);
+  if (markingWindows.size > 5000) {
+    for (const [id, stamps] of markingWindows) {
+      if (!stamps.some((stamp) => now - stamp < MARKING_WINDOW_MS)) markingWindows.delete(id);
+    }
+  }
+  return true;
+}
 /**
  * A deterministic shuffle, seeded from the attempt and the question.
  *
@@ -605,6 +632,7 @@ router.post("/:examId/:attemptId/grade", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_mark });
   if (!studyAiEnabled()) return res.status(503).json({ ...M.exam_marking_is_not_available_right_3 });
+  if (!markingAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
   try {
     const attempt = await db.orm.public.ExamAttempt.where({ id: req.params.attemptId, examId: req.params.examId, userId: user.id }).first();
     if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
@@ -612,7 +640,7 @@ router.post("/:examId/:attemptId/grade", async (req, res) => {
     const rows = (await db.orm.public.Answer.where({ attemptId: attempt.id }).all()) as any[];
     // A re-mark names the questions to mark again; those are marked even if they
     // already carry a mark, so a student can ask for a second look.
-    const only = Array.isArray(req.body?.only) ? req.body.only.map(String) : null;
+    const only = Array.isArray(req.body?.only) ? req.body.only.slice(0, 100).map(String) : null;
     const written = rows.filter((row) => typeof row.textAnswer === "string" && row.textAnswer.trim()
       && (only ? only.includes(row.questionId) : row.gradingState !== "GRADED"));
     if (!written.length) return res.json({ graded: [] });
@@ -699,6 +727,7 @@ router.post("/:examId/:attemptId/answers/:answerId/remark", async (req, res) => 
   const user = await userFor(req);
   if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_mark });
   if (!studyAiEnabled()) return res.status(503).json({ ...M.exam_marking_is_not_available_right });
+  if (!markingAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
   try {
     const attempt = await db.orm.public.ExamAttempt.where({ id: req.params.attemptId, examId: req.params.examId, userId: user.id }).first();
     if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
