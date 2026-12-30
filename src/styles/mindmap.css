@@ -62,7 +62,7 @@
   padding: 22px 24px;
   margin-bottom: 22px;
   border: 1px solid rgba(124, 108, 255, 0.35);
-  border-radius: 14px;
+  border-radius: 18px;
   background: linear-gradient(145deg, rgba(124, 108, 255, 0.14), rgba(76, 201, 240, 0.06));
 }
 
@@ -80,7 +80,7 @@
   padding: 20px 22px;
   margin-bottom: 14px;
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 14px;
+  border-radius: 18px;
   background: rgba(22, 24, 31, 0.9);
 }
 
@@ -152,14 +152,14 @@
 .mm-center {
   border: 1px solid color-mix(in srgb, var(--rd-accent) 38%, transparent);
   background: color-mix(in srgb, var(--rd-accent) 10%, var(--rd-panel));
-  border-radius: 16px;
+  border-radius: 18px;
 }
 .mm-center b { color: var(--rd-text); }
 .mm-center span { color: var(--rd-muted); }
 .mm-branch {
   background: var(--rd-panel);
   border: 1px solid var(--rd-border);
-  border-radius: 16px;
+  border-radius: 18px;
 }
 .mm-branch h2 { color: var(--rd-text); }
 .mm-branch p { color: var(--rd-text); }

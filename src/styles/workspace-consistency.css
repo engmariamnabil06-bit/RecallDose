@@ -13,7 +13,7 @@
 .ai-message-text{white-space:normal}
 .uo-drop{border-color:rgba(162,170,219,.42);background:rgba(162,170,219,.05)}
 .uo-drop:hover{border-color:var(--rd-lavender);background:rgba(162,170,219,.09)}
-.plans-card{border-radius:20px}
+.plans-card{border-radius:18px}
 .plans-card.plans-featured{border-color:var(--rd-blue)}
 .plans-popular{background:var(--rd-lavender);color:#1D1830}
 .auth-page{background:radial-gradient(ellipse at 15% 0%,rgba(162,170,219,.16),transparent 38%),var(--rd-bg)}
@@ -69,7 +69,7 @@
 .pharma-disclaimer{border-color:var(--rd-border);background:#14101F;color:var(--rd-muted)}
 .at-compose-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .at-compose-heading label{margin:0}
-.at-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--rd-border);border-radius:9px;background:#1D1830;color:#F2EFF8;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer}
+.at-reset{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--rd-border);border-radius:12px;background:#1D1830;color:#F2EFF8;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer}
 .at-reset:hover{border-color:var(--rd-blue);color:#fff}
 .at-reset:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:560px){.pharma-page{padding-inline:14px}.at-compose-heading{align-items:flex-start;flex-wrap:wrap}}

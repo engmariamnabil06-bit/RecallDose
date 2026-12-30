@@ -1,2 +1,354 @@
-.qr-page{min-height:100vh;background:#14101F;color:#F2EFF8;padding:0 22px 60px}.qr-top{height:72px;max-width:1080px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16}.qr-top a{display:flex;gap:8px;align-items:center;color:#F2EFF8;font-size:13px}.qr-top span{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.15em;font-weight:800}.qr-top b{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:linear-gradient(135deg,#F2EFF8,#847C99);color:#14101F}.qr-shell{max-width:1080px;margin:48px auto 0}.qr-heading{max-width:730px;text-align:center;margin:0 auto 28px}.qr-heading>span{display:inline-flex;align-items:center;gap:8px;color:#F2EFF8;font-size:11px;font-weight:800;letter-spacing:.12em}.qr-heading h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;margin:17px 0 12px}.qr-heading h1 em{color:#B3A6D9;font-style:normal}.qr-heading p{color:#a7aabd;line-height:1.75;font-size:14px}.qr-note{display:flex;gap:12px;padding:16px;border:1px solid #B3A6D955;background:#847C9911;border-radius:14px;color:#F2EFF8;margin:0 0 20px}.qr-note p{color:#847C99;font-size:12px;line-height:1.7;margin:5px 0 0}.qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.qr-card{padding:19px;border:1px solid #ffffff16;border-radius:16px;background:linear-gradient(145deg,#1D1830,#14101F);display:flex;flex-direction:column;align-items:flex-start}.qr-card-icon{width:38px;height:38px;display:grid;place-items:center;background:#847C9922;color:#F2EFF8;border-radius:12px;margin-bottom:13px}.qr-category{color:#B3A6D9;font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:800}.qr-card h2{font-size:17px;margin:8px 0}.qr-card p{font-size:13px;line-height:1.7;color:#b1b4c4;margin:0 0 10px}.qr-card small{font-size:11px;color:#F2EFF8}.qr-caution{margin:13px 0 16px;padding:10px 11px;border-radius:9px;background:#ffffff08;color:#9398ad;font-size:11px;line-height:1.6}.qr-card a{display:inline-flex;align-items:center;gap:7px;color:#F2EFF8;font-size:12px;font-weight:800;margin-top:auto}@media(max-width:640px){.qr-page{padding:0 13px 40px}.qr-shell{margin-top:34px}.qr-grid{grid-template-columns:1fr}.qr-card{padding:16px}}
-.qr-group{margin:30px 0 34px}.qr-group-heading{margin:0 0 14px}.qr-group-heading h2{font-size:20px;letter-spacing:-.02em;margin:0 0 7px;color:#F2EFF8}.qr-group-heading p{font-size:12px;line-height:1.65;color:#9fa3b8;margin:0;max-width:760px}.qr-card h3{font-size:17px;margin:8px 0}.qr-next-step{margin-top:28px}.qr-card small{line-height:1.6}.qr-card a:hover{color:#fff;text-decoration:underline}
+/* Free resources page.
+   Every colour here comes from the shared --rd-* tokens (see brand-theme.css),
+   so the page follows the light and dark palettes instead of pinning its own
+   dark one. Selectors are scoped under .qr-page so nothing leaks into the rest
+   of the app. */
+
+.qr-page {
+  min-height: 100vh;
+  padding: 0 22px 60px;
+  background: var(--rd-bg);
+  color: var(--rd-text);
+}
+
+.qr-shell {
+  max-width: 1080px;
+  margin: 48px auto 0;
+}
+
+/* ---------- heading ---------- */
+
+.qr-heading {
+  max-width: 730px;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+
+.qr-heading > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rd-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.qr-heading h1 {
+  margin: 17px 0 12px;
+  font-size: clamp(30px, 5vw, 46px);
+  letter-spacing: -.04em;
+  color: var(--rd-text);
+}
+
+.qr-heading h1 em {
+  color: var(--rd-accent);
+  font-style: normal;
+}
+
+.qr-heading p {
+  color: var(--rd-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* ---------- notes ---------- */
+
+.qr-note {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--rd-border);
+  border-radius: 18px;
+  background: var(--rd-panel-soft);
+  color: var(--rd-text);
+}
+
+.qr-note strong {
+  color: var(--rd-text);
+}
+
+.qr-note p {
+  margin: 5px 0 0;
+  color: var(--rd-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.qr-next-step {
+  margin-top: 28px;
+}
+
+/* ---------- filters ---------- */
+
+.qr-filters {
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--rd-border);
+  border-radius: 18px;
+  background: var(--rd-panel);
+}
+
+.qr-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.qr-filter-row:last-of-type {
+  margin-bottom: 6px;
+}
+
+.qr-chip {
+  padding: 7px 13px;
+  border: 1px solid var(--rd-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.qr-chip:hover {
+  border-color: var(--rd-accent);
+  background: var(--rd-panel-soft);
+  color: var(--rd-text);
+}
+
+.qr-chip.is-on {
+  border-color: var(--rd-accent);
+  background: var(--rd-accent);
+  color: var(--rd-ink);
+}
+
+.qr-chip-quiet {
+  font-weight: 600;
+  color: var(--rd-muted);
+}
+
+.qr-chip-quiet.is-on {
+  color: var(--rd-ink);
+}
+
+.qr-count {
+  display: block;
+  color: var(--rd-muted);
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+
+.qr-empty {
+  margin: 30px 0;
+  padding: 18px;
+  border: 1px dashed var(--rd-border);
+  border-radius: 18px;
+  color: var(--rd-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- subject groups ---------- */
+
+.qr-page .fr-group {
+  margin: 30px 0 34px;
+}
+
+.qr-page .fr-group-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0 2px;
+}
+
+.qr-page .fr-group-heading h2 {
+  margin: 0 0 7px;
+  color: var(--rd-text);
+  font-size: 20px;
+  letter-spacing: -.02em;
+  white-space: normal;
+  overflow: visible;
+}
+
+.qr-page .fr-group-heading p {
+  order: 2;
+  max-width: 760px;
+  margin: 0;
+  color: var(--rd-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* ---------- source cards ---------- */
+
+.qr-page .fr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: stretch;
+  gap: 13px;
+}
+
+.qr-page .fr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  height: auto;
+  min-height: 0;
+  padding: 19px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 30%, transparent);
+  border-radius: 18px;
+  background: var(--rd-panel);
+  color: var(--rd-text);
+  text-align: start;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.qr-page .fr-card:hover {
+  border-color: var(--rd-accent);
+  box-shadow: 0 12px 30px rgba(43, 33, 64, .16);
+  transform: translateY(-2px);
+}
+
+.qr-page .fr-card > * {
+  text-align: start;
+}
+
+.qr-page .fr-card-art {
+  display: block;
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+  height: 92px;
+  margin: 0 0 12px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(43, 33, 64, .14));
+}
+
+.fr-card-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 13px;
+  border: 1px solid var(--rd-border);
+  border-radius: 12px;
+  background: var(--rd-panel-soft);
+  color: var(--rd-accent);
+}
+
+.fr-category {
+  color: var(--rd-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.qr-page .fr-card h3 {
+  margin: 8px 0;
+  color: var(--rd-text);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.qr-page .fr-card p {
+  margin: 0 0 10px;
+  color: var(--rd-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.qr-page .fr-card small {
+  color: var(--rd-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.qr-page .fr-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--rd-accent);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.qr-page .fr-card a:hover,
+.qr-page .fr-card a:focus-visible {
+  color: var(--rd-text);
+  text-decoration: underline;
+}
+
+/* The app's light palette paints every [class*="card"] white with a hairline
+   border. On this page the cards need an edge you can actually see, so the
+   border is redrawn at a weight the palette cannot take back. */
+html[data-theme="light"] .qr-page .fr-card {
+  border-color: rgba(92, 68, 148, .34) !important;
+  box-shadow: 0 10px 26px rgba(65, 49, 91, .08) !important;
+}
+
+html[data-theme="light"] .qr-page .fr-card:hover {
+  border-color: var(--rd-accent) !important;
+  box-shadow: 0 14px 34px rgba(65, 49, 91, .16) !important;
+}
+
+/* ---------- rtl ---------- */
+
+[dir="rtl"] .qr-heading > span,
+[dir="rtl"] .fr-category {
+  letter-spacing: normal;
+}
+
+/* ---------- the fixed rail ---------- */
+
+/* From 1024px the app keeps a fixed rail down the left edge. The shared page
+   rules put the content back to zero inline padding, which leaves the rail
+   sitting on top of the first words of every row. */
+@media (min-width: 1024px) {
+  html body .qr-page.ed-shell {
+    padding-left: 100px;
+    padding-right: 22px;
+  }
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 640px) {
+  .qr-page {
+    padding: 0 13px 40px;
+  }
+
+  .qr-shell {
+    margin-top: 34px;
+  }
+
+  .qr-filters {
+    padding: 13px;
+  }
+
+  .qr-chip {
+    padding: 6px 11px;
+    font-size: 11px;
+  }
+
+  .qr-page .fr-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-page .fr-card {
+    padding: 16px;
+  }
+}

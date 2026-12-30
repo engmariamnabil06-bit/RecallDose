@@ -66,7 +66,7 @@ const Footer = () => {
             <Link to="/curriculum">{t("Egyptian medical curricula")}</Link>
             <Link to="/study-tools">{t("Study workspace")}</Link>
             <Link to="/upload-ocr">{t("Lecture upload & OCR")}</Link>
-            <Link to="/question-resources">{t("Question resources")}</Link>
+            <Link to="/question-resources">{t("Free resources")}</Link>
             <Link to="/ai-tutor">{t("Medical AI learning")}</Link>
             <Link to="/advanced-tutor">{t("Oral exam & lecture AI")}</Link>
           </nav>

@@ -1,6 +1,6 @@
 /* The exam date: one sentence, one strip, one table. No modal, no Save, and no
    red anywhere - the pressure on this card is arithmetic, not alarm. */
-.ed-card{margin:0 0 14px;padding:15px 16px 14px;border:1px solid #ffffff12;border-radius:16px;background:#0e101c}
+.ed-card{margin:0 0 14px;padding:15px 16px 14px;border:1px solid #ffffff12;border-radius:18px;background:#0e101c}
 .ed-sentence{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;line-height:1.6;color:#b9bccd}
 .ed-sentence>svg{color:#8d84d8;flex:none}
 .ed-date{border:0;background:transparent;padding:0;font:inherit;font-weight:700;color:#fff;text-decoration:underline;text-decoration-color:#7a6cff;text-underline-offset:3px;cursor:pointer}
@@ -17,11 +17,11 @@
 .ed-hero{display:grid;gap:3px;margin:13px 0 8px}
 .ed-hero-label{font-size:9px;letter-spacing:.16em;font-weight:800;color:#8b8fa8;text-transform:uppercase}
 .ed-hero-count{font-size:clamp(24px,6vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.8px;color:#fff}
-.ed-hairline{position:relative;height:2px;margin:9px 0 5px;border-radius:2px;background:#ffffff14;overflow:hidden}
-.ed-hairline>span{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#7a6cff,#4f7cf7)}
+.ed-hairline{position:relative;height:2px;margin:9px 0 5px;border-radius:12px;background:#ffffff14;overflow:hidden}
+.ed-hairline>span{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,#7a6cff,#4f7cf7)}
 .ed-hero-step{font-size:10px;color:#8b8fa8}
 .ed-meaning{margin:6px 0 10px;font-size:13px;line-height:1.6;color:#b9bccd}
-.ed-table{border:1px solid #ffffff10;border-radius:14px;overflow:hidden;background:#121425}
+.ed-table{border:1px solid #ffffff10;border-radius:18px;overflow:hidden;background:#121425}
 .ed-caption{margin:0;padding:9px 12px 7px;font-size:10.5px;color:#8b8fa8}
 .ed-row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:8px 12px;font-size:12.5px;color:#dcdbe9;border-top:1px solid #ffffff0d}
 .ed-row-head{color:#8b8fa8;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:#0f1120}
