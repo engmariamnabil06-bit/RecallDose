@@ -1,23 +1,13 @@
-import crypto from "node:crypto";
 import { Temporal } from "@js-temporal/polyfill";
 import bcrypt from "bcryptjs";
 import { db } from "../db.js";
-
-const RESET_TOKEN_LIFETIME_SECONDS = 30 * 60;
-const DEVELOPMENT_SECRET = "recalldose-local-password-reset-only-change-before-deploy";
-
-type ResetPayload = {
-  sub: string;
-  exp: number;
-  nonce: string;
-};
-
-function resetSecret(): string {
-  const configured = process.env.PASSWORD_RESET_SECRET?.trim();
-  if (configured) return configured;
-  if (process.env.NODE_ENV !== "production") return DEVELOPMENT_SECRET;
-  throw new Error("Password recovery is not configured.");
-}
+import {
+  createResetToken,
+  escapeHtml,
+  passwordResetSecret,
+  type ResetPayload,
+  verifyResetToken,
+} from "./reset-token.js";
 
 function publicAppUrl(): URL {
   const configured = process.env.PUBLIC_APP_URL?.trim();
@@ -55,7 +45,7 @@ export const RESET_EMAIL_UNAVAILABLE = "RESET_EMAIL_UNAVAILABLE";
 
 export function isPasswordRecoveryConfigured(): boolean {
   try {
-    resetSecret();
+    passwordResetSecret();
     publicAppUrl();
     if (process.env.NODE_ENV === "production") {
       return Boolean(
@@ -67,64 +57,6 @@ export function isPasswordRecoveryConfigured(): boolean {
   } catch {
     return false;
   }
-}
-
-function signatureFor(payload: string, userId: string, passwordHash: string): string {
-  return crypto
-    .createHmac("sha256", resetSecret())
-    .update(userId)
-    .update(":")
-    .update(passwordHash)
-    .update(":")
-    .update(payload)
-    .digest("base64url");
-}
-
-function createToken(userId: string, passwordHash: string): string {
-  const payload: ResetPayload = {
-    sub: userId,
-    exp: Math.floor(Date.now() / 1000) + RESET_TOKEN_LIFETIME_SECONDS,
-    nonce: crypto.randomBytes(32).toString("base64url"),
-  };
-  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  return encoded + "." + signatureFor(encoded, userId, passwordHash);
-}
-
-function verifyToken(token: string, userId: string, passwordHash: string): boolean {
-  if (token.length > 2048) return false;
-  const [encoded, suppliedSignature, extra] = token.split(".");
-  if (!encoded || !suppliedSignature || extra !== undefined) return false;
-
-  try {
-    const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as ResetPayload;
-    if (
-      payload.sub !== userId ||
-      !Number.isInteger(payload.exp) ||
-      payload.exp <= Math.floor(Date.now() / 1000) ||
-      typeof payload.nonce !== "string" ||
-      payload.nonce.length < 32
-    ) {
-      return false;
-    }
-
-    const expected = signatureFor(encoded, userId, passwordHash);
-    const suppliedBuffer = Buffer.from(suppliedSignature);
-    const expectedBuffer = Buffer.from(expected);
-    return suppliedBuffer.length === expectedBuffer.length &&
-      crypto.timingSafeEqual(suppliedBuffer, expectedBuffer);
-  } catch {
-    return false;
-  }
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character] ?? character);
 }
 
 async function sendResetEmail(email: string, resetUrl: string): Promise<void> {
@@ -175,7 +107,7 @@ export async function requestPasswordReset(emailInput: string): Promise<string |
   const user = await db.orm.public.User.where({ email, isActive: true }).first();
   if (!user) return null;
 
-  const token = createToken(user.id, user.passwordHash);
+  const token = createResetToken(passwordResetSecret(), user.id, user.passwordHash);
   const link = new URL("/reset-password", publicAppUrl());
   link.searchParams.set("token", token);
   const resetUrl = link.toString();
@@ -215,7 +147,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
 
   if (typeof payload.sub !== "string" || !payload.sub) return false;
   const user = await db.orm.public.User.where({ id: payload.sub, isActive: true }).first();
-  if (!user || !verifyToken(token, user.id, user.passwordHash)) return false;
+  if (!user || !verifyResetToken(passwordResetSecret(), token, user.id, user.passwordHash)) return false;
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
   const updated = await db.orm.public.User.where({ id: user.id }).update({ passwordHash });
