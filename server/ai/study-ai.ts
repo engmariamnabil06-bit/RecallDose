@@ -16,7 +16,8 @@ export type StudySurface =
   | "oral-exam"
   | "oral-exam-questions"
   | "lecture-summary"
-  | "flashcards";
+  | "flashcards"
+  | "terminology";
 
 // Overridable so a deployment can point at a proxy, and so the model path can
 // be exercised against a stub in tests.
@@ -48,6 +49,9 @@ export const STUDY_MODELS: Record<StudySurface, string> = {
   "lecture-summary": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
   // Cards are short but there are several of them, and each carries six fields.
   "flashcards": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
+  // One term at a time, from one sentence of context: short and frequent, so the
+  // fast model is enough and the cache keeps repeat taps off the counter.
+  "terminology": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
 };
 
 const SHARED_RULES = `You are a medical study assistant inside RecallDose, used by medical students revising their own lecture notes.

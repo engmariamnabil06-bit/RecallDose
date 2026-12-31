@@ -88,6 +88,7 @@ model User {
   examDates       ExamDate[]
   shareLinks      ShareLink[]
   pastPapers      PastPaper[]
+  practiceItems   PracticeItem[]
   oralExamReports OralExamReport[]
   lectureExamSets  LectureExamSet[]
   lectureExamAttempts LectureExamAttempt[]
@@ -934,4 +935,46 @@ model PastPaper {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// A medical term the student tapped in an explanation, with its English and
+/// Arabic meaning written by the AI layer. One row per term, language and
+/// context, so a repeat tap on the same term in the same place is a read, not
+/// a model call.
+model TermLookup {
+  id          String   @id @default(uuid())
+  termKey     String
+  language    String
+  contextHash String
+  term        String
+  resultJson  String
+  hits        Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.updatedAt()
+
+  @@unique([termKey, language, contextHash])
+}
+
+/// One question in a practice set made from a student's weak topics. Bank
+/// questions are copied in as they were, so the set still reads the same if
+/// the bank question is later edited or archived.
+model PracticeItem {
+  id          String   @id @default(uuid())
+  userId      String
+  setId       String
+  attemptId   String?
+  questionId  String?
+  origin      String
+  subject     String?
+  topic       String?
+  stem        String
+  optionsJson String
+  correctIndex Int
+  explanation String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, setId])
+  @@index([userId, questionId])
 }
