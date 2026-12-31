@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Archive, BadgeCheck, Check, FileText, GraduationCap, Info, LoaderCircle, Plus, Sparkles, Trash2, University as UniversityIcon, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Archive, BadgeCheck, Check, FileText, GraduationCap, Info, LoaderCircle, Play, Plus, Sparkles, Trash2, University as UniversityIcon, X } from "lucide-react";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
 import { apiUrl } from "../lib/api";
@@ -48,6 +49,13 @@ const blankQuestion = (): DraftQuestion => ({ stem: "", options: ["", "", "", ""
  */
 export default function ExamBank() {
   const { t, tn } = useLanguage();
+  const navigate = useNavigate();
+  /**
+   * Answering a paper is the exam runner, not a second one built here: the
+   * bank hands the paper to the exams page, which starts the attempt and
+   * scores it exactly as it does for any other exam.
+   */
+  const startAnswering = (paperId: string) => navigate(`/exams?start=${encodeURIComponent(paperId)}`);
   const [universities, setUniversities] = useState<University[]>([]);
   const [years, setYears] = useState<YearOption[]>([]);
   const [subjects, setSubjects] = useState<string[]>([]);
@@ -258,9 +266,14 @@ export default function ExamBank() {
                     )}
                     {paper.durationMinutes ? <span>{tn("{n} minutes", { n: paper.durationMinutes })}</span> : null}
                   </div>
-                  <button className="eb-primary" onClick={() => void open(paper.id)} disabled={busy === paper.id}>
-                    {busy === paper.id ? <><LoaderCircle className="eb-spin" size={15} /> {t("Opening…")}</> : t("Read the questions")}
-                  </button>
+                  <div className="eb-paper-actions">
+                    <button className="eb-primary" onClick={() => startAnswering(paper.id)}>
+                      <Play size={15} /> {t("Start answering")}
+                    </button>
+                    <button className="eb-secondary" onClick={() => void open(paper.id)} disabled={busy === paper.id}>
+                      {busy === paper.id ? <><LoaderCircle className="eb-spin" size={15} /> {t("Opening…")}</> : t("Read the questions")}
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
@@ -409,6 +422,11 @@ export default function ExamBank() {
             </div>
             {openPaper.paper.description && <p className="eb-hint">{openPaper.paper.description}</p>}
             <p className="eb-unverified"><Info size={14} /> {openPaper.formatNotice}</p>
+            <div className="eb-modal-actions">
+              <button className="eb-primary" onClick={() => startAnswering(openPaper.paper.id)}>
+                <Play size={15} /> {t("Start answering this paper")}
+              </button>
+            </div>
             <ol className="eb-read">
               {openPaper.questions.map((question, index) => (
                 <li key={question.id}>
