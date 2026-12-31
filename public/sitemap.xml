@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PLACEHOLDER DOMAIN: https://recall-dose.vercel.app is taken from the og:image
+  links in index.html. Replace it with the production domain before launch,
+  and update public/robots.txt to match.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://recall-dose.vercel.app/</loc></url>
+  <url><loc>https://recall-dose.vercel.app/plans</loc></url>
+  <url><loc>https://recall-dose.vercel.app/contact</loc></url>
+  <url><loc>https://recall-dose.vercel.app/terms</loc></url>
+  <url><loc>https://recall-dose.vercel.app/privacy</loc></url>
+  <url><loc>https://recall-dose.vercel.app/login</loc></url>
+  <url><loc>https://recall-dose.vercel.app/register</loc></url>
+  <url><loc>https://recall-dose.vercel.app/forgot-password</loc></url>
+</urlset>

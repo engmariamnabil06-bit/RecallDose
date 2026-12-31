@@ -5,3 +5,6 @@ Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+
+# PLACEHOLDER DOMAIN: replace with the production domain before launch.
+Sitemap: https://recall-dose.vercel.app/sitemap.xml
