@@ -2327,6 +2327,12 @@ const ARABIC: Record<string, string> = {
   " (pulled forward from {n} days to fit before your exam)": " (اتقدّمت من {n} أيام عشان تخلص قبل امتحانك)",
   "The AI added {n} cards from this note. Check every card before you trust it.": "الذكاء الاصطناعي ضاف {n} كارت من الملاحظة دي. راجع كل كارت قبل ما تعتمد عليه.",
   "Page {n}": "صفحة {n}",
+  "Send me a new link": "ابعتلي لينك جديد",
+  "If your address is not confirmed yet, a new link is on its way. Check your inbox, and your spam folder too.": "لو إيميلك لسه متأكّدش، اللينك الجديد في الطريق. اتفقد الإيميل، وكمان مجلد الرسايل المزعجة (Spam).",
+  "Sign in to ask for a new link.": "سجّل دخول عشان تطلب لينك جديد.",
+  "We just sent you a link. Wait a few minutes before asking for another one.": "كنّا بعتنالك لينك من شوية. استنى كام دقيقة قبل ما تطلب تاني.",
+  "We could not send the link right now. Please try again in a few minutes.": "مش قادرين نبعت اللينك دلوقتي. جرّب تاني بعد شوية.",
+  "Check your connection and try again.": "اتأكد من النت وجرّب تاني.",
 };
 
 function readStored(): Language {

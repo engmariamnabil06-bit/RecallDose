@@ -17,6 +17,8 @@ import { KeyRound } from "lucide-react";
  * server answers a bad token in English, so its text is never shown directly -
  * the page decides what to say and says it once.
  */
+type ResendState = "idle" | "sending" | "sent" | "signin" | "throttled" | "unavailable" | "network";
+
 export default function VerifyEmail() {
   const { t } = useLanguage();
   const [searchParams] = useSearchParams();
@@ -25,6 +27,7 @@ export default function VerifyEmail() {
   const missingToken = !token;
   const [state, setState] = useState<"working" | "done" | "failed">(token ? "working" : "failed");
   const sent = useRef(false);
+  const [resend, setResend] = useState<ResendState>("idle");
 
   useEffect(() => {
     if (!token || sent.current) return;
@@ -45,6 +48,32 @@ export default function VerifyEmail() {
       }
     })();
   }, [token]);
+
+  // Asks the server for a fresh confirmation email. The server only answers this
+  // for a signed-in, unverified account, so a signed-out reader is told to sign in.
+  async function requestNewLink() {
+    setResend("sending");
+    try {
+      const response = await fetch(apiUrl("/api/auth/verification-email"), {
+        method: "POST",
+        credentials: "include",
+      });
+      if (response.ok) setResend("sent");
+      else if (response.status === 401) setResend("signin");
+      else if (response.status === 429) setResend("throttled");
+      else setResend("unavailable");
+    } catch {
+      setResend("network");
+    }
+  }
+
+  const resendMessage =
+    resend === "sent" ? t("If your address is not confirmed yet, a new link is on its way. Check your inbox, and your spam folder too.")
+    : resend === "signin" ? t("Sign in to ask for a new link.")
+    : resend === "throttled" ? t("We just sent you a link. Wait a few minutes before asking for another one.")
+    : resend === "unavailable" ? t("We could not send the link right now. Please try again in a few minutes.")
+    : resend === "network" ? t("Check your connection and try again.")
+    : "";
 
   const failureCopy = missingToken
     ? t("This confirmation link is missing its token. Open the link from your email, or ask for a new one from your profile.")
@@ -80,6 +109,20 @@ export default function VerifyEmail() {
             </div>
           ) : state === "failed" ? (
             <div className="auth-form">
+              <button
+                type="button"
+                className="auth-primary-button"
+                onClick={requestNewLink}
+                disabled={resend === "sending" || resend === "sent"}
+                aria-busy={resend === "sending"}
+              >
+                {resend === "sending" ? t("Sending…") : t("Send me a new link")}
+              </button>
+              {resendMessage && (
+                <p className={resend === "sent" ? "form-success" : "form-error"} role={resend === "sent" ? "status" : "alert"}>
+                  {resendMessage}
+                </p>
+              )}
               <Link to="/login" className="auth-primary-button">{t("Back to login")}</Link>
             </div>
           ) : null}
