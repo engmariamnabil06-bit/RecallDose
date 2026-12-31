@@ -229,6 +229,13 @@ const M = {
   twin_could_not_load_recall_twin: { code: "twin.could_not_load_recall_twin", message: "Could not load Recall Twin data. Please try again." },
   weakness_could_not_build_your_weakness: { code: "weakness.could_not_build_your_weakness", message: "Could not build your weakness analysis right now. Try again in a moment." },
   weakness_please_sign_in_to_see: { code: "weakness.please_sign_in_to_see", message: "Please sign in to see your weakness analysis." },
+  terms_please_sign_in_to_look: { code: "terms.please_sign_in_to_look", message: "Please sign in to look up a word." },
+  terms_tap_a_single_medical_word: { code: "terms.tap_a_single_medical_word", message: "Tap a single medical word or a short term (up to four words)." },
+  terms_this_is_a_study_tool: { code: "terms.this_is_a_study_tool", message: "This is a study tool. I cannot advise on a real patient, diagnosis or treatment. Take that question to your supervising doctor." },
+  terms_could_not_look_up_this_word: { code: "terms.could_not_look_up_this_word", message: "Could not look up this word right now. Please try again." },
+  weakness_attempt_not_found: { code: "weakness.attempt_not_found", message: "We could not find that exam." },
+  weakness_could_not_build_practice: { code: "weakness.could_not_build_practice", message: "Could not build your practice set right now. Please try again in a moment." },
+  weakness_no_weak_topics_yet: { code: "weakness.no_weak_topics_yet", message: "No weak topics stand out in this exam yet, so there is nothing to target." },
   // The sign-in path: loginUser throws these, the route turns them into codes.
   auth_invalid_email: { code: "auth.invalid_email", message: "Invalid email" },
   auth_password_is_required: { code: "auth.password_is_required", message: "Password is required" },

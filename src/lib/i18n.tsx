@@ -41,6 +41,29 @@ export const LOADING_BRAND = "RecallDose";
 
 /** Arabic for the strings that are translated so far, keyed by the English text. */
 const ARABIC: Record<string, string> = {
+  // Medical terms and the weak-points panel on the exam result.
+  "Meaning of {word}": "معنى {word}",
+  "Word meaning": "معنى الكلمة",
+  "We could not look this word up right now. Try again in a moment.": "ما قدرناش نبحث عن الكلمة دي دلوقتي. حاول تاني بعد شوية.",
+  "Looking up this word…": "بنبحث عن الكلمة دي…",
+  "We could not find a clear meaning for this word in this sentence.": "ملقناش معنى واضح للكلمة دي في الجملة دي.",
+  "Hear in English": "اسمعها بالإنجليزي",
+  "Hear in Arabic": "اسمعها بالعربي",
+  "Pronunciation is not available on this device.": "النطق مش متاح على الجهاز ده.",
+  "Something went wrong. Please try again in a moment.": "حصلت مشكلة. حاول تاني بعد شوية.",
+  "Looking at your answers…": "بنراجع إجاباتك…",
+  "Your weak points in this exam": "نقاط ضعفك في الامتحان ده",
+  "There are no answers to review for this exam yet.": "مفيش إجابات نراجعها للامتحان ده لحد دلوقتي.",
+  "Wrong answers": "إجابات غلط",
+  "Missed marks": "درجات ضاعت",
+  "Some answers are still waiting to be marked, so they are not counted yet.": "فيه إجابات لسه مستنية التصحيح، فمش محسوبة لحد دلوقتي.",
+  "Too early to judge. Answer at least {count} marked questions to see a reliable picture.": "بدري على الحكم. جاوب على {count} أسئلة متصححة على الأقل عشان تشوف صورة واضحة.",
+  "Not marked yet": "لسه ماتصححش",
+  "No weak topics stand out in this exam.": "مفيش مواضيع ضعيفة واضحة في الامتحان ده.",
+  "Study my weak points": "ذاكر نقاط ضعفي",
+  "Building your practice…": "بنجهز التدريب بتاعك…",
+  "We added a few extra questions to make up the set.": "ضفنا كام سؤال زيادة عشان نكمل المجموعة.",
+  "Not quite. The correct answer is highlighted.": "مش مظبوط. الإجابة الصحيحة متعلّمة.",
   // Exam date: the sentence, the strip, and what the date does to the dose.
   "Exam date": "يوم الميدترم",
   "Your midterm is on {date}": "الميدترم بتاعك يوم {date}",
