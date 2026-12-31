@@ -746,3 +746,46 @@ table { max-width: 100%; }
   }
   .ed-label { font-size: 12px !important; letter-spacing: .14em !important; }
 }
+
+/* Phone pass: measured at 390 and 360 on 31 Dec, these controls were still
+   under 44px tall and these labels still sat at 9-11px. Raise both; wording,
+   order and layout stay as they are. */
+@media (max-width: 760px) {
+  .qr-chip { min-height: 44px !important; font-size: 12px !important; }
+  .plans-action { min-height: 44px !important; font-size: 13px !important; }
+  .plans-card-eyebrow,
+  .plans-limit,
+  .plans-note,
+  .plans-status,
+  .plans-footnote,
+  .plans-price span { font-size: 12px !important; }
+  .plans-popular { font-size: 11px !important; }
+  .plans-methods span,
+  .plans-methods small { font-size: 11px !important; }
+  .st-import,
+  .st-tabs button,
+  .st-review-controls button,
+  .st-note-actions button,
+  .st-card-bottom button { min-height: 44px !important; }
+  .st-import { font-size: 12px !important; }
+  .lx-primary,
+  .lx-secondary { min-height: 44px !important; font-size: 12px !important; }
+  .session-back,
+  .sq-toggle,
+  .rs-mast-back,
+  .rs-brand,
+  .rs-theme-toggle,
+  .feature-back,
+  .feature-secondary-button,
+  .insight-more,
+  .footer-back-top,
+  .ai-more-modes,
+  .ai-context-toggle,
+  .voice-button,
+  .teacher-voice-hear { min-height: 44px !important; font-size: 12px !important; }
+  .feature-card-label,
+  .insight-viva-band,
+  .creator-name { font-size: 12px !important; }
+  .footer a { min-height: 44px !important; display: inline-flex !important; align-items: center !important; }
+  .footer-logo { min-height: 44px !important; }
+}
