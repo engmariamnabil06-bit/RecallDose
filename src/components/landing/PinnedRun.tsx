@@ -10,24 +10,24 @@ import { useLanguage } from "../../lib/i18n";
  */
 const STEPS = [
   {
-    plate: "/landing/anat-heart.png",
-    framed: false,
+    plate: "/landing/shot-lecture-import.png",
+    framed: true,
     tag: "01 · BRING THE MATERIAL IN",
     title: "A lecture goes in.",
     body: "PDF, photo or text. The figures stay attached to the material, so a question about the sinoatrial node can still show the node.",
     panel: "upload",
   },
   {
-    plate: "/landing/anat-brain.png",
-    framed: false,
+    plate: "/landing/shot-recall.png",
+    framed: true,
     tag: "02 · ANSWER BEFORE RE-READING",
     title: "A question comes back.",
     body: "Active recall first: pick an answer, then read why the other three are wrong. The explanation stays next to the option you chose.",
     panel: "question",
   },
   {
-    plate: "/landing/anat-neuron.png",
-    framed: false,
+    plate: "/landing/shot-mistakes.png",
+    framed: true,
     tag: "03 · KEEP THE MISSES",
     title: "The wrong answer is kept.",
     body: "Every miss is filed under its subject and topic, so the next session already knows what to bring back.",

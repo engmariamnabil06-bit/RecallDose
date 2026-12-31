@@ -682,3 +682,25 @@ table { max-width: 100%; }
   :where(.rd-feature-card,.rd-bank-topic,.rd-station-card,.dr-feature-card,.home-plan-card,
     .performance-card,.accuracy-card,.topic-performance) { transition: none !important; }
 }
+
+/* Dr Recall chat: every surface in the widget shares one rounded family, so the
+   panel, the bubbles, the mode buttons and the composer stop showing corners. */
+.dr-conversation,
+.dr-ai-header,
+.dr-ai-profile,
+.dr-ai-glow,
+.dr-mode-area,
+.dr-notice,
+.dr-memory-card,
+.dr-feature-card,
+.ai-bubble,
+.dr-message,
+.dr-primary-action,
+.dr-modes button,
+.dr-conversation input,
+.dr-conversation textarea {
+  border-radius: 18px !important;
+}
+.dr-conversation { overflow: hidden; }
+.user-message .ai-bubble, .ai-bubble.user { border-radius: 18px 18px 6px 18px !important; }
+.ai-message .ai-bubble, .ai-bubble.ai { border-radius: 18px 18px 18px 6px !important; }
