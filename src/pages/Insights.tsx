@@ -1092,7 +1092,8 @@ export function ExamsPage() {
       const response = await fetch(apiUrl(`/api/exams/${item.id}/start`), { method: "POST", credentials: "include" });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(apiMessage(payload, t, "Could not start this exam."));
-      setExam(item); setAttemptId(payload.attempt.id); setQuestions(payload.questions || []); setAnswers({}); setCurrentQuestion(0);
+      setExam({ ...item, title: payload.attempt.title || item.title, durationMinutes: payload.attempt.durationMinutes ?? item.durationMinutes });
+      setAttemptId(payload.attempt.id); setQuestions(payload.questions || []); setAnswers({}); setCurrentQuestion(0);
       setStartedAt(new Date(payload.attempt.startedAt).getTime() || Date.now()); setNow(Date.now());
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not start this exam."); }
     finally { setBusy(false); }
@@ -1144,9 +1145,11 @@ export function ExamsPage() {
     autoStarted.current = wanted;
     const running = activeAttempts.find((item) => item.examId === wanted);
     if (running) { void resumeAttempt(running); return; }
+    // A bank paper for another year is not in this student's exam list, but the
+    // bank shows it and they chose it, so the server is asked to start it. It
+    // answers with the paper's own title, so nothing has to be guessed here.
     const listed = exams.find((item) => item.id === wanted);
-    if (listed) { void startExam(listed); return; }
-    setError(t("That paper is no longer in the bank."));
+    void startExam(listed ?? { id: wanted, title: "", description: null, subject: null, topic: null, durationMinutes: null } as Exam);
   }, [searchParams, loading, busy, activeLoaded, activeAttempts, exams]);
 
   function jumpToQuestion(index: number) {

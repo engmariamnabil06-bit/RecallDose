@@ -8,6 +8,7 @@ import { detectWeakSpots } from "../weakspots/service.js";
 import { recordStudyActivity } from "../activity/service.js";
 import { callGemini, studyAiEnabled } from "../ai/study-ai.js";
 import { matchesStudent, normalizeFaculty, normalizeYear } from "../scoping.js";
+import { readBankMeta } from "../exam-bank/service.js";
 const router = Router();
 // Each attempt persists its freshly sampled questions as placeholder Answer rows (selectedOptionId=null).
 // This lets students resume the same attempt while future attempts receive a new random sample.
@@ -143,7 +144,11 @@ async function eligibleForExam(exam: any, student: { faculty?: string; year?: st
     if (year && student.year && year !== normalizeYear(student.year)) return false;
     return true;
   };
-  if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id) && belongsToStudent(question, true));
+  // Only a bank paper is exempt from the student's own year and faculty: the
+  // bank shows every year, so a paper the student picked has to be sittable.
+  // An exam built for one group keeps its scoping.
+  const chosenPaper = Boolean(readBankMeta(exam));
+  if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id) && belongsToStudent(question, chosenPaper));
   return pool.filter(({ question }: any) => belongsToStudent(question) && (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic) && (!(exam as any).block || question.block === (exam as any).block));
 }
 /**
