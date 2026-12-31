@@ -1,3 +1,4 @@
+import SectionScreen from "./landing/SectionScreen";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { BookOpen, Brain, Lightbulb, Music, Smile, Type } from "lucide-react";
@@ -367,6 +368,8 @@ const DrRecall = () => {
           <span>{t("More than an AI chatbot.")}</span>
           <strong>{t("A smarter way to recall.")}</strong>
         </div>
+
+        <SectionScreen src="/landing/shot-mistakes.png" alt="The mistake bank: wrong answers kept with the topics they came from." />
 
       </div>
     </section>

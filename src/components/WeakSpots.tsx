@@ -1,3 +1,4 @@
+import SectionScreen from "./landing/SectionScreen";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
@@ -406,6 +407,8 @@ const WeakSpots = () => {
 
           <strong>{t("Use them to get better.")}</strong>
         </div>
+
+        <SectionScreen src="/landing/shot-progress.png" alt="Progress: recall accuracy, questions answered and subject performance." />
 
       </div>
     </section>

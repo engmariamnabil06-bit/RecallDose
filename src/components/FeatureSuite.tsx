@@ -1,3 +1,4 @@
+import SectionScreen from "./landing/SectionScreen";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../lib/i18n";
@@ -106,6 +107,8 @@ const FeatureSuite = () => {
             })}
           </div>
         </div>
+
+        <SectionScreen src="/landing/shot-daily-dose.png" alt="The daily dose: the questions picked for today." />
 
         <div className="rd-suite-footnote">
           <span><BookOpenCheck size={16} /> {t("A connected medical learning experience.")}</span>
