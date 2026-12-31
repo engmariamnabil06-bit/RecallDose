@@ -2463,3 +2463,18 @@ html[data-theme="light"] .rd-section-screen--bare img {
   object-fit: cover;
 }
 html[data-theme="dark"] .craft-pinned-plate--framed { filter: none; }
+
+/* The pharma strip on a phone: the way back, the language toggle and the
+   "account-backed review" pill were sharing one line at 390 and landing on top
+   of each other. Let the strip wrap, and give the pill a line of its own. */
+@media (max-width: 540px) {
+  :is(.pharma-page, .qr-page, .uo-page, .oe-page, .at-page, .ai-page).ed-shell
+    :is(.pharma-topbar, .qr-top, .uo-top, .oe-top, .at-top, .ai-topbar) {
+    flex-wrap: wrap !important;
+    row-gap: 10px !important;
+  }
+  .pharma-page.ed-shell .pharma-topbar [class$="-preview-pill"] {
+    flex: 1 1 100% !important;
+    margin-left: 0 !important;
+  }
+}
