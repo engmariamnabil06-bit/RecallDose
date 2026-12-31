@@ -1,23 +1,17 @@
 // use prisma-8
 
-capabilities {
-  +postgres18
-  +postgresDriver
-}
-
-
 enum UserRole {
   STUDENT
   ADMIN
 }
 
 model Faculty {
-  id        String    @id @onCreate(uuid())
+  id        String    @id @default(uuid())
   name      String    @unique
   code      String?   @unique
   isActive  Boolean   @default(true)
   createdAt DateTime  @default(now())
-  updatedAt DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt temporal.updatedAt()
 
   profiles  Profile[]
   subjects  Subject[]
@@ -26,13 +20,13 @@ model Faculty {
 }
 
 model Subject {
-  id        String    @id @onCreate(uuid())
+  id        String    @id @default(uuid())
   facultyId String
   name      String
   code      String?
   isActive  Boolean   @default(true)
   createdAt DateTime  @default(now())
-  updatedAt DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt temporal.updatedAt()
 
   faculty   Faculty   @relation(fields: [facultyId], references: [id], onDelete: Cascade)
   topics    Topic[]
@@ -43,13 +37,13 @@ model Subject {
 }
 
 model Topic {
-  id          String    @id @onCreate(uuid())
+  id          String    @id @default(uuid())
   subjectId   String
   name        String
   description String?
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt   temporal.updatedAt()
 
   subject   Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   questions Question[]
@@ -60,7 +54,7 @@ model Topic {
 }
 
 model User {
-  id            String               @id @onCreate(uuid())
+  id            String               @id @default(uuid())
   email         String               @unique
   passwordHash  String
   firstName     String
@@ -69,7 +63,7 @@ model User {
   emailVerified Boolean              @default(false)
   isActive      Boolean              @default(true)
   createdAt     DateTime             @default(now())
-  updatedAt     DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt     temporal.updatedAt()
   // When the student was first shown the "upload a lecture" nudge. Kept on the
   // account so it does not come back when they switch devices.
   nudgeSeenAt   DateTime?
@@ -105,13 +99,13 @@ model User {
 }
 
 model StudyNote {
-  id        String   @id @onCreate(uuid())
+  id        String   @id @default(uuid())
   userId    String
   title     String
   subject   String
   content   String
   createdAt DateTime @default(now())
-  updatedAt DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt temporal.updatedAt()
 
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -120,7 +114,7 @@ model StudyNote {
 }
 
 model Figure {
-  id                  String   @id @onCreate(uuid())
+  id                  String   @id @default(uuid())
   fileId              String
   userId              String
   page                Int
@@ -137,7 +131,7 @@ model Figure {
   modified            Boolean  @default(false)
   attributionRequired Boolean  @default(true)
   createdAt           DateTime @default(now())
-  updatedAt           DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt           temporal.updatedAt()
 
   file  File       @relation(fields: [fileId], references: [id], onDelete: Cascade)
   user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -149,13 +143,13 @@ model Figure {
 }
 
 model StudyCard {
-  id        String   @id @onCreate(uuid())
+  id        String   @id @default(uuid())
   userId    String
   front     String
   back      String
   subject   String
   createdAt DateTime @default(now())
-  updatedAt      DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt      temporal.updatedAt()
   reviewCount    Int      @default(0)
   easeFactor     Float    @default(2.5)
   intervalDays   Int      @default(0)
@@ -179,7 +173,7 @@ model StudyCard {
 }
 
 model Profile {
-  id             String               @id @onCreate(uuid())
+  id             String               @id @default(uuid())
   userId         String               @unique
   faculty        String?
   facultyId      String?
@@ -194,7 +188,7 @@ model Profile {
   // hears the same tutor. Null means "use the one their account id maps to".
   teacherVoice   String?
   createdAt      DateTime             @default(now())
-  updatedAt      DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt      temporal.updatedAt()
 
   user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   facultyRef     Faculty?             @relation(fields: [facultyId], references: [id], onDelete: SetNull)
@@ -203,7 +197,7 @@ model Profile {
 }
 
 model Session {
-  id         String    @id @onCreate(uuid())
+  id         String    @id @default(uuid())
   userId     String
   tokenHash  String    @unique
   expiresAt  DateTime
@@ -260,7 +254,7 @@ enum MistakeType {
 }
 
 model Question {
-  id          String               @id @onCreate(uuid())
+  id          String               @id @default(uuid())
   text        String
   explanation String?
   type        QuestionType         @default(SINGLE_CHOICE)
@@ -283,7 +277,7 @@ model Question {
   reviewedByUserId  String?
   isActive          Boolean              @default(true)
   createdAt   DateTime             @default(now())
-  updatedAt   DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt   temporal.updatedAt()
 
   options              QuestionOption[]
   answers              Answer[]
@@ -301,7 +295,7 @@ model Question {
 }
 
 model QuestionOption {
-  id          String   @id @onCreate(uuid())
+  id          String   @id @default(uuid())
   questionId  String
   text        String
   isCorrect   Boolean  @default(false)
@@ -314,7 +308,7 @@ model QuestionOption {
 }
 
 model Exam {
-  id              String               @id @onCreate(uuid())
+  id              String               @id @default(uuid())
   title           String
   description     String?
   subject         String?
@@ -327,14 +321,14 @@ model Exam {
   durationMinutes Int?
   status          ExamStatus           @default(DRAFT)
   createdAt       DateTime             @default(now())
-  updatedAt       DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt       temporal.updatedAt()
 
   attempts        ExamAttempt[]
   questions       ExamQuestion[]
 }
 
 model ExamQuestion {
-  id           String   @id @onCreate(uuid())
+  id           String   @id @default(uuid())
   examId       String
   questionId   String
   questionOrder Int
@@ -350,7 +344,7 @@ model ExamQuestion {
 }
 
 model ExamAttempt {
-  id             String        @id @onCreate(uuid())
+  id             String        @id @default(uuid())
   examId         String
   userId         String
   status         AttemptStatus @default(IN_PROGRESS)
@@ -373,7 +367,7 @@ model ExamAttempt {
 }
 
 model RecallSession {
-  id             String              @id @onCreate(uuid())
+  id             String              @id @default(uuid())
   userId         String
   dailyDoseId    String?
   status         RecallSessionStatus @default(IN_PROGRESS)
@@ -384,7 +378,7 @@ model RecallSession {
   startedAt      DateTime            @default(now())
   completedAt    DateTime?
   createdAt      DateTime            @default(now())
-  updatedAt      DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt      temporal.updatedAt()
 
   user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   dailyDose      DailyDose?           @relation(fields: [dailyDoseId], references: [id], onDelete: SetNull)
@@ -399,7 +393,7 @@ model RecallSession {
 }
 
 model RecallSessionQuestion {
-  id         String   @id @onCreate(uuid())
+  id         String   @id @default(uuid())
   sessionId  String
   questionId String
   order      Int
@@ -419,7 +413,7 @@ model RecallSessionQuestion {
 /// before the contract described it; now part of the contract so a schema update
 /// cannot drop it.
 model AiEngineEvent {
-  id         String    @id @onCreate(uuid())
+  id         String    @id @default(uuid())
   fromEngine String
   toEngine   String
   reason     String
@@ -433,7 +427,7 @@ model AiEngineEvent {
 }
 
 model Answer {
-  id               String        @id @onCreate(uuid())
+  id               String        @id @default(uuid())
   attemptId        String?
   recallSessionId  String?
   questionId       String
@@ -458,7 +452,7 @@ model Answer {
 }
 
 model MistakeExplanation {
-  id        String   @id @onCreate(uuid())
+  id        String   @id @default(uuid())
   mistakeId String   @unique
   text      String
   source    String   @default("GENERAL")
@@ -468,7 +462,7 @@ model MistakeExplanation {
 }
 
 model Mistake {
-  id              String               @id @onCreate(uuid())
+  id              String               @id @default(uuid())
   userId          String
   questionId      String
   attemptId       String?
@@ -483,7 +477,7 @@ model Mistake {
   reviewDays      Int                  @default(0)
   lastReviewedAt  DateTime?
   createdAt       DateTime             @default(now())
-  updatedAt       DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt       temporal.updatedAt()
 
   user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   question        Question             @relation(fields: [questionId], references: [id], onDelete: Cascade)
@@ -498,7 +492,7 @@ model Mistake {
 }
 
 model StudyActivity {
-  id                String   @id @onCreate(uuid())
+  id                String   @id @default(uuid())
   userId            String
   activityDate      String
   questionsAnswered Int      @default(0)
@@ -506,7 +500,7 @@ model StudyActivity {
   wrongAnswers      Int      @default(0)
   sessionsCompleted Int      @default(0)
   createdAt         DateTime @default(now())
-  updatedAt         DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt         temporal.updatedAt()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -515,12 +509,12 @@ model StudyActivity {
 }
 
 model AiUsage {
-  id        String   @id @onCreate(uuid())
+  id        String   @id @default(uuid())
   userId    String
   period    String
   requests  Int      @default(0)
   createdAt DateTime @default(now())
-  updatedAt DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt temporal.updatedAt()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -529,13 +523,13 @@ model AiUsage {
 }
 
 model ExamDate {
-  id        String   @id @onCreate(uuid())
+  id        String   @id @default(uuid())
   userId    String
   examDate  String
   title     String?
   subject   String?
   createdAt DateTime @default(now())
-  updatedAt DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt temporal.updatedAt()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -544,7 +538,7 @@ model ExamDate {
 }
 
 model Progress {
-  id              String               @id @onCreate(uuid())
+  id              String               @id @default(uuid())
   userId          String
   subject         String
   topic           String?
@@ -556,7 +550,7 @@ model Progress {
   studyTime       Int                  @default(0)
   lastActivityAt  DateTime?
   createdAt       DateTime             @default(now())
-  updatedAt       DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt       temporal.updatedAt()
 
   user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -566,7 +560,7 @@ model Progress {
 }
 
 model WeakSpot {
-  id             String               @id @onCreate(uuid())
+  id             String               @id @default(uuid())
   userId         String
   subject        String
   topic          String
@@ -577,7 +571,7 @@ model WeakSpot {
   lastDetectedAt DateTime             @default(now())
   resolvedAt     DateTime?
   createdAt      DateTime             @default(now())
-  updatedAt      DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt      temporal.updatedAt()
 
   user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -603,7 +597,7 @@ enum DailyDoseStatus {
 }
 
 model DailyDose {
-  id             String               @id @onCreate(uuid())
+  id             String               @id @default(uuid())
   userId         String
   type           DailyDoseType
   status         DailyDoseStatus      @default(PENDING)
@@ -617,7 +611,7 @@ model DailyDose {
   scheduledFor   DateTime
   completedAt    DateTime?
   createdAt      DateTime             @default(now())
-  updatedAt      DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt      temporal.updatedAt()
 
   user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessions       RecallSession[]
@@ -644,7 +638,7 @@ enum FileType {
 }
 
 model File {
-  id              String               @id @onCreate(uuid())
+  id              String               @id @default(uuid())
   originalName    String
   storageKey      String               @unique
   mimeType        String
@@ -657,7 +651,7 @@ model File {
   uploadedAt      DateTime             @default(now())
   processedAt     DateTime?
   createdAt       DateTime             @default(now())
-  updatedAt       DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt       temporal.updatedAt()
 
   access          FileAccess[]
 
@@ -666,7 +660,7 @@ model File {
 }
 
 model FileAccess {
-  id             String    @id @onCreate(uuid())
+  id             String    @id @default(uuid())
   fileId         String
   userId         String
   createdAt      DateTime  @default(now())
@@ -705,7 +699,7 @@ enum PaymentProvider {
 }
 
 model Subscription {
-  id              String             @id @onCreate(uuid())
+  id              String             @id @default(uuid())
   userId          String             @unique
   plan            SubscriptionPlan   @default(FREE_TRIAL)
   status          SubscriptionStatus @default(TRIALING)
@@ -722,7 +716,7 @@ model Subscription {
   paymentProvider PaymentProvider?
   providerReference String?
   createdAt       DateTime           @default(now())
-  updatedAt       DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt       temporal.updatedAt()
 
   user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -733,7 +727,7 @@ model Subscription {
 /// One saved oral exam (viva) a student sat, so the report survives the page.
 /// Written when the viva finishes; nothing here is editable afterwards.
 model OralExamReport {
-  id            String   @id @onCreate(uuid())
+  id            String   @id @default(uuid())
   userId        String
   subject       String?
   materialTitle String?
@@ -757,7 +751,7 @@ model OralExamReport {
 
 /// The per-question breakdown inside a saved report.
 model OralExamReportQuestion {
-  id           String   @id @onCreate(uuid())
+  id           String   @id @default(uuid())
   reportId     String
   position     Int
   questionText String
@@ -776,12 +770,12 @@ model OralExamReportQuestion {
 /// questions live here and nowhere else: they never enter the shared question
 /// bank and no admin screen reads them.
 model LectureExamSet {
-  id          String   @id @onCreate(uuid())
+  id          String   @id @default(uuid())
   userId      String
   fileId      String
   lectureName String
   createdAt   DateTime @default(now())
-  updatedAt   DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt   temporal.updatedAt()
 
   user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   questions LectureExamQuestion[]
@@ -793,7 +787,7 @@ model LectureExamSet {
 
 /// One generated question inside a private lecture exam.
 model LectureExamQuestion {
-  id           String   @id @onCreate(uuid())
+  id           String   @id @default(uuid())
   setId        String
   position     Int
   stem         String
@@ -810,7 +804,7 @@ model LectureExamQuestion {
 
 /// One sitting of a private lecture exam.
 model LectureExamAttempt {
-  id         String    @id @onCreate(uuid())
+  id         String    @id @default(uuid())
   setId      String
   userId     String
   status     String    @default("IN_PROGRESS")
@@ -829,7 +823,7 @@ model LectureExamAttempt {
 
 /// A student's answer to one question in one sitting.
 model LectureExamAnswer {
-  id            String   @id @onCreate(uuid())
+  id            String   @id @default(uuid())
   attemptId     String
   questionId    String
   selectedIndex Int?
@@ -846,7 +840,7 @@ model LectureExamAnswer {
 /// One tutor quiz in flight. The answers stay here, server-side, until the
 /// student answers; the browser only ever holds the id.
 model QuizAttempt {
-  id        String   @id @onCreate(uuid())
+  id        String   @id @default(uuid())
   userId    String
   answers   String
   createdAt DateTime @default(now())
@@ -879,7 +873,7 @@ model GeneratedSet {
 /// excerpt from the lecture each branch rests on. Private to the student who
 /// asked for it; there is no shared or public map.
 model MindMap {
-  id                String          @id @onCreate(uuid())
+  id                String          @id @default(uuid())
   title             String
   language          String          @default("ar")
   status            ExplainerStatus @default(DRAFT)
@@ -891,7 +885,7 @@ model MindMap {
   error             String?
   createdByUserId   String?
   createdAt         DateTime        @default(now())
-  updatedAt         DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt         temporal.updatedAt()
 
   @@index([createdByUserId, createdAt])
   @@index([sourceFileId])
@@ -910,7 +904,7 @@ enum ExplainerStatus {
 /// their name and their institution are never reachable through it: those live
 /// in other tables that this link has no path to.
 model ShareLink {
-  id         String    @id @onCreate(uuid())
+  id         String    @id @default(uuid())
   token      String    @unique
   questionId String
   userId     String?
@@ -929,14 +923,14 @@ model ShareLink {
 /// and never edited question by question. There is no answer key: the faculty
 /// gave none, so the student marks their own sitting.
 model PastPaper {
-  id            String   @id @onCreate(uuid())
+  id            String   @id @default(uuid())
   userId        String
   title         String
   fileName      String?
   questionCount Int      @default(0)
   questions     String
   createdAt     DateTime @default(now())
-  updatedAt     DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt     temporal.updatedAt()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -946,7 +940,7 @@ model PastPaper {
 /// A recording turned into a note. The note is one JSON document because it is
 /// written once, read whole, and never queried by its inside.
 model LectureNote {
-  id            String   @id @onCreate(uuid())
+  id            String   @id @default(uuid())
   userId        String
   title         String
   sourceKind    String
@@ -958,7 +952,7 @@ model LectureNote {
   /// transcript came from the shared cache.
   countedSeconds Int     @default(0)
   createdAt     DateTime @default(now())
-  updatedAt     DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
+  updatedAt     temporal.updatedAt()
 
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

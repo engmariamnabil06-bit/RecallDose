@@ -1,8 +1,8 @@
 {
-  "formatVersion": 1,
+  "schemaVersion": "1",
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
+  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
     "AiEngineEvent": {
       "model": "AiEngineEvent",
@@ -56,10 +56,6 @@
       "model": "GeneratedSet",
       "namespace": "public"
     },
-    "LectureAudio": {
-      "model": "LectureAudio",
-      "namespace": "public"
-    },
     "LectureExamAnswer": {
       "model": "LectureExamAnswer",
       "namespace": "public"
@@ -74,10 +70,6 @@
     },
     "LectureExamSet": {
       "model": "LectureExamSet",
-      "namespace": "public"
-    },
-    "LectureNote": {
-      "model": "LectureNote",
       "namespace": "public"
     },
     "MindMap": {
@@ -492,11 +484,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "fromEngine": {
@@ -523,11 +512,8 @@
               "notifiedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "reason": {
@@ -589,11 +575,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -680,11 +663,8 @@
               "answeredAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "attemptId": {
@@ -730,9 +710,7 @@
                 }
               },
               "missedPoints": {
-                "many": {
-                  "elementNullable": false
-                },
+                "many": true,
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -876,11 +854,8 @@
               "completedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "completedCount": {
@@ -893,11 +868,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "description": {
@@ -924,11 +896,8 @@
               "scheduledFor": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "status": {
@@ -1097,11 +1066,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "description": {
@@ -1261,11 +1227,8 @@
               "completedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "correctAnswers": {
@@ -1306,11 +1269,8 @@
               "startedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "status": {
@@ -1457,11 +1417,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "examDate": {
@@ -1558,11 +1515,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "examId": {
@@ -1662,11 +1616,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -1774,11 +1725,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "credit": {
@@ -2002,11 +1950,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "extension": {
@@ -2040,11 +1985,8 @@
               "processedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "processingError": {
@@ -2111,11 +2053,8 @@
               "uploadedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               }
             },
@@ -2190,11 +2129,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "fileId": {
@@ -2214,11 +2150,8 @@
               "lastAccessedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "userId": {
@@ -2297,11 +2230,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "kind": {
@@ -2359,70 +2289,13 @@
               "table": "GeneratedSet"
             }
           },
-          "LectureAudio": {
-            "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "durationSeconds": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "fingerprint": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "transcript": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {},
-            "storage": {
-              "fields": {
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "durationSeconds": {
-                  "column": "durationSeconds"
-                },
-                "fingerprint": {
-                  "column": "fingerprint"
-                },
-                "transcript": {
-                  "column": "transcript"
-                }
-              },
-              "namespaceId": "public",
-              "table": "LectureAudio"
-            }
-          },
           "LectureExamAnswer": {
             "fields": {
               "answeredAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "attemptId": {
@@ -2532,11 +2405,8 @@
               "finishedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -2556,11 +2426,8 @@
               "startedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "status": {
@@ -2682,9 +2549,7 @@
                 }
               },
               "options": {
-                "many": {
-                  "elementNullable": false
-                },
+                "many": true,
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -2796,11 +2661,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "fileId": {
@@ -2912,157 +2774,13 @@
               "table": "LectureExamSet"
             }
           },
-          "LectureNote": {
-            "fields": {
-              "countedSeconds": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "errorMessage": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "note": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceKind": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceLabel": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "status": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "title": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "userId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "user": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "countedSeconds": {
-                  "column": "countedSeconds"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "errorMessage": {
-                  "column": "errorMessage"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "note": {
-                  "column": "note"
-                },
-                "sourceKind": {
-                  "column": "sourceKind"
-                },
-                "sourceLabel": {
-                  "column": "sourceLabel"
-                },
-                "status": {
-                  "column": "status"
-                },
-                "title": {
-                  "column": "title"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                },
-                "userId": {
-                  "column": "userId"
-                }
-              },
-              "namespaceId": "public",
-              "table": "LectureNote"
-            }
-          },
           "MindMap": {
             "fields": {
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "createdByUserId": {
@@ -3222,11 +2940,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -3239,11 +2954,8 @@
               "lastReviewedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "questionId": {
@@ -3436,11 +3148,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -3481,11 +3190,8 @@
               "updatedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               }
             },
@@ -3535,9 +3241,7 @@
                 }
               },
               "gaps": {
-                "many": {
-                  "elementNullable": false
-                },
+                "many": true,
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -3566,9 +3270,7 @@
                 }
               },
               "plan": {
-                "many": {
-                  "elementNullable": false
-                },
+                "many": true,
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -3590,9 +3292,7 @@
                 }
               },
               "strengths": {
-                "many": {
-                  "elementNullable": false
-                },
+                "many": true,
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -3609,11 +3309,8 @@
               "takenAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "total": {
@@ -3836,11 +3533,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "fileName": {
@@ -3947,11 +3641,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "faculty": {
@@ -4118,11 +3809,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -4135,11 +3823,8 @@
               "lastActivityAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "questionsSeen": {
@@ -4275,11 +3960,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "difficulty": {
@@ -4324,9 +4006,7 @@
                 }
               },
               "markingPoints": {
-                "many": {
-                  "elementNullable": false
-                },
+                "many": true,
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -4356,11 +4036,8 @@
               "reviewedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "reviewedByUserId": {
@@ -4633,11 +4310,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -4731,21 +4405,15 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "expiresAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -4791,11 +4459,8 @@
               "completedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "correctAnswers": {
@@ -4808,11 +4473,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "dailyDoseId": {
@@ -4839,11 +4501,8 @@
               "startedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "status": {
@@ -5015,11 +4674,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -5112,21 +4768,15 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "expiresAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -5139,21 +4789,15 @@
               "lastUsedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "revokedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "tokenHash": {
@@ -5222,11 +4866,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -5246,11 +4887,8 @@
               "revokedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "token": {
@@ -5346,11 +4984,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "pathname": {
@@ -5410,11 +5045,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -5524,11 +5156,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "detail": {
@@ -5583,11 +5212,8 @@
               "lastReviewedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "mnemonic": {
@@ -5600,11 +5226,8 @@
               "nextReviewAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "reviewCount": {
@@ -5737,11 +5360,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -5838,11 +5458,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "facultyId": {
@@ -5954,31 +5571,22 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "currentPeriodEnd": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "currentPeriodStart": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -6037,31 +5645,22 @@
               "trialClockStartAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "trialEndsAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "trialStartedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "updatedAt": {
@@ -6151,11 +5750,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "description": {
@@ -6267,11 +5863,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "email": {
@@ -6312,11 +5905,8 @@
               "lastActiveAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "lastName": {
@@ -6329,11 +5919,8 @@
               "nudgeSeenAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "passwordHash": {
@@ -6482,21 +6069,6 @@
                 },
                 "to": {
                   "model": "LectureExamSet",
-                  "namespace": "public"
-                }
-              },
-              "lectureNotes": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
-                },
-                "to": {
-                  "model": "LectureNote",
                   "namespace": "public"
                 }
               },
@@ -6753,11 +6325,8 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -6777,11 +6346,8 @@
               "lastDetectedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "mistakeCount": {
@@ -6801,11 +6367,8 @@
               "resolvedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
                 }
               },
               "subject": {
@@ -6910,53 +6473,47 @@
             "AiEngineEvent": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "fromEngine": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "metadata": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "notifiedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "reason": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "toEngine": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 }
               },
@@ -6989,52 +6546,46 @@
             "AiUsage": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "period": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "requests": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "AiUsage_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7086,86 +6637,78 @@
               ],
               "columns": {
                 "answeredAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "attemptId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "feedback": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "gradingState": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isCorrect": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
+                  "nativeType": "bool",
                   "nullable": true
                 },
                 "maxScore": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": true
                 },
                 "missedPoints": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
+                  "many": true,
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "questionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "recallSessionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "score": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": true
                 },
                 "selectedOptionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "textAnswer": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Answer_attemptId_idx_94f50eb9"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7183,29 +6726,6 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "Answer_questionId_idx_fdb42076"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "questionId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Answer"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Question"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "Answer_recallSessionId_idx_0ea6612d"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7220,6 +6740,23 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "RecallSession"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "questionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Answer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Question"
                   }
                 }
               ],
@@ -7278,64 +6815,55 @@
               ],
               "columns": {
                 "completedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "completedCount": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "description": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "scheduledDate": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "scheduledFor": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "PENDING"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -7346,27 +6874,27 @@
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "targetCount": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": true
                 },
                 "title": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "topic": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "type": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -7377,20 +6905,17 @@
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "DailyDose_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7461,48 +6986,45 @@
               "columns": {
                 "block": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "description": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "durationMinutes": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": true
                 },
                 "faculty": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "DRAFT"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -7513,27 +7035,27 @@
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "title": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "topic": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "year": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 }
               },
@@ -7556,65 +7078,59 @@
               ],
               "columns": {
                 "completedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "correctAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "examId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "score": {
                   "codecId": "pg/float8@1",
-                  "dataType": "pg/float8",
+                  "nativeType": "float8",
                   "nullable": true
                 },
                 "skippedAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "startedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "IN_PROGRESS"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -7625,29 +7141,26 @@
                 },
                 "totalQuestions": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": true
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "wrongAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "ExamAttempt_examId_idx_a57bdadd"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7665,9 +7178,6 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "ExamAttempt_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7722,53 +7232,47 @@
             "ExamDate": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "examDate": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "title": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "ExamDate_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7813,43 +7317,37 @@
             "ExamQuestion": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "examId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "questionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "questionOrder": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "ExamQuestion_examId_idx_a57bdadd"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7867,9 +7365,6 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "ExamQuestion_questionId_idx_fdb42076"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -7929,43 +7424,40 @@
               "columns": {
                 "code": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isActive": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 }
               },
@@ -7988,12 +7480,12 @@
               "uniques": [
                 {
                   "columns": [
-                    "code"
+                    "name"
                   ]
                 },
                 {
                   "columns": [
-                    "name"
+                    "code"
                   ]
                 }
               ]
@@ -8002,123 +7494,117 @@
               "columns": {
                 "attributionRequired": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "bytes": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "credit": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "creditUrl": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "fileId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "height": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "indexOnPage": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 1
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "licence": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "licenceUrl": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "modified": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": false
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "page": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "source": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "OWN_MATERIAL"
                   },
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "storageKey": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "width": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Figure_fileId_idx_9a9e456b"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8136,9 +7622,6 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "Figure_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8211,67 +7694,61 @@
               ],
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "extension": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "mimeType": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "originalName": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "processedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "processingError": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "sha256": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "sizeBytes": {
                   "codecId": "pg/int8@1",
-                  "dataType": "pg/int8",
+                  "nativeType": "int8",
                   "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "UPLOADING"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -8282,12 +7759,12 @@
                 },
                 "storageKey": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "type": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -8298,20 +7775,17 @@
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "uploadedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -8349,46 +7823,37 @@
             "FileAccess": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "fileId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "lastAccessedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "FileAccess_fileId_idx_9a9e456b"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8406,9 +7871,6 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "FileAccess_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8462,39 +7924,36 @@
               "columns": {
                 "cacheKey": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "kind": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "model": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "payload": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
@@ -8507,99 +7966,45 @@
               },
               "uniques": []
             },
-            "LectureAudio": {
-              "columns": {
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "durationSeconds": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "fingerprint": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "transcript": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [],
-              "indexes": [
-                {
-                  "columns": [
-                    "createdAt"
-                  ],
-                  "name": "LectureAudio_createdAt_idx_9575dbd7",
-                  "prefix": "LectureAudio_createdAt_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "fingerprint"
-                ]
-              },
-              "uniques": []
-            },
             "LectureExamAnswer": {
               "columns": {
                 "answeredAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "attemptId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isCorrect": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
+                  "nativeType": "bool",
                   "nullable": true
                 },
                 "questionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "selectedIndex": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "LectureExamAnswer_attemptId_idx_94f50eb9"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8617,9 +8022,6 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "LectureExamAnswer_questionId_idx_fdb42076"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8673,68 +8075,59 @@
               "columns": {
                 "correct": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "finishedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "setId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "startedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "IN_PROGRESS"
                   },
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "total": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "LectureExamAttempt_setId_idx_02759a07"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8752,9 +8145,6 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "LectureExamAttempt_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8808,53 +8198,48 @@
               "columns": {
                 "correctIndex": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "options": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
+                  "many": true,
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "position": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "quote": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "setId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "stem": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "why": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "LectureExamQuestion_setId_idx_02759a07"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8892,48 +8277,42 @@
             "LectureExamSet": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "fileId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "lectureName": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "LectureExamSet_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -8975,143 +8354,6 @@
                 }
               ]
             },
-            "LectureNote": {
-              "columns": {
-                "countedSeconds": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "errorMessage": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "note": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "sourceKind": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "sourceLabel": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "status": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "queued"
-                  },
-                  "nullable": false
-                },
-                "title": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false
-                },
-                "userId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "LectureNote_userId_idx_a489d58a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "LectureNote"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "status"
-                  ],
-                  "name": "LectureNote_status_idx_e98638ab",
-                  "prefix": "LectureNote_status_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "userId",
-                    "createdAt"
-                  ],
-                  "name": "LectureNote_userId_createdAt_idx_f726f04a",
-                  "prefix": "LectureNote_userId_createdAt_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "userId"
-                  ],
-                  "name": "LectureNote_userId_idx_a489d58a",
-                  "prefix": "LectureNote_userId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
             "MindMap": {
               "checks": [
                 {
@@ -9122,77 +8364,74 @@
               ],
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "createdByUserId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "error": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "language": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "ar"
                   },
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "mapJson": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "model": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "sourceCharacters": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "sourceFileId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "sourceLectureName": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "status": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "DRAFT"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -9203,12 +8442,12 @@
                 },
                 "title": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 }
               },
@@ -9250,88 +8489,82 @@
               "columns": {
                 "attemptId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "correctAnswer": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "lastReviewedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "questionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "recallSessionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "resolved": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": false
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "reviewCount": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "reviewDays": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "selectedAnswer": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "type": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "WRONG_ANSWER"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -9342,24 +8575,21 @@
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Mistake_attemptId_idx_94f50eb9"
-                  },
-                  "onDelete": "setNull",
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "attemptId"
+                      "userId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Mistake"
@@ -9369,13 +8599,10 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "ExamAttempt"
+                    "tableName": "User"
                   }
                 },
                 {
-                  "index": {
-                    "name": "Mistake_questionId_idx_fdb42076"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -9393,9 +8620,23 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "Mistake_recallSessionId_idx_0ea6612d"
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "attemptId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Mistake"
                   },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ExamAttempt"
+                  }
+                },
+                {
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
@@ -9410,26 +8651,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "RecallSession"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "Mistake_userId_idx_a489d58a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Mistake"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
                   }
                 }
               ],
@@ -9486,57 +8707,51 @@
             "MistakeExplanation": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "mistakeId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "model": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "source": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "GENERAL"
                   },
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "text": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -9575,100 +8790,88 @@
               "columns": {
                 "band": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "bandLine": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "gaps": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
+                  "many": true,
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "materialTitle": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "percent": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "plan": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
+                  "many": true,
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "questionCount": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "score": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "strengths": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
+                  "many": true,
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "takenAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "total": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "OralExamReport_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -9715,59 +8918,56 @@
               "columns": {
                 "answerText": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "maxScore": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 10
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "position": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "questionText": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "reportId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "score": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "topic": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "verdict": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "OralExamReportQuestion_reportId_idx_d163019e"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -9805,62 +9005,56 @@
             "PastPaper": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "fileName": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "questionCount": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "questions": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "title": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "PastPaper_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -9898,95 +9092,67 @@
             "Profile": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "faculty": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "facultyId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "language": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "specialization": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "teacherVoice": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "university": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "year": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Profile_facultyId_idx_ff3b8c32"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "facultyId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Profile"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Faculty"
-                  }
-                },
-                {
-                  "index": {
-                    "unique": [
-                      "userId"
-                    ]
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -10001,6 +9167,23 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
+                  }
+                },
+                {
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "facultyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Profile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Faculty"
                   }
                 }
               ],
@@ -10031,109 +9214,100 @@
               "columns": {
                 "accuracy": {
                   "codecId": "pg/float8@1",
-                  "dataType": "pg/float8",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "float8",
                   "nullable": false
                 },
                 "correctAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "lastActivityAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "questionsSeen": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "questionsSolved": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "studyTime": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "topic": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "wrongAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Progress_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -10211,28 +9385,25 @@
               "columns": {
                 "block": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "difficulty": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "MEDIUM"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -10243,48 +9414,46 @@
                 },
                 "explanation": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "faculty": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isActive": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "markingPoints": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
+                  "many": true,
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "modelAnswer": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "reviewStatus": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "APPROVED"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -10294,60 +9463,57 @@
                   }
                 },
                 "reviewedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "reviewedByUserId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "sourcePage": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "sourceReference": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "sourceTitle": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "text": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "topic": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "topicId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "type": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "SINGLE_CHOICE"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -10358,20 +9524,17 @@
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "year": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Question_topicId_idx_6f05808f"
-                  },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
@@ -10441,52 +9604,46 @@
             "QuestionOption": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isCorrect": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": false
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "optionOrder": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "questionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "text": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "QuestionOption_questionId_idx_fdb42076"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -10525,37 +9682,31 @@
               "columns": {
                 "answers": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "expiresAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
@@ -10578,72 +9729,63 @@
               ],
               "columns": {
                 "completedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "correctAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "dailyDoseId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "skippedAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "startedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "IN_PROGRESS"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -10654,58 +9796,35 @@
                 },
                 "totalQuestions": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "wrongAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "RecallSession_dailyDoseId_idx_1f2e1a65"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "dailyDoseId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "RecallSession"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "DailyDose"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "RecallSession_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -10720,6 +9839,23 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
+                  }
+                },
+                {
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "dailyDoseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RecallSession"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DailyDose"
                   }
                 }
               ],
@@ -10769,63 +9905,37 @@
             "RecallSessionQuestion": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "order": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "questionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "sessionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "RecallSessionQuestion_questionId_idx_fdb42076"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "questionId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "RecallSessionQuestion"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Question"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "RecallSessionQuestion_sessionId_idx_29f415d4"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -10840,6 +9950,23 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "RecallSession"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "questionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RecallSessionQuestion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Question"
                   }
                 }
               ],
@@ -10870,13 +9997,13 @@
                 {
                   "columns": [
                     "sessionId",
-                    "order"
+                    "questionId"
                   ]
                 },
                 {
                   "columns": [
                     "sessionId",
-                    "questionId"
+                    "order"
                   ]
                 }
               ]
@@ -10884,62 +10011,47 @@
             "Session": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "expiresAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "lastUsedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "revokedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "tokenHash": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Session_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -10991,51 +10103,42 @@
             "ShareLink": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "questionId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "revokedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "token": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "ShareLink_questionId_idx_fdb42076"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -11053,9 +10156,6 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "ShareLink_userId_idx_a489d58a"
-                  },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
@@ -11108,34 +10208,31 @@
               "columns": {
                 "bytes": {
                   "codecId": "pg/bytea@1",
-                  "dataType": "pg/bytea",
+                  "nativeType": "bytea",
                   "nullable": false
                 },
                 "contentType": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "pathname": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "size": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
@@ -11152,78 +10249,72 @@
               "columns": {
                 "activityDate": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "correctAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "questionsAnswered": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "sessionsCompleted": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "wrongAnswers": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "StudyActivity_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -11242,6 +10333,15 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "userId",
+                    "activityDate"
+                  ],
+                  "name": "StudyActivity_userId_activityDate_idx_5e9acfee",
+                  "prefix": "StudyActivity_userId_activityDate_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "userId"
@@ -11269,135 +10369,103 @@
               "columns": {
                 "back": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "detail": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "easeFactor": {
                   "codecId": "pg/float8@1",
-                  "dataType": "pg/float8",
                   "default": {
                     "kind": "literal",
                     "value": 2.5
                   },
+                  "nativeType": "float8",
                   "nullable": false
                 },
                 "figureId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "front": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "intervalDays": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "lastRating": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "lastReviewedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "mnemonic": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "nextReviewAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "reviewCount": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "StudyCard_figureId_idx_24de9ce6"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "figureId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "StudyCard"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Figure"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "StudyCard_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -11412,6 +10480,23 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
+                  }
+                },
+                {
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "figureId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StudyCard"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Figure"
                   }
                 }
               ],
@@ -11471,52 +10556,46 @@
               "columns": {
                 "content": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "title": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "StudyNote_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -11573,56 +10652,50 @@
               "columns": {
                 "code": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "facultyId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isActive": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Subject_facultyId_idx_ff3b8c32"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -11693,45 +10766,36 @@
               "columns": {
                 "billingCycle": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "currentPeriodEnd": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "currentPeriodStart": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "paymentProvider": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -11742,11 +10806,11 @@
                 },
                 "plan": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "FREE_TRIAL"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -11757,16 +10821,16 @@
                 },
                 "providerReference": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "status": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "TRIALING"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -11776,51 +10840,37 @@
                   }
                 },
                 "trialClockStartAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "trialEndsAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "trialStartedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "unique": [
-                      "userId"
-                    ]
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -11873,57 +10923,51 @@
             "Topic": {
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "description": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isActive": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "subjectId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "Topic_subjectId_idx_84df2a1d"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -11983,83 +11027,74 @@
               ],
               "columns": {
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "email": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "emailVerified": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": false
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "firstName": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isActive": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "lastActiveAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "lastName": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "nudgeSeenAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "passwordHash": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "role": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "STUDENT"
                   },
+                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -12070,12 +11105,20 @@
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 }
               },
               "foreignKeys": [],
               "indexes": [
+                {
+                  "columns": [
+                    "email"
+                  ],
+                  "name": "User_email_idx_46df9cad",
+                  "prefix": "User_email_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "role"
@@ -12102,103 +11145,91 @@
               "columns": {
                 "accuracy": {
                   "codecId": "pg/float8@1",
-                  "dataType": "pg/float8",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "float8",
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "isResolved": {
                   "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": false
                   },
+                  "nativeType": "bool",
                   "nullable": false
                 },
                 "lastDetectedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
+                  "codecId": "pg/timestamptz-temporal@1",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "mistakeCount": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "priority": {
                   "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "default": {
                     "kind": "literal",
                     "value": 0
                   },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "resolvedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
                 },
                 "subject": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "topic": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
+                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "WeakSpot_userId_idx_a489d58a"
-                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -12403,10 +11434,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "bf8d310206172c2b20e62145433eb28df33115af84be6db1b24f96111735750a"
+    "storageHash": "7ef3e10d456f58914d885cd9ab8ebc841513f3c7e00ceb0ce5f71fab1cdd949e"
   },
   "execution": {
-    "executionHash": "1132124d4639da7f7651b9ec2caf8399b9d844324cbb2cd02d2b895b461cbbdf",
+    "executionHash": "d1ea2d6dd701ac492c484130d8448c583c7bac544041d91e4f94aad6b5d7f10c",
     "mutations": {
       "defaults": [
         {
@@ -12701,32 +11732,6 @@
           },
           "ref": {
             "entry": "LectureExamSet",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "LectureNote",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "LectureNote",
             "field": "updatedAt",
             "namespace": "public"
           }
@@ -13212,31 +12217,26 @@
       ]
     }
   },
-  "requiredCapabilities": [
-    "conn.interactiveTransactions",
-    "db.checkConstraint",
-    "db.defaultInInsert",
-    "db.distinctOn",
-    "db.forKeyShare",
-    "db.forNoKeyUpdate",
-    "db.forShare",
-    "db.forUpdate",
-    "db.fullJoin",
-    "db.indexNullsOrder",
-    "db.insertOnConflictSkip",
-    "db.insertOnConflictTarget",
-    "db.insertOnConflictWithoutTarget",
-    "db.jsonAgg",
-    "db.jsonAggWithoutTruncation",
-    "db.lateral",
-    "db.lockNowait",
-    "db.lockOf",
-    "db.lockSkipLocked",
-    "db.outerReferencesInDerivedTables",
-    "db.returning",
-    "db.rightJoin",
-    "db.scalarList"
-  ],
+  "capabilities": {
+    "postgres": {
+      "distinctOn": true,
+      "jsonAgg": true,
+      "lateral": true,
+      "limit": true,
+      "orderBy": true,
+      "returning": true
+    },
+    "sql": {
+      "checkConstraint": true,
+      "defaultInInsert": true,
+      "enums": true,
+      "insertOnConflictSkip": true,
+      "insertOnConflictWithoutTarget": true,
+      "lateral": true,
+      "returning": true,
+      "scalarList": true
+    }
+  },
   "extensions": {},
   "meta": {},
   "_generated": {
