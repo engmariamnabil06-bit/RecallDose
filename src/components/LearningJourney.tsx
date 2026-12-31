@@ -178,8 +178,8 @@ const LearningJourney = () => {
               <div className="rd-journey-step-visual"><StagePreview step={index} studyArea={studyArea} setStudyArea={setStudyArea} examDate={examDate} setExamDate={setExamDate} daysUntil={daysUntil} selectedAnswer={selectedAnswer} setSelectedAnswer={setSelectedAnswer} activeMiss={activeMiss} setActiveMiss={setActiveMiss}/></div>
             </article>)}
           </div>
-        <SectionScreen src="/landing/shot-review-schedule.png" alt="The review schedule: unresolved mistakes queued to come back at the right time." />
         </div>
+        <SectionScreen src="/landing/shot-review-schedule.png" alt="The review schedule: unresolved mistakes queued to come back at the right time." />
       </div>
     </section>
   );
