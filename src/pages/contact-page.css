@@ -5,7 +5,7 @@
   padding: 0 22px 64px;
   background: var(--rd-bg);
   color: var(--rd-text);
-  font-family: "DM Sans", sans-serif;
+  font-family: "DM Sans", Cairo, sans-serif;
 }
 .contact-top {
   height: 76px;

@@ -44,7 +44,7 @@ body,
 }
 
 body {
-  font-family: Inter, Manrope, system-ui, sans-serif;
+  font-family: Inter, Manrope, system-ui, Cairo, sans-serif;
 }
 
 ::selection {
@@ -254,13 +254,13 @@ body {
   gap: 12px;
   margin: 0 0 22px;
   color: #F2EFF8;
-  font-family: Manrope, Inter, sans-serif;
+  font-family: Manrope, Inter, Cairo, sans-serif;
   letter-spacing: -.065em;
 }
 
 .rd-title-overline {
   color: #A49BB8;
-  font-family: Inter, sans-serif;
+  font-family: Inter, Cairo, sans-serif;
   font-size: clamp(12px, 1vw, 14px);
   font-weight: 700;
   letter-spacing: .15em;
@@ -557,7 +557,7 @@ body {
 .rd-question-card h2 {
   margin: 13px 0 8px;
   color: #2B2140;
-  font-family: Manrope, Inter, sans-serif;
+  font-family: Manrope, Inter, Cairo, sans-serif;
   font-size: clamp(24px, 2.5vw, 30px);
   letter-spacing: -.05em;
 }
@@ -1943,7 +1943,7 @@ body:has(.rd-navbar) .rd-theme-floating {
 .rd-suite-heading h2,
 .rd-journey-heading h2 {
   color: var(--rd-text);
-  font-family: Manrope, Inter, sans-serif;
+  font-family: Manrope, Inter, Cairo, sans-serif;
   font-size: clamp(34px, 4.7vw, 62px);
   font-weight: 800;
   line-height: 1.03;
@@ -3204,7 +3204,7 @@ body:has(.rd-navbar) .rd-theme-floating {
   --rd-input:#FFFFFF;
 }
 :where(.auth-page,.rd-app,.feature-page,.recall-session-page,.pharma-page,.ai-page,.at-page,.oe-page,.plans-page,.curriculum-page,.st-page,.uo-page,.qr-page,.lx-page,.insight-page,.legal-page,.ae-page,.aq-page) {
-  font-family: Manrope, Inter, system-ui, sans-serif;
+  font-family: Manrope, Inter, system-ui, Cairo, sans-serif;
   color:var(--rd-text);
 }
 :where(.auth-page,.feature-page,.recall-session-page,.pharma-page,.ai-page,.at-page,.oe-page,.plans-page,.curriculum-page,.st-page,.uo-page,.qr-page,.lx-page,.insight-page,.legal-page,.ae-page,.aq-page) {
