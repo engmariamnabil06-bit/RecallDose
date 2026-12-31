@@ -48,7 +48,7 @@ function StagePreview({ step, studyArea, setStudyArea, examDate, setExamDate, da
         <span className="rd-lecture-thumb" aria-hidden="true">
           <span className="rd-lecture-rule rd-lecture-rule--a" />
           <span className="rd-lecture-rule rd-lecture-rule--b" />
-          <img src="/landing/anat-heart.png" alt="" loading="lazy" />
+          <img src="/landing/anat-heart.webp" alt="" loading="lazy" decoding="async" width="389" height="520" />
           <i className="rd-sa-dot" />
           <b className="rd-sa-label">SA node</b>
         </span>

@@ -9,9 +9,9 @@ import { useLanguage } from "../../lib/i18n";
  * as a layer the page moves over rather than a row of stickers.
  */
 const PLATES = [
-  { src: "/landing/ink-heart.png", depth: 0.14 },
-  { src: "/landing/ink-brain.png", depth: 0.3 },
-  { src: "/landing/ink-lungs.png", depth: 0.2 },
+  { src: "/landing/ink-heart.webp", depth: 0.14 },
+  { src: "/landing/ink-brain.webp", depth: 0.3 },
+  { src: "/landing/ink-lungs.webp", depth: 0.2 },
 ];
 
 /* The panel beside the drawings carries real product substance: the modules

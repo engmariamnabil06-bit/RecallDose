@@ -13296,3 +13296,6 @@ html[data-theme="light"] .route-loading { color: #6f5fa8; }
 .auth-card .password-label a:hover { color: #CDC3EC; }
 
 html[data-theme="light"] .auth-card .password-label a:hover { color: #6f5fa8; }
+
+/* Images with width and height attributes keep their aspect ratio. Zero specificity, so any sizing set in a stylesheet still wins. */
+:where(img[width][height]) { height: auto; }
