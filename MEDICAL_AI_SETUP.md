@@ -54,3 +54,25 @@ Browser speech services may process audio outside the RecallDose server dependin
 5. Conduct security, privacy, retention, licensing and legal review before production or paid launch.
 
 RecallDose is an educational product, not a clinical decision system. Every generated answer must be checked against current trusted course sources.
+
+## AI development mode (dev and test only)
+
+For building and testing on your own machine, you can let the Gemini free tier answer AI features while the medical model is not yet available. It is off by default and is ignored on any production host (`NODE_ENV=production` or `VERCEL_ENV=production`). Answers still go through the Medical Brain teaching and safety layer. The medical allowlist is unchanged.
+
+1. Create a free key in Google AI Studio at https://aistudio.google.com (sign in, then get an API key). Choose a model name from the model list shown for your key.
+2. Set these three variables in your local `.env` file (or on a test host only):
+
+```env
+AI_DEV_MODE=true
+GEMINI_DEV_API_KEY=paste_the_key_here
+GEMINI_DEV_MODEL=the_model_name_you_chose
+```
+
+3. Restart the API. The server log shows a `AI DEV MODE IS ON` banner at startup. `GET /api/ai/status` returns `devMode.active: true` while it is on.
+4. Never paste the key into chat, tickets or screenshots, and never put it behind a `VITE_` name.
+
+Privacy caveat: free-tier content may be used by Google to improve its products. Use dev mode only with test or invented content. Never use real student data, lecture files with private information, or anything identifying a patient.
+
+Before real students use the tutor, turn dev mode off (remove `AI_DEV_MODE` or set it to `false`), and configure the hosted MedGemma endpoint with `MEDICAL_AI_BASE_URL`, `MEDICAL_AI_API_KEY`, `MEDICAL_AI_MODEL` and `MEDICAL_AI_ENABLED=on`, as described above. Then check `GET /api/ai/status` shows the medical model and `devMode.active: false`.
+
+Run the gating tests with: `node --import tsx --test server/ai/dev-mode.test.ts`

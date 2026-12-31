@@ -34,6 +34,7 @@ The development API defaults to `http://localhost:5000`; Vite serves the fronten
 - Configure the primary endpoint with `MEDICAL_AI_BASE_URL`, `MEDICAL_AI_API_KEY`, and `MEDICAL_AI_MODEL`.
 - Optional medical-only failover endpoints use `MEDICAL_AI_FALLBACK_1_*` through `MEDICAL_AI_FALLBACK_3_*` (slots 4 and 5 are also supported).
 - Legacy general-purpose Gemini/OpenAI/free-router settings are deliberately not used for medical answers.
+- For local development and testing only, an opt-in AI development mode can use the Gemini free tier (`AI_DEV_MODE`, `GEMINI_DEV_API_KEY`, `GEMINI_DEV_MODEL`). It is refused in production. See `MEDICAL_AI_SETUP.md`.
 - RecallDose Medical Brain is a deterministic teaching, source-handling and safety layer above the configured model. It is not a separately trained foundation model, medical knowledge base, or clinical-grade system. See `MEDICAL_AI_SETUP.md`.
 
 ## Egyptian medical directory

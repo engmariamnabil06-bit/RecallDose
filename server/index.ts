@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import app from "./app.js";
 import { db } from "./db.js";
+import { logAiDevModeAtStartup } from "./ai/dev-mode.js";
 
 dotenv.config();
 
@@ -39,6 +40,8 @@ function serveBuiltSite() {
 }
 
 async function startServer() {
+  // Loud, early: dev mode is announced before the database is touched.
+  logAiDevModeAtStartup();
   try {
     await db.connect();
     serveBuiltSite();
