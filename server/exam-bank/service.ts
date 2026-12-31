@@ -75,9 +75,12 @@ export function provenanceLabel(meta: BankMeta | null, university: string, subje
     : meta.kind === "student" ? `Contributed by ${meta.contributorLabel?.trim() || "a student"}`
     : "AI-generated practice";
   const sitting = meta.sourceYear ? ` · ${meta.sourceYear} sitting` : "";
+  // A paper with no university is written for every faculty, so the line says
+  // that rather than leaving a gap where a university name would be.
+  const place = university.trim() || "all universities";
   const subjectPart = subject ? ` · ${subject}` : "";
   const notOfficial = meta.kind === "ai" ? " · not an official paper" : "";
-  return `${who} · ${university}${sitting}${subjectPart}${notOfficial}`;
+  return `${who} · ${place}${sitting}${subjectPart}${notOfficial}`;
 }
 
 /** The machine token stored beside the label, so a consumer never parses prose. */
@@ -146,7 +149,9 @@ export function filterPapers(papers: BankPaperRow[], filters: BankFilters): Bank
   const year = String(filters.year ?? "").trim();
   const subject = String(filters.subject ?? "").trim().toLowerCase();
   return papers.filter((paper) =>
-    (!university || paper.university.toLowerCase() === university) &&
+    // Blank university means the paper was written for every faculty, so it is
+    // available to every choice instead of being duplicated once per faculty.
+    (!university || !paper.university.trim() || paper.university.toLowerCase() === university) &&
     (!year || paper.year === year) &&
     (!subject || paper.subject.toLowerCase() === subject));
 }
@@ -155,7 +160,7 @@ export function filterPapers(papers: BankPaperRow[], filters: BankFilters): Bank
 export function buildTaxonomy(papers: BankPaperRow[]) {
   const universities = new Map<string, { name: string; paperCount: number; questionCount: number; years: Set<string>; subjects: Set<string> }>();
   for (const paper of papers) {
-    const key = paper.university || "Unspecified university";
+    const key = paper.university.trim() || "All universities";
     const entry = universities.get(key) ?? { name: key, paperCount: 0, questionCount: 0, years: new Set<string>(), subjects: new Set<string>() };
     entry.paperCount += 1;
     entry.questionCount += paper.questionCount;
