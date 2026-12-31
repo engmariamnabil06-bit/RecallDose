@@ -2478,3 +2478,19 @@ html[data-theme="dark"] .craft-pinned-plate--framed { filter: none; }
     margin-left: 0 !important;
   }
 }
+
+/* Phone tap targets. The language toggle was 24px tall and the "open source"
+   buttons on the free-resources page were 27px, both under the 44px a thumb
+   needs. Desktop keeps its compact sizes; this is inside the phone query. */
+@media (max-width: 540px) {
+  .lang-toggle button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+  .fr-card a,
+  .fr-card button {
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+}
