@@ -61,7 +61,7 @@ const Hero = () => {
           </span>
 
           <h1 className="rd-hero-title">
-            <span className="rd-title-overline">{t("A smarter way to learn medicine")}</span>
+            <span className="rd-title-overline">{t("Read it once.")}</span>
             <span className="rd-title-main" aria-label={headline}>
               {headlineWords.map((word, index) => (
                 <span className="craft-word" aria-hidden="true" key={word + index}>
