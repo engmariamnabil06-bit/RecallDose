@@ -10,8 +10,8 @@
  * student pays nothing for a recording the platform has already transcribed,
  * which is the whole point of the cache: the second student in a class is free.
  */
-import { db } from "../db.js";
 import { entitlementsFor, PLAN_LIMITS } from "../plans/entitlements.js";
+import { lecturePool } from "./sql.js";
 
 export type AudioBudget = {
   /** Minutes allowed in a rolling week. */
@@ -31,10 +31,15 @@ export async function audioBudget(userId: string): Promise<AudioBudget> {
   const since = new Date(Date.now() - WEEK_MS);
   let usedSeconds = 0;
   try {
-    const rows = await db.orm.public.LectureNote.where({ userId }).orderBy("createdAt", "desc").limit(100);
-    usedSeconds = (rows ?? [])
-      .filter((row: any) => new Date(row.createdAt).getTime() >= since.getTime())
-      .reduce((total: number, row: any) => total + (Number(row.countedSeconds) || 0), 0);
+    // The week is a rolling window, so the sum is over the notes created inside
+    // it rather than over the student's most recent rows.
+    const { rows } = await lecturePool().query(
+      `SELECT COALESCE(SUM("countedSeconds"), 0) AS used
+         FROM "LectureNote"
+        WHERE "userId" = $1 AND "createdAt" >= $2`,
+      [userId, since],
+    );
+    usedSeconds = Number(rows[0]?.used ?? 0) || 0;
   } catch {
     usedSeconds = 0;
   }
@@ -74,7 +79,12 @@ export async function audioAllowance(userId: string, seconds: number): Promise<{
 /** Writes down what this note actually cost the student, in seconds of new audio. */
 export async function recordAudioUse(userId: string, id: string, seconds: number): Promise<void> {
   try {
-    await db.orm.public.LectureNote.where({ id, userId }).update({ countedSeconds: Math.max(0, Math.round(seconds)) });
+    await lecturePool().query(
+      `UPDATE "LectureNote"
+          SET "countedSeconds" = $3, "updatedAt" = CURRENT_TIMESTAMP
+        WHERE "id" = $1 AND "userId" = $2`,
+      [id, userId, Math.max(0, Math.round(seconds))],
+    );
   } catch {
     // A note that is saved without its count is still a usable note.
   }

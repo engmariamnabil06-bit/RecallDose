@@ -21,7 +21,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { db } from "../db.js";
+import { lecturePool } from "./sql.js";
 import type { TranscriptSegment } from "./transcript.js";
 import { ffmpegPaths } from "./ffmpeg.js";
 
@@ -82,9 +82,12 @@ export type CachedTranscript = { segments: TranscriptSegment[]; transcriber: str
 /** The transcript of this recording, if another student already had it made. */
 export async function readCachedTranscript(fingerprint: string): Promise<CachedTranscript | null> {
   try {
-    const row = await db.orm.public.LectureAudio.where({ fingerprint }).first();
-    if (!row?.transcript) return null;
-    const parsed = JSON.parse(row.transcript);
+    const { rows } = await lecturePool().query(
+      `SELECT "transcript" FROM "LectureAudio" WHERE "fingerprint" = $1 LIMIT 1`,
+      [fingerprint],
+    );
+    if (!rows[0]?.transcript) return null;
+    const parsed = JSON.parse(rows[0].transcript);
     if (!Array.isArray(parsed?.segments) || parsed.segments.length === 0) return null;
     return { segments: parsed.segments, transcriber: String(parsed.transcriber || "shared") };
   } catch {
@@ -95,11 +98,12 @@ export async function readCachedTranscript(fingerprint: string): Promise<CachedT
 /** Keeps a transcript for the next student who has the same lecture. */
 export async function writeCachedTranscript(fingerprint: string, durationSeconds: number, transcript: CachedTranscript): Promise<void> {
   try {
-    await db.orm.public.LectureAudio.create({
-      fingerprint,
-      durationSeconds,
-      transcript: JSON.stringify(transcript),
-    });
+    await lecturePool().query(
+      `INSERT INTO "LectureAudio" ("fingerprint", "durationSeconds", "transcript")
+       VALUES ($1, $2, $3)
+       ON CONFLICT ("fingerprint") DO NOTHING`,
+      [fingerprint, Math.max(0, Math.round(durationSeconds)), JSON.stringify(transcript)],
+    );
   } catch {
     // A race between two students uploading the same lecture at once is fine:
     // the first write wins and the second is a duplicate of the same text.
