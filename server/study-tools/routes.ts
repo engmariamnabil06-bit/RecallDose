@@ -1385,7 +1385,22 @@ router.get("/lectures", async (req, res) => {
       reading: status === "PROCESSING",
     });
   }
-  return res.json({ lectures: lectures.sort((a, b) => String(b.uploadedAt).localeCompare(String(a.uploadedAt))) });
+  // One row per file: a re-upload of the same lecture must not become a second
+  // row whose buttons are dead. Keep the copy whose text was read, then the one
+  // with more characters, then the newest.
+  const best: Map<string, (typeof lectures)[number]> = new Map();
+  for (const row of lectures) {
+    const key = String(row.name ?? "").trim().toLowerCase();
+    const kept = best.get(key);
+    if (!kept) { best.set(key, row); continue; }
+    const takeRow = row.readable !== kept.readable
+      ? row.readable
+      : row.characters !== kept.characters
+        ? row.characters > kept.characters
+        : String(row.uploadedAt) > String(kept.uploadedAt);
+    if (takeRow) best.set(key, row);
+  }
+  return res.json({ lectures: [...best.values()].sort((a, b) => String(b.uploadedAt).localeCompare(String(a.uploadedAt))) });
 });
 
 /**
