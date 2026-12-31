@@ -824,3 +824,16 @@ table { max-width: 100%; }
 :root[data-theme="light"] :where(.rd-feature-card,.rd-journey-screen,.rd-exam-preview,.rd-study-demo,.rd-lecture-window,.auth-card,.ai-chat,.at-chat,.oe-panel,.plans-card,.st-panel,.uo-panel,.qr-card,.lx-panel,.insight-panel,.legal-card,.ae-panel,.aq-panel,.pharma-workspace,.question-container,.session-summary-card,.plan-card,.rd-stat-card,.rd-continue-card,.rd-quick-action,.rd-subject-card,.rd-progress-panel,.rd-today-card,.rd-pro-card,.rd-hero-main) :where(p,small) { color: #5A5273 !important; }
 :root[data-theme="light"] :where(.rd-feature-link,.rd-journey-step-links a,.rd-exam-config-footer a,.rd-study-showcase-links a,.rd-study-sources a,.rd-lecture-actions a,.rd-lecture-window-footer a,.rd-screen-live,.rd-section-kicker,.section-eyebrow) { color: #6B4FA8 !important; }
 :root[data-theme="light"] :where(.rd-feature-tabs button,.rd-journey-nav button,.rd-exam-flow-nav button,.rd-study-tabs button,.rd-lecture-tabs button) { color: #5A5273 !important; }
+
+/* Feature pages: the heading block and the card under it.
+   .feature-header was capped at 850px and centred inside a 1080px column, while
+   the card below it took the whole column, so the page had two widths and two
+   left edges. The heading now takes the column width; the paragraph keeps its
+   own 650px measure, and the type size is unchanged. */
+.feature-page-inner .feature-header {
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+.feature-page-inner .feature-header h1 {
+  max-width: 100% !important;
+}
