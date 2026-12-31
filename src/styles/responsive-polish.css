@@ -789,3 +789,38 @@ table { max-width: 100%; }
   .footer a { min-height: 44px !important; display: inline-flex !important; align-items: center !important; }
   .footer-logo { min-height: 44px !important; }
 }
+
+/* ------------------------------------------------------------------------- *
+ * Light theme legibility, measured with the WCAG formula rather than eyeballed.
+ *
+ * The two tokens that carry the small print were under the 4.5:1 floor wherever
+ * they landed on a tinted panel, which is the text that "does not show":
+ *   muted  #6E6584 on the lavender panel #F3EFF9 ....... 4.80:1
+ *   muted  #6E6584 on the cream panel   #EDE8F6 ....... 4.53:1  (a hair under)
+ *   accent #7A60B8 on the lavender panel .............. 4.42:1  FAIL
+ *   accent #7A60B8 on the cream panel   ............... 4.17:1  FAIL
+ * After this block:
+ *   muted  #5A5273 on the lavender panel .............. 6.41:1
+ *   muted  #5A5273 on the cream panel ................. 6.05:1
+ *   accent #6B4FA8 on the lavender panel .............. 5.60:1
+ *   accent #6B4FA8 on the cream panel ................. 5.28:1
+ *   muted  #5A5273 on a white card .................... 7.27:1
+ * The page surface also comes down one step, from #F1EDF9 to #EAE5F4, so a
+ * full-white page no longer glares; headings keep 12.20:1 on it. Dark theme is
+ * untouched: every rule here is scoped to the light theme.
+ * ------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  --bg: #EAE5F4;
+  --rd-bg: #EAE5F4;
+  --muted: #5A5273;
+  --rd-muted: #5A5273;
+  --primary: #6B4FA8;
+  --rd-accent: #6B4FA8;
+  --rd-panel-soft: #F2EDF9;
+}
+
+/* The muted token reaches most places, but these rules hard-code the old value
+   with !important, so the same two colours are set here for the same lists. */
+:root[data-theme="light"] :where(.rd-feature-card,.rd-journey-screen,.rd-exam-preview,.rd-study-demo,.rd-lecture-window,.auth-card,.ai-chat,.at-chat,.oe-panel,.plans-card,.st-panel,.uo-panel,.qr-card,.lx-panel,.insight-panel,.legal-card,.ae-panel,.aq-panel,.pharma-workspace,.question-container,.session-summary-card,.plan-card,.rd-stat-card,.rd-continue-card,.rd-quick-action,.rd-subject-card,.rd-progress-panel,.rd-today-card,.rd-pro-card,.rd-hero-main) :where(p,small) { color: #5A5273 !important; }
+:root[data-theme="light"] :where(.rd-feature-link,.rd-journey-step-links a,.rd-exam-config-footer a,.rd-study-showcase-links a,.rd-study-sources a,.rd-lecture-actions a,.rd-lecture-window-footer a,.rd-screen-live,.rd-section-kicker,.section-eyebrow) { color: #6B4FA8 !important; }
+:root[data-theme="light"] :where(.rd-feature-tabs button,.rd-journey-nav button,.rd-exam-flow-nav button,.rd-study-tabs button,.rd-lecture-tabs button) { color: #5A5273 !important; }
