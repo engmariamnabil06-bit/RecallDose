@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .env
 .env.*
 !.env.example
@@ -22,3 +22,6 @@ eng.traineddata
 
 # a local node_modules symlink must never be committed
 node_modules
+
+# Vercel links the folder locally; the project and org ids stay out of git.
+/.vercel/

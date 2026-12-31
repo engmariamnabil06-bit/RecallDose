@@ -30,6 +30,23 @@ dotenv.config();
 const app = express();
 // The framework's name is not information a stranger needs.
 app.disable("x-powered-by");
+
+/**
+ * Headers the platform does not add for us.
+ *
+ * The API answers with a student's own material, so nothing on the way here may
+ * keep a copy: /api is no-store. No page may be framed or opened as a window
+ * handle, and no response may be pulled in as a subresource from another site.
+ */
+app.use((req, res, next) => {
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  res.setHeader("X-Permitted-Cross-Domain-Policies", "none");
+  if (req.path === "/api" || req.path.startsWith("/api/")) {
+    res.setHeader("Cache-Control", "no-store");
+  }
+  next();
+});
 const configuredOrigins = new Set([
   process.env.NODE_ENV !== "production" ? "http://localhost:5173" : undefined,
   process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,

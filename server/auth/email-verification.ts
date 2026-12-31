@@ -106,6 +106,15 @@ export function verificationGate(user: VerifiableUser): VerificationGate {
  */
 export async function verificationGateForUser(userId: string): Promise<VerificationGate> {
   if (!isEmailVerificationEnforced()) return { allowed: true };
+  // A gate nobody can pass is a lockout, not a control. When no confirmation
+  // email can be sent - no secret, no public URL, no provider - every account
+  // created after the cutoff is blocked from uploads and the AI for good, and
+  // nothing the student does unblocks it. The gate comes back by itself the
+  // moment mail is configured, which is the state it was designed for.
+  if (!isEmailVerificationConfigured()) {
+    console.warn("email confirmation is enforced but cannot be sent; letting unconfirmed accounts through until mail is configured");
+    return { allowed: true };
+  }
   try {
     const user = await db.orm.public.User.where({ id: userId }).first();
     if (!user) return { allowed: true };
