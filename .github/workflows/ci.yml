@@ -227,7 +227,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Apply database migrations to the throwaway database
-        run: npx prisma db migrate --db "$DATABASE_URL" --no-advance-ref --yes
+        run: npx prisma db migrate --db "$DATABASE_URL" --yes
 
       - name: Create a per-run password reset secret
         run: echo "PASSWORD_RESET_SECRET=$(openssl rand -base64 48 | tr -d '\n')" >> "$GITHUB_ENV"
