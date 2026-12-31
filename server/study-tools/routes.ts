@@ -1110,12 +1110,20 @@ router.post("/uploads/:id/extract", async (req, res) => {
       // The free window starts here: the first lecture that actually read.
       await startTrialClock(user.id).catch(() => undefined);
     }
+    const noTextReason = "No text could be read from this file. If it is a scan, upload clearer page images.";
     await db.orm.public.File.where({ id }).update({
       storageKey: noteId ?? `upload-${record.id}`,
-      status: "READY",
+      status: text ? "READY" : "FAILED",
       processedAt: Temporal.Now.instant(),
-      processingError: text ? null : "No text could be read from this file. If it is a scan, upload clearer page images.",
+      processingError: text ? null : noTextReason,
     }).catch(() => undefined);
+
+    // A file that could not be read used to come back as a silent 200 with an
+    // empty text: the row looked ready and unread at once, so nothing retried it
+    // and the student was never told why. Say it failed, and say why.
+    if (!text) {
+      return res.status(422).json({ ...M.study_reading_this_file_did_not, message: noTextReason, retryable: true });
+    }
 
     return res.json({
       upload: {
