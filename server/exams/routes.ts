@@ -7,7 +7,7 @@ import { updateProgress } from "../progress/service.js";
 import { detectWeakSpots } from "../weakspots/service.js";
 import { recordStudyActivity } from "../activity/service.js";
 import { callGemini, studyAiEnabled } from "../ai/study-ai.js";
-import { matchesStudent } from "../scoping.js";
+import { matchesStudent, normalizeFaculty, normalizeYear } from "../scoping.js";
 const router = Router();
 // Each attempt persists its freshly sampled questions as placeholder Answer rows (selectedOptionId=null).
 // This lets students resume the same attempt while future attempts receive a new random sample.
@@ -125,14 +125,17 @@ async function eligibleForExam(exam: any, student: { faculty?: string; year?: st
   // front of a medicine student.
   const belongsToStudent = (question: any) => {
     if (!student) return true;
-    const faculty = String(question.faculty ?? "").trim();
-    const year = String(question.year ?? "").trim();
-    const examFaculty = String(exam.faculty ?? "").trim();
-    const examYear = String(exam.year ?? "").trim();
+    // Stored values are free text, so "3" and "3rd Year" have to mean the same
+    // year here too; comparing the raw strings kept a year-3 student out of a
+    // year-3 paper.
+    const faculty = normalizeFaculty(question.faculty);
+    const year = normalizeYear(question.year);
+    const examFaculty = normalizeFaculty(exam.faculty);
+    const examYear = normalizeYear(exam.year);
     if (faculty && examFaculty && faculty !== examFaculty) return false;
     if (year && examYear && year !== examYear) return false;
-    if (faculty && student.faculty && faculty !== student.faculty) return false;
-    if (year && student.year && year !== student.year) return false;
+    if (faculty && student.faculty && faculty !== normalizeFaculty(student.faculty)) return false;
+    if (year && student.year && year !== normalizeYear(student.year)) return false;
     return true;
   };
   if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id) && belongsToStudent(question));
