@@ -1,5 +1,5 @@
 /* The stranger's page: one question, one result, one quiet invitation. */
-.shq-page{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,rgba(76,39,160,.2),transparent 40%),#050610;color:#f7f6ff;font-family:'DM Sans',sans-serif}
+.shq-page{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,rgba(76,39,160,.2),transparent 40%),#050610;color:#f7f6ff;font-family:'DM Sans',Cairo, sans-serif}
 .shq-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,4vw,40px);border-bottom:1px solid #ffffff0f}
 .shq-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-weight:800;letter-spacing:.5px;font-size:15px}
 .shq-brand span{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(140deg,#6bb4ff,#4269db 62%,#59d6e8);font-weight:800}

@@ -26,7 +26,7 @@ export default function StudyModeShowcase() {
           <p>{t("Move between active recall and clear study notes. Use the question to challenge your memory, then read the key points to connect the mechanism.")}</p>
           <div className="rd-study-showcase-links"><Link to="/question-resources">{t("Explore question resources")} <ArrowRight size={15}/></Link><Link to="/study-tools">{t("Open study workspace")} <ArrowRight size={15}/></Link></div>
           <div className="rd-study-showcase-trust"><span><ShieldCheck size={15}/> {t("Learning support")}</span><span><GraduationCap size={15}/> {t("Health-science students")}</span></div>
-          <figure className="rd-atlas-plate"><img src="/images/landing-atlas.jpg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure className="rd-atlas-plate"><img src="/images/landing-atlas.webp" alt="" loading="lazy" decoding="async" width="800" height="1200" /></figure>
         </div>
 
         <div className="rd-study-demo">

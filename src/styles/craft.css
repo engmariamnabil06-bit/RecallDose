@@ -62,7 +62,7 @@ main > section.craft-band-up::before {
 
 /* ------------------------------------------------------------ typography --- */
 main h2 {
-  font-family: Manrope, Inter, system-ui, sans-serif;
+  font-family: Manrope, Inter, system-ui, Cairo, sans-serif;
   font-size: clamp(31px, 4.3vw, 56px);
   font-weight: 800;
   line-height: 1.03;
@@ -425,7 +425,7 @@ main > section.hero.rd-hero::before {
 
 .rd-title-main {
   display: block;
-  font-family: Manrope, Inter, sans-serif;
+  font-family: Manrope, Inter, Cairo, sans-serif;
   font-size: clamp(52px, 7.4vw, 92px);
   font-weight: 800;
   line-height: 0.94;

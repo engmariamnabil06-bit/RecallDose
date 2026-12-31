@@ -11,7 +11,9 @@ const BANDS = [
     title: "Open it and know what today needs.",
     body:
       "Fourteen questions due, the exam date counting down, the subject that is costing you marks, and the next topic to open. No dashboard theatre, no empty charts.",
-    shot: "/landing/shot-dashboard.png",
+    shot: "/landing/shot-dashboard.webp",
+    shotWidth: 1280,
+    shotHeight: 803,
     alt: "The RecallDose dashboard: questions due today, exam countdown, accuracy, mistake bank and the next seven days.",
     phone: null,
     points: ["Questions due today", "Exam countdown", "Weakest subject", "Next seven days"],
@@ -22,7 +24,9 @@ const BANDS = [
     title: "Sit it like the real thing.",
     body:
       "A timed sitting with single-best-answer questions, answers saved as you go, and the reason for every option the moment you submit. Oral exams are marked on what you actually say.",
-    shot: "/landing/shot-exams.png",
+    shot: "/landing/shot-exams.webp",
+    shotWidth: 1280,
+    shotHeight: 875,
     alt: "The RecallDose exam simulator: three kinds of exam, theoretical and oral, with timed sittings.",
     phone: null,
     points: ["Timed sittings", "Answers saved as you go", "Reason for every option", "Oral exams"],
@@ -54,7 +58,7 @@ const ProductShowcase = () => {
               <i />
               <i />
             </span>
-            <img src={band.shot} alt={t(band.alt)} loading="lazy" decoding="async" />
+            <img src={band.shot} alt={t(band.alt)} loading="lazy" decoding="async" width={band.shotWidth} height={band.shotHeight} />
           </div>
           {band.phone && (
             <div className="craft-frame-phone" aria-hidden="true">

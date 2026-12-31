@@ -1,5 +1,5 @@
 :root{--rd-bg:#14101F;--rd-panel:#14101F;--rd-panel-soft:#14101F;--rd-border:rgba(255,255,255,.09);--rd-lavender:#F2EFF8;--rd-blue:#B3A6D9;--rd-violet:#847C99;--rd-text:#F2EFF8;--rd-muted:#a6a9bb}
-.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.ae-page,.aq-page,.pharma-page{background:radial-gradient(ellipse at 14% 0%,rgba(162,170,219,.15),transparent 38%),radial-gradient(ellipse at 88% 10%,rgba(137,138,196,.10),transparent 32%),var(--rd-bg);color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,sans-serif}
+.ai-page,.at-page,.uo-page,.plans-page,.st-page,.qr-page,.curriculum-page,.ae-page,.aq-page,.pharma-page{background:radial-gradient(ellipse at 14% 0%,rgba(162,170,219,.15),transparent 38%),radial-gradient(ellipse at 88% 10%,rgba(137,138,196,.10),transparent 32%),var(--rd-bg);color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,Cairo, sans-serif}
 .ai-topbar,.at-top,.uo-top,.plans-top{border-bottom:1px solid var(--rd-border);min-height:68px}
 .ai-brand span,.at-top b,.uo-brand span,.plans-brand>span{background:linear-gradient(135deg,var(--rd-lavender),var(--rd-violet));color:#14101F}
 .ai-back,.at-top>a,.uo-top>a,.plans-top>a{color:var(--rd-lavender);text-decoration:none}
@@ -29,7 +29,7 @@
 .footer-education-note{display:block;max-width:270px;margin-top:12px;color:#9298ad;font-size:10px;line-height:1.6}
 @media(max-width:720px){.ai-topbar,.at-top,.uo-top,.plans-top{min-height:62px}.ai-shell,.at-shell,.uo-shell{margin-top:32px}}
 
-.ae-page,.aq-page,.st-page,.qr-page,.curriculum-page,.pharma-page{color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,sans-serif}
+.ae-page,.aq-page,.st-page,.qr-page,.curriculum-page,.pharma-page{color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,Cairo, sans-serif}
 .ae-top,.aq-top,.st-top,.qr-top,.curriculum-top,.pharma-topbar{border-bottom-color:var(--rd-border)}
 .ae-top a,.aq-top a,.st-top a,.qr-top a,.curriculum-top a,.pharma-topbar a{color:var(--rd-lavender)}
 .ae-heading p,.aq-heading p,.st-heading p,.qr-heading p,.curriculum-hero p,.pharma-intro p{color:var(--rd-muted)}
@@ -53,7 +53,7 @@
 
 
 /* Consistent page shells for curriculum and spaced-review pages. */
-.curriculum-page,.pharma-page{background:radial-gradient(ellipse at 14% 0%,rgba(162,170,219,.15),transparent 38%),radial-gradient(ellipse at 88% 10%,rgba(137,138,196,.10),transparent 32%),var(--rd-bg);color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,sans-serif}
+.curriculum-page,.pharma-page{background:radial-gradient(ellipse at 14% 0%,rgba(162,170,219,.15),transparent 38%),radial-gradient(ellipse at 88% 10%,rgba(137,138,196,.10),transparent 32%),var(--rd-bg);color:var(--rd-text);font-family:Manrope,"DM Sans",Inter,system-ui,Cairo, sans-serif}
 .curriculum-top,.pharma-topbar{border-bottom-color:var(--rd-border)}
 .curriculum-top>a,.pharma-back{color:var(--rd-lavender)}
 .curriculum-config,.curriculum-results,.pharma-stats,.pharma-workspace,.pharma-rating-block{background:linear-gradient(150deg,rgba(24,27,42,.96),rgba(15,18,29,.98));border-color:var(--rd-border);color:var(--rd-text);box-shadow:none}

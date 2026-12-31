@@ -381,8 +381,7 @@ const RecallSession = () => {
             <h1>{t(t("Preparing your recall session."))}</h1>
 
             <p>
-              Selecting questions based on your current
-              learning profile.
+              {t("Selecting questions based on your current learning profile.")}
             </p>
           </div>
         </div>

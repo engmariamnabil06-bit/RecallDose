@@ -36,8 +36,8 @@ const FinalCTA = () => {
       <div className="final-cta-container">
       {/* Outlined anatomical line-art as depth around the headline, the same
           drawn register as the step visuals: no fill, no photograph. */}
-      <img className="final-cta-lineart final-cta-lineart--left" src="/landing/line-heart.png" alt="" aria-hidden="true" loading="lazy" />
-      <img className="final-cta-lineart final-cta-lineart--right" src="/landing/line-neuron.png" alt="" aria-hidden="true" loading="lazy" />
+      <img className="final-cta-lineart final-cta-lineart--left" src="/landing/line-heart.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="389" height="520" />
+      <img className="final-cta-lineart final-cta-lineart--right" src="/landing/line-neuron.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="276" height="520" />
 
         <span className="section-eyebrow">
           {t("YOUR NEXT RECALL STARTS HERE")}

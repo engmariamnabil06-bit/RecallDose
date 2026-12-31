@@ -35,7 +35,7 @@ const ExamSimulator = () => {
         </div>
 
         <figure className="rd-night-plate rd-plate-photo">
-          <img src="/images/landing-histology-slide.jpg" alt="" loading="lazy" decoding="async" />
+          <img src="/images/landing-histology-slide.webp" alt="" loading="lazy" decoding="async" width="1000" height="705" />
           <figcaption><span className="rd-plate-kicker">{t("SPECIMEN")}</span><span>{t("Histology slide · H&E stain")}</span></figcaption>
         </figure>
 

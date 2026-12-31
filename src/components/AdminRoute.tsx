@@ -68,9 +68,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
               <span className="auth-eyebrow">RECALLDOSE</span>
               <h1>{t("This page is for admins.")}</h1>
               <p>
-                You are signed in as a student, so the admin screens are closed
-                to you. Your notes, recall sessions and mistake bank are
-                untouched.
+                {t("You are signed in as a student, so the admin screens are closed to you. Your notes, recall sessions and mistake bank are untouched.")}
               </p>
               <Link to="/dashboard" className="feature-primary-button" style={{ marginTop: 18, alignSelf: "stretch", textAlign: "center", justifyContent: "center" }}>
                 {t("Back to my dashboard")}

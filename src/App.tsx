@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter,
   useLocation,
@@ -33,37 +33,6 @@ import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
-import Dashboard from "./pages/Dashboard";
-import Recall from "./pages/Recall";
-import RecallSession from "./pages/RecallSession";
-import PharmaMemoryLab from "./pages/PharmaMemoryLab";
-import AITutor from "./pages/AITutor";
-import Plans from "./pages/Plans";
-import AdminOverview from "./pages/AdminOverview";
-import LegalPage from "./pages/LegalPage";
-import ContactPage from "./pages/ContactPage";
-import CurriculumExplorer from "./pages/CurriculumExplorer";
-import StudyTools from "./pages/StudyTools";
-import UploadAndOCR from "./pages/UploadAndOCR";
-import AdvancedTutor from "./pages/AdvancedTutor";
-import OralExam from "./pages/OralExam";
-import QuestionResources from "./pages/QuestionResources";
-import AdminQuestionBank from "./pages/AdminQuestionBank";
-import AdminExamBuilder from "./pages/AdminExamBuilder";
-import {
-  DailyDosePage,
-  ExamsPage,
-  MistakesPage,
-  ProfilePage,
-  ProgressPage,
-  RecallTwinPage,
-  ReviewSchedulePage,
-  WeakSpotsPage,
-} from "./pages/Insights";
-import LectureExams from "./pages/LectureExams";
-import MindMap from "./pages/MindMap";
-import SharedQuestion from "./pages/SharedQuestion";
-import AdminRetention from "./pages/AdminRetention";
 
 import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
 import { useRevealOnRoute } from "./lib/reveal";
@@ -93,6 +62,40 @@ import "./styles/motion.css";
 import "./styles/rail.css";
 import "./styles/cards.css";
 import "./styles/responsive-polish.css";
+import "./styles/focus-visible.css";
+
+// Routed pages other than the landing page and the sign-in pages are loaded
+// when a student opens them, so the landing page does not carry every screen.
+// Their stylesheets come with them.
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Recall = lazy(() => import("./pages/Recall"));
+const RecallSession = lazy(() => import("./pages/RecallSession"));
+const PharmaMemoryLab = lazy(() => import("./pages/PharmaMemoryLab"));
+const AITutor = lazy(() => import("./pages/AITutor"));
+const Plans = lazy(() => import("./pages/Plans"));
+const AdminOverview = lazy(() => import("./pages/AdminOverview"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const CurriculumExplorer = lazy(() => import("./pages/CurriculumExplorer"));
+const StudyTools = lazy(() => import("./pages/StudyTools"));
+const UploadAndOCR = lazy(() => import("./pages/UploadAndOCR"));
+const AdvancedTutor = lazy(() => import("./pages/AdvancedTutor"));
+const OralExam = lazy(() => import("./pages/OralExam"));
+const QuestionResources = lazy(() => import("./pages/QuestionResources"));
+const AdminQuestionBank = lazy(() => import("./pages/AdminQuestionBank"));
+const AdminExamBuilder = lazy(() => import("./pages/AdminExamBuilder"));
+const LectureExams = lazy(() => import("./pages/LectureExams"));
+const MindMap = lazy(() => import("./pages/MindMap"));
+const SharedQuestion = lazy(() => import("./pages/SharedQuestion"));
+const AdminRetention = lazy(() => import("./pages/AdminRetention"));
+const DailyDosePage = lazy(() => import("./pages/Insights").then((m) => ({ default: m.DailyDosePage })));
+const ExamsPage = lazy(() => import("./pages/Insights").then((m) => ({ default: m.ExamsPage })));
+const MistakesPage = lazy(() => import("./pages/Insights").then((m) => ({ default: m.MistakesPage })));
+const ProfilePage = lazy(() => import("./pages/Insights").then((m) => ({ default: m.ProfilePage })));
+const ProgressPage = lazy(() => import("./pages/Insights").then((m) => ({ default: m.ProgressPage })));
+const RecallTwinPage = lazy(() => import("./pages/Insights").then((m) => ({ default: m.RecallTwinPage })));
+const ReviewSchedulePage = lazy(() => import("./pages/Insights").then((m) => ({ default: m.ReviewSchedulePage })));
+const WeakSpotsPage = lazy(() => import("./pages/Insights").then((m) => ({ default: m.WeakSpotsPage })));
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not
@@ -222,6 +225,7 @@ function App() {
         <CapsuleCursor />
         <RouteErrorBoundary>
         <MedicalAtmosphere />
+        <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/plans" element={<Plans />} />
@@ -265,6 +269,7 @@ function App() {
           <Route path="/q/:token" element={<SharedQuestion />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
         </RouteErrorBoundary>
 
         <ThemeToggleButton className="rd-theme-floating" compact />

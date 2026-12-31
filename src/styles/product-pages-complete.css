@@ -46,7 +46,7 @@
 body { background:var(--rd-bg)!important; color:var(--rd-text)!important; }
 :where(.app,.auth-page,.ai-page,.at-page,.oe-page,.plans-page,.curriculum-page,.st-page,.uo-page,.qr-page,.lx-page,.insight-page,.legal-page,.pharma-page,.feature-page,.recall-session-page,.rd-app,.ae-page,.aq-page) {
   color:var(--rd-text)!important;
-  font-family:Manrope,Inter,system-ui,sans-serif;
+  font-family:Manrope,Inter,system-ui,Cairo, sans-serif;
 }
 :where(button,input,select,textarea) { font:inherit; }
 :where(button,a,input,select,textarea,[tabindex]):focus-visible { outline:2px solid var(--rd-accent)!important; outline-offset:3px!important; }
@@ -251,7 +251,7 @@ body { background:var(--rd-bg)!important; color:var(--rd-text)!important; }
     radial-gradient(ellipse at 60% -15%,rgba(179,166,217,.11),transparent 40%),
     var(--rd-bg)!important;
   color:var(--rd-text)!important;
-  font-family:Manrope,Inter,sans-serif!important;
+  font-family:Manrope,Inter,Cairo, sans-serif!important;
 }
 :root[data-theme="light"] .rd-app {
   --rd-bg:#F8F6FC;

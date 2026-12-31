@@ -70,7 +70,7 @@
 
 html,body,#root { min-height:100%; background:var(--rd-bg)!important; color:var(--rd-text); }
 html { scroll-behavior:smooth; }
-body { background:var(--rd-bg)!important; color:var(--rd-text)!important; font-family:Inter,system-ui,sans-serif; }
+body { background:var(--rd-bg)!important; color:var(--rd-text)!important; font-family:Inter,system-ui,Cairo, sans-serif; }
 #root,.app { min-height:100vh; }
 .app { color:var(--rd-text)!important; background:var(--rd-bg)!important; }
 button,input,select,textarea { font:inherit; }
@@ -247,7 +247,7 @@ body:has(.rd-navbar) .rd-theme-floating { display:none!important; }
 }
 :where(.rd-suite-heading h2,.rd-journey-heading h2,.rd-exam-heading h2,.rd-study-showcase-copy h2,.rd-lecture-copy h2,.problem-heading h2,.method-heading h2,.weak-spots-heading h2,.progress-heading h2,.daily-dose-heading h2,.mistake-bank-heading h2,.dr-recall-heading h2,.home-plans-heading h2,.final-cta-container h2) {
   color:var(--rd-text)!important;
-  font-family:Manrope,Inter,sans-serif!important;
+  font-family:Manrope,Inter,Cairo, sans-serif!important;
   font-size:clamp(32px,4.8vw,60px)!important;
   font-weight:850!important;
   line-height:1.06!important;

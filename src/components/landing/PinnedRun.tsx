@@ -10,28 +10,32 @@ import { useLanguage } from "../../lib/i18n";
  */
 const STEPS = [
   {
-    plate: "/landing/anat-heart.png",
+    plate: "/landing/anat-heart.webp",
+    plateWidth: 389,
     tag: "01 · BRING THE MATERIAL IN",
     title: "A lecture goes in.",
     body: "PDF, photo or text. The figures stay attached to the material, so a question about the sinoatrial node can still show the node.",
     panel: "upload",
   },
   {
-    plate: "/landing/anat-brain.png",
+    plate: "/landing/anat-brain.webp",
+    plateWidth: 431,
     tag: "02 · ANSWER BEFORE RE-READING",
     title: "A question comes back.",
     body: "Active recall first: pick an answer, then read why the other three are wrong. The explanation stays next to the option you chose.",
     panel: "question",
   },
   {
-    plate: "/landing/anat-neuron.png",
+    plate: "/landing/anat-neuron.webp",
+    plateWidth: 276,
     tag: "03 · KEEP THE MISSES",
     title: "The wrong answer is kept.",
     body: "Every miss is filed under its subject and topic, so the next session already knows what to bring back.",
     panel: "mistake",
   },
   {
-    plate: "/landing/anat-kidney.png",
+    plate: "/landing/anat-kidney.webp",
+    plateWidth: 386,
     tag: "04 · RETURN ON A RHYTHM",
     title: "The date sets the rhythm.",
     body: "Save the exam date and the review schedule follows it. Daily Dose shows what today needs, not everything you have ever read.",
@@ -95,6 +99,8 @@ const PinnedRun = () => {
               alt=""
               loading="lazy"
               decoding="async"
+              width={item.plateWidth}
+              height={520}
             />
           ))}
           <div className="craft-pinned-halo" aria-hidden="true" />

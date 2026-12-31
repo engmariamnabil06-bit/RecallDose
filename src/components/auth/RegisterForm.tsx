@@ -113,7 +113,7 @@ const specializations: Record<string, string[]> = {
 };
 
 export default function Register({ embedded = false }: { embedded?: boolean }) {
-  const { t } = useLanguage();
+  const { t, tn } = useLanguage();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -326,7 +326,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
       // account. The notice goes in the form's own message slot.
       if (data?.verificationRequired) {
         setErrors({
-          general: `Check your inbox: we sent a confirmation link to ${data.email || email}. Open it to finish setting up, then sign in. If it does not arrive within a few minutes, look in your spam folder.`,
+          general: tn("Check your inbox: we sent a confirmation link to {email}. Open it to finish setting up, then sign in. If it does not arrive within a few minutes, look in your spam folder.", { email: data.email || email }),
         });
         return;
       }
@@ -336,7 +336,7 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
       setErrors({
         general: error instanceof Error
           ? error.message
-          : "Could not create your account. Please try again.",
+          : t("Could not create your account. Please try again."),
       });
     } finally {
       setIsLoading(false);
