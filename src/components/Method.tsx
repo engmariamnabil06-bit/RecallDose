@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { BookOpen, BrainCircuit, Target, Trophy } from "lucide-react";
 
+import SectionScreen from "./landing/SectionScreen";
 const steps = [
   {
     number: "01",
@@ -162,6 +163,12 @@ const Method = () => {
         </div>
 
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-recall.png"
+        alt="The RecallDose recall session: today's questions, ready to start."
+      />
     </section>
   );
 };

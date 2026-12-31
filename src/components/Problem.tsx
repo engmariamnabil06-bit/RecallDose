@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import { useLanguage } from "../lib/i18n";
 import { Pill, BrainCircuit, Infinity as InfinityIcon } from "lucide-react";
 
+import SectionScreen from "./landing/SectionScreen";
 type VisualKind = "drug" | "lecture" | "return";
 
 type StatCardProps = {
@@ -200,6 +201,12 @@ const Problem = () => {
         </div>
 
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-review-schedule.png"
+        alt="The review schedule: unresolved mistakes queued to come back at the right time."
+      />
     </section>
   );
 };

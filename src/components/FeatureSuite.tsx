@@ -1,3 +1,4 @@
+import SectionScreen from "./landing/SectionScreen";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../lib/i18n";
@@ -25,7 +26,7 @@ const features: Feature[] = [
   { number: "01", group: "Study workspace", eyebrow: "YOUR MATERIAL, FIRST", title: "Lecture upload & OCR", description: "Bring supported lecture PDFs, images and text into one workspace, then extract readable material for study.", href: "/upload-ocr", linkLabel: "Upload a lecture", icon: ScanText },
   { number: "02", group: "Study workspace", eyebrow: "YOUR OWN STUDY SPACE", title: "Notes & flashcards", description: "Keep notes, review saved flashcards and work with summaries and practice material in one place.", href: "/study-tools", linkLabel: "Open study workspace", icon: Layers3 },
   { number: "03", group: "Study workspace", eyebrow: "FACULTY & COURSE CONTEXT", title: "Egyptian curricula", description: "Explore medical and health-science study areas with Egyptian university and faculty context.", href: "/curriculum", linkLabel: "Explore curricula", icon: GraduationCap },
-  { number: "04", group: "Study workspace", eyebrow: "QUESTION SOURCES", title: "Question resources", description: "Browse medical question banks and open sources, or work from your own lecture and past papers.", href: "/question-resources", linkLabel: "Browse resources", icon: BookOpenCheck },
+  { number: "04", group: "Study workspace", eyebrow: "QUESTION SOURCES", title: "Free resources", description: "Free Egyptian channels and faculty pages, sorted by subject and year, opened and checked before they were listed.", href: "/question-resources", linkLabel: "Open free sources", icon: BookOpenCheck },
 
   { number: "05", group: "AI learning", eyebrow: "SPECIALIST STUDY MODES", title: "Medical AI Tutor", description: "Work through difficult concepts, compare related topics, build mnemonics and create focused practice.", href: "/ai-tutor", linkLabel: "Explore AI Tutor", icon: BrainCircuit },
   { number: "06", group: "AI learning", eyebrow: "GROUNDED IN YOUR SOURCE", title: "Lecture AI", description: "Ask questions from supplied lecture material and use the source context to guide the explanation.", href: "/advanced-tutor", linkLabel: "Open Lecture AI", icon: BookOpenCheck },
@@ -106,6 +107,8 @@ const FeatureSuite = () => {
             })}
           </div>
         </div>
+
+        <SectionScreen src="/landing/shot-daily-dose.png" alt="The daily dose: the questions picked for today." />
 
         <div className="rd-suite-footnote">
           <span><BookOpenCheck size={16} /> {t("A connected medical learning experience.")}</span>

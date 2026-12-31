@@ -3,6 +3,7 @@ import { useLanguage } from "../lib/i18n";
 import { Link } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 
+import SectionScreen from "./landing/SectionScreen";
 type Mistake = {
   id: number;
   subject: string;
@@ -417,6 +418,12 @@ const MistakeBank = () => {
         </div>
 
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-mistakes.png"
+        alt="The mistake bank: wrong answers kept with the topics they came from."
+      />
     </section>
   );
 };

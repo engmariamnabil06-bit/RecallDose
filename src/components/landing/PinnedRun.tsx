@@ -10,28 +10,32 @@ import { useLanguage } from "../../lib/i18n";
  */
 const STEPS = [
   {
-    plate: "/landing/anat-heart.png",
+    plate: "/landing/shot-lecture-import.png",
+    framed: true,
     tag: "01 · BRING THE MATERIAL IN",
     title: "A lecture goes in.",
     body: "PDF, photo or text. The figures stay attached to the material, so a question about the sinoatrial node can still show the node.",
     panel: "upload",
   },
   {
-    plate: "/landing/anat-brain.png",
+    plate: "/landing/shot-recall.png",
+    framed: true,
     tag: "02 · ANSWER BEFORE RE-READING",
     title: "A question comes back.",
     body: "Active recall first: pick an answer, then read why the other three are wrong. The explanation stays next to the option you chose.",
     panel: "question",
   },
   {
-    plate: "/landing/anat-neuron.png",
+    plate: "/landing/shot-mistakes.png",
+    framed: true,
     tag: "03 · KEEP THE MISSES",
     title: "The wrong answer is kept.",
     body: "Every miss is filed under its subject and topic, so the next session already knows what to bring back.",
     panel: "mistake",
   },
   {
-    plate: "/landing/anat-kidney.png",
+    plate: "/landing/shot-review-schedule.png",
+    framed: true,
     tag: "04 · RETURN ON A RHYTHM",
     title: "The date sets the rhythm.",
     body: "Save the exam date and the review schedule follows it. Daily Dose shows what today needs, not everything you have ever read.",
@@ -90,7 +94,7 @@ const PinnedRun = () => {
           {STEPS.map((item, index) => (
             <img
               key={item.plate}
-              className={"craft-pinned-plate" + (index === active ? " is-on" : "")}
+              className={"craft-pinned-plate" + (item.framed ? " craft-pinned-plate--framed" : "") + (index === active ? " is-on" : "")}
               src={item.plate}
               alt=""
               loading="lazy"

@@ -1,7 +1,7 @@
 .voice-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.07)}
 .voice-language{display:flex;align-items:center;gap:7px;color:#847C99;font-size:10px}
-.voice-language select{min-height:34px;max-width:150px;padding:0 9px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:#14101F;color:#F2EFF8;font-size:11px}
-.voice-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:35px;padding:0 11px;border:1px solid rgba(168,173,224,.24);border-radius:9px;background:rgba(137,138,196,.1);color:#F2EFF8;font-size:11px;font-weight:650;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.voice-language select{min-height:34px;max-width:150px;padding:0 9px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#14101F;color:#F2EFF8;font-size:11px}
+.voice-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:35px;padding:0 11px;border:1px solid rgba(168,173,224,.24);border-radius:12px;background:rgba(137,138,196,.1);color:#F2EFF8;font-size:11px;font-weight:650;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 .voice-button:hover:not(:disabled){transform:translateY(-1px);background:rgba(137,138,196,.2);border-color:#B3A6D9}
 .voice-button.is-active{background:rgba(255,150,150,.12);border-color:rgba(255,150,150,.45);color:#ffc4c4}
 .voice-button:disabled{opacity:.42;cursor:not-allowed}

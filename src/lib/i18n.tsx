@@ -1290,6 +1290,8 @@ const ARABIC: Record<string, string> = {
   "Not yet": "لسه",
   "Performance by subject": "الأداء حسب المادة",
   "{a}% correct · {n} questions": "{a}% صح · {n} سؤال",
+  "{a}% correct · {n} exam": "{a}% صح · {n} امتحان",
+  "{a}% correct · {n} exams": "{a}% صح · {n} امتحانات",
   "Recent exam history": "آخر الامتحانات",
   "Marking pending": "التصحيح شغال",
   "{c} correct · {w} wrong · {s} skipped": "{c} صح · {w} غلط · {s} اتخطى",
@@ -1757,6 +1759,7 @@ const ARABIC: Record<string, string> = {
   // The API's own messages, rendered by code so the server can reword its
   // English without dropping a student back into it.
   "Too many accounts were created from this connection. Please try again in an hour.": "اتعمل حسابات كتير من الاتصال ده. جرّب تاني بعد ساعة.",
+  "A few accounts were already created from this connection, so new ones are paused for an hour. If you already have an account, sign in and keep going.": "اتعمل كام حساب من الاتصال ده، فالحسابات الجديدة واقفة ساعة بس. لو عندك حساب بالفعل، ادخل بيه وكمّل عادي.",
   "Password recovery is temporarily unavailable. Please try again later.": "استرجاع كلمة السر مش متاح دلوقتي. جرّب تاني بعدين.",
   "Too many attempts. Request a new reset link later.": "محاولات كتير. اطلب لينك استرجاع جديد بعدين.",
   "This password reset link is invalid or has expired. Request a new one.": "لينك استرجاع كلمة السر ده مش صحيح أو وقته خلص. اطلب واحد جديد.",
@@ -1822,6 +1825,7 @@ const ARABIC: Record<string, string> = {
   "Too many oral exam requests. Wait a minute and try again.": "طلبات الامتحان الشفهي كتير. استنى دقيقة وجرّب تاني.",
   "Upload or paste a lecture section first.": "ارفع أو الصق جزء من محاضرة الأول.",
   "You've reached the short-term AI request limit. Please wait a minute and try again.": "وصلت لحد طلبات الذكاء الاصطناعي القصير. استنى دقيقة وجرّب تاني.",
+  "You have asked your {n} tutor questions for today. The count starts again at midnight, and everything else keeps working now: quizzes, flashcards, your notes, recall sessions and practice exams.": "خلصت أسئلتك الـ{n} للمدرّس النهاردة. العدّ بيرجع من أول الليل، وكل حاجة تانية شغالة دلوقتي: الكويزات، الفلاش كاردز، مذكراتك، جلسات التذكّر، وامتحانات التدريب.",
   "Question not found.": "السؤال مش موجود.",
   "questionId is required.": "السؤال مطلوب.",
   "That lecture is not in your material.": "المحاضرة دي مش من موادك.",
@@ -2306,6 +2310,35 @@ const ARABIC: Record<string, string> = {
   "Only the first {n} characters of your notes are sent with a question. Longer material is read from the beginning, so keep the part you are asking about in it.": "أول {n} حرف بس من ملاحظاتك هما اللي بيتبعتوا مع السؤال. المادة الأطول بتتقري من الأول، فخلّي الجزء اللي بتسأل عنه جوّاها.",
   "The dashboard shows the questions due today, the topics your accuracy dropped in, and the subject to open first. Nothing else is on the screen.": "اللوحة بتوريك أسئلة النهاردة، والمواضيع اللي دقتك نزلت فيها، والمادة اللي تبدأ بيها. مفيش حاجة تانية على الشاشة.",
   "A timed paper with the question count and style your faculty uses, then a breakdown by topic. The paper is built from what you missed last time.": "ورقة بوقت وعدد أسئلة زي اللي في كليتك، وبعدها تحليل بالمواضيع. الورقة بتتبني من اللي غلطت فيه المرة اللي فاتت.",
+  // Free resources: the directory that replaced the question-resources page.
+  "Free resources": "مصادر مجانية",
+  "Free medical resources": "مصادر طبية مجانية",
+  "FREE EGYPTIAN SOURCES": "مصادر مصرية مجانية",
+  "Free sources from": "مصادر مجانية من",
+  "Egyptian teachers.": "دكاترة مصريين.",
+  "Channels and pages from Egyptian medical schools and lecturers, open to any student right now. Every link here was opened and checked.": "قنوات وصفحات من كليات الطب والدكاترة في مصر، مفتوحة لأي طالب دلوقتي. كل لينك هنا اتفتح واتأكدنا منه.",
+  "All stages": "كل المراحل",
+  "Basic sciences (years 1-3)": "سنوات أساسية (١–٣)",
+  "Clinical years (years 4-6)": "سنوات إكلينيكية (٤–٦)",
+  "Year": "السنة",
+  "{n} sources": "{n} مصادر",
+  "{n} source": "{n} مصدر",
+  "Links, not copies": "لينكات، مش نسخ",
+  "Everything here is free and public: channels and pages their owners put out themselves. RecallDose links to them and does not copy, re-upload or resell any of their material. If a source stops being free, tell us and it comes down.": "كل اللي هنا مجاني ومتاح للعامة: قنوات وصفحات أصحابها ناشرينها بنفسهم. RecallDose بتحط اللينك بس، ومش بتنقل أو ترفع أو تبيع أي محتوى منهم. ولو مصدر بقى مش مجاني، قوللنا وبنشيله.",
+  "Faculty page": "صفحة الكلية",
+  "Open the source": "افتح المصدر",
+  "Nothing under this filter yet. Pick another subject or stage.": "مفيش حاجة تحت الفلتر ده لسه. اختار مادة أو مرحلة تانية.",
+  "Checked by hand, December 2026": "اتأكدنا منها بإيدينا، ديسمبر ٢٠٢٦",
+  "Each source was opened and read before it was listed, and the teacher's faculty is written as they state it. Know a free Egyptian source that should be here? Send it and we will check it the same way.": "كل مصدر اتفتح واتقرأ قبل ما يتحط، والكلية مكتوبة زي ما صاحبها بيقولها. عارف مصدر مصري مجاني يستاهل يبقى هنا؟ ابعته وهنراجعه بنفس الطريقة.",
+  "Free Egyptian channels and faculty pages, sorted by subject and year, opened and checked before they were listed.": "قنوات وصفحات كليات مصرية، مرتبة بالمادة والسنة، وكل واحدة اتفتحت واتأكدنا منها قبل ما تتحط.",
+  "Open free sources": "افتح المصادر المجانية",
+
+  // Password recovery without the email provider: a working route, not a dead end.
+  "Password reset emails cannot be sent right now. Send a message to the platform owner and she will send you a one-time reset link.": "إيميلات إعادة التعيين مش شغالة دلوقتي. ابعت رسالة لمسؤولة المنصة وهي هتبعتلك لينك إعادة تعيين صالح مرة واحدة.",
+  "Message the owner": "كلّم مسؤولة المنصة",
+
+  "This email already has an account. Sign in instead.": "الإيميل ده عليه حساب بالفعل. سجّل الدخول بدل ما تعمل حساب جديد.",
+
 };
 
 function readStored(): Language {

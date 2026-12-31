@@ -1,0 +1,47 @@
+/* The owner's daily read of what the tutor told students. It is read on a phone
+   between lectures, so it is one column, the question first and the answer folded
+   away until it is opened. The page shell, heading and padding come from the
+   plans page, which every owner screen already uses. */
+.ar-page .plans-hero { text-align: start; }
+.ar-page .plans-hero h1 { font-size: clamp(26px, 5vw, 44px); }
+.ar-controls { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+.ar-controls label { color: var(--rd-muted); font-size: 13px; }
+.ar-controls input {
+  border: 1px solid var(--rd-border);
+  border-radius: 12px;
+  background: var(--rd-panel);
+  color: var(--rd-text);
+  padding: 8px 10px;
+  font: inherit;
+}
+.ar-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
+@media (max-width: 520px) { .ar-stats { grid-template-columns: 1fr 1fr; } }
+.ar-stat {
+  padding: 14px 16px;
+  border: 1px solid var(--rd-border);
+  border-radius: 18px;
+  background: var(--rd-panel);
+}
+.ar-stat span { display: block; color: var(--rd-muted); font-size: 12px; }
+.ar-stat strong { display: block; margin-top: 4px; font-size: 22px; color: var(--rd-text); }
+.ar-section { margin-top: 28px; }
+.ar-section h2 { margin: 0 0 12px; font-size: 17px; color: var(--rd-text); }
+.ar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.arow {
+  border: 1px solid var(--rd-border);
+  border-radius: 18px;
+  background: var(--rd-panel);
+  padding: 14px 16px;
+}
+.arow-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--rd-muted); }
+.arow-index { font-weight: 800; color: var(--rd-accent); }
+.arow-student { font-weight: 700; color: var(--rd-text); }
+.arow-tag { border: 1px solid var(--rd-border); border-radius: 999px; padding: 2px 8px; font-size: 11px; }
+.arow-tag--flag { border-color: rgba(160, 106, 147, .5); color: #A06A93; }
+.arow-question { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--rd-text); }
+.arow-answer { margin-top: 8px; }
+.arow-answer summary { cursor: pointer; color: var(--rd-accent); font-size: 13px; font-weight: 700; }
+.arow-answer p { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: var(--rd-muted); white-space: pre-wrap; }
+.arow-answer small { display: block; margin-top: 6px; color: var(--rd-muted); opacity: .7; }
+.ar-note { color: var(--rd-muted); font-size: 14px; }
+.ar-error { color: #A06A93; font-size: 14px; }

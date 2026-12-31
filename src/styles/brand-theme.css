@@ -170,7 +170,7 @@ body { color:var(--text)!important; }
 }
 .rd-question-feedback,.rd-screen-explanation,.rd-study-feedback,.rd-miss-detail {
   border:1px solid var(--rd-border)!important;
-  border-radius:14px;
+  border-radius:18px;
   background:color-mix(in srgb,var(--rd-accent) 8%,var(--rd-panel))!important;
   color:var(--rd-text)!important;
 }
@@ -307,7 +307,7 @@ body { color:var(--text)!important; }
   box-shadow:0 0 0 3px color-mix(in srgb,var(--rd-accent) 17%,transparent)!important;
 }
 :where(.auth-page,.ai-page,.at-page,.oe-page,.plans-page,.curriculum-page,.st-page,.uo-page,.qr-page,.lx-page,.legal-page,.ae-page,.aq-page) a:hover { color:var(--rd-mauve); }
-:where(.ai-chat,.at-chat,.oe-panel,.plans-card,.st-panel,.uo-panel,.qr-card,.lx-panel,.legal-card,.ae-panel,.aq-panel) { border-radius:20px!important; }
+:where(.ai-chat,.at-chat,.oe-panel,.plans-card,.st-panel,.uo-panel,.qr-card,.lx-panel,.legal-card,.ae-panel,.aq-panel) { border-radius:18px !important; }
 .plans-card.plans-featured { border-color:var(--rd-accent)!important; box-shadow:0 20px 60px color-mix(in srgb,var(--rd-accent) 14%,transparent)!important; }
 .plans-popular,.plans-icon,.plans-trial-icon { color:var(--rd-ink)!important; background:linear-gradient(130deg,var(--rd-accent),var(--rd-mauve))!important; }
 .insight-stat strong,.insight-panel-title,.insight-priority,.oe-score,.oe-counter,.lx-score { color:var(--rd-accent)!important; }
@@ -589,7 +589,7 @@ html body :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .c
   position: absolute;
   inset: -46px;
   z-index: -1;
-  border-radius: 46px;
+  border-radius: 26px;
   background: radial-gradient(58% 52% at 50% 8%, color-mix(in srgb, var(--rd-accent) 30%, transparent), transparent 72%);
   filter: blur(26px);
   pointer-events: none;
@@ -600,7 +600,7 @@ html body :is(.uo-page, .at-page, .ai-page, .qr-page, .pharma-page, .oe-page, .c
   margin: 0 auto 16px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 18px;
   color: var(--rd-accent);
   background: color-mix(in srgb, var(--rd-accent) 16%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
@@ -912,6 +912,40 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   body .auth-page .auth-lang { display: none !important; }
 }
 
+/* The signup stage redraws its body in two columns at a weight the smaller
+   breakpoints cannot take back, which leaves the form 125px wide on a phone.
+   On a narrow screen the stage is always one column. */
+@media (max-width: 900px) {
+  html body .auth-stage .auth-stage-body,
+  html body .auth-stage[data-mode="signup"] .auth-stage-body,
+  html body .auth-stage[data-mode="login"] .auth-stage-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* The active tab is white on the lilac accent, which is 2.2:1 in the dark
+   theme. It takes the same dark ink as the brand mark, 7.3:1. */
+:root[data-theme="dark"] .auth-stage-top .auth-mobile-switch button.is-active,
+:root[data-theme="dark"] .auth-single .auth-mobile-switch button.is-active,
+:root[data-theme="dark"] .auth-mobile-switch button.is-active {
+  color: #241A38 !important;
+}
+
+/* Phone: one column, always. The split panel's two halves were still laying
+   out side by side on a 390px screen, which squeezed the form into a sliver
+   and clipped every label at the card edge. */
+@media (max-width: 900px) {
+  html body .auth-container.auth-panel .auth-split-cols {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px !important;
+  }
+  html body .auth-container.auth-panel .auth-split .auth-card,
+  html body .auth-container.auth-panel .auth-split .auth-card.register-card {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
 /* A redirect notice is a message about the page, not a field label. It sits
    above the card's own heading at body size, on its own tint, so it reads as
    something the page is telling you rather than part of the form. */
@@ -920,7 +954,7 @@ body:has(.auth-page) .rd-theme-floating { display: none !important; }
   max-width: 34rem;
   padding: 9px 14px;
   border: 1px solid color-mix(in srgb, var(--rd-accent) 32%, transparent);
-  border-radius: 10px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--rd-accent) 9%, transparent);
   color: var(--rd-text);
   font: 500 12.5px/1.45 Manrope, sans-serif;
@@ -1167,7 +1201,7 @@ body .auth-page .auth-container.auth-panel { width: min(1180px, calc(100vw - 32p
 :is(a, button, [role="button"], input, select, textarea, summary):focus-visible {
   outline: 2px solid #8E6FD1;
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 12px;
 }
 :root[data-theme="light"] :is(a, button, [role="button"], input, select, textarea, summary):focus-visible {
   outline-color: #6B4FA8;
@@ -1189,7 +1223,7 @@ body .auth-page .auth-container.auth-panel {
   width: 100% !important;
   max-width: none !important;
   padding: clamp(26px, 3vw, 38px) clamp(22px, 3vw, 34px) !important;
-  border-radius: 20px !important;
+  border-radius:18px !important;
   background: var(--rd-panel) !important;
   border: 1px solid color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
   box-shadow: 0 24px 60px rgba(43, 33, 64, 0.10) !important;
@@ -1319,14 +1353,15 @@ body:has(.auth-stage) .auth-page .auth-container.auth-panel {
   width: 100% !important;
   overflow: hidden !important;
   padding: 0 !important;
-  border-radius: 22px !important;
-  border: 1px solid color-mix(in srgb, var(--rd-accent) 30%, transparent) !important;
+  border-radius:26px !important;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 46%, transparent) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--rd-accent) 10%, transparent),
               0 22px 60px rgba(74, 53, 115, 0.14),
               0 0 38px color-mix(in srgb, var(--rd-accent) 16%, transparent) !important;
 }
 :root[data-theme="light"] .auth-card.auth-stage {
   background: #FFFFFF !important;
+  border-color: rgba(92, 68, 148, .34) !important;
   box-shadow: 0 0 0 1px rgba(107, 79, 168, 0.12),
               0 18px 46px rgba(43, 33, 64, 0.11),
               0 0 30px rgba(107, 79, 168, 0.10) !important;
@@ -1559,7 +1594,7 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
   flex: 0 0 auto;
   width: 62px;
   height: 82px;
-  border-radius: 7px;
+  border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--rd-accent) 26%, transparent);
   background: linear-gradient(180deg, #FFFFFF, #F6F3FC);
   box-shadow: 0 6px 14px rgba(43, 33, 64, 0.13);
@@ -1577,7 +1612,7 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
   position: absolute;
   left: 7px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--rd-accent) 26%, transparent);
 }
 .rd-lecture-rule--a { top: 9px; width: 34px; }
@@ -1750,6 +1785,16 @@ body:has(.auth-stage) .auth-page .auth-footer { display: none !important; }
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr) !important;
 }
 
+/* The split above is !important and sits after the phone-width rule that
+   collapses the stage to one column, so it won at every width: at 390 the sign
+   up form was squeezed into a 167px column and its fields were cut off. The
+   brand half is hidden under 900px, so one column is the whole layout there. */
+@media (max-width: 900px) {
+  .auth-stage[data-mode="signup"] .auth-stage-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 /* The exam-cycle preview never became visible: globals.css hides .exam-preview
    until an ancestor carries .exam-visible, and nothing ever sets that class, so
    the whole right column of "Walk into exam week" rendered as empty space. It
@@ -1875,38 +1920,51 @@ html[data-theme="dark"] .rd-atlas-plate::after {
   opacity: 0.5;
 }
 
+/* The study-cycle picture is a cut-out: the student and the desk sit straight
+   on the page. No plate, no frame, no dark slab behind the subject. */
 .rd-night-plate {
   position: relative;
-  margin: 30px auto 34px;
-  max-width: 760px;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid var(--rd-border);
-  background: #0d0a14;
+  margin: 26px auto 30px;
+  max-width: 540px;
+  display: flex;
+  justify-content: center;
 }
-.rd-night-plate img { width: 100%; height: clamp(190px, 24vw, 280px); object-fit: cover; object-position: 62% 58%; display: block; }
-/* The picture is almost all shadow. On a pale page a black slab reads as a hole,
-   so it is lifted and veiled with the accent instead of dropped in raw. */
-html[data-theme="light"] .rd-night-plate img {
-  height: clamp(150px, 17vw, 214px);
-  filter: brightness(1.85) contrast(0.84) saturate(0.75);
-  -webkit-mask-image: radial-gradient(74% 80% at 56% 56%, #000 34%, rgba(0, 0, 0, 0.62) 68%, transparent 100%);
-  mask-image: radial-gradient(74% 80% at 56% 56%, #000 34%, rgba(0, 0, 0, 0.62) 68%, transparent 100%);
-}
-html[data-theme="light"] .rd-night-plate { max-width: 660px; border-color: transparent; }
-html[data-theme="light"] .rd-night-plate { border-color: color-mix(in srgb, var(--rd-accent) 16%, transparent); background: transparent; }
-html[data-theme="light"] .rd-night-plate::after {
+.rd-night-plate::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, color-mix(in srgb, var(--rd-accent) 18%, transparent), transparent 62%);
-  mix-blend-mode: screen;
+  inset: 14% 6% 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rd-accent) 18%, transparent), transparent 76%);
+  filter: blur(16px);
   pointer-events: none;
 }
-html[data-theme="dark"] .rd-night-plate { border-color: color-mix(in srgb, var(--rd-accent) 18%, transparent); }
+.rd-night-plate img {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  max-height: clamp(230px, 29vw, 330px);
+  object-fit: contain;
+  object-position: 50% 50%;
+  display: block;
+  filter: drop-shadow(0 20px 36px rgba(43, 33, 64, 0.18));
+}
+html[data-theme="dark"] .rd-night-plate img { filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.55)); }
+/* On the pale page the cut-out gets no halo and no outline: the only shadow is
+   a deliberate soft ground shadow under the desk, where the light actually
+   falls off, so nothing traces the body's edge. */
+html[data-theme="light"] .rd-night-plate::before {
+  inset: auto 20% 1% 34%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(43, 33, 64, 0.15), rgba(43, 33, 64, 0.05) 58%, transparent 76%);
+  filter: blur(14px);
+}
+html[data-theme="light"] .rd-night-plate img { filter: none; }
 @media (max-width: 720px) {
   .rd-atlas-plate { aspect-ratio: 4 / 3; margin-top: 20px; }
-  .rd-night-plate { margin: 22px auto 26px; border-radius: 16px; }
+  .rd-night-plate { margin: 20px auto 24px; max-width: 400px; }
+  .rd-night-plate img { max-height: 250px; }
 }
 
 /* The demo's foot row had its two labels colliding. */
@@ -1920,7 +1978,7 @@ html[data-theme="dark"] .rd-night-plate { border-color: color-mix(in srgb, var(-
 .dr-recall-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; align-items: stretch; margin: 0 0 36px; }
 .rd-histology-band {
   margin: 0;
-  border-radius: 20px;
+  border-radius: 18px;
   overflow: hidden;
   border: 1px solid var(--rd-border);
   background: #F6F1FA;
@@ -2002,7 +2060,7 @@ html[data-theme="light"] .rd-night-plate.rd-plate-photo,
 html[data-theme="dark"] .rd-night-plate.rd-plate-photo {
   border: 1px solid var(--rd-border);
   background: var(--rd-panel);
-  border-radius: 20px;
+  border-radius: 18px;
   overflow: hidden;
   max-width: 660px;
   margin: 28px auto 34px;
@@ -2019,7 +2077,7 @@ html[data-theme="dark"] .rd-night-plate.rd-plate-photo img {
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: 44% 50%;
-  border-radius: 13px;
+  border-radius: 12px;
   filter: none;
   -webkit-mask-image: none;
   mask-image: none;
@@ -2043,8 +2101,8 @@ html[data-theme="dark"] .rd-night-plate.rd-plate-photo img {
   color: var(--rd-accent);
 }
 @media (max-width: 720px) {
-  .rd-night-plate.rd-plate-photo { margin: 20px auto 24px; border-radius: 16px; padding: 8px 8px 0; }
-  .rd-night-plate.rd-plate-photo img { aspect-ratio: 4 / 3; object-position: 42% 50%; border-radius: 11px; }
+  .rd-night-plate.rd-plate-photo { margin: 20px auto 24px; border-radius: 18px; padding: 8px 8px 0; }
+  .rd-night-plate.rd-plate-photo img { aspect-ratio: 4 / 3; object-position: 42% 50%; border-radius: 12px; }
   .rd-plate-photo figcaption { font-size: 11.5px; gap: 8px; padding: 9px 2px 10px; }
 }
 
@@ -2078,7 +2136,7 @@ html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
   .rd-exam-section .exam-feature-icon,
   html[data-theme="light"] .rd-exam-section .exam-feature-icon,
   html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
-    width: 40px; height: 40px; min-width: 40px; border-radius: 11px;
+    width: 40px; height: 40px; min-width: 40px; border-radius: 12px;
   }
   .rd-exam-section .exam-feature-icon svg { width: 19px; height: 19px; }
 }
@@ -2203,7 +2261,7 @@ html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
 .curriculum-term-head {
   width: 100%;
   border: 1px solid var(--rd-border) !important;
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--rd-panel);
   color: var(--rd-text);
   cursor: pointer;
@@ -2216,7 +2274,7 @@ html[data-theme="dark"] .rd-exam-section .exam-feature-icon {
   gap: 10px;
   width: 100%;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 12px;
   text-align: start;
 }
 .curriculum-subject-row > span {
@@ -2359,4 +2417,105 @@ html[data-theme="light"] .rd-install-help {
   background: var(--rd-panel) !important;
   border-color: var(--rd-border) !important;
   color: var(--rd-text) !important;
+}
+
+/* Every section that describes a feature shows that feature's real screen in
+   one shared frame: the product showcase's browser chrome, narrower, so the
+   page reads as one family instead of a stack of panels. */
+.rd-section-screen {
+  margin: 30px auto 34px;
+  width: 100%;
+  max-width: 640px;
+}
+.rd-section-screen .craft-frame { width: 100%; max-width: none; margin: 0; }
+.rd-section-screen img { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) {
+  .rd-section-screen { margin: 22px auto 26px; }
+}
+
+/* The study-cycle photo is a cut-out: the screen sits straight on the page.
+   No browser bar, no slab, no border - only a soft ground shadow. */
+.rd-section-screen--bare {
+  max-width: 720px;
+  margin: 34px auto 38px;
+}
+.rd-section-screen--bare img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 0;
+  box-shadow: 0 28px 60px -34px rgba(0, 0, 0, 0.6);
+}
+html[data-theme="light"] .rd-section-screen--bare img {
+  box-shadow: 0 24px 48px -32px rgba(43, 33, 64, 0.35);
+}
+@media (max-width: 720px) { .rd-section-screen--bare { margin: 24px auto 28px; } }
+
+/* Step four of the pinned run is the schedule, not an organ: the screen sits in
+   a frame instead of a cut-out, so it reads as the product on purpose. */
+.craft-pinned-plate--framed {
+  border: 1px solid var(--rd-border);
+  border-radius: 18px;
+  background: var(--rd-panel);
+  box-shadow: 0 24px 48px -34px color-mix(in srgb, var(--rd-text) 45%, transparent);
+  filter: none;
+  object-fit: cover;
+}
+html[data-theme="dark"] .craft-pinned-plate--framed { filter: none; }
+
+/* The pharma strip on a phone: the way back, the language toggle and the
+   "account-backed review" pill were sharing one line at 390 and landing on top
+   of each other. Let the strip wrap, and give the pill a line of its own. */
+@media (max-width: 540px) {
+  :is(.pharma-page, .qr-page, .uo-page, .oe-page, .at-page, .ai-page).ed-shell
+    :is(.pharma-topbar, .qr-top, .uo-top, .oe-top, .at-top, .ai-topbar) {
+    flex-wrap: wrap !important;
+    row-gap: 10px !important;
+  }
+  .pharma-page.ed-shell .pharma-topbar [class$="-preview-pill"] {
+    flex: 1 1 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* Phone tap targets. The language toggle was 24px tall and the "open source"
+   buttons on the free-resources page were 27px, both under the 44px a thumb
+   needs. Desktop keeps its compact sizes; this is inside the phone query. */
+@media (max-width: 540px) {
+  .lang-toggle button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+  .fr-card a,
+  .fr-card button {
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+}
+
+/* The pharma preview pill kept its night surface in the light theme, so it read
+   as a heavy navy bar under a light strip. Give it the light surface the rest of
+   the theme uses. */
+:root[data-theme="light"] .pharma-preview-pill {
+  background: rgba(248, 246, 252, .9) !important;
+  border-color: rgba(43, 33, 64, .13) !important;
+  color: var(--rd-muted) !important;
+}
+
+/* The drug cards were drawn inside the lectures column of a two-column grid, so
+   on a wide screen they sat in a ~500px strip with the page empty beside them.
+   When a lecture result is on the page, let the panel that holds it take the
+   full width; the saved-notes panel moves below it. Phones are unaffected. */
+@media (min-width: 901px) {
+  .st-page.ed-shell .st-layout > section:has(.st-lecture-result) {
+    grid-column: 1 / -1;
+  }
+  .st-page.ed-shell .st-lecture-result {
+    max-width: 100%;
+  }
+  .st-page.ed-shell .st-lecture-result .st-drug-card {
+    max-width: 760px;
+  }
 }

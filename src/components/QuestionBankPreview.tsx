@@ -5,6 +5,7 @@ import { curriculumPrograms } from "../data/curriculumMap";
 
 import { useLanguage } from "../lib/i18n";
 
+import SectionScreen from "./landing/SectionScreen";
 export default function QuestionBankPreview() {
   const { t, language } = useLanguage();
   const [programId, setProgramId] = useState("medicine");
@@ -69,6 +70,12 @@ export default function QuestionBankPreview() {
           <Link to="/exams">{t("Explore exam practice")} <ArrowRight size={14}/></Link>
         </div>
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-free-sources.png"
+        alt="Free sources: Egyptian channels and faculty pages sorted by subject and year."
+      />
     </section>
   );
 }

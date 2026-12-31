@@ -47,8 +47,23 @@ router.post("/", async (req, res) => {
     const file = await db.orm.public.File.where({ id: fileId }).first();
     if (!file) return res.status(404).json({ ...M.api_that_lecture_is_not_in });
 
-    const note = file.storageKey ? await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first() : null;
-    const material = String(note?.content ?? "").trim();
+    let note = file.storageKey ? await db.orm.public.StudyNote.where({ id: file.storageKey, userId: user.id }).first() : null;
+    let material = String(note?.content ?? "").trim();
+    // A re-upload of the same lecture can be the row a button points at while the
+    // text lives on the older copy. Fall back to a sibling with the same name
+    // before telling the student this lecture has nothing to read.
+    if (material.length < 400) {
+      const siblings = await db.orm.public.FileAccess.where({ userId: user.id }).all();
+      for (const sibling of siblings) {
+        if (sibling.fileId === fileId) continue;
+        const other = await db.orm.public.File.where({ id: sibling.fileId }).first();
+        if (!other || !other.storageKey) continue;
+        if (String(other.originalName ?? "").trim().toLowerCase() !== String(file.originalName ?? "").trim().toLowerCase()) continue;
+        const otherNote = await db.orm.public.StudyNote.where({ id: other.storageKey, userId: user.id }).first();
+        const otherText = String(otherNote?.content ?? "").trim();
+        if (otherText.length > material.length) { note = otherNote; material = otherText; }
+      }
+    }
     const letters = material.replace(/[^\p{L}]/gu, "").length;
     if (material.length < 400 || letters / Math.max(1, material.length) < 0.4) {
       return res.status(400).json({

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { Brain, CircleDot, Flame, Diamond, Lightbulb, Trophy } from "lucide-react";
 
+import SectionScreen from "./landing/SectionScreen";
 const milestones = [
   {
     number: "01",
@@ -432,6 +433,12 @@ const Progress = () => {
         </div>
 
       </div>
+    
+
+      <SectionScreen
+        src="/landing/shot-progress.png"
+        alt="Progress: recall accuracy, questions answered and subject performance."
+      />
     </section>
   );
 };

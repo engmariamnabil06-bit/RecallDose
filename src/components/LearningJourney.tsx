@@ -1,3 +1,4 @@
+import SectionScreen from "./landing/SectionScreen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -178,6 +179,7 @@ const LearningJourney = () => {
             </article>)}
           </div>
         </div>
+        <SectionScreen src="/landing/shot-review-schedule.png" alt="The review schedule: unresolved mistakes queued to come back at the right time." />
       </div>
     </section>
   );

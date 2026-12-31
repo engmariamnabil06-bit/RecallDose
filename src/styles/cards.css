@@ -66,7 +66,7 @@ html[data-theme="light"] .ai-mode-grid button > small { color: #544868; }
   padding: 9px 14px !important;
   margin: 0 0 18px;
   border: 1px solid var(--rd-border) !important;
-  border-radius: 11px !important;
+  border-radius:12px !important;
   background: color-mix(in srgb, var(--rd-panel) 70%, var(--rd-bg)) !important;
   color: var(--rd-text) !important;
   font-size: 12px !important;
@@ -86,7 +86,7 @@ html[data-theme="light"] .ai-more-modes { background: #F3EFFA !important; }
   margin-top: 14px !important;
   padding: 9px 14px !important;
   border: 1px solid var(--rd-border) !important;
-  border-radius: 11px !important;
+  border-radius:12px !important;
   background: transparent !important;
   color: var(--rd-muted) !important;
   font-size: 12px !important;
@@ -205,7 +205,7 @@ html[data-theme="light"] .plans-page { background-image: none !important; }
   bottom: 0;
   width: 26px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: 12px;
   background: currentColor;
   opacity: .5;
 }
@@ -291,6 +291,12 @@ html[data-theme="light"] .auth-card .auth-greeting-icon { color: #6B4FA8 !import
   color: #544868 !important;
 }
 
+/* Dark theme paints the auth card lavender, so the inactive tab cannot borrow
+   the muted grey text: ink on the tinted track reads at 7:1 or better. */
+:root[data-theme="dark"] .auth-stage-top .auth-mobile-switch button:not(.is-active) {
+  color: #33284B !important;
+}
+
 /* The switch keeps a near-white track so its labels do not have to fight the
    tinted header band behind them. */
 :root[data-theme="light"] .auth-stage-top .auth-mobile-switch {
@@ -316,4 +322,101 @@ html[data-theme="light"] .auth-card .auth-greeting-icon { color: #6B4FA8 !import
   background: #6B4FA8 !important;
   background-image: none !important;
   color: #FFFFFF !important;
+}
+
+
+/* ===== Auth stage: the starfield drifts in both themes =====================
+   brand-theme.css hides the star layers and the light theme hides them again,
+   so they are restored here, last in the cascade, and given ink that reads on
+   the white auth page instead of the white dots the dark theme uses. */
+.auth-page .auth-stars{display:block!important;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.auth-page .auth-stars-layer{display:block!important}
+:root[data-theme="light"] .auth-page .auth-stars,
+:root[data-theme="light"] .auth-page .auth-stars-layer{display:block!important}
+:root[data-theme="light"] .auth-page .auth-stars-near{
+  opacity:.8;
+  filter:none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 20px 30px, rgba(74,52,120,.5), transparent),
+    radial-gradient(1.4px 1.4px at 120px 90px, rgba(122,96,184,.45), transparent),
+    radial-gradient(1.2px 1.2px at 210px 40px, rgba(43,33,64,.35), transparent),
+    radial-gradient(1.6px 1.6px at 280px 150px, rgba(160,106,147,.4), transparent);
+  background-size:320px 220px;
+}
+:root[data-theme="light"] .auth-page .auth-stars-far{
+  opacity:.65;
+  background-image:
+    radial-gradient(1px 1px at 60px 120px, rgba(74,52,120,.32), transparent),
+    radial-gradient(1px 1px at 180px 20px, rgba(122,96,184,.28), transparent),
+    radial-gradient(1px 1px at 300px 180px, rgba(43,33,64,.26), transparent);
+  background-size:260px 260px;
+}
+@media (max-width:430px){
+  :root[data-theme="light"] .auth-page .auth-stars-near{
+    background-image:
+      radial-gradient(2.2px 2.2px at 20px 24px, rgba(74,52,120,.5), transparent),
+      radial-gradient(1.9px 1.9px at 92px 68px, rgba(122,96,184,.45), transparent),
+      radial-gradient(1.7px 1.7px at 140px 30px, rgba(43,33,64,.38), transparent),
+      radial-gradient(2px 2px at 60px 110px, rgba(160,106,147,.4), transparent);
+  }
+}
+/* The drift is slow, so the near layer also breathes: that is the motion a
+   visitor actually notices, in both themes. */
+.auth-page .auth-stars-near{animation:auth-drift 90s linear infinite, auth-twinkle 7s ease-in-out infinite}
+.auth-page .auth-stars-far{animation:auth-drift 160s linear infinite reverse, auth-twinkle 11s ease-in-out infinite}
+@keyframes auth-twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+:root[data-theme="light"] .auth-page .auth-stars-near{
+  opacity:.85;
+  background-image:
+    radial-gradient(1.8px 1.8px at 20px 30px, rgba(74,52,120,.62), transparent),
+    radial-gradient(1.5px 1.5px at 120px 90px, rgba(122,96,184,.55), transparent),
+    radial-gradient(1.3px 1.3px at 210px 40px, rgba(43,33,64,.45), transparent),
+    radial-gradient(1.7px 1.7px at 280px 150px, rgba(160,106,147,.5), transparent),
+    radial-gradient(1.4px 1.4px at 90px 170px, rgba(74,52,120,.45), transparent),
+    radial-gradient(1.2px 1.2px at 240px 200px, rgba(122,96,184,.42), transparent);
+}
+:root[data-theme="light"] .auth-page .auth-stars-far{
+  opacity:.7;
+  background-image:
+    radial-gradient(1.1px 1.1px at 60px 120px, rgba(74,52,120,.4), transparent),
+    radial-gradient(1px 1px at 180px 20px, rgba(122,96,184,.35), transparent),
+    radial-gradient(1px 1px at 300px 180px, rgba(43,33,64,.32), transparent),
+    radial-gradient(1px 1px at 120px 220px, rgba(160,106,147,.3), transparent);
+}
+@media (prefers-reduced-motion: reduce){
+  .auth-page .auth-stars-near,.auth-page .auth-stars-far{animation:none}
+}
+/* A little more presence on white: the same field, drawn a touch larger. */
+:root[data-theme="light"] .auth-page .auth-stars-near{
+  background-image:
+    radial-gradient(2.4px 2.4px at 20px 30px, rgba(74,52,120,.7), transparent),
+    radial-gradient(2.1px 2.1px at 120px 90px, rgba(122,96,184,.62), transparent),
+    radial-gradient(1.9px 1.9px at 210px 40px, rgba(43,33,64,.5), transparent),
+    radial-gradient(2.3px 2.3px at 280px 150px, rgba(160,106,147,.58), transparent),
+    radial-gradient(2px 2px at 90px 170px, rgba(74,52,120,.5), transparent),
+    radial-gradient(1.8px 1.8px at 240px 200px, rgba(122,96,184,.48), transparent);
+}
+:root[data-theme="light"] .auth-page .auth-stars-far{
+  background-image:
+    radial-gradient(1.6px 1.6px at 60px 120px, rgba(74,52,120,.42), transparent),
+    radial-gradient(1.4px 1.4px at 180px 20px, rgba(122,96,184,.38), transparent),
+    radial-gradient(1.4px 1.4px at 300px 180px, rgba(43,33,64,.34), transparent),
+    radial-gradient(1.5px 1.5px at 120px 220px, rgba(160,106,147,.34), transparent);
+}
+
+/* The recovery fallback is an action, not a line of small print. */
+.forgot-owner-link{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;padding:11px 18px;border-radius:12px;background:#7A60B8;color:#fff!important;font-weight:700;text-decoration:none}
+.forgot-owner-link:hover{background:#6B4FA8}
+
+/* ===== The active auth tab reads at 4.5:1 or better =======================
+   The pill took --rd-accent with white text: #B3A6D9 under white is 2.2:1,
+   which is the label Maryam could not read. Dark theme gets lavender with
+   near-black ink (9:1); the light theme gets a deeper violet with white. */
+.auth-page .auth-stage-top .auth-mobile-switch button.is-active{
+  background:#B3A6D9!important;
+  color:#14101F!important;
+}
+:root[data-theme="light"] .auth-page .auth-stage-top .auth-mobile-switch button.is-active{
+  background:#5B4396!important;
+  color:#FFFFFF!important;
 }

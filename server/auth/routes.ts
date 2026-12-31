@@ -6,7 +6,7 @@ import { getSessionUser } from "./sessionUser.js";
 import { registerUser } from "./register.js";
 import { loginUser } from "./login.js";
 import { createSession } from "./session.js";
-import { emailDeliveryIsDown, isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
+import { RESET_EMAIL_UNAVAILABLE, emailDeliveryIsDown, isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
 import { verifyPassword } from "./auth.js";
 import {
   alreadyRegisteredNoticeAllowed,
@@ -73,6 +73,21 @@ function allowPasswordResetRequest(key: string, limit: number, windowMs: number)
     }
   }
   return true;
+}
+
+/**
+ * Give back the attempt that could not possibly have sent anything.
+ *
+ * Without this, a provider outage or a missing mail configuration spends the
+ * student's four hourly attempts on requests that were never going to arrive,
+ * and the fifth is refused - the student is locked out by our outage, not by
+ * anything they did.
+ */
+function refundPasswordResetRequest(key: string): void {
+  const current = passwordResetRequests.get(key);
+  if (!current) return;
+  if (current.count <= 1) passwordResetRequests.delete(key);
+  else current.count -= 1;
 }
 
 const resetRequestMessage =
@@ -220,6 +235,8 @@ router.post("/forgot-password", async (req, res) => {
 
   if (!isPasswordRecoveryConfigured()) {
     console.error("Password recovery is not configured. Set PASSWORD_RESET_SECRET, PUBLIC_APP_URL, RESEND_API_KEY, and RESEND_FROM_EMAIL.");
+    refundPasswordResetRequest("email:" + email);
+    refundPasswordResetRequest("ip:" + ip);
     return res.status(503).json({
       ...M.password_recovery_is_temporarily_unavailable,
     });
@@ -245,6 +262,11 @@ router.post("/forgot-password", async (req, res) => {
     };
   } catch (error) {
     console.error("POST /api/auth/forgot-password failed:", error instanceof Error ? error.message : "Unknown error");
+    // The provider refused, so nothing was sent: this attempt must not count
+    // against the student's hourly allowance.
+    if (error instanceof Error && error.message === RESET_EMAIL_UNAVAILABLE) {
+      refundPasswordResetRequest("email:" + email);
+    }
   }
   const floor = 900 + Math.random() * 400;
   const remaining = floor - (Date.now() - startedAt);

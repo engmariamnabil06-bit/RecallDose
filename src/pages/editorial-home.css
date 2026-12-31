@@ -22,7 +22,7 @@
   padding:22px 40px;border-bottom:1px solid var(--border,rgba(255,255,255,.07));
 }
 .ed-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
-.ed-mark{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--primary,#7C6CFF);color:#fff;font-size:13px;font-weight:800}
+.ed-mark{display:grid;place-items:center;width:26px;height:26px;border-radius:12px;background:var(--primary,#7C6CFF);color:#fff;font-size:13px;font-weight:800}
 .ed-word{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .ed-nav{display:flex;gap:20px;margin-inline-start:8px}
 .ed-nav a{font-size:13px;color:var(--muted,#8D91A0);text-decoration:none}
@@ -49,7 +49,7 @@ html[data-theme="light"] .ed-kicker{color:#6F5AA8}
 
 .ed-actions{display:flex;align-items:center;gap:18px;margin-top:28px;flex-wrap:wrap}
 .ed-cta{
-  display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border-radius:14px;
+  display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border-radius:18px;
   background:linear-gradient(120deg,var(--primary,#7C6CFF),#9A8BFF);color:#fff;text-decoration:none;
   font-size:14px;font-weight:800;box-shadow:0 14px 34px rgba(124,108,255,.28);
 }
@@ -67,21 +67,21 @@ html[data-theme="light"] .ed-kicker{color:#6F5AA8}
 .ed-subject-row{display:flex;align-items:baseline;gap:14px;margin-top:10px;flex-wrap:wrap}
 .ed-subject-row strong{font-size:19px;font-weight:700}
 .ed-subject-row span{font-size:13px;color:var(--muted,#8D91A0)}
-.ed-subject-bar{margin-top:12px;height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.ed-subject-bar{margin-top:12px;height:4px;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden}
 .ed-subject-bar i{display:block;height:100%;background:var(--primary,#7C6CFF)}
 
 /* Seven day bars */
 .ed-week{margin-top:34px;padding-top:22px;border-top:1px solid var(--border,rgba(255,255,255,.07))}
 .ed-bars{display:flex;align-items:flex-end;gap:12px;margin-top:18px}
 .ed-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-width:0}
-.ed-bar-track{position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-start;height:70px;border-radius:6px;background:rgba(255,255,255,.05);overflow:hidden}
+.ed-bar-track{position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-start;height:70px;border-radius:12px;background:rgba(255,255,255,.05);overflow:hidden}
 /* A day with nothing due is a fact, not a failed chart: it keeps its track and
    carries a hairline on the baseline instead of an empty box. */
 .ed-bar-track.is-empty{background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .ed-bar-zero{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.22)}
 /* One encoding: height is the count, every bar the same lilac. */
-.ed-bar-fill{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);border-radius:6px 6px 0 0}
-.ed-bar-late{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--secondary,#A06A93) 90%,transparent);border-radius:0}
+.ed-bar-fill{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);border-radius:12px 12px 0 0}
+.ed-bar-late{width:100%;background:color-mix(in srgb,var(--primary,#B3A6D9) 55%,transparent);box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--secondary,#A06A93) 90%,transparent);border-radius:12px}
 /* Today is marked by an outline and its label, not by a different colour. */
 .ed-bar.is-today .ed-bar-track{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--primary,#B3A6D9) 72%,transparent)}
 .ed-bar.is-today .ed-bar-day{font-weight:800;color:var(--text,#F5F5F7)}
@@ -126,13 +126,13 @@ html[data-theme="light"] .ed-kicker{color:#6F5AA8}
 
 /* The menu names every feature, because a page that hides them reads as a page
    that lost them. It opens over the page and closes on the scrim or a choice. */
-.ed-menu-button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--border,rgba(255,255,255,.07));border-radius:10px;background:rgba(255,255,255,.03);color:var(--text,#F5F5F7);font:inherit;font-size:13px;cursor:pointer}
+.ed-menu-button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--border,rgba(255,255,255,.07));border-radius:12px;background:rgba(255,255,255,.03);color:var(--text,#F5F5F7);font:inherit;font-size:13px;cursor:pointer}
 .ed-menu-button:hover{background:rgba(255,255,255,.06)}
 .ed-menu-scrim{position:fixed;inset:0;z-index:40;background:rgba(5,6,12,.6);border:0;cursor:default}
-.ed-menu{position:fixed;z-index:41;top:66px;inset-inline-start:40px;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;padding:18px;border:1px solid var(--border,rgba(255,255,255,.09));border-radius:16px;background:#0d0f17;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.ed-menu{position:fixed;z-index:41;top:66px;inset-inline-start:40px;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;padding:18px;border:1px solid var(--border,rgba(255,255,255,.09));border-radius:18px;background:#0d0f17;box-shadow:0 30px 70px rgba(0,0,0,.5)}
 .ed-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8D91A0)}
 .ed-menu-head button{background:none;border:0;color:var(--muted,#8D91A0);cursor:pointer}
 .ed-menu-group{display:grid;gap:2px;padding:10px 0;border-top:1px solid rgba(255,255,255,.05)}
-.ed-menu-group a{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:9px;color:var(--text,#F5F5F7);font-size:14px;text-decoration:none}
+.ed-menu-group a{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:12px;color:var(--text,#F5F5F7);font-size:14px;text-decoration:none}
 .ed-menu-group a:hover{background:rgba(255,255,255,.05)}
 @media (max-width:900px){.ed-menu{inset-inline-start:12px;top:58px;width:calc(100vw - 24px)}}

@@ -135,7 +135,7 @@ export default function CurriculumExplorer() {
       <p>{t("Only what your faculty actually teaches, grouped so you can find the term you are in.")}</p>
     </section>
 
-    <section className="curriculum-picks" aria-label={t("Faculty and year")}>
+    <section className="curriculum-config" aria-label={t("Faculty and year")}>
       <label><span>{t("FACULTY")}</span>
         <select value={programId} onChange={(event)=>{setProgramId(event.target.value);setOpenSubject("");}}>
           {curriculumPrograms.map((program)=><option key={program.id} value={program.id}>{isArabic ? program.nameAr : program.name}</option>)}

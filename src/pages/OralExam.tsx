@@ -199,6 +199,9 @@ export default function OralExam() {
   // examiner, not the site the student is reading.
   const [examLanguage, setExamLanguage] = useState<Language>(language);
   const copy = COPY[examLanguage];
+  // The page furniture (back link, eyebrow, title, intro) reads in the site
+  // language; only the viva itself follows the exam language the student picked.
+  const chrome = COPY[language];
   const [phase, setPhase] = useState<Phase>("setup");
   const [subjects, setSubjects] = useState<{ subject: string; count: number }[]>([]);
   const [materials, setMaterials] = useState<{ id: string; title: string; subject: string; characters: number }[]>([]);
@@ -491,15 +494,15 @@ export default function OralExam() {
     <main className="oe-page ed-shell" dir={examLanguage === "ar" ? "rtl" : "ltr"} lang={examLanguage}>
       <><AppMast /><AppRail /></>
       <header className="oe-top">
-        <Link to="/dashboard"><ArrowLeft size={16} /> {examLanguage === "ar" ? "الرئيسية" : "Dashboard"}</Link>
+        <Link to="/dashboard"><ArrowLeft size={16} /> {language === "ar" ? "الرئيسية" : "Dashboard"}</Link>
         <span className="oe-brand"><b>R</b> RECALLDOSE</span>
       </header>
 
       <section className="oe-shell">
         <div className="oe-heading">
-          <span className="oe-eyebrow"><GraduationCap size={15} /> {copy.eyebrow}</span>
-          <h1>{copy.title}</h1>
-          <p>{copy.intro}</p>
+          <span className="oe-eyebrow"><GraduationCap size={15} /> {chrome.eyebrow}</span>
+          <h1>{chrome.title}</h1>
+          <p>{chrome.intro}</p>
           <span className={`oe-engine ${engine === "model" ? "is-model" : ""}`}>
             {engine === "model" ? copy.engineModel : copy.engineRubric}
           </span>
