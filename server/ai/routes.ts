@@ -6,6 +6,7 @@ import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildMedicalBrainLayer } from "./medical-brain.js";
 import { getMedicalAIProviders, MEDICAL_MODEL_CONFIGURATION_MESSAGE, type MedicalAIProvider } from "./providers.js";
+import { aiDevModeDiagnostic } from "./dev-mode.js";
 import { recordEngineFailover } from "./engine-events.js";
 import { consumeAiUse, refuse, refundAiUse } from "../plans/entitlements.js";
 import { startQuiz, gradeAnswer } from "./quiz.js";
@@ -475,8 +476,17 @@ router.post("/chat/stream", async (req, res) => {
       }
     }
     for (const provider of getMedicalAIProviders()) {
-      if (provider.apiStyle !== "gradio") continue;
+      // Only the AI development mode provider may answer here without the Gradio
+      // style; it is one OpenAI-compatible call, so its answer is sent in one piece.
+      if (provider.apiStyle !== "gradio" && !provider.devMode) continue;
       try {
+        if (provider.devMode) {
+          const answer = await callOpenAiStyleProvider(provider, mode, prompt, context, examDifficulty, history);
+          send({ text: answer });
+          send({ done: true, engine: "medical" });
+          res.end();
+          return;
+        }
         let last = "";
         for await (const text of streamGradioProvider(provider, mode, prompt, context, examDifficulty, history)) {
           last = text;
@@ -544,7 +554,8 @@ router.post("/quiz/answer", async (req, res) => {
 
 router.get("/status", (_req, res) => {
   const providers = getMedicalAIProviders();
-  res.json({ configured: providers.length > 0, studyConfigured: studyAiEnabled(), strategy: "medical-model-only-automatic-failover", providerCount: providers.length, providers: providers.map(({ name, model }) => ({ name, model })), acceptedModelFamilies: ["MedGemma", "Med42", "BioMistral", "Meditron"], modes: supportedModes });
+  // devMode is the visible marker for operators and tests. It is not shown on answers.
+  res.json({ configured: providers.length > 0, studyConfigured: studyAiEnabled(), strategy: "medical-model-only-automatic-failover", providerCount: providers.length, providers: providers.map(({ name, model }) => ({ name, model })), devMode: aiDevModeDiagnostic(process.env), acceptedModelFamilies: ["MedGemma", "Med42", "BioMistral", "Meditron"], modes: supportedModes });
 });
 
 /**

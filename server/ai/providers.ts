@@ -10,6 +10,8 @@
  * advice about a real patient. That lives in study-ai.ts. This file keeps the
  * stricter rule for clinical answering, which has not changed.
  */
+import { buildAiDevModeProvider } from "./dev-mode.js";
+
 export type MedicalAIProvider = {
   id: string;
   name: string;
@@ -20,6 +22,8 @@ export type MedicalAIProvider = {
   apiStyle: "openai" | "gradio";
   /** The Space's own model key, when it differs from the model id we validate. */
   modelKey: string;
+  /** True only for the AI development mode provider (Gemini free tier, dev and test only). */
+  devMode?: boolean;
 };
 
 const medicalModelPattern = /(?:^|[\/:_-])(medgemma|med42|biomistral|meditron)(?:[\/:._-]|$)/i;
@@ -59,12 +63,17 @@ function readProvider(
 }
 
 export function getMedicalAIProviders(): MedicalAIProvider[] {
+  // AI development mode (server/ai/dev-mode.ts) is opt-in and refuses production.
+  // When active it goes first and is the only provider that skips the allowlist
+  // above. Everything below is unchanged.
+  const providers: MedicalAIProvider[] = [];
+  const devProvider = buildAiDevModeProvider(process.env);
+  if (devProvider) providers.push(devProvider);
   // The Hugging Face Space behind MedGemma cannot answer: a free Hugging Face
   // account gets no inference credits, which is why it failed on 14 Dec. It is
   // kept behind a flag that is off, so the medical host is not in any chain
   // unless a deployment explicitly turns it on.
-  if ((process.env.MEDICAL_AI_ENABLED || "").trim().toLowerCase() !== "on") return [];
-  const providers: MedicalAIProvider[] = [];
+  if ((process.env.MEDICAL_AI_ENABLED || "").trim().toLowerCase() !== "on") return providers;
   const primary = readProvider("MEDICAL_AI", "medical-primary", "MedGemma medical model");
   if (primary) providers.push(primary);
   for (const slot of ["1", "2", "3", "4", "5"] as const) {
