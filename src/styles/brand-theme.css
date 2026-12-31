@@ -2503,3 +2503,19 @@ html[data-theme="dark"] .craft-pinned-plate--framed { filter: none; }
   border-color: rgba(43, 33, 64, .13) !important;
   color: var(--rd-muted) !important;
 }
+
+/* The drug cards were drawn inside the lectures column of a two-column grid, so
+   on a wide screen they sat in a ~500px strip with the page empty beside them.
+   When a lecture result is on the page, let the panel that holds it take the
+   full width; the saved-notes panel moves below it. Phones are unaffected. */
+@media (min-width: 901px) {
+  .st-page.ed-shell .st-layout > section:has(.st-lecture-result) {
+    grid-column: 1 / -1;
+  }
+  .st-page.ed-shell .st-lecture-result {
+    max-width: 100%;
+  }
+  .st-page.ed-shell .st-lecture-result .st-drug-card {
+    max-width: 760px;
+  }
+}
