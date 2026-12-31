@@ -41,7 +41,7 @@ const Hero = () => {
     };
   }, []);
 
-  const headline = t("Hey, future doctor.");
+  const headline = t("Then say it out loud.");
   const headlineWords = headline.split(" ");
   const answeredCorrectly = selectedAnswer === "B";
   const selectedOption = questionOptions.find((option) => option.id === selectedAnswer);
@@ -57,7 +57,7 @@ const Hero = () => {
         <div className="hero-content hero-copy rd-hero-copy">
           <span className="hero-eyebrow rd-hero-eyebrow">
             <span className="eyebrow-pulse" />
-            {t("YOUR DAILY DOSE OF MEDICAL RECALL")}
+            {t("MADE FOR EGYPTIAN MEDICAL FACULTIES")}
           </span>
 
           <h1 className="rd-hero-title">
@@ -75,19 +75,19 @@ const Hero = () => {
           </h1>
 
           <p className="rd-hero-lead">
-            {t("Learn with intention. Recall with confidence.")}
+            {t("Upload the lecture, answer questions made from it, and find the parts you still cannot say.")}
           </p>
           <p className="hero-subtext rd-hero-description">
-            {t("Active recall, exam practice, progress and AI study tools in one place, built for medical and health-science students and used daily.")}
+            {t("A set of questions every day. Every wrong answer stays in your Mistake Bank until it holds.")}
           </p>
 
           <div className="hero-actions rd-hero-actions">
             <a href="/register" className="primary-button rd-primary-button">
-              {t("Start your journey")}
+              {t("Start today's dose")}
               <span className="craft-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
             </a>
             <a href="#features" className="rd-secondary-button">
-              {t("Explore the platform")}
+              {t("See a sample question")}
             </a>
           </div>
 
@@ -117,7 +117,7 @@ const Hero = () => {
             <div className="rd-question-topline">
               <div className="rd-question-brand" dir="auto">
                 <span className="rd-question-brand-icon"><Stethoscope size={17} /></span>
-                <span>RECALLDOSE <small>{t("LEARNING PREVIEW")}</small></span>
+                <span>RECALLDOSE <small>{t("SAMPLE QUESTION · PHYSIOLOGY")}</small></span>
               </div>
               <span className="rd-question-step" dir="auto">{t("SAMPLE · 01")}</span>
             </div>

@@ -15,7 +15,7 @@ const railItems = [
   { label: "Mistake Bank", to: "/mistakes", icon: ShieldCheck },
   { label: "Pharma Lab", to: "/pharma-memory", icon: Pill },
   { label: "Oral exam", to: "/oral-exam", icon: Microscope },
-  { label: "Free resources", to: "/question-resources", icon: Library },
+  { label: "Resources", to: "/question-resources", icon: Library },
   { label: "Plans", to: "/plans", icon: CreditCard },
 ];
 
