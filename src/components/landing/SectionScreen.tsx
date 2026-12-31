@@ -3,6 +3,9 @@ import { useLanguage } from "../../lib/i18n";
 type SectionScreenProps = {
   src: string;
   alt: string;
+  /** A cut-out: the screen sits straight on the page, with no browser frame
+   *  and no dark slab behind it. */
+  bare?: boolean;
 };
 
 /**
@@ -11,8 +14,15 @@ type SectionScreenProps = {
  * drawing of it. Narrower than the showcase frame: it sits inside a section
  * without turning into a full-bleed panel.
  */
-const SectionScreen = ({ src, alt }: SectionScreenProps) => {
+const SectionScreen = ({ src, alt, bare = false }: SectionScreenProps) => {
   const { t } = useLanguage();
+  if (bare) {
+    return (
+      <figure className="rd-section-screen rd-section-screen--bare">
+        <img src={src} alt={t(alt)} loading="lazy" decoding="async" />
+      </figure>
+    );
+  }
   return (
     <figure className="rd-section-screen">
       <div className="craft-frame">

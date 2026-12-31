@@ -580,11 +580,11 @@ body:has(.rd-navbar) .rd-theme-floating { display:none!important; }
 .rd-exam-panel-switch button:disabled { opacity:.32; cursor:not-allowed; }
 .rd-exam-panel-switch>span { color:var(--rd-muted); font-size:9px; }
 .rd-exam-section .exam-feature { border-color:var(--rd-border)!important; background:transparent!important; padding:16px 0!important; }
-.rd-exam-section .exam-feature-icon { width:43px; height:43px; display:grid; place-items:center; border-radius:12px; color:var(--rd-accent)!important; background:color-mix(in srgb,var(--rd-accent) 13%,var(--rd-panel))!important; }
+.rd-exam-section .exam-feature-icon { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; color:var(--rd-accent)!important; background:color-mix(in srgb,var(--rd-accent) 13%,var(--rd-panel))!important; }
 /* One icon set, one optical size: the three feature cards share a 44px circle,
    an 18px glyph at a single stroke weight, and are centred on both axes. */
 .rd-exam-section .exam-feature-icon { width:44px!important; height:44px!important; line-height:0; flex:0 0 auto; }
-.rd-exam-section .exam-feature-icon svg { width:18px!important; height:18px!important; stroke-width:1.9; display:block; }
+.rd-exam-section .exam-feature-icon svg { width:20px!important; height:20px!important; stroke-width:1.7!important; display:block; transform:none; }
 .rd-exam-section .exam-feature { align-items:center; }
 
 

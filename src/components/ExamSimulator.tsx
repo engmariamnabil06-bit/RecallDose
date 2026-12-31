@@ -36,6 +36,7 @@ const ExamSimulator = () => {
         </div>
 
         <SectionScreen
+          bare
           src="/landing/shot-today.png"
           alt="The RecallDose dashboard: today's questions, the exam countdown and the weakest subject."
         />

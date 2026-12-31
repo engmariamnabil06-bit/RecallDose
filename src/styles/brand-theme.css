@@ -2433,6 +2433,25 @@ html[data-theme="light"] .rd-install-help {
   .rd-section-screen { margin: 22px auto 26px; }
 }
 
+/* The study-cycle photo is a cut-out: the screen sits straight on the page.
+   No browser bar, no slab, no border - only a soft ground shadow. */
+.rd-section-screen--bare {
+  max-width: 720px;
+  margin: 34px auto 38px;
+}
+.rd-section-screen--bare img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 0;
+  box-shadow: 0 28px 60px -34px rgba(0, 0, 0, 0.6);
+}
+html[data-theme="light"] .rd-section-screen--bare img {
+  box-shadow: 0 24px 48px -32px rgba(43, 33, 64, 0.35);
+}
+@media (max-width: 720px) { .rd-section-screen--bare { margin: 24px auto 28px; } }
+
 /* Step four of the pinned run is the schedule, not an organ: the screen sits in
    a frame instead of a cut-out, so it reads as the product on purpose. */
 .craft-pinned-plate--framed {
