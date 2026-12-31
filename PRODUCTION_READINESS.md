@@ -2,6 +2,7 @@
 
 Reviewed: 2026-12-05  
 Working branch: `feature/learning-engine-completion`
+Update (2026-12-31): the hardening changes were made on `hyv/recalldose-hardening` and opened as a pull request against `main`.
 
 ## Current product scope
 
@@ -63,10 +64,10 @@ Provider credentials must be configured only in the backend host environment. Ne
 ## Required launch checks
 
 - Review the full migration graph, apply migrations to the intended database only after explicit deployment approval, and verify schema compatibility.
-- Configure production HTTPS origins, secure cookies, password-reset secret, verified email sender, AI keys and durable file storage.
+- Configure production HTTPS origins, secure cookies, password-reset secret, verified email sender, AI keys and durable file storage. The reset secret is required in every environment (at least 32 characters, no fallback).
 - Replace process-local rate limiting with a shared store and add security headers, monitoring and abuse controls.
 - Test account isolation and authorization across users, especially notes, cards, uploads, mistakes, exams and AI context.
-- Add integration and browser E2E tests for signup, login/logout, password reset, study flows, exam scoring, OCR, AI fallback and trial expiry.
+- Add integration and browser E2E tests for signup, login/logout, password reset, study flows, exam scoring, OCR, AI fallback and trial expiry. Unit tests for the reset-token helpers now run with `npm test`.
 - Back up the database and files and perform a restore drill.
 - Test responsive layouts and accessibility on mobile and desktop.
 
@@ -78,4 +79,6 @@ Provider credentials must be configured only in the backend host environment. Ne
 
 ## Release status
 
-The feature branch remains separate from `main`. The earlier CI run [47542723339](https://github.com/engmariamnabil06-bit/RecallDose/actions/runs/47542723339) passed on an earlier snapshot, but it predates the Egypt/medical-AI edition. The current workspace received static syntax/import/CSS checks; a full dependency-backed production build and server typecheck still need to run after `npm ci` on Node.js 22.18.0 or later. No production database migration, medical-model deployment, merchant onboarding, payment activation or deployment has been performed here.
+The feature branch remains separate from `main`. The earlier CI run [47542723339](https://github.com/engmariamnabil06-bit/RecallDose/actions/runs/47542723339) passed on an earlier snapshot, but it predates the Egypt/medical-AI edition. The current workspace received static syntax/import/CSS checks; a full dependency-backed production build and server typecheck still need to run after `npm ci` on Node.js 22.18.0 or later.
+
+Update (2026-12-31): on Node 22, `npm ci`, the frontend build, the server typecheck and the API compile (`tsc -p tsconfig.api.json`) passed in the hardening pass. `prisma contract emit` and `prisma migration check` do not run: the project uses @prisma/orm-toolchain and @prisma/orm-framework 8.0.0-rc.14 while the `prisma` CLI resolves 8.0.1, and the CLI refuses mixed copies. The pins were not changed in that pass. The latest CI run on `main` fails at the same Prisma step, and the new isolation CI job stops at its migration step until this is resolved. No production database migration, medical-model deployment, merchant onboarding, payment activation or deployment has been performed here.

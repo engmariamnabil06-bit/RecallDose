@@ -9,8 +9,12 @@
  *
  *   DATABASE_URL=... BASE_URL=http://localhost:5077/api npx tsx scripts/tenant-isolation.ts
  *
+ * The throwaway accounts use TENANT_TEST_PASSWORD when it is set. Otherwise a
+ * random password is generated for each run. It is never printed.
+ *
  * Exit code 0 means isolated. Any leak prints LEAK and exits 1.
  */
+import crypto from "node:crypto";
 import { Temporal } from "@js-temporal/polyfill";
 Object.assign(globalThis, { Temporal });
 import { db } from "../server/db.js";
@@ -18,6 +22,7 @@ import { findPassages } from "../server/ai/material-citations.js";
 
 const BASE = (process.env.BASE_URL || "http://localhost:5077/api").replace(/\/+$/, "");
 const stamp = Date.now();
+const TEST_PASSWORD = process.env.TENANT_TEST_PASSWORD?.trim() || `Iso-${crypto.randomBytes(18).toString("base64url")}9!`;
 const MARKER_A = `ZEBRAFINCH-${stamp}-A`;
 const MARKER_B = `ZEBRAFINCH-${stamp}-B`;
 const MARKER_A_CARD = `CARDINAL-${stamp}-A`;
@@ -44,7 +49,7 @@ async function api(path: string, options: { method?: string; body?: unknown; coo
 async function register(label: string) {
   const response = await api("/auth/register", {
     method: "POST",
-    body: { email: `isolation-${label}-${stamp}@recalledose.test`, password: "Str0ngPass!2345", firstName: "Iso", lastName: label },
+    body: { email: `isolation-${label}-${stamp}@recalledose.test`, password: TEST_PASSWORD, firstName: "Iso", lastName: label },
   });
   if (response.status !== 201) throw new Error(`register ${label} failed: ${response.status} ${response.text.slice(0, 160)}`);
   return { id: response.payload.user.id as string, cookie: response.cookie, email: response.payload.user.email as string };
