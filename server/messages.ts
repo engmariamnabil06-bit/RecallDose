@@ -237,6 +237,25 @@ const M = {
   auth_could_not_sign_in_please: { code: "auth.could_not_sign_in_please", message: "Could not sign in. Please try again." },
   auth_too_many_sign_in_attempts: { code: "auth.too_many_sign_in_attempts", message: "Too many sign-in attempts for this account. Wait 15 minutes, then try again, or use Forgot password to set a new one." },
   auth_if_an_account_exists: { code: "auth.if_an_account_exists", message: "If an account exists for that email, a password reset link will be sent shortly." },
+  // Exam bank: browse, contribute, generate.
+  exam_bank_could_not_load: { code: "exam_bank.could_not_load", message: "Could not load the exam bank. Try again." },
+  exam_bank_paper_not_found: { code: "exam_bank.paper_not_found", message: "That paper is not in the bank." },
+  exam_bank_please_sign_in: { code: "exam_bank.please_sign_in", message: "Please sign in to use the exam bank." },
+  exam_bank_check_the_form: { code: "exam_bank.check_the_form", message: "Check the form and try again." },
+  exam_bank_could_not_save: { code: "exam_bank.could_not_save", message: "Could not save that paper. Try again." },
+  exam_bank_generation_unavailable: { code: "exam_bank.generation_unavailable", message: "Writing practice questions is not available right now." },
+  exam_bank_generation_failed: { code: "exam_bank.generation_failed", message: "The question writer did not answer. Try again." },
+  exam_bank_generation_quota: { code: "exam_bank.generation_quota", message: "The free AI allowance for today is used up. Try again tomorrow." },
+  // Last 48 hours: the short window before an exam.
+  last48_could_not_load: { code: "last48.could_not_load", message: "Could not work out your last 48 hours. Try again." },
+  last48_please_sign_in: { code: "last48.please_sign_in", message: "Please sign in to see your last 48 hours." },
+  last48_choose_subject: { code: "last48.choose_subject", message: "Choose the subject your exam is in." },
+  // Audio for notes.
+  notes_audio_please_sign_in: { code: "notes_audio.please_sign_in", message: "Please sign in to listen to your notes." },
+  notes_audio_note_not_found: { code: "notes_audio.note_not_found", message: "That note is not in your account." },
+  notes_audio_nothing_to_read: { code: "notes_audio.nothing_to_read", message: "This note has no words to read out loud." },
+  notes_audio_unavailable: { code: "notes_audio.unavailable", message: "The voice is unavailable right now. Try again in a moment." },
+  notes_audio_part_not_found: { code: "notes_audio.part_not_found", message: "That part of the note is not there." },
 } satisfies Record<string, ApiMessage>;
 
 export default M;

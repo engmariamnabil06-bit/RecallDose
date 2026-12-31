@@ -64,6 +64,9 @@ import LectureExams from "./pages/LectureExams";
 import MindMap from "./pages/MindMap";
 import SharedQuestion from "./pages/SharedQuestion";
 import AdminRetention from "./pages/AdminRetention";
+import ExamBank from "./pages/ExamBank";
+import Last48 from "./pages/Last48";
+import NotesAudio from "./pages/NotesAudio";
 
 import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
 import { useRevealOnRoute } from "./lib/reveal";
@@ -257,6 +260,9 @@ function App() {
           <Route path="/exams" element={<ProtectedRoute><ExamsPage /></ProtectedRoute>} />
           <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
           <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
+          <Route path="/exam-bank" element={<ProtectedRoute><ExamBank /></ProtectedRoute>} />
+          <Route path="/last-48" element={<ProtectedRoute><Last48 /></ProtectedRoute>} />
+          <Route path="/listen" element={<ProtectedRoute><NotesAudio /></ProtectedRoute>} />
           <Route path="/recall/session" element={<ProtectedRoute><RecallSession /></ProtectedRoute>} />
           <Route path="/maps/:id" element={<ProtectedRoute><MindMap /></ProtectedRoute>} />
           {/* One shared question, open to anyone holding the link. Deliberately

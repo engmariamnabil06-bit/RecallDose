@@ -1,0 +1,70 @@
+/* The exam bank: same shell as the other workspace pages, one accent for
+   provenance so a student can tell a contributed question from a generated one
+   without reading the sentence. */
+.eb-page { min-height: 100vh; background: radial-gradient(ellipse at 15% 0%, rgba(137,138,196,.16), transparent 38%), #14101F; color: #f5f5f7; padding: 0 22px 64px; }
+.eb-shell { max-width: 960px; margin: 40px auto 0; }
+.eb-heading { text-align: center; max-width: 720px; margin: 0 auto 24px; }
+.eb-kicker { display: inline-flex; align-items: center; gap: 8px; color: #F2EFF8; letter-spacing: .12em; font-size: 11px; font-weight: 800; }
+.eb-heading h1 { font-size: clamp(26px,4.6vw,40px); letter-spacing: -.04em; line-height: 1.15; margin: 14px 0 12px; }
+.eb-heading h1 em { color: #F2EFF8; font-style: normal; }
+.eb-heading p { color: #a5a8b6; line-height: 1.7; }
+.eb-totals { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.eb-totals span { border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 6px 14px; font-size: 12px; color: #cfd2df; }
+.eb-panel { background: rgba(20,22,29,.78); border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 22px; margin-bottom: 18px; }
+.eb-panel h2 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.eb-hint { color: #999dac; font-size: 13px; line-height: 1.65; margin: 0 0 14px; }
+.eb-error { background: rgba(220,80,90,.12); border: 1px solid rgba(220,80,90,.35); color: #ffb8bd; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.eb-notice { background: rgba(120,200,150,.1); border: 1px solid rgba(120,200,150,.3); color: #b7e7c8; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.eb-filters { display: flex; gap: 12px; flex-wrap: wrap; }
+.eb-filters label { flex: 1 1 200px; display: grid; gap: 6px; font-size: 12px; color: #9aa0b4; }
+.eb-filters select, .eb-filters input, .eb-generate input, .eb-generate select {
+  background: #14101F; color: #f5f5f7; border: 1px solid rgba(255,255,255,.09); border-radius: 11px; padding: 10px 12px; font: inherit;
+}
+.eb-papers { display: grid; gap: 12px; }
+.eb-paper { border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px 16px; background: rgba(16,14,26,.6); }
+.eb-paper-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.eb-paper-head strong { display: block; font-size: 15px; line-height: 1.4; }
+.eb-paper-head small { color: #8f93a6; font-size: 12px; line-height: 1.5; }
+.eb-paper-meta { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; font-size: 12px; color: #9aa0b4; }
+.eb-tag { border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; border: 1px solid rgba(255,255,255,.16); }
+.eb-tag-student { color: #cfd6ff; border-color: rgba(140,160,255,.4); background: rgba(140,160,255,.1); }
+.eb-tag-teacher { color: #b7e7c8; border-color: rgba(120,200,150,.4); background: rgba(120,200,150,.1); }
+.eb-tag-ai { color: #f0d9a8; border-color: rgba(230,190,110,.4); background: rgba(230,190,110,.1); }
+.eb-verified { display: inline-flex; align-items: center; gap: 6px; color: #b7e7c8; }
+.eb-unverified { display: inline-flex; align-items: center; gap: 6px; color: #d8b06a; }
+.eb-empty { display: grid; gap: 12px; justify-items: start; color: #9aa0b4; font-size: 14px; }
+.eb-primary { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#F2EFF8,#847C99); color: #14101F; font-weight: 800; padding: 10px 16px; cursor: pointer; font: inherit; }
+.eb-primary:disabled { opacity: .5; cursor: not-allowed; }
+.eb-secondary { display: inline-flex; align-items: center; gap: 8px; background: #1D1830; color: #F2EFF8; border: 1px solid rgba(192,201,238,.18); border-radius: 12px; padding: 10px 14px; font: inherit; cursor: pointer; }
+.eb-ghost { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: #9aa0b4; font: inherit; cursor: pointer; }
+.eb-icon { background: none; border: 0; color: #9aa0b4; cursor: pointer; padding: 4px; }
+.eb-contribute { display: grid; gap: 16px; margin-top: 8px; }
+.eb-questions { display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
+.eb-questions li { border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+.eb-question-head { display: flex; justify-content: space-between; align-items: center; }
+.eb-questions textarea { width: 100%; background: #14101F; color: #f5f5f7; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; padding: 10px 12px; font: inherit; resize: vertical; }
+.eb-options { display: grid; gap: 8px; }
+.eb-options label { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 6px 10px; }
+.eb-options label.is-correct { border-color: rgba(120,200,150,.5); background: rgba(120,200,150,.08); }
+.eb-options label input[type="text"], .eb-options label input:not([type]) { flex: 1; background: transparent; border: 0; color: #f5f5f7; font: inherit; padding: 6px 0; }
+.eb-contribute-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.eb-generate { display: flex; gap: 10px; flex-wrap: wrap; }
+.eb-generate input { flex: 1 1 240px; }
+.eb-modal { position: fixed; inset: 0; background: rgba(8,7,14,.78); display: grid; place-items: center; padding: 20px; z-index: 60; }
+.eb-modal-body { background: #14101F; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; max-width: 760px; width: 100%; max-height: 86vh; overflow: auto; padding: 22px; }
+.eb-modal-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+.eb-modal-head h2 { font-size: 19px; margin: 0 0 6px; }
+.eb-modal-head p { color: #9aa0b4; font-size: 13px; margin: 0; }
+.eb-read { display: grid; gap: 16px; padding-left: 20px; margin: 14px 0 0; }
+.eb-read strong { display: block; line-height: 1.5; margin-bottom: 8px; }
+.eb-read-options { display: grid; gap: 4px; color: #cfd2df; font-size: 14px; }
+.eb-provenance { display: block; margin-top: 8px; font-size: 11.5px; color: #8f93a6; }
+.eb-provenance-ai { color: #d8b06a; }
+.eb-provenance-teacher { color: #b7e7c8; }
+.eb-spin { animation: eb-spin 1s linear infinite; }
+@keyframes eb-spin { to { transform: rotate(360deg); } }
+@media (max-width: 640px) {
+  .eb-page { padding: 0 14px 48px; }
+  .eb-panel { padding: 16px; }
+  .eb-filters label { flex: 1 1 100%; }
+}
