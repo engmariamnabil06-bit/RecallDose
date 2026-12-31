@@ -152,3 +152,126 @@ export async function readCardVoice(userId: string, cardId: string, teacher?: Te
   if (!blobConfigured()) return null;
   return readOriginal(voicePathname(userId, cardId, teacher?.id));
 }
+
+/* ------------------------------------------------------------------ notes */
+
+/**
+ * A note read out loud, in parts.
+ *
+ * The same engine and the same voices as a card's video - this is the app's one
+ * TTS path, not a second stack - with two differences that come from the text
+ * being long and mixed:
+ *
+ * 1. A note is cut into parts of at most ~700 characters, on sentence
+ *    boundaries. Each part is one MP3, cached under the note's own revision, so
+ *    a commute plays a part it has already heard instantly, a changed note is
+ *    re-made instead of serving stale audio, and one slow part never holds up
+ *    the whole note.
+ * 2. Each part chooses its voice from its own text. Notes are written in Arabic
+ *    with English terms dropped in, so a part that is mostly Arabic is read by
+ *    the Egyptian voice and a mostly-English part by the English one, instead of
+ *    one voice mangling half the note.
+ */
+export type NoteSegment = {
+  index: number;
+  text: string;
+  characters: number;
+  arabic: boolean;
+  voice: string;
+  /** Rough read time at the default speed, for the player's own label. */
+  seconds: number;
+};
+
+const SEGMENT_LIMIT = 700;
+
+function splitSentences(paragraph: string): string[] {
+  // Arabic and English sentence ends, kept with the sentence they close.
+  return paragraph
+    .split(/(?<=[.!?؟…])\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+/** Cuts a note into the parts the player will fetch one at a time. */
+export function planNoteSegments(text: string, teacher?: Teacher | null): NoteSegment[] {
+  const paragraphs = String(text ?? "")
+    .replace(/\r\n/g, "\n")
+    .split(/\n{1,}/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  const chunks: string[] = [];
+  let current = "";
+  const flush = () => {
+    if (current.trim()) chunks.push(current.trim());
+    current = "";
+  };
+  for (const paragraph of paragraphs) {
+    for (const sentence of splitSentences(paragraph)) {
+      // A single sentence longer than the limit is cut on a word boundary.
+      if (sentence.length > SEGMENT_LIMIT) {
+        flush();
+        let rest = sentence;
+        while (rest.length > SEGMENT_LIMIT) {
+          const cut = rest.lastIndexOf(" ", SEGMENT_LIMIT);
+          const at = cut > SEGMENT_LIMIT * 0.6 ? cut : SEGMENT_LIMIT;
+          chunks.push(rest.slice(0, at).trim());
+          rest = rest.slice(at).trim();
+        }
+        current = rest;
+        continue;
+      }
+      if ((current ? `${current} ${sentence}` : sentence).length > SEGMENT_LIMIT) {
+        flush();
+        current = sentence;
+      } else {
+        current = current ? `${current} ${sentence}` : sentence;
+      }
+    }
+    // A paragraph break is a natural pause, so it ends a part.
+    flush();
+  }
+  flush();
+
+  return chunks.map((chunk, index) => {
+    const arabic = isMostlyArabic(chunk);
+    return {
+      index,
+      text: chunk,
+      characters: chunk.length,
+      arabic,
+      voice: voiceFor(chunk, teacher),
+      // Read-aloud pace is roughly 14 characters a second at normal speed.
+      seconds: Math.max(4, Math.round(chunk.length / 14)),
+    };
+  });
+}
+
+/** Where one part's MP3 lives. The revision makes an edited note a new file. */
+export const noteAudioPathname = (userId: string, noteId: string, revision: string, index: number) =>
+  `recalldose/voices/notes/${userId}/${noteId}-${revision}-${index}.mp3`;
+
+/** A part already made, or null. */
+export async function readNoteSegment(userId: string, noteId: string, revision: string, index: number) {
+  if (!blobConfigured()) return null;
+  return readOriginal(noteAudioPathname(userId, noteId, revision, index));
+}
+
+/**
+ * One part's audio, made if it is not there yet.
+ *
+ * The bytes are returned even when the store is not configured: the student is
+ * mid-commute, and a part that plays once is better than an error. Caching is
+ * the improvement, not the requirement.
+ */
+export async function noteSegmentAudio(input: {
+  userId: string; noteId: string; revision: string; index: number; text: string; teacher?: Teacher | null;
+}): Promise<Buffer> {
+  const cached = await readNoteSegment(input.userId, input.noteId, input.revision, input.index);
+  if (cached) return Buffer.from(await new Response(cached.stream as ReadableStream).arrayBuffer());
+  const audio = await synthesise(input.text, input.teacher);
+  if (blobConfigured()) {
+    await keepOriginal(noteAudioPathname(input.userId, input.noteId, input.revision, input.index), audio, "audio/mpeg").catch(() => undefined);
+  }
+  return audio;
+}

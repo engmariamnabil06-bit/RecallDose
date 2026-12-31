@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardList, CloudUpload, CreditCard, GraduationCap, Home, Library, Menu, Microscope, Pill, ShieldCheck, X } from "lucide-react";
+import { AlarmClock, Archive, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardList, CloudUpload, CreditCard, GraduationCap, Headphones, Home, Library, Menu, Microscope, Pill, ShieldCheck, X } from "lucide-react";
 import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
 import { useLanguage } from "../lib/i18n";
@@ -11,6 +11,8 @@ const navGroups = [
     { label: "Home", to: "/dashboard", icon: Home },
     { label: "AI Tutor", to: "/ai-tutor", icon: Brain, tag: "NEW" },
     { label: "Exams", to: "/exams", icon: ClipboardList },
+    { label: "Exam bank", to: "/exam-bank", icon: Archive },
+    { label: "Last 48 hours", to: "/last-48", icon: AlarmClock },
     { label: "Subjects & Curriculum", to: "/curriculum", icon: GraduationCap },
     { label: "Pharma Memory Lab", to: "/pharma-memory", icon: Pill },
   ]},
@@ -19,6 +21,7 @@ const navGroups = [
     { label: "Mistake Bank", to: "/mistakes", icon: ShieldCheck },
     { label: "Review Schedule", to: "/review-schedule", icon: CalendarDays },
     { label: "Flashcards", to: "/study-tools", icon: BookMarked },
+  { label: "Listen to notes", to: "/listen", icon: Headphones },
     { label: "Analytics", to: "/progress", icon: ChartNoAxesCombined },
   ]},
 ];

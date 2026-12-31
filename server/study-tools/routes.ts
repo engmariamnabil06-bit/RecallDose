@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { extractFigures, pdfPageCount, pdfjs, renderPagePng } from "./figures.js";
 import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js";
-import { readCardVoice, voiceForCard } from "./voice.js";
+import { noteSegmentAudio, planNoteSegments, readCardVoice, readNoteSegment, voiceForCard } from "./voice.js";
 import { setTeacherForUser, teacherForUser, teachers } from "./teacher.js";
 import { createWorker } from "tesseract.js";
 import { looksArabic, rebuildPage, tidyArabicWords } from "./arabic-text.js";
@@ -463,6 +463,86 @@ router.delete("/notes/:id", async (req, res) => {
   } catch (error) {
     console.error("delete study note", error);
     return res.status(500).json({ ...M.study_could_not_delete_this_note });
+  }
+});
+
+/**
+ * The plan for listening to one note: how many parts, how long, which voice.
+ *
+ * Nothing is synthesised here. The player asks for this first, then fetches the
+ * parts it actually plays, so opening the player on a long note costs nothing.
+ */
+router.get("/notes/:id/audio", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.notes_audio_please_sign_in });
+  const note = await db.orm.public.StudyNote.where({ id: req.params.id, userId: user.id }).first();
+  if (!note) return res.status(404).json({ ...M.notes_audio_note_not_found });
+  const text = String((note as any).content ?? "");
+  if (!text.trim()) return res.status(400).json({ ...M.notes_audio_nothing_to_read });
+
+  try {
+    const teacher = await teacherForUser(user.id);
+    const segments = planNoteSegments(text, teacher);
+    const revision = new Date(String((note as any).updatedAt)).toISOString();
+    const ready: boolean[] = [];
+    for (const segment of segments) {
+      ready.push(Boolean(await readNoteSegment(user.id, String((note as any).id), revision, segment.index)));
+    }
+    return res.json({
+      noteId: String((note as any).id),
+      title: String((note as any).title ?? ""),
+      subject: String((note as any).subject ?? ""),
+      revision,
+      totalCharacters: text.length,
+      seconds: segments.reduce((sum, segment) => sum + segment.seconds, 0),
+      segments: segments.map((segment, position) => ({
+        index: segment.index,
+        characters: segment.characters,
+        arabic: segment.arabic,
+        voice: segment.voice,
+        seconds: segment.seconds,
+        ready: ready[position],
+      })),
+    });
+  } catch (error) {
+    console.error("note audio plan", error);
+    return res.status(500).json({ ...M.notes_audio_unavailable });
+  }
+});
+
+/**
+ * One part of a note, as MP3.
+ *
+ * The part is made on first request and cached under the note's revision, so the
+ * second commute over the same note streams from the store. A synthesis failure
+ * answers with a sentence, never a broken player.
+ */
+router.get("/notes/:id/audio/:index", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.notes_audio_please_sign_in });
+  const note = await db.orm.public.StudyNote.where({ id: req.params.id, userId: user.id }).first();
+  if (!note) return res.status(404).json({ ...M.notes_audio_note_not_found });
+
+  try {
+    const teacher = await teacherForUser(user.id);
+    const segments = planNoteSegments(String((note as any).content ?? ""), teacher);
+    const wanted = segments.find((segment) => segment.index === Number(req.params.index));
+    if (!wanted) return res.status(404).json({ ...M.notes_audio_part_not_found });
+    const revision = new Date(String((note as any).updatedAt)).toISOString();
+    const audio = await noteSegmentAudio({
+      userId: user.id,
+      noteId: String((note as any).id),
+      revision,
+      index: wanted.index,
+      text: wanted.text,
+      teacher,
+    });
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Cache-Control", "private, max-age=86400");
+    return res.send(audio);
+  } catch (error) {
+    console.error("note audio segment", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ ...M.notes_audio_unavailable });
   }
 });
 
