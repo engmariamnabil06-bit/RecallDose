@@ -2519,3 +2519,20 @@ html[data-theme="dark"] .craft-pinned-plate--framed { filter: none; }
     max-width: 760px;
   }
 }
+
+/* Light theme, the sample learning card.
+   The lavender panel inside it was painted flat, so it ended in a hard square
+   edge under a card whose top corners are rounded, and the band below it ran the
+   card's full width with the same straight cut. The panel takes the card's
+   radius here, and the band becomes a footer with a hairline instead of a hard
+   colour change. Nothing is repositioned and the dark theme is untouched. */
+:root[data-theme="light"] .rd-study-demo { overflow: hidden; }
+:root[data-theme="light"] .rd-study-demo :where(.rd-study-question, .rd-study-reading) {
+  border-radius: 16px !important;
+  border: 1px solid rgba(43, 33, 64, .10) !important;
+}
+:root[data-theme="light"] .rd-study-demo .rd-study-demo-foot {
+  margin-top: 14px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid rgba(43, 33, 64, .12) !important;
+}
