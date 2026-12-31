@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState, type ReactNode, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, Brain, CheckCircle2, Clock3, CalendarClock, LogOut, Repeat, RotateCcw, Target, TrendingUp } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import PastPapers from "../components/PastPapers";
@@ -1007,6 +1007,7 @@ export function ExamsPage() {
   const [examHistory, setExamHistory] = useState<Array<{attemptId:string;title:string;subject:string|null;topic:string|null;score:number|null;pendingMarking?:boolean;writtenPoints?:number|null;writtenMaxPoints?:number|null;correctAnswers:number;wrongAnswers:number;skippedAnswers:number;totalQuestions:number;completedAt:string}>>([]);
   const [examAnalytics, setExamAnalytics] = useState<{totalExams:number;averageScore:number|null;bestScore:number|null;pendingExams?:number;bySubject:Array<{subject:string;exams:number;averageScore:number}>}>({totalExams:0,averageScore:null,bestScore:null,bySubject:[]});
   const [activeAttempts, setActiveAttempts] = useState<ActiveAttempt[]>([]);
+  const [activeLoaded, setActiveLoaded] = useState(false);
   const [exam, setExam] = useState<Exam | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
@@ -1055,7 +1056,8 @@ export function ExamsPage() {
       })
       .catch((cause) => {
         if (active) setError(cause instanceof Error ? cause.message : "Could not load active exam attempts.");
-      });
+      })
+      .finally(() => { if (active) setActiveLoaded(true); });
     return () => { active = false; };
   }, []);
   // Re-run when a result is left, so the analytics and history on the list page
@@ -1128,6 +1130,24 @@ export function ExamsPage() {
       setBusy(false);
     }
   }
+
+  /**
+   * A paper opened from the exam bank asks this page to start it on arrival.
+   * The bank therefore has no runner of its own: it hands over to the same
+   * start call, the same attempt and the same results as this list.
+   */
+  const [searchParams] = useSearchParams();
+  const autoStarted = useRef<string | null>(null);
+  useEffect(() => {
+    const wanted = searchParams.get("start");
+    if (!wanted || autoStarted.current === wanted || loading || busy || !activeLoaded) return;
+    autoStarted.current = wanted;
+    const running = activeAttempts.find((item) => item.examId === wanted);
+    if (running) { void resumeAttempt(running); return; }
+    const listed = exams.find((item) => item.id === wanted);
+    if (listed) { void startExam(listed); return; }
+    setError(t("That paper is no longer in the bank."));
+  }, [searchParams, loading, busy, activeLoaded, activeAttempts, exams]);
 
   function jumpToQuestion(index: number) {
     const target = questions[index];

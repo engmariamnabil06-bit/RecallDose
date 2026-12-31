@@ -63,8 +63,21 @@
 .eb-provenance-teacher { color: #b7e7c8; }
 .eb-spin { animation: eb-spin 1s linear infinite; }
 @keyframes eb-spin { to { transform: rotate(360deg); } }
+/* Two ways into a paper: answer it, or read it. Both are full-width on a phone
+   so a thumb hits the right one first time. */
+.eb-paper-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.eb-paper-actions .eb-primary, .eb-paper-actions .eb-secondary { min-height: 44px; }
+.eb-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 6px; }
+.eb-modal-actions .eb-primary { min-height: 44px; }
+
 @media (max-width: 640px) {
   .eb-page { padding: 0 14px 48px; }
   .eb-panel { padding: 16px; }
   .eb-filters label { flex: 1 1 100%; }
+  .eb-paper-actions { display: grid; grid-template-columns: 1fr; }
+  .eb-paper-actions button, .eb-modal-actions button { width: 100%; justify-content: center; min-height: 48px; }
+  .eb-primary, .eb-secondary { min-height: 44px; }
+  .eb-modal { padding: 10px; }
+  .eb-modal-body { padding: 16px; max-height: 92vh; border-radius: 16px; }
+  .eb-modal-head h2 { font-size: 17px; }
 }
