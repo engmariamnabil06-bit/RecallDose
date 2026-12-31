@@ -18,7 +18,7 @@ export default function StudyModeShowcase() {
   const correct = answer === "B";
 
   return (
-    <section className="rd-study-showcase" id="question-bank">
+    <section className="rd-study-showcase" id="study-modes">
       <div className="rd-study-showcase-inner">
         <div className="rd-study-showcase-copy">
           <span className="rd-section-kicker"><BookOpen size={15}/> {t("LEARN IT. TEST IT. UNDERSTAND IT.")}</span>
