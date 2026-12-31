@@ -123,7 +123,7 @@ async function eligibleForExam(exam: any, student: { faculty?: string; year?: st
   // question that names a year only belongs in a paper for that year. This is what
   // stops one "comprehensive" paper mixing nursing, pharmacy and dentistry items in
   // front of a medicine student.
-  const belongsToStudent = (question: any) => {
+  const belongsToStudent = (question: any, chosenPaper = false) => {
     if (!student) return true;
     // Stored values are free text, so "3" and "3rd Year" have to mean the same
     // year here too; comparing the raw strings kept a year-3 student out of a
@@ -134,11 +134,16 @@ async function eligibleForExam(exam: any, student: { faculty?: string; year?: st
     const examYear = normalizeYear(exam.year);
     if (faculty && examFaculty && faculty !== examFaculty) return false;
     if (year && examYear && year !== examYear) return false;
+    // A paper the student picked out of the exam bank is their own choice: the
+    // bank shows every year, so a second-year paper has to be sittable by a
+    // third-year student who chose it. An exam they were merely shown is still
+    // scoped to their faculty and year.
+    if (chosenPaper) return true;
     if (faculty && student.faculty && faculty !== normalizeFaculty(student.faculty)) return false;
     if (year && student.year && year !== normalizeYear(student.year)) return false;
     return true;
   };
-  if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id) && belongsToStudent(question));
+  if (ownIds.size) return pool.filter(({ question }: any) => ownIds.has(question.id) && belongsToStudent(question, true));
   return pool.filter(({ question }: any) => belongsToStudent(question) && (!exam.subject || question.subject === exam.subject) && (!exam.topic || question.topic === exam.topic) && (!(exam as any).block || question.block === (exam as any).block));
 }
 /**
