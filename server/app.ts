@@ -35,7 +35,6 @@ const configuredOrigins = new Set([
   process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
   process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`,
   process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
-  "https://recall-dose-e9im.vercel.app",
   "https://recall-dose.vercel.app",
   // A host that is not Vercel sets the app's own public URL here: without it
   // every POST from that host is refused as an unknown origin.

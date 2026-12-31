@@ -2494,3 +2494,12 @@ html[data-theme="dark"] .craft-pinned-plate--framed { filter: none; }
     align-items: center !important;
   }
 }
+
+/* The pharma preview pill kept its night surface in the light theme, so it read
+   as a heavy navy bar under a light strip. Give it the light surface the rest of
+   the theme uses. */
+:root[data-theme="light"] .pharma-preview-pill {
+  background: rgba(248, 246, 252, .9) !important;
+  border-color: rgba(43, 33, 64, .13) !important;
+  color: var(--rd-muted) !important;
+}
