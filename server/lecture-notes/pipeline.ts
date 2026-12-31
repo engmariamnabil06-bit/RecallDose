@@ -90,8 +90,8 @@ export async function runPipeline(deps: PipelineDeps): Promise<LectureNote> {
     write: deps.write ?? geminiWriter,
     storeFigure: async (frame) => {
       const key = deps.storeFigure
-        ? await deps.storeFigure("demo", frame.at, frame.png, frame.width, frame.height)
-        : `demo/figure-${frame.at}.png`;
+        ? await deps.storeFigure("demo", frame.at, frame.image, frame.width, frame.height)
+        : `demo/figure-${frame.at}.jpg`;
       return key ? { storageKey: key } : null;
     },
   });
@@ -129,8 +129,8 @@ export async function processLectureNote(userId: string, id: string, mediaPath: 
       onStage: (stage) => setStatus(userId, id, stage),
       storeFigure: async (ownerId, at, bytes) => {
         const fileId = crypto.randomUUID();
-        const key = originalPathname(ownerId === "demo" ? userId : ownerId, fileId, "png");
-        const saved = await keepOriginal(key, bytes, "image/png");
+        const key = originalPathname(ownerId === "demo" ? userId : ownerId, fileId, "jpg");
+        const saved = await keepOriginal(key, bytes, "image/jpeg");
         return saved ? key : null;
       },
     });

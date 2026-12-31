@@ -113,7 +113,7 @@ router.post("/link", async (req, res) => {
 
   const row = await createLectureNote({
     userId: user.id,
-    title: String(req.body?.title ?? "").trim() || titleFromUrl(resolved.source.url),
+    title: String(req.body?.title ?? "").trim() || titleFromUrl(resolved.fetchUrl),
     sourceKind: "link",
     sourceLabel: resolved.fetchUrl,
   });
@@ -225,14 +225,16 @@ router.delete("/:id", async (req, res) => {
 router.get("/figures/:key(*)", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ error: "لازم تسجلي دخول الأول." });
-  const key = String(req.params.key ?? "");
+  // Express 5 types a `:key(*)` wildcard param as "key(*)", not "key".
+  const params = req.params as Record<string, string | undefined>;
+  const key = String(params["key(*)"] ?? params.key ?? "");
   const owned = (await listLectureNotes(user.id, 100)).some((note) =>
     note.note?.sections.some((section) => section.figures.some((figure) => figure.storageKey === key)),
   );
   if (!owned) return res.status(404).json({ error: "الشكل ده مش موجود." });
   const file = await readOriginal(key);
   if (!file) return res.status(404).json({ error: "الشكل ده مش موجود." });
-  res.setHeader("content-type", "image/png");
+  res.setHeader("content-type", "image/jpeg");
   res.setHeader("cache-control", "private, max-age=86400");
   res.send(file);
 });
