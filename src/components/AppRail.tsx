@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { AlarmClock, Archive, BookMarked, Brain, ChartNoAxesCombined, ClipboardList, CreditCard, Headphones, Home, Library, Microscope, Pill, ShieldCheck } from "lucide-react";
+import { AlarmClock, Archive, BookMarked, Brain, ChartNoAxesCombined, ClipboardList, CreditCard, GraduationCap, Headphones, Home, Library, Microscope, Pill, ShieldCheck } from "lucide-react";
 import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
 import { useLanguage } from "../lib/i18n";
@@ -18,6 +18,7 @@ const railItems = [
   { label: "Mistake Bank", to: "/mistakes", icon: ShieldCheck },
   { label: "Pharma Lab", to: "/pharma-memory", icon: Pill },
   { label: "Oral exam", to: "/oral-exam", icon: Microscope },
+  { label: "Grow your skills", to: "/skills", icon: GraduationCap },
   { label: "Free resources", to: "/question-resources", icon: Library },
   { label: "Plans", to: "/plans", icon: CreditCard },
 ];

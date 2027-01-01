@@ -260,6 +260,11 @@ const M = {
   notes_audio_nothing_to_read: { code: "notes_audio.nothing_to_read", message: "This note has no words to read out loud." },
   notes_audio_unavailable: { code: "notes_audio.unavailable", message: "The voice is unavailable right now. Try again in a moment." },
   notes_audio_part_not_found: { code: "notes_audio.part_not_found", message: "That part of the note is not there." },
+  // «نمّي مهاراتك»: the practical skills section.
+  skills_there_is_not_enough: { code: "skills.there_is_not_enough", message: "There is not enough readable text in this material to build the lesson." },
+  skills_the_lesson_did_not_come: { code: "skills.the_lesson_did_not_come", message: "The lesson did not come back this time. Your material is saved; try again in a minute." },
+  skills_write_your_reading_first: { code: "skills.write_your_reading_first", message: "Write your reading of the line first." },
+  skills_that_line_is_not: { code: "skills.that_line_is_not", message: "That line is no longer available. Build the lesson again." },
 } satisfies Record<string, ApiMessage>;
 
 export default M;

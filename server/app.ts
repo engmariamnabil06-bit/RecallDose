@@ -29,6 +29,7 @@ import pastPaperRoutes from "./past-papers/routes.js";
 import { shareRouter, publicShareRouter } from "./share/routes.js";
 import examBankRoutes from "./exam-bank/routes.js";
 import last48Routes from "./last-48/routes.js";
+import skillRoutes from "./skills/routes.js";
 dotenv.config();
 
 const app = express();
@@ -125,6 +126,7 @@ app.use("/api/mindmaps", mindMapRoutes);
 app.use("/api/past-papers", pastPaperRoutes);
 app.use("/api/exam-bank", examBankRoutes);
 app.use("/api/last-48", last48Routes);
+app.use("/api/skills", skillRoutes);
 app.use("/api", visitRoutes);
 app.use("/api/share", shareRouter);
 // No session on anything under /api/public: a stranger holding a link is the
