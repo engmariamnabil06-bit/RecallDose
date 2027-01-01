@@ -77,7 +77,10 @@ export async function buildRecallTwin(input: RecallTwinInput) {
   const derivedWeakSpots = weakSpots.length > 0
     ? weakSpots
     : progressRecords
-        .filter((item) => item.questionsSolved >= 2 && (item.accuracy < 70 || item.wrongAnswers >= 2))
+        // One wrong answer is enough to be worth revisiting. Requiring two answers
+        // and two mistakes per topic meant a student with five misses spread over
+        // five topics saw an empty weak-spots page while the mistake bank held them.
+        .filter((item) => item.questionsSolved >= 1 && (item.accuracy < 70 || item.wrongAnswers >= 1))
         .map((item) => ({
           subject: item.subject,
           topic: item.topic,
