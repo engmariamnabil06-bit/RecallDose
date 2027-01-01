@@ -8,7 +8,7 @@ import { detectWeakSpots } from "../weakspots/service.js";
 import { recordStudyActivity } from "../activity/service.js";
 import { callGemini, studyAiEnabled } from "../ai/study-ai.js";
 import { matchesStudent, normalizeFaculty, normalizeYear } from "../scoping.js";
-import { readBankMeta } from "../exam-bank/service.js";
+import { humanDescription, readBankMeta } from "../exam-bank/service.js";
 const router = Router();
 // Each attempt persists its freshly sampled questions as placeholder Answer rows (selectedOptionId=null).
 // This lets students resume the same attempt while future attempts receive a new random sample.
@@ -173,7 +173,7 @@ router.get("/", async (req, res) => {
       // general ones that name neither.
       if (!matchesStudent(exam, student)) continue;
       const eligible = (await eligibleForExam(exam, student)).length;
-      visible.push({ kind: examKind(exam), id: exam.id, title: exam.title, description: exam.description, subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
+      visible.push({ kind: examKind(exam), id: exam.id, title: exam.title, description: humanDescription(exam.description), subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
     }
     visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
     return res.json({ exams: visible, student });
@@ -261,7 +261,7 @@ router.get("/active", async (req, res) => {
         attemptId: attempt.id,
         examId: exam.id,
         title: exam.title,
-        description: exam.description,
+        description: humanDescription(exam.description),
         subject: exam.subject,
         topic: exam.topic,
         durationMinutes: exam.durationMinutes,
