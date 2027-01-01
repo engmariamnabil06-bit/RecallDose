@@ -5,6 +5,7 @@ import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
 import { useLanguage } from "../lib/i18n";
 import { apiUrl } from "../lib/api";
+import { useIsAdmin } from "../lib/isAdmin";
 
 const navGroups = [
   { label: "LEARN", items: [
@@ -25,6 +26,10 @@ const navGroups = [
     { label: "Analytics", to: "/progress", icon: ChartNoAxesCombined },
   ]},
 ];
+
+// Authoring pages: only an admin is offered them, so a student never sees a
+// link that would end in a refusal.
+const adminOnly = new Set(["/exam-bank"]);
 
 const workspaceGroup = { label: "WORKSPACE", items: [
   { label: "Upload & OCR", to: "/upload-ocr", icon: CloudUpload },
@@ -58,6 +63,11 @@ const featureLinks = [
 export default function AppMast({ initials: known }: { initials?: string } = {}) {
   const { t } = useLanguage();
   const { pathname } = useLocation();
+  const isAdmin = useIsAdmin();
+  const visibleGroups = [...navGroups, workspaceGroup].map((group) => ({
+    ...group,
+    items: isAdmin ? group.items : group.items.filter((item: { to: string }) => !adminOnly.has(item.to)),
+  }));
   const [menuOpen, setMenuOpen] = useState(false);
   const [featuresOpen, setFeaturesOpen] = useState(false);
   const [featuresMenu, setFeaturesMenu] = useState(false);
@@ -191,7 +201,7 @@ export default function AppMast({ initials: known }: { initials?: string } = {})
           <ChevronDown size={16} className={featuresOpen ? "is-open" : undefined} />
         </button>
         <div className={`ed-menu-groups${featuresOpen ? " is-open" : ""}`}>
-        {[...navGroups, workspaceGroup].map((group) => <div className="ed-menu-group" key={group.label}>
+        {visibleGroups.map((group) => <div className="ed-menu-group" key={group.label}>
           <span className="ed-label">{t(group.label)}</span>
           {group.items.map(({ label, to, icon: Icon }: { label: string; to: string; icon: typeof Home }) => (
             <Link key={label} to={to} onClick={() => setMenuOpen(false)}><Icon size={16} />{t(label)}</Link>
