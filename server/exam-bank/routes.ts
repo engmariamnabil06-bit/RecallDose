@@ -158,6 +158,7 @@ router.get("/papers/:examId", async (req, res) => {
           id: exam.id,
           title: String((exam as any).title ?? ""),
           university,
+          faculty: String((exam as any).block ?? ""),
           year: String((exam as any).year ?? ""),
           subject,
           provenance: meta,
