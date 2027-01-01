@@ -79,6 +79,27 @@ function toInstant(value: unknown): Temporal.Instant | null {
 type VerifiableUser = { id: string; email: string; emailVerified?: boolean | null; createdAt?: unknown };
 
 /**
+ * Whether the last attempt to send an email actually went out.
+ *
+ * "Configured" is not the same as "working": the provider key can be present and
+ * the domain unverified, which is exactly the state that locked new students out
+ * - every account created after the cutoff was refused the AI and uploads, and
+ * nothing they could do would change it. The gate below is only worth enforcing
+ * while a confirmation link can reach an inbox, so it asks this instead of the
+ * environment. Unknown counts as not working: a fresh instance must not block a
+ * student on a guess.
+ */
+let mailDelivery: "ok" | "failed" | "unknown" = "unknown";
+
+export function recordMailOutcome(sent: boolean): void {
+  mailDelivery = sent ? "ok" : "failed";
+}
+
+export function mailIsWorking(): boolean {
+  return mailDelivery === "ok";
+}
+
+/**
  * Whether this account has done what it needs to.
  *
  * An account created before the cutoff counts as confirmed, which is every
@@ -86,6 +107,9 @@ type VerifiableUser = { id: string; email: string; emailVerified?: boolean | nul
  */
 export function emailVerifiedEnough(user: VerifiableUser): boolean {
   if (!isEmailVerificationEnforced()) return true;
+  // No working way to confirm means no reason to refuse: the address stays on
+  // file and the confirm-later path is unchanged for when mail comes back.
+  if (!mailIsWorking()) return true;
   if (user.emailVerified) return true;
   const created = toInstant(user.createdAt);
   if (!created) return true;
@@ -111,7 +135,7 @@ export async function verificationGateForUser(userId: string): Promise<Verificat
   // created after the cutoff is blocked from uploads and the AI for good, and
   // nothing the student does unblocks it. The gate comes back by itself the
   // moment mail is configured, which is the state it was designed for.
-  if (!isEmailVerificationConfigured()) {
+  if (!isEmailVerificationConfigured() || !mailIsWorking()) {
     console.warn("email confirmation is enforced but cannot be sent; letting unconfirmed accounts through until mail is configured");
     return { allowed: true };
   }
@@ -239,11 +263,14 @@ async function sendEmail(to: string, subject: string, html: string, text: string
     });
     if (!response.ok) {
       console.error("email provider returned status", response.status);
+      recordMailOutcome(false);
       return false;
     }
+    recordMailOutcome(true);
     return true;
   } catch (error) {
     console.error("email delivery failed:", error instanceof Error ? error.message : "unknown error");
+    recordMailOutcome(false);
     return false;
   }
 }

@@ -127,8 +127,11 @@ router.post("/register", async (req, res) => {
     // Signing up no longer signs anyone in. The address has to be confirmed
     // first, and the answer below is exactly what an address that already has an
     // account gets, so this endpoint no longer says which addresses exist.
-    await sendVerificationFor(user).catch(() => false);
-    return res.status(202).json({ verificationRequired: true, email: user.email });
+    const mailed = await sendVerificationFor(user).catch(() => false);
+    // The account exists and works either way; `mailSent` lets the page say the
+    // truth about the address instead of sending the student to an inbox that
+    // will stay empty.
+    return res.status(202).json({ verificationRequired: true, email: user.email, mailSent: mailed });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not create account";
 

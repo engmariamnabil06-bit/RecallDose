@@ -327,7 +327,9 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
       // nobody needed and, while mail is down, a dead end.
       if (data?.verificationRequired) {
         setErrors({
-          general: `Your account is ready. Sign in with ${data.email || email} and the password you just chose. We will also send a confirmation link when mail is working, and you can confirm your address any time from your profile.`,
+          general: data?.mailSent === false
+            ? `Your account is ready. Sign in now with ${data.email || email} and the password you just chose. We could not send a confirmation email yet, so your address is not confirmed - you can confirm it later from your profile, and everything else works now.`
+            : `Your account is ready. Sign in with ${data.email || email} and the password you just chose. We also sent a confirmation link; you can confirm your address any time from your profile.`,
         });
         return;
       }
