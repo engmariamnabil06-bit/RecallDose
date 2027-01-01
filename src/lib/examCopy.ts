@@ -79,3 +79,28 @@ export function examDescription(
   }
   return exam.description || t("A focused practice exam based on the active question bank.");
 }
+
+/**
+ * The provenance line under a paper's name, in the reader's language.
+ *
+ * It was composed on the server ("AI-generated practice · all universities ·
+ * Histology · not an official paper") and printed as-is, so an Arabic page
+ * carried an English sentence under an Arabic title. The same parts are already
+ * on the payload; the sentence is written here instead.
+ */
+export function bankProvenanceLine(parts: BankParts | null | undefined, t: Translate): string {
+  if (!parts) return "";
+  const kind = parts.kind === "ai"
+    ? t("AI-generated practice")
+    : parts.kind === "teacher"
+      ? t("Contributed by a teacher")
+      : parts.kind === "student"
+        ? t("Contributed by a student")
+        : "";
+  return [
+    kind,
+    (parts.university || "").trim() || t("All universities"),
+    (parts.subject || "").trim(),
+    parts.formatVerified ? t("Format verified") : t("not an official paper"),
+  ].filter(Boolean).join(" · ");
+}
