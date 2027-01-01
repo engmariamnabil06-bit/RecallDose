@@ -2344,7 +2344,7 @@ const ARABIC: Record<string, string> = {
   "Every paper for your faculty, in one place.": "كل ورقة لكليتك في مكان واحد.",
   "Every paper for": "كل ورقة لـ",
   "faculty, in one place.": "في مكان واحد.",
-  "Choose your university, your year and your subject, and see what exists. Nothing here is a copied exam paper: every question was written by a student, a teacher or the app itself, and each one says which. Where nobody has confirmed how a faculty sets its paper, this page shows no format and no timing rather than a guess.": "اختار جامعتك وسنتك والمادة، وشوف الموجود. مفيش هنا ورقة امتحان منسوخة: كل سؤال مكتوب من طالب أو دكتور أو التطبيق نفسه، وكل سؤال مكتوب مصدره. ولو مفيش حد أكد شكل ورقة الكلية، الصفحة مش بتعرض شكل ولا وقت بدل ما تخمّن.",
+  "Choose your university, your year and your subject, and see what exists. Nothing here is a copied exam paper: every question was written by a teacher or by the app itself, and each one says which. Where nobody has confirmed how a faculty sets its paper, this page shows no format and no timing rather than a guess.": "اختار جامعتك وسنتك والمادة، وشوف الموجود. مفيش هنا ورقة امتحان منسوخة: كل سؤال مكتوب من دكتور أو من التطبيق نفسه، وكل سؤال مكتوب مصدره. ولو مفيش حد أكد شكل ورقة الكلية، الصفحة مش بتعرض شكل ولا وقت بدل ما تخمّن.",
   "Pick your paper": "اختار ورقتك",
   "University": "الجامعة",
   "Any university": "أي جامعة",
