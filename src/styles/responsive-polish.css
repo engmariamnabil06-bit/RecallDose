@@ -833,7 +833,18 @@ table { max-width: 100%; }
 .feature-page-inner .feature-header {
   max-width: 100% !important;
   margin-inline: 0 !important;
+  /* The block carried a card's shadow and radius but no box of its own, so the
+     panel its reader sees ended above the description and the line straddled
+     the edge. It is a real panel now: same width as the card below, its own
+     padding, and the description sits inside it with room under it. */
+  padding: 30px 34px 34px !important;
+  border: 1px solid var(--rd-border) !important;
+  border-radius: 26px !important;
+  background: var(--rd-panel) !important;
 }
 .feature-page-inner .feature-header h1 {
   max-width: 100% !important;
+}
+.feature-page-inner .feature-header p {
+  margin-bottom: 0 !important;
 }
