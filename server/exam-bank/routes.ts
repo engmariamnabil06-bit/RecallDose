@@ -29,6 +29,7 @@ import {
   provenanceToken,
   publishedPapers,
   readBankMeta,
+  scopePapersForStudent,
   validateContribution,
   type BankMeta,
 } from "./service.js";
@@ -45,6 +46,18 @@ function tokenFrom(req: Request): string | null {
 async function userFor(req: Request) {
   const token = tokenFrom(req);
   return token ? await getSessionUser(token) : null;
+}
+
+/** The faculty and year the signed-in student is in, or an admin who sees all. */
+async function scopeFor(req: Request) {
+  const user = await userFor(req);
+  if (!user) return { faculty: "", year: "", isAdmin: false };
+  const profile = await db.orm.public.Profile.where({ userId: user.id }).first().catch(() => null);
+  return {
+    faculty: String((profile as any)?.faculty ?? ""),
+    year: String((profile as any)?.year ?? ""),
+    isAdmin: user.role === "ADMIN",
+  };
 }
 
 function paperView(paper: Awaited<ReturnType<typeof publishedPapers>>[number]) {
@@ -76,9 +89,9 @@ function paperView(paper: Awaited<ReturnType<typeof publishedPapers>>[number]) {
  * back, because a student at a university with nothing contributed yet needs to
  * see it in the picker to be able to add the first paper.
  */
-router.get("/", async (_req, res) => {
+router.get("/", async (req, res) => {
   try {
-    const papers = await publishedPapers();
+    const papers = scopePapersForStudent(await publishedPapers(), await scopeFor(req));
     return res.json({
       taxonomy: buildTaxonomy(papers),
       universities: UNIVERSITIES,
@@ -95,7 +108,7 @@ router.get("/", async (_req, res) => {
 /** The papers that match the three choices. An empty result is an answer. */
 router.get("/papers", async (req, res) => {
   try {
-    const papers = filterPapers(await publishedPapers(), {
+    const papers = filterPapers(scopePapersForStudent(await publishedPapers(), await scopeFor(req)), {
       university: String(req.query.university ?? ""),
       year: String(req.query.year ?? ""),
       subject: String(req.query.subject ?? ""),

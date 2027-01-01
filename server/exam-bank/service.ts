@@ -20,6 +20,7 @@
  * on a live deployment.
  */
 import { db } from "../db.js";
+import { normalizeFaculty, normalizeYear } from "../scoping.js";
 
 export type BankKind = "student" | "teacher" | "ai";
 
@@ -99,6 +100,12 @@ export type BankPaperRow = {
   id: string;
   title: string;
   university: string;
+  /**
+   * The faculty the paper belongs to; blank means every faculty. The bank keeps
+   * the university in Exam.faculty, so the faculty audience lives in Exam.block,
+   * a column the bank does not otherwise use.
+   */
+  faculty: string;
   year: string;
   subject: string;
   provenance: BankMeta;
@@ -127,6 +134,7 @@ export async function publishedPapers(): Promise<BankPaperRow[]> {
       id: exam.id,
       title: exam.title,
       university: String(exam.faculty ?? ""),
+      faculty: String(exam.block ?? ""),
       year: String(exam.year ?? ""),
       subject: String(exam.subject ?? ""),
       provenance: meta,
@@ -140,6 +148,27 @@ export async function publishedPapers(): Promise<BankPaperRow[]> {
     });
   }
   return rows.sort((a, b) => b.contributedAt.localeCompare(a.contributedAt));
+}
+
+/**
+ * The papers a student may see: the ones written for their own faculty and
+ * year, plus the shared basics that name neither. A paper for another faculty
+ * is not theirs to sit, which is why this runs before the pickers are built.
+ */
+export function scopePapersForStudent<T extends { faculty: string; year: string }>(
+  papers: T[],
+  scope: { faculty: string; year: string; isAdmin?: boolean },
+): T[] {
+  if (scope.isAdmin) return papers;
+  const faculty = normalizeFaculty(scope.faculty);
+  const year = normalizeYear(scope.year);
+  return papers.filter((paper) => {
+    const paperFaculty = normalizeFaculty(paper.faculty);
+    const paperYear = normalizeYear(paper.year);
+    if (paperFaculty && paperFaculty !== faculty) return false;
+    if (paperYear && paperYear !== year) return false;
+    return true;
+  });
 }
 
 export type BankFilters = { university?: string; year?: string; subject?: string };
