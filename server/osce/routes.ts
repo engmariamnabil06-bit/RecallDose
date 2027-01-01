@@ -307,7 +307,7 @@ router.post("/summary", async (req, res) => {
     "needs-work": ar ? "محتاج مراجعة للجزء العملي." : "The practical needs another pass.",
   }[band];
 
-  const missed = Array.from(new Set(
+  const missed: string[] = Array.from(new Set<string>(
     results.flatMap((item: { checklist: { step: string; hit: boolean }[] }) =>
       item.checklist.filter((entry) => !entry.hit).map((entry) => entry.step)),
   )).slice(0, 8);
