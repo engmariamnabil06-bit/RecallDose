@@ -17,7 +17,7 @@ import { studentScope, materialScope, scopeMismatch } from "../scoping.js";
 import { Readable } from "node:stream";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
-import { DB_FILE_LIMIT, blobConfigured, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
+import { DB_FILE_LIMIT, blobConfigured, deleteOriginal, keepOriginal, originalExists, originalPathname, readOriginal } from "./file-store.js";
 import { head as blobHead } from "@vercel/blob";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { refuse, uploadGate, consumeAiUse, startTrialClock } from "../plans/entitlements.js";
@@ -599,14 +599,15 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
     return res.status(400).json({ code: "SHORT_TEXT", message: "There is not enough readable text in this lecture to build cards from." });
   }
   const count = Math.min(6, Math.max(1, Number(req.body?.count) || 3));
-  const cacheKey = lectureKey(user.id, "drug-cards", lecture.material, `lecture:${count}`, "ar");
+  const language: "ar" | "en" = req.body?.language === "ar" ? "ar" : "en";
+  const cacheKey = lectureKey(user.id, "drug-cards", lecture.material, `lecture:${count}`, language);
   const stored = await readGenerated<{ cards: any[]; dropped?: number }>(cacheKey, user.id);
   if (stored) {
     return res.json({ ...stored, fileId: lecture.file.id, fileName: lecture.file.originalName, cached: true, groundedIn: "your uploaded material only" });
   }
   if (refuse(res, await consumeAiUse(user.id))) return;
   try {
-    const generated = await generateDrugCards(lecture.material, count, "ar");
+    const generated = await generateDrugCards(lecture.material, count, language);
     const inMaterial = (phrase: string) => quoteAppearsIn(lecture.material, phrase);
     const prepared = generated
       .map((card) => ({
@@ -615,7 +616,7 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
         uses: String(card.uses ?? card.back ?? "").trim(),
         sideEffects: String(card.sideEffects ?? "").trim(),
         memoryLine: String(card.memoryLine ?? "").trim(),
-        memoryNote: String(card.memoryNote ?? "").trim() || "الجملة دي للتذكير بس، مش معلومة من المحاضرة.",
+        memoryNote: String(card.memoryNote ?? "").trim() || (language === "ar" ? "الجملة دي للتذكير بس، مش معلومة من المحاضرة." : "This line is a memory aid, not a fact from the lecture."),
         quote: String(card.quote ?? "").trim(),
       }))
       // The refusal that matters: no lecture sentence, or a sentence that is not
@@ -646,6 +647,18 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
       if (!existing.memoryLine && card.memoryLine) { existing.memoryLine = card.memoryLine; existing.memoryNote = card.memoryNote; }
       if (!existing.quotes.includes(card.quote)) existing.quotes.push(card.quote);
     }
+    // A card whose uses and effects would be equally true of the drug next to it
+    // says nothing about either of them. Two cards that ended up with the same
+    // text are collapsed to the first, and the count of what was dropped is
+    // reported rather than silently losing a drug.
+    const seen = new Set<string>();
+    for (const [key, card] of [...byName.entries()]) {
+      const signature = `${card.uses.join("|").toLowerCase()}::${card.sideEffects.join("|").toLowerCase()}`;
+      if (card.uses.length || card.sideEffects.length) {
+        if (seen.has(signature)) byName.delete(key);
+        else seen.add(signature);
+      }
+    }
     const cards = [...byName.values()].map((card) => ({
       name: card.name,
       className: card.className,
@@ -656,7 +669,7 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
       quotes: card.quotes,
       memoryIsAid: true as const,
     }));
-    const dropped = generated.length - prepared.length;
+    const dropped = generated.length - cards.length;
     await writeGenerated(cacheKey, user.id, "drug-cards", { cards, dropped });
     return res.status(201).json({
       cards,
@@ -799,6 +812,53 @@ router.delete("/cards/:id", async (req, res) => {
   } catch (error) {
     console.error("delete study flashcard", error);
     return res.status(500).json({ ...M.study_could_not_delete_this_flashcard });
+  }
+});
+
+/**
+ * Deleting one uploaded lecture, and everything the app made from it.
+ *
+ * A student who uploads the wrong file - or a file with a patient's name in it -
+ * had no way to take it back short of closing the whole account. This removes the
+ * lecture for real: the stored original, the extracted text, the private exam set
+ * built from it, its figures, and the access row that made it theirs. Nothing is
+ * shared with anyone else, so nothing else is touched.
+ */
+router.delete("/uploads/:id", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  const id = String(req.params.id || "");
+  if (!safeId(id)) return res.status(400).json({ ...M.study_invalid_file_reference });
+  try {
+    const access = await db.orm.public.FileAccess.where({ fileId: id, userId: user.id }).first();
+    if (!access) return res.status(404).json({ ...M.study_that_upload_is_not_yours });
+    const others = (await db.orm.public.FileAccess.where({ fileId: id }).all()) as Array<{ userId: string }>;
+    if (others.some((entry) => entry.userId !== user.id)) {
+      return res.status(409).json({ ...M.study_that_upload_is_shared });
+    }
+
+    const file = (await db.orm.public.File.where({ id: id }).first()) as { id: string; storageKey?: string | null } | null;
+    if (!file) return res.status(404).json({ ...M.study_that_upload_is_not_yours });
+
+    // The private exam set built from this lecture, with its questions and attempts.
+    const sets = (await db.orm.public.LectureExamSet.where({ userId: user.id, fileId: id }).all()) as Array<{ id: string }>;
+    for (const set of sets) {
+      await db.orm.public.LectureExamSet.where({ id: set.id }).delete().catch(() => undefined);
+    }
+    await db.orm.public.Figure.where({ fileId: id }).delete().catch(() => undefined);
+    await db.orm.public.FileAccess.where({ fileId: id, userId: user.id }).delete().catch(() => undefined);
+    if (file.storageKey) {
+      await db.orm.public.StoredFile.where({ pathname: file.storageKey }).delete().catch(() => undefined);
+    }
+    await db.orm.public.File.where({ id }).delete();
+    // The bytes also live in the private store; a missing object is not an error.
+    await deleteOriginal(originalPathname(user.id, id, (file as any).extension || "")).catch(() => undefined);
+
+    const accesses = (await db.orm.public.FileAccess.where({ userId: user.id }).all()) as Array<{ fileId: string }>;
+    return res.json({ deleted: id, remaining: accesses.length });
+  } catch (error) {
+    console.error("delete upload", error);
+    return res.status(500).json({ ...M.study_could_not_delete_this_upload });
   }
 });
 

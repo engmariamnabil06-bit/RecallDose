@@ -2321,6 +2321,10 @@ const ARABIC: Record<string, string> = {
   "Basic sciences (years 1-3)": "سنوات أساسية (١–٣)",
   "Clinical years (years 4-6)": "سنوات إكلينيكية (٤–٦)",
   "Year": "السنة",
+  "Teacher-written paper": "ورقة مكتوبة من دكتور",
+  "Student-written paper": "ورقة مكتوبة من طالب",
+  "Practice questions written for this subject and year. They are generated practice, not a past paper and not a copy of one.": "أسئلة تدريب مكتوبة للمادة والسنة دي. دي أسئلة مولّدة للتدريب، مش ورقة امتحان حقيقية ومش منقولة منها.",
+
   "{n} sources": "{n} مصادر",
   "{n} source": "{n} مصدر",
   "Links, not copies": "لينكات، مش نسخ",

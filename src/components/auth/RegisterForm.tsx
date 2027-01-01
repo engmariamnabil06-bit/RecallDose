@@ -321,12 +321,13 @@ export default function Register({ embedded = false }: { embedded?: boolean }) {
         throw new Error(apiMessage(data, t, t("Could not create your account. Please try again.")));
       }
 
-      // Signing up does not sign anyone in any more: the address is confirmed
-      // first, and the answer is the same whether or not it already had an
-      // account. The notice goes in the form's own message slot.
+      // The account works as soon as it is created: the same email and password
+      // sign in whether or not the address has been confirmed. The old notice told
+      // the student to wait for a link before signing in, which was both a wait
+      // nobody needed and, while mail is down, a dead end.
       if (data?.verificationRequired) {
         setErrors({
-          general: `Check your inbox: we sent a confirmation link to ${data.email || email}. Open it to finish setting up, then sign in. If it does not arrive within a few minutes, look in your spam folder.`,
+          general: `Your account is ready. Sign in with ${data.email || email} and the password you just chose. We will also send a confirmation link when mail is working, and you can confirm your address any time from your profile.`,
         });
         return;
       }

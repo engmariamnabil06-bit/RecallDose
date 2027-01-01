@@ -16,7 +16,7 @@
  * before, and says plainly that the original was not kept, instead of
  * pretending it was.
  */
-import { head, put, get } from "@vercel/blob";
+import { del, head, put, get } from "@vercel/blob";
 import { db } from "../db.js";
 
 /**
@@ -115,5 +115,24 @@ export async function readOriginal(pathname: string) {
     return result;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Removes one stored lecture for good.
+ *
+ * A student who uploaded the wrong file had no way to take it back, so deleting
+ * the File row is not enough: the bytes are the part they want gone. A missing
+ * object is not an error here - the point is that it is absent afterwards.
+ */
+export async function deleteOriginal(pathname: string): Promise<void> {
+  if (!useBlob()) {
+    await db.orm.public.StoredFile.where({ pathname }).delete().catch(() => undefined);
+    return;
+  }
+  try {
+    await del(pathname);
+  } catch (error) {
+    console.warn("delete stored lecture failed", error instanceof Error ? error.message : "unknown error");
   }
 }
