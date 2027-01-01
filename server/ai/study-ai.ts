@@ -16,7 +16,9 @@ export type StudySurface =
   | "oral-exam"
   | "oral-exam-questions"
   | "lecture-summary"
-  | "flashcards";
+  | "flashcards"
+  | "osce-stations"
+  | "osce-station";
 
 // Overridable so a deployment can point at a proxy, and so the model path can
 // be exercised against a stub in tests.
@@ -43,6 +45,11 @@ export const STUDY_MODELS: Record<StudySurface, string> = {
   "case-exam": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
   "oral-exam": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
   "oral-exam-questions": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
+  // A set of stations is one generation call with an answer key and a checklist
+  // each, so it runs on the deeper default; marking one answer is short and
+  // frequent, and runs on the fast one.
+  "osce-stations": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
+  "osce-station": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
   // A summary is a rewrite of one lecture, not generation: the same model is
   // enough and it keeps the call on the same free counter as the rest.
   "lecture-summary": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",

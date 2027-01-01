@@ -1,0 +1,206 @@
+/* Practical stations: one station at a time, marked against the student's own
+   lecture. Every colour comes from the theme tokens, so the page is the light
+   theme on light and the dark theme on dark without a second stylesheet. */
+
+.ps-shell {
+  min-height: 100vh;
+  background: var(--rd-bg);
+  color: var(--rd-text);
+}
+
+.ps-main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 26px 16px 64px;
+  display: grid;
+  gap: 18px;
+}
+
+.ps-head { display: grid; gap: 8px; }
+.ps-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 10px; letter-spacing: .16em; font-weight: 800;
+  color: var(--rd-muted);
+}
+.ps-head h1 {
+  margin: 0; font-size: clamp(26px, 5.4vw, 38px); line-height: 1.15; letter-spacing: -.02em;
+  color: var(--rd-text);
+}
+.ps-head p { margin: 0; max-width: 62ch; font-size: 14px; line-height: 1.7; color: var(--rd-muted); }
+
+.ps-panel {
+  background: var(--rd-panel);
+  border: 1px solid var(--rd-border);
+  border-radius: 18px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.ps-field { display: grid; gap: 7px; font-size: 12px; color: var(--rd-muted); }
+.ps-field > span { font-weight: 600; }
+.ps-field select,
+.ps-field textarea {
+  width: 100%; box-sizing: border-box;
+  background: var(--rd-input);
+  color: var(--rd-text);
+  border: 1px solid var(--rd-border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  font: inherit; font-size: 14px;
+  outline: none;
+}
+.ps-field textarea { resize: vertical; line-height: 1.65; }
+.ps-field select:focus,
+.ps-field textarea:focus {
+  border-color: var(--rd-accent);
+  box-shadow: 0 0 0 3px rgba(179, 166, 217, .18);
+}
+
+.ps-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.ps-hint { margin: 0; font-size: 12px; color: var(--rd-muted); line-height: 1.6; }
+.ps-limit {
+  margin: 0; font-size: 12px; line-height: 1.7; color: var(--rd-muted);
+  border-inline-start: 3px solid var(--rd-border);
+  padding: 2px 0 2px 10px;
+}
+
+.ps-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 12px; padding: 13px 16px; min-height: 46px;
+  background: linear-gradient(105deg, var(--rd-accent), var(--rd-mauve));
+  color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+}
+.ps-primary:disabled { opacity: .6; cursor: progress; }
+
+.ps-ghost {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--rd-panel-soft);
+  border: 1px solid var(--rd-border);
+  border-radius: 12px; color: var(--rd-text);
+  padding: 10px 12px; font-size: 13px; cursor: pointer;
+}
+.ps-ghost.is-recording { border-color: #ff6b8a; color: #ffd9e1; }
+
+.ps-progress { display: grid; gap: 8px; font-size: 11px; letter-spacing: .06em; color: var(--rd-muted); }
+.ps-progress small { letter-spacing: 0; font-size: 11px; }
+.ps-track { height: 4px; border-radius: 18px; background: var(--rd-panel-soft); overflow: hidden; }
+.ps-track > span { display: block; height: 100%; background: linear-gradient(90deg, var(--rd-accent), var(--rd-mauve)); transition: width .3s; }
+
+.ps-station {
+  background: var(--rd-panel);
+  border: 1px solid var(--rd-border);
+  border-radius: 18px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+.ps-station-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+.ps-kind {
+  font-size: 10px; letter-spacing: .12em; font-weight: 800; text-transform: uppercase;
+  color: var(--rd-text);
+  border: 1px solid var(--rd-border);
+  border-radius: 18px; padding: 5px 10px;
+  background: var(--rd-panel-soft);
+}
+.ps-marker { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--rd-muted); }
+
+.ps-station h2 { margin: 0; font-size: 19px; line-height: 1.35; color: var(--rd-text); }
+.ps-prompt { margin: 0; font-size: 16px; line-height: 1.65; color: var(--rd-text); }
+
+.ps-figure { margin: 0; display: grid; gap: 6px; }
+.ps-figure img {
+  width: 100%; max-height: 380px; object-fit: contain;
+  border-radius: 14px; border: 1px solid var(--rd-border);
+  background: var(--rd-input);
+}
+.ps-figure figcaption { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--rd-muted); }
+
+.ps-answer { display: grid; gap: 12px; }
+.ps-answer-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.ps-notice { margin: 0; font-size: 12px; color: var(--rd-muted); }
+.ps-error { margin: 0; font-size: 13px; color: #d9536f; }
+:root[data-theme="dark"] .ps-error { color: #ffb3c0; }
+
+.ps-mark-wrap { display: grid; gap: 14px; }
+.ps-mark {
+  display: grid; grid-template-columns: 66px 1fr; gap: 14px; align-items: start;
+  border-radius: 16px; padding: 14px;
+  border: 1px solid var(--rd-border);
+  background: var(--rd-panel-soft);
+}
+.ps-mark.is-good { border-color: rgba(87, 224, 176, .45); }
+.ps-mark.is-partial { border-color: rgba(255, 217, 138, .45); }
+.ps-mark.is-weak { border-color: rgba(255, 169, 185, .45); }
+.ps-score { display: grid; justify-items: center; }
+.ps-score strong { font-size: 30px; line-height: 1; }
+.ps-score small { font-size: 11px; color: var(--rd-muted); }
+.ps-mark-body h3 { margin: 0 0 6px; font-size: 15px; color: var(--rd-text); }
+.ps-mark-body p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--rd-muted); }
+
+.ps-checklist h4,
+.ps-key h4,
+.ps-notcovered h4,
+.ps-list h4 {
+  margin: 0 0 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--rd-muted);
+}
+.ps-checklist ul,
+.ps-notcovered ul,
+.ps-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.ps-checklist li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--rd-text); }
+.ps-checklist li.is-hit svg { color: #2fa87a; }
+.ps-checklist li.is-miss svg { color: #d9536f; }
+.ps-checklist li svg { flex-shrink: 0; margin-top: 3px; }
+.ps-checklist em { display: block; font-style: normal; font-size: 12px; color: var(--rd-muted); margin-top: 2px; }
+
+.ps-notcovered {
+  border: 1px solid var(--rd-border); border-radius: 14px; padding: 12px 14px;
+  background: var(--rd-panel-soft);
+}
+.ps-notcovered p { margin: 0 0 8px; font-size: 12px; color: var(--rd-muted); }
+.ps-notcovered li { font-size: 13px; line-height: 1.55; color: var(--rd-text); }
+
+.ps-key { display: grid; gap: 8px; }
+.ps-key > p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--rd-text); }
+.ps-quote {
+  border-inline-start: 3px solid var(--rd-border);
+  padding: 2px 0 2px 12px;
+  display: grid; gap: 4px;
+}
+.ps-quote small { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--rd-muted); }
+.ps-quote p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--rd-muted); font-style: italic; }
+
+.ps-engine { font-size: 11px; color: var(--rd-muted); }
+
+.ps-summary { gap: 14px; }
+.ps-final { display: flex; align-items: baseline; gap: 8px; }
+.ps-final strong { font-size: 44px; line-height: 1; }
+.ps-final small { font-size: 14px; color: var(--rd-muted); }
+.ps-band {
+  margin-inline-start: auto; font-size: 12px; padding: 5px 10px; border-radius: 18px;
+  border: 1px solid var(--rd-border); color: var(--rd-text);
+}
+.ps-band.is-excellent { color: #2fa87a; border-color: rgba(87, 224, 176, .5); }
+.ps-band.is-good { color: #2fa87a; border-color: rgba(87, 224, 176, .35); }
+.ps-band.is-borderline { color: #b8860b; border-color: rgba(255, 217, 138, .5); }
+.ps-band.is-needs-work { color: #d9536f; border-color: rgba(255, 169, 185, .5); }
+.ps-bandline { margin: 0; font-size: 14px; line-height: 1.6; color: var(--rd-text); }
+.ps-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ps-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--rd-text); }
+.ps-list li svg { flex-shrink: 0; margin-top: 3px; color: #2fa87a; }
+.ps-list li.is-miss svg { color: #d9536f; }
+
+.ps-foot { margin: 4px 0 0; font-size: 11px; color: var(--rd-muted); }
+
+.ps-isolated-block { display: block; unicode-bidi: isolate; }
+
+@media (max-width: 620px) {
+  .ps-main { padding: 18px 12px 56px; }
+  .ps-row { grid-template-columns: 1fr; }
+  .ps-columns { grid-template-columns: 1fr; }
+  .ps-mark { grid-template-columns: 52px 1fr; }
+  .ps-score strong { font-size: 24px; }
+  .ps-answer-actions .ps-primary { flex: 1; }
+}
