@@ -8,6 +8,7 @@ import { loginUser } from "./login.js";
 import { createSession } from "./session.js";
 import { RESET_EMAIL_UNAVAILABLE, emailDeliveryIsDown, isPasswordRecoveryConfigured, requestPasswordReset, resetPassword } from "./password-reset.js";
 import { verifyPassword } from "./auth.js";
+import { deleteOriginal, originalPathname } from "../study-tools/file-store.js";
 import {
   alreadyRegisteredNoticeAllowed,
   clearLoginFailures,
@@ -469,10 +470,14 @@ router.delete("/account", async (req, res) => {
     for (const row of access) {
       const others = (await db.orm.public.FileAccess.where({ fileId: row.fileId }).all()) as Array<{ userId: string }>;
       if (others.some((entry) => entry.userId !== user.id)) continue;
-      const file = (await db.orm.public.File.where({ id: row.fileId }).first()) as { id: string; storageKey?: string | null } | null;
+      const file = (await db.orm.public.File.where({ id: row.fileId }).first()) as { id: string; storageKey?: string | null; extension?: string | null } | null;
       if (file?.storageKey) {
         await db.orm.public.StoredFile.where({ pathname: file.storageKey }).delete().catch(() => undefined);
       }
+      // The uploaded bytes are the part a student most wants gone, and they are not
+      // at the row's storageKey: the original is stored under the path the upload
+      // path built for it, so this is where it has to be removed from.
+      await deleteOriginal(originalPathname(user.id, row.fileId, String(file?.extension ?? ""))).catch(() => undefined);
       await db.orm.public.File.where({ id: row.fileId }).delete().catch(() => undefined);
     }
 
