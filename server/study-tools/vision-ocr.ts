@@ -43,6 +43,23 @@ export type VisionResult = { text: string; model: string };
 const PHOTO_READ_TIMEOUT_MS = 12_000;
 
 /**
+ * How long one model may take before the next one is tried.
+ *
+ * A working model answers a photographed page in two to five seconds, so a
+ * model still silent after eight has stopped answering, and waiting longer only
+ * keeps the student at a spinner.
+ */
+const PHOTO_ATTEMPT_TIMEOUT_MS = 8_000;
+
+/**
+ * The whole read, across every model, stays inside this budget.
+ *
+ * The route gives text extraction forty-five seconds, and a read that spends all
+ * of it failing is worse than a clear refusal a student can act on.
+ */
+const PHOTO_TOTAL_BUDGET_MS = 22_000;
+
+/**
  * Transcribe one page. Returns the text, or throws with a message a student can
  * act on. Never invents: if the image holds no readable text it says so.
  */
@@ -201,19 +218,27 @@ export async function readPhotoWithModel(image: Buffer, mimeType: string, langua
   // The vision default used to be one name, and when that model stopped
   // answering the page hung until its timeout and then said the photo could not
   // be read, even for a perfectly sharp page. The text surfaces kept working on
-  // a different model the whole time. So the photo now tries the same models the
-  // text surfaces use, in order, each with a short timeout of its own: a model
-  // that does not answer costs twelve seconds, not the whole request.
+  // a different model the whole time. So the photo now tries the models the text
+  // surfaces already use, in order, each with a short timeout of its own: a model
+  // that does not answer costs a few seconds, not the whole request.
+  //
+  // The model the text surfaces report as their engine goes first, because that
+  // is the one known to answer for this key; an operator's own choice still gets
+  // its turn right behind it.
   const models = Array.from(new Set([
-    visionModel(),
+    "gemini-3.5-flash-lite",
     process.env.GEMINI_MODEL_FAST?.trim(),
     process.env.GEMINI_MODEL?.trim(),
-    "gemini-3.5-flash-lite",
+    process.env.GEMINI_VISION_MODEL?.trim(),
     "gemini-3.1-flash-lite",
   ].filter((name): name is string => Boolean(name && name.trim()))));
-
+  const startedAt = Date.now();
   const failures: string[] = [];
   for (const model of models) {
+    if (Date.now() - startedAt > PHOTO_TOTAL_BUDGET_MS - 3_000) {
+      failures.push(`${model}: skipped, out of time`);
+      continue;
+    }
     try {
       const response = await fetch(`${API_BASE}/${model}:generateContent?key=${encodeURIComponent(key)}`, {
         method: "POST",
@@ -236,7 +261,7 @@ export async function readPhotoWithModel(image: Buffer, mimeType: string, langua
           }],
           generationConfig: { temperature: 0, maxOutputTokens: 4000 },
         }),
-        signal: AbortSignal.timeout(PHOTO_READ_TIMEOUT_MS),
+        signal: AbortSignal.timeout(Math.max(3_000, Math.min(PHOTO_ATTEMPT_TIMEOUT_MS, PHOTO_TOTAL_BUDGET_MS - (Date.now() - startedAt)))),
       });
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
