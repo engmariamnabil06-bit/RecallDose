@@ -22,7 +22,6 @@ import {
   verificationResendAllowed,
 } from "../security/throttle.js";
 import { readVerificationToken, sendAlreadyRegisteredNotice, sendVerificationFor } from "./email-verification.js";
-import { PROFILE_COLUMNS } from "../db-columns.js";
 
 function getSessionTokenFromCookie(cookieHeader?: string) {
   if (!cookieHeader) return null;
@@ -509,7 +508,7 @@ router.get("/profile", async (req, res) => {
     const token = getSessionTokenFromCookie(req.headers.cookie);
     const user = token ? await getSessionUser(token) : null;
     if (!user) return res.status(401).json({ ...M.please_sign_in });
-    const profile = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId: user.id }).first();
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
     return res.json({
       user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName, role: user.role, emailVerified: user.emailVerified },
       profile: profile ? {
@@ -550,7 +549,7 @@ router.put("/profile", async (req, res) => {
       year: typeof body.year === "string" ? body.year.trim() : "",
       specialization: typeof body.specialization === "string" ? body.specialization.trim() : "",
     };
-    const existing = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId: user.id }).first();
+    const existing = await db.orm.public.Profile.where({ userId: user.id }).first();
     if (existing) {
       // A field the request did not send keeps what is already saved. The language
       // toggle saves nothing but the language, and it must not blank the faculty,
@@ -590,7 +589,7 @@ router.get("/me", async (req, res) => {
     const user = await getSessionUser(token);
     if (!user) return res.status(401).json({ ...M.invalid_or_expired_session });
 
-    const profile = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId: user.id }).first();
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
     return res.json({ user, faculty: profile?.faculty ?? "", language: profile?.language ?? null });
   } catch (error) {
     console.error("GET /api/auth/me error:", error);

@@ -12,7 +12,6 @@ import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { callGemini } from "../ai/study-ai.js";
 import { lectureExamSittings, LECTURE_SUBJECT } from "../lecture-exam/mistakes.js";
-import { MISTAKE_COLUMNS, QUESTION_COLUMNS } from "../db-columns.js";
 
 const router = Router();
 
@@ -57,7 +56,7 @@ router.get("/next-study", async (req, res) => {
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ ...M.insight_please_sign_in_to_see });
 
-  const mistakes = (await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ userId: user.id }).all()) as Array<{
+  const mistakes = (await db.orm.public.Mistake.where({ userId: user.id }).all()) as Array<{
     questionId: string;
     resolved?: boolean | null;
   }>;
@@ -76,7 +75,7 @@ router.get("/next-study", async (req, res) => {
 
   const topics = new Map<string, { topic: string; subject: string; missed: number; questions: number; sources: Set<string> }>();
   for (const [questionId, times] of counts) {
-    const question = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: questionId }).first()) as
+    const question = (await db.orm.public.Question.where({ id: questionId }).first()) as
       | { topic?: string | null; subject?: string | null; sourceTitle?: string | null }
       | null;
     if (!question) continue;
@@ -121,7 +120,7 @@ router.get("/mistakes", async (req, res) => {
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ ...M.insight_please_sign_in_to_see_2 });
 
-  const mistakes = (await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ userId: user.id }).all()) as MistakeRow[];
+  const mistakes = (await db.orm.public.Mistake.where({ userId: user.id }).all()) as MistakeRow[];
 
   // Answers are read only through this user's own sessions, and the filter is
   // in the query: reading every Answer row in the table and filtering in memory
@@ -176,7 +175,7 @@ router.get("/mistakes", async (req, res) => {
   ]));
   const questions = new Map<string, QuestionRow>();
   for (const id of questionIds.slice(0, 300)) {
-    const question = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id }).first()) as QuestionRow | null;
+    const question = (await db.orm.public.Question.where({ id }).first()) as QuestionRow | null;
     if (question) questions.set(id, question);
   }
   // A lecture question is not in the bank, so it is named from its own lecture:
@@ -350,7 +349,7 @@ router.post("/mistakes/explanations", async (req, res) => {
   if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   const limit = Math.min(5, Math.max(1, Number(req.body?.limit ?? 5)));
   try {
-    const mistakes = (await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ userId: user.id, resolved: false }).all()) as any[];
+    const mistakes = (await db.orm.public.Mistake.where({ userId: user.id, resolved: false }).all()) as any[];
     const done = new Set<string>();
     for (const mistake of mistakes) {
       const row = await db.orm.public.MistakeExplanation.where({ mistakeId: mistake.id }).first().catch(() => null);
@@ -377,7 +376,7 @@ router.post("/mistakes/explanations", async (req, res) => {
     };
     const rows = [];
     for (const mistake of pending) {
-      const question = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: mistake.questionId }).first()) as any;
+      const question = (await db.orm.public.Question.where({ id: mistake.questionId }).first()) as any;
       if (!question) continue;
       // A source on a bank question says where the question came from. It says
       // nothing about whether this student has that lecture, so it cannot be used

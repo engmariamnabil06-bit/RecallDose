@@ -26,7 +26,6 @@ import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { callGemini, studyAiEnabled, STUDY_DISCLAIMER } from "./study-ai.js";
 import { generateQuestions, readGeneratedQuestion } from "./oral-questions.js";
-import { QUESTION_COLUMNS } from "../db-columns.js";
 
 const router = Router();
 const WINDOW_MS = 60_000;
@@ -179,7 +178,7 @@ async function loadQuestion(questionId: string, userId: string) {
       correct: generated.options.find((option) => option.isCorrect) as OptionRecord,
     };
   }
-  const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: questionId }).first() as QuestionRecord | null;
+  const question = await db.orm.public.Question.where({ id: questionId }).first() as QuestionRecord | null;
   if (!question) return null;
   const options = (await db.orm.public.QuestionOption.where({ questionId }).all()) as OptionRecord[];
   options.sort((a, b) => a.optionOrder - b.optionOrder);
@@ -381,7 +380,7 @@ router.get("/oral-exam/subjects", async (req, res) => {
   const user = token ? await getSessionUser(token) : null;
   if (!user) return res.status(401).json({ ...M.ai_please_sign_in_to_sit });
   if (refuse(res, await consumeAiUse(user.id))) return;
-  const all = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ isActive: true }).all()) as QuestionRecord[];
+  const all = (await db.orm.public.Question.where({ isActive: true }).all()) as QuestionRecord[];
   const counts = new Map<string, number>();
   for (const question of all) {
     const key = question.subject || "Other";
@@ -476,7 +475,7 @@ router.post("/oral-exam/start", async (req, res) => {
     action: language === "ar" ? "أضيفي مادة" : "Add material",
   };
 
-  const all = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ isActive: true }).all()) as QuestionRecord[];
+  const all = (await db.orm.public.Question.where({ isActive: true }).all()) as QuestionRecord[];
   const subjects = Array.from(new Set(all.map((q) => q.subject).filter(Boolean))) as string[];
 
   // The examiner writes its own questions when a model is configured. The bank

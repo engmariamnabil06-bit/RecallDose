@@ -9,7 +9,6 @@ import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { buildPlan } from "./service.js";
 import { normalizeFaculty } from "../scoping.js";
-import { MISTAKE_COLUMNS, QUESTION_COLUMNS } from "../db-columns.js";
 
 const router = Router();
 
@@ -42,9 +41,9 @@ router.get("/subjects", async (req, res) => {
       names.set(normalizeFaculty(name), entry);
     };
 
-    const mistakes = (await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ userId: user.id }).all()) as any[];
+    const mistakes = (await db.orm.public.Mistake.where({ userId: user.id }).all()) as any[];
     for (const mistake of mistakes) {
-      const question = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: mistake.questionId }).first()) as any;
+      const question = (await db.orm.public.Question.where({ id: mistake.questionId }).first()) as any;
       touch(question?.subject, "questions");
     }
     const notes = (await db.orm.public.StudyNote.where({ userId: user.id }).all()) as any[];

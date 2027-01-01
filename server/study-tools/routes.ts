@@ -23,7 +23,6 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { refuse, uploadGate, consumeAiUse, startTrialClock } from "../plans/entitlements.js";
 import { generateDrugCards } from "../ai/study-ai.js";
 import { quoteAppearsIn } from "./grounding.js";
-import { STUDY_CARD_COLUMNS } from "../db-columns.js";
 
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -191,7 +190,7 @@ async function upsertCard(userId: string, input: CardInput) {
   const figureId = typeof input.figureId === "string" ? input.figureId : null;
   const mnemonic = typeof input.mnemonic === "string" ? input.mnemonic.slice(0, 400) : null;
   const detail = detailText(input.detail);
-  const existing = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ id, userId }).first();
+  const existing = await db.orm.public.StudyCard.where({ id, userId }).first();
   if (existing) {
     return db.orm.public.StudyCard.where({ id, userId }).update({
       figureId: figureId ?? undefined,
@@ -202,7 +201,7 @@ async function upsertCard(userId: string, input: CardInput) {
       subject: input.subject.trim(),
     });
   }
-  const collision = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ id }).first();
+  const collision = await db.orm.public.StudyCard.where({ id }).first();
   if (collision) id = crypto.randomUUID();
   return db.orm.public.StudyCard.create({
     id,
@@ -411,7 +410,7 @@ router.put("/cards/sync", async (req, res) => {
   try {
     await migrateLegacyStudyData(user.id);
     for (const card of cards) await upsertCard(user.id, card);
-    const saved = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ userId: user.id }).all();
+    const saved = await db.orm.public.StudyCard.where({ userId: user.id }).all();
     return res.json({ cards: saved.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
   } catch (error) {
     console.error("sync study flashcards", error);
@@ -552,7 +551,7 @@ router.get("/cards", async (req, res) => {
   if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   try {
     await migrateLegacyStudyData(user.id);
-    const cards = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ userId: user.id }).all();
+    const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
     return res.json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
   } catch (error) {
     console.error("list study flashcards", error);
@@ -572,7 +571,7 @@ router.post("/cards", async (req, res) => {
   try {
     await migrateLegacyStudyData(user.id);
     await upsertCard(user.id, { id, front, back, subject, detail });
-    const cards = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ userId: user.id }).all();
+    const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
     return res.status(201).json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
   } catch (error) {
     console.error("save study flashcard", error);
@@ -748,7 +747,7 @@ router.post("/cards/generate", async (req, res) => {
     }
     const generatedAt = reuse ? (cached?.generatedAt ?? null) : new Date().toISOString();
     if (!reuse) await writeGenerated(cacheKey, user.id, "drug-cards", { cards: generated, generatedAt });
-    const cards = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ userId: user.id }).all();
+    const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
     return res.status(reuse ? 200 : 201).json({
       cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
       created: saved,
@@ -769,7 +768,7 @@ router.post("/cards/:id/review", async (req, res) => {
     return res.status(400).json({ ...M.study_choose_again_hard_or_easy });
   }
   try {
-    const card = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ id: req.params.id, userId: user.id }).first();
+    const card = await db.orm.public.StudyCard.where({ id: req.params.id, userId: user.id }).first();
     if (!card) return res.status(404).json({ ...M.study_flashcard_not_found });
     const now = Temporal.Now.instant();
     const oldEase = Number(card.easeFactor || 2.5);
@@ -808,7 +807,7 @@ router.delete("/cards/:id", async (req, res) => {
   try {
     await migrateLegacyStudyData(user.id);
     await db.orm.public.StudyCard.where({ id: req.params.id, userId: user.id }).delete();
-    const cards = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ userId: user.id }).all();
+    const cards = await db.orm.public.StudyCard.where({ userId: user.id }).all();
     return res.json({ cards: cards.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) });
   } catch (error) {
     console.error("delete study flashcard", error);
@@ -1560,7 +1559,7 @@ router.get("/lectures", async (req, res) => {
 router.post("/cards/:cardId/voice", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ ...M.study_please_sign_in_to_make });
-  const card = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ id: req.params.cardId, userId: user.id }).first();
+  const card = await db.orm.public.StudyCard.where({ id: req.params.cardId, userId: user.id }).first();
   if (!card) return res.status(404).json({ ...M.study_card_not_found });
   try {
     const teacher = await teacherForUser(user.id);
@@ -1602,7 +1601,7 @@ router.put("/teacher-voice", async (req, res) => {
 router.get("/cards/:cardId/voice", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ ...M.api_please_sign_in });
-  const card = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ id: req.params.cardId, userId: user.id }).first();
+  const card = await db.orm.public.StudyCard.where({ id: req.params.cardId, userId: user.id }).first();
   if (!card) return res.status(404).json({ ...M.study_card_not_found });
   const stored = await readCardVoice(user.id, card.id, await teacherForUser(user.id));
   if (!stored) return res.status(404).json({ ...M.study_this_card_has_no_voice });

@@ -14,7 +14,6 @@
  */
 import { db } from "../db.js";
 import { normalizeFaculty } from "../scoping.js";
-import { MISTAKE_COLUMNS, QUESTION_COLUMNS, STUDY_CARD_COLUMNS } from "../db-columns.js";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -112,10 +111,10 @@ export async function chooseSubject(userId: string, requested: string): Promise<
     .sort((a, b) => (a.when as Date).getTime() - (b.when as Date).getTime())[0];
   if (soon?.row?.subject) return { subject: String(soon.row.subject), exam: examView(soon.row) };
 
-  const mistakes = (await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ userId }).all()) as any[];
+  const mistakes = (await db.orm.public.Mistake.where({ userId }).all()) as any[];
   const tally = new Map<string, number>();
   for (const mistake of mistakes) {
-    const question = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: mistake.questionId }).first()) as any;
+    const question = (await db.orm.public.Question.where({ id: mistake.questionId }).first()) as any;
     const subject = String(question?.subject ?? "").trim();
     if (!subject) continue;
     tally.set(subject, (tally.get(subject) ?? 0) + 1);
@@ -140,11 +139,11 @@ export async function buildPlan(userId: string, requestedSubject: string): Promi
   const subject = chosen.subject;
   const subjectKey = normalizeFaculty(subject);
 
-  const questions = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({}).all()) as any[];
+  const questions = (await db.orm.public.Question.where({}).all()) as any[];
   const inSubject = questions.filter((question) => !subjectKey || normalizeFaculty(question.subject) === subjectKey);
   const byId = new Map<string, any>(inSubject.map((question) => [String(question.id), question]));
 
-  const mistakes = ((await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ userId }).all()) as any[]).filter((row) => byId.has(String(row.questionId)));
+  const mistakes = ((await db.orm.public.Mistake.where({ userId }).all()) as any[]).filter((row) => byId.has(String(row.questionId)));
 
   // Answer rows hang off an attempt or a recall session, not off the student,
   // so they are collected through the sittings this student owns.
@@ -233,7 +232,7 @@ export async function buildPlan(userId: string, requestedSubject: string): Promi
   // The student's own notes for this subject, and their cards.
   const notes = ((await db.orm.public.StudyNote.where({ userId }).all()) as any[])
     .filter((note) => !subjectKey || normalizeFaculty(note.subject) === subjectKey);
-  const cards = ((await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ userId }).all()) as any[])
+  const cards = ((await db.orm.public.StudyCard.where({ userId }).all()) as any[])
     .filter((card) => !subjectKey || normalizeFaculty(card.subject) === subjectKey);
 
   const top = ranked.slice(0, 12);

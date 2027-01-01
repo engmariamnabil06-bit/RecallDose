@@ -17,7 +17,6 @@ import { updateProgress } from "../progress/service.js";
 import { recordStudyActivity } from "../activity/service.js";
 import { detectWeakSpots } from "../weakspots/service.js";
 import { LECTURE_SUBJECT } from "./mistakes.js";
-import { PROFILE_COLUMNS } from "../db-columns.js";
 
 const router = Router();
 
@@ -139,7 +138,7 @@ router.post("/:fileId/generate", async (req, res) => {
     if (refuse(res, await consumeAiUse(user.id))) return;
     // The student's own faculty and year constrain the questions, rather than being
     // a hint to the model.
-    const profile = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId: user.id }).first();
+    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
     const generated = await expectedChoiceQuestions(lecture.material, count, { faculty: profile?.faculty ?? "", year: profile?.year ?? "" });
     if (generated.questions.length < 4) {
       return res.status(422).json({

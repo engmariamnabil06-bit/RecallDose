@@ -16,7 +16,6 @@
  * there is no week-by-week accuracy curve to draw yet.
  */
 import { db } from "../db.js";
-import { MISTAKE_COLUMNS, QUESTION_COLUMNS } from "../db-columns.js";
 
 export type TopicRead = {
   subject: string;
@@ -67,13 +66,13 @@ const pct = (correct: number, total: number): number | null =>
 export async function weaknessReport(userId: string, now = new Date()): Promise<WeaknessReport> {
   const [progressRows, mistakeRows] = await Promise.all([
     db.orm.public.Progress.where({ userId }).all(),
-    db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ userId }).all(),
+    db.orm.public.Mistake.where({ userId }).all(),
   ]);
 
   const questionIds = [...new Set(mistakeRows.map((row) => row.questionId))];
   const questions = new Map<string, { subject: string | null; topic: string | null }>();
   for (const questionId of questionIds) {
-    const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: questionId }).first();
+    const question = await db.orm.public.Question.where({ id: questionId }).first();
     if (question) questions.set(questionId, { subject: question.subject ?? null, topic: question.topic ?? null });
   }
 
