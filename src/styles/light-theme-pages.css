@@ -68,8 +68,12 @@
 }
 
 /* The small counts ("8 papers", "160 questions") on the exam bank sat in a dark
-   theme grey that all but disappeared on the light panel. They take the measured
-   muted colour, which clears AA on the panel. */
-:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is([class*="total"], [class*="count"], [class*="chip"]) {
+   theme grey - #cfd2df on the light panel, 1.5:1 - and nearly disappeared.
+   The colour is set on the span inside the pill, not on the container, which is
+   why a rule on the container alone changed nothing: the span won. Both are
+   covered here. Measured after: #5A5273 on #F4F1FA = 6.51:1. */
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is([class*="total"], [class*="count"], [class*="chip"]),
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is([class*="total"], [class*="count"], [class*="chip"]) span {
   color: var(--rd-muted) !important;
+  border-color: var(--rd-border) !important;
 }
