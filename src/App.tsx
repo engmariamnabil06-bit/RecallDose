@@ -98,6 +98,7 @@ import "./styles/motion.css";
 import "./styles/rail.css";
 import "./styles/cards.css";
 import "./styles/responsive-polish.css";
+import "./styles/light-theme-pages.css";
 
 const LandingPage = () => {
   // A signed-in student who lands on the public page is sent to their work, not

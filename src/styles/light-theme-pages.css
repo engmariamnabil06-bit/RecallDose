@@ -1,0 +1,68 @@
+/* -------------------------------------------------------------------------
+   The pages that were drawn dark, in the light theme.
+   -------------------------------------------------------------------------
+   Eight screens were written as dark pages in their own stylesheets: the exam
+   bank, listen, last 48 hours, lecture exams, the AI tutor, the advanced tutor,
+   the curriculum explorer and upload & OCR. Each one hard-codes the dark page
+   surface (#14101F) and its own dark panels, borders and muted greys. In light
+   mode the text colours came from the light theme while the surface stayed
+   dark, so headings were drawn at about 1.1:1 - dark on dark - and the page
+   read as broken.
+
+   This block maps those pages onto the light tokens: the page takes the light
+   background, panels take the light panel, inputs take the light input, and
+   text takes the light text and muted colours. It is a palette mapping, not a
+   layout change: nothing moves, no size, radius or spacing changes, and the
+   dark theme is untouched because every selector is scoped to the light theme.
+   ------------------------------------------------------------------------- */
+
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) {
+  background: var(--rd-bg) !important;
+  color: var(--rd-text) !important;
+}
+
+/* Panels, cards and the boxes that carried a dark fill. The class list is a
+   substring match on purpose: these pages name their boxes with their own
+   prefixes (eb-panel, l48-card, ai-chat, curriculum-results, uo-dropzone...),
+   and one list keeps the mapping in one place instead of eight. */
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is(
+  [class*="panel"], [class*="card"], [class*="modal"], [class*="compose"], [class*="chat"],
+  [class*="results"], [class*="config"], [class*="source"], [class*="empty"], [class*="dropzone"],
+  [class*="paper"], [class*="table"], [class*="shell"], [class*="hero"], [class*="note"]
+) {
+  background-color: var(--rd-panel) !important;
+  background-image: none !important;
+  border-color: var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+
+/* Controls. */
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is(input, select, textarea) {
+  background-color: var(--rd-input) !important;
+  color: var(--rd-text) !important;
+  border-color: var(--rd-border) !important;
+}
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is([class*="secondary"], [class*="ghost"], [class*="tab"], [class*="chip"], [class*="tag"], [class*="badge"]) {
+  background-color: var(--rd-panel-soft) !important;
+  background-image: none !important;
+  border-color: var(--rd-border) !important;
+  color: var(--rd-text) !important;
+}
+
+/* Text. Headings and labels keep full strength; body copy and the small print
+   take the measured muted colour, which clears AA on the light panel. */
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is(h1, h2, h3, h4, h5, strong, b, label, legend, dt, th) {
+  color: var(--rd-text) !important;
+}
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is(p, small, li, dd, figcaption, time, [class*="muted"], [class*="hint"], [class*="meta"], [class*="note"] p) {
+  color: var(--rd-muted) !important;
+}
+
+/* The modal that opens a paper sits on a scrim; in light mode the scrim is a
+   lavender veil rather than a black one, so the paper inside it is readable. */
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) [class*="modal"] {
+  background-color: var(--rd-panel) !important;
+}
+:root[data-theme="light"] .eb-modal {
+  background: rgba(43, 33, 64, .38) !important;
+}
