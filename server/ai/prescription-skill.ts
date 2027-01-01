@@ -371,6 +371,10 @@ export function readLesson(raw: RawLesson | null, material: string, language: Sk
     const built = builtLine(material, language);
     if (built) {
       line = built;
+      // The line exists now, so the note that said it could not be built is no
+      // longer true. It arrives from the model in either language.
+      notCovered.delete("a full prescription line built on a drug from your material");
+      notCovered.delete("سطر روشتة كامل مبني على دوا من مادتك");
       const have = new Set(built.components.map((component) => component.key));
       for (const key of ["frequency", "route", "duration"]) {
         if (!have.has(key)) notCovered.add(partTitle(key, language));
