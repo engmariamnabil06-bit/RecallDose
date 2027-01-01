@@ -7,35 +7,95 @@
  * file has to care:
  *
  *   1. FFMPEG_PATH / FFPROBE_PATH, when a deployment wants a specific binary;
- *   2. the `ffmpeg-static` / `ffprobe-static` packages, whose binaries are copied
- *      into the function bundle by vercel.json's includeFiles;
- *   3. plain `ffmpeg` / `ffprobe` on the PATH.
+ *   2. the copy the build places next to this file (`./bin`), which travels with
+ *      the function because it sits inside the compiled API tree;
+ *   3. the `ffmpeg-static` / `ffprobe-static` packages, wherever the deployment
+ *      happens to have put them;
+ *   4. plain `ffmpeg` / `ffprobe` on the PATH.
  *
- * The import is dynamic on purpose: a host that has the system binary does not
- * need the package installed, and a deployment that installs the package does not
- * need the system one. Whichever is missing simply falls through to the next.
+ * Every candidate is checked with existsSync before it is used, and the reason
+ * the check failed is kept, so a job that dies on a missing binary says which
+ * paths it looked at instead of only `ENOENT`.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+type Kind = "ffmpeg" | "ffprobe";
 
 let cached: { ffmpeg: string; ffprobe: string } | null = null;
+const notes: string[] = [];
 
-async function staticBinary(packageName: string): Promise<string | null> {
+const here = (() => {
+  try {
+    return path.dirname(fileURLToPath(import.meta.url));
+  } catch {
+    return process.cwd();
+  }
+})();
+
+/** Where a binary of this kind could be, most specific first. */
+function candidates(kind: Kind): string[] {
+  const env = kind === "ffmpeg" ? process.env.FFMPEG_PATH?.trim() : process.env.FFPROBE_PATH?.trim();
+  const bundled = kind === "ffmpeg" ? "ffmpeg" : "ffprobe";
+  const list = [
+    env || "",
+    path.join(here, "bin", bundled),
+    path.join(here, "..", "..", "..", "bin", bundled),
+    path.join(process.cwd(), "node_modules", "ffmpeg-static", "ffmpeg"),
+    path.join(process.cwd(), "node_modules", "ffprobe-static", "bin", process.platform, process.arch, "ffprobe"),
+    path.join("/var/task", "node_modules", "ffmpeg-static", "ffmpeg"),
+    path.join("/var/task", "node_modules", "ffprobe-static", "bin", process.platform, process.arch, "ffprobe"),
+  ];
+  return list.filter(Boolean);
+}
+
+async function fromPackage(kind: Kind): Promise<string | null> {
+  const packageName = kind === "ffmpeg" ? "ffmpeg-static" : "ffprobe-static";
   try {
     const loaded: any = await import(/* @vite-ignore */ packageName);
     const value = loaded?.default ?? loaded?.path ?? loaded;
-    return typeof value === "string" && existsSync(value) ? value : null;
-  } catch {
+    if (typeof value === "string" && existsSync(value)) return value;
+    notes.push(`${packageName}: resolved ${typeof value === "string" ? value : "no path"} (missing)`);
+    return null;
+  } catch (error: any) {
+    notes.push(`${packageName}: ${String(error?.code || error?.message || error).slice(0, 80)}`);
     return null;
   }
+}
+
+async function resolve(kind: Kind): Promise<string> {
+  for (const candidate of candidates(kind)) {
+    if (existsSync(candidate)) return candidate;
+  }
+  const fromModule = await fromPackage(kind);
+  if (fromModule) return fromModule;
+  return kind;
 }
 
 /** The ffmpeg and ffprobe this host should use. Resolved once and reused. */
 export async function ffmpegPaths(): Promise<{ ffmpeg: string; ffprobe: string }> {
   if (cached) return cached;
-  const ffmpeg = process.env.FFMPEG_PATH?.trim() || (await staticBinary("ffmpeg-static")) || "ffmpeg";
-  const ffprobe = process.env.FFPROBE_PATH?.trim() || (await staticBinary("ffprobe-static")) || "ffprobe";
-  cached = { ffmpeg, ffprobe };
+  cached = { ffmpeg: await resolve("ffmpeg"), ffprobe: await resolve("ffprobe") };
   return cached;
+}
+
+/** What was looked for and what was there. Used when a job fails on a missing binary. */
+export async function ffmpegDiagnostics(): Promise<string> {
+  const resolved = await ffmpegPaths();
+  const parts = [
+    `cwd=${process.cwd()}`,
+    `here=${here}`,
+    `ffmpeg=${resolved.ffmpeg}(${existsSync(resolved.ffmpeg) ? "yes" : "no"})`,
+    `ffprobe=${resolved.ffprobe}(${existsSync(resolved.ffprobe) ? "yes" : "no"})`,
+  ];
+  if (notes.length) parts.push(notes.join("; "));
+  try {
+    parts.push(`here/bin=[${readdirSync(path.join(here, "bin")).join(",")}]`);
+  } catch {
+    parts.push("here/bin=missing");
+  }
+  return parts.join(" | ").slice(0, 600);
 }
 
 /** Whether a binary the pipeline needs is actually there, before a job is accepted. */

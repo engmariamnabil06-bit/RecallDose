@@ -32,7 +32,7 @@ import { recordAudioUse } from "./quota.js";
 import type { LectureNote } from "./types.js";
 import { keepOriginal, originalPathname } from "../study-tools/file-store.js";
 import { audioFingerprint, readCachedTranscript, writeCachedTranscript } from "./cache.js";
-import { ffmpegPaths } from "./ffmpeg.js";
+import { ffmpegDiagnostics, ffmpegPaths } from "./ffmpeg.js";
 
 export type PipelineDeps = {
   /** Where the media is on this host. */
@@ -137,7 +137,14 @@ export async function processLectureNote(userId: string, id: string, mediaPath: 
     await saveNote(userId, id, note);
     await recordAudioUse(userId, id, note.countedSeconds ?? 0);
   } catch (error: any) {
-    const message = typeof error?.message === "string" && error.message.length < 300 ? error.message : "حصلت مشكلة واحنا بنعمل المذكرة. جرّبي تاني.";
+    const raw = typeof error?.message === "string" ? error.message : "";
+    // A job that dies on a missing media binary is a deployment problem, not the
+    // student's, so the reason says which paths were looked at.
+    const message = /ENOENT/.test(raw)
+      ? `أدوات الفيديو مش متاحة على السيرفر: ${(await ffmpegDiagnostics()).slice(0, 260)}`
+      : raw && raw.length < 300
+        ? raw
+        : "حصلت مشكلة واحنا بنعمل المذكرة. جرّبي تاني.";
     await setStatus(userId, id, "failed", message);
   }
 }
