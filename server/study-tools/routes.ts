@@ -599,14 +599,15 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
     return res.status(400).json({ code: "SHORT_TEXT", message: "There is not enough readable text in this lecture to build cards from." });
   }
   const count = Math.min(6, Math.max(1, Number(req.body?.count) || 3));
-  const cacheKey = lectureKey(user.id, "drug-cards", lecture.material, `lecture:${count}`, "ar");
+  const language: "ar" | "en" = req.body?.language === "ar" ? "ar" : "en";
+  const cacheKey = lectureKey(user.id, "drug-cards", lecture.material, `lecture:${count}`, language);
   const stored = await readGenerated<{ cards: any[]; dropped?: number }>(cacheKey, user.id);
   if (stored) {
     return res.json({ ...stored, fileId: lecture.file.id, fileName: lecture.file.originalName, cached: true, groundedIn: "your uploaded material only" });
   }
   if (refuse(res, await consumeAiUse(user.id))) return;
   try {
-    const generated = await generateDrugCards(lecture.material, count, "ar");
+    const generated = await generateDrugCards(lecture.material, count, language);
     const inMaterial = (phrase: string) => quoteAppearsIn(lecture.material, phrase);
     const prepared = generated
       .map((card) => ({
@@ -615,7 +616,7 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
         uses: String(card.uses ?? card.back ?? "").trim(),
         sideEffects: String(card.sideEffects ?? "").trim(),
         memoryLine: String(card.memoryLine ?? "").trim(),
-        memoryNote: String(card.memoryNote ?? "").trim() || "الجملة دي للتذكير بس، مش معلومة من المحاضرة.",
+        memoryNote: String(card.memoryNote ?? "").trim() || (language === "ar" ? "الجملة دي للتذكير بس، مش معلومة من المحاضرة." : "This line is a memory aid, not a fact from the lecture."),
         quote: String(card.quote ?? "").trim(),
       }))
       // The refusal that matters: no lecture sentence, or a sentence that is not
@@ -646,6 +647,18 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
       if (!existing.memoryLine && card.memoryLine) { existing.memoryLine = card.memoryLine; existing.memoryNote = card.memoryNote; }
       if (!existing.quotes.includes(card.quote)) existing.quotes.push(card.quote);
     }
+    // A card whose uses and effects would be equally true of the drug next to it
+    // says nothing about either of them. Two cards that ended up with the same
+    // text are collapsed to the first, and the count of what was dropped is
+    // reported rather than silently losing a drug.
+    const seen = new Set<string>();
+    for (const [key, card] of [...byName.entries()]) {
+      const signature = `${card.uses.join("|").toLowerCase()}::${card.sideEffects.join("|").toLowerCase()}`;
+      if (card.uses.length || card.sideEffects.length) {
+        if (seen.has(signature)) byName.delete(key);
+        else seen.add(signature);
+      }
+    }
     const cards = [...byName.values()].map((card) => ({
       name: card.name,
       className: card.className,
@@ -656,7 +669,7 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
       quotes: card.quotes,
       memoryIsAid: true as const,
     }));
-    const dropped = generated.length - prepared.length;
+    const dropped = generated.length - cards.length;
     await writeGenerated(cacheKey, user.id, "drug-cards", { cards, dropped });
     return res.status(201).json({
       cards,

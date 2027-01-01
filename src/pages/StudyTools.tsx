@@ -129,7 +129,9 @@ export default function StudyTools() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ count: 3 }),
+        // The cards follow the language the page is in. They used to be Arabic
+        // always, which put an Arabic memory hook inside an English card.
+        body: JSON.stringify({ count: 3, language: language === "ar" ? "ar" : "en" }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(apiMessage(data, t, t("The cards did not come back this time.")));

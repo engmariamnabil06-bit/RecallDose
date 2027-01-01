@@ -461,7 +461,8 @@ Return JSON only: {"flashcards":[{"name":"","className":"","uses":"","sideEffect
 How each field is written:
 - "name": the drug, structure or concept, copied exactly as the material writes it - a drug name stays in Latin script even when the card is in Arabic, because a transliterated drug name is a different word she cannot check. Only use Arabic script when the material itself does.
 - "className": its class or category, in English as the term is taught.
-- "uses": what it is for, from the material only.
+- "uses": what it is for, from the material only. It must be specific to this drug: if the same sentence would be equally true of another drug in the same class, it is not this drug's use, so leave it out.
+- Every card must carry at least one fact that belongs to this drug alone - its own mechanism, its own use, or its own effect. A card that could be swapped with a card for a different drug in the same class is not written at all.
 - "sideEffects": what it costs, with the English terms kept.
 - "memoryLine": the memory hook, written the way a good senior writes it on a card: short, concrete, and built to be recalled, not performed. Compress the fact into a form the student can carry - "when you see X, think A, B, C", a sound-alike for the name, or the mechanism in one clause. Write it as study material: no jokes, no addressing the reader as a friend, no chatty asides, no emojis, no exclamation marks, and never a summary of the lecture. Keep any term that is the term itself. Never write a sentence that could sit in a textbook margin unchanged. You write this as a memory aid; it is not a fact from the lecture.
 - "memoryNote": one short line saying plainly that the hook is a memory aid and not a fact from the lecture${inArabic ? ', for example: "الجملة دي للتذكير بس، مش معلومة من المحاضرة."' : "."}
