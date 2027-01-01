@@ -19,6 +19,7 @@
 import crypto from "node:crypto";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
+import { isMailConfigured, sendMail } from "./mail.js";
 
 const VERIFICATION_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
 const DEVELOPMENT_SECRET = "recalldose-local-email-verification-only-change-before-deploy";
@@ -197,7 +198,9 @@ export function isEmailVerificationConfigured(): boolean {
   }
   if (!publicAppUrl()) return false;
   if (process.env.NODE_ENV !== "production") return true;
-  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.RESEND_FROM_EMAIL?.trim());
+  // Any configured provider counts: Resend once a domain is verified there, or
+  // Brevo with a single verified sender, which needs no domain at all.
+  return isMailConfigured();
 }
 
 export function verificationLink(userId: string, email: string): string | null {
@@ -218,34 +221,14 @@ function escapeHtml(value: string): string {
   })[character] ?? character);
 }
 
-/** One place for the provider call, so every message looks the same. */
+/** Every message goes through the shared provider chain in mail.ts. */
 async function sendEmail(to: string, subject: string, html: string, text: string): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.RESEND_FROM_EMAIL?.trim();
-  if (!apiKey || !from) {
-    console.warn("email is not configured, so no message was sent");
+  const result = await sendMail({ to, subject, html, text });
+  if (!result.sent) {
+    console.error("confirmation email was not delivered:", result.reason);
     return false;
   }
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + apiKey,
-        "Content-Type": "application/json",
-        "User-Agent": "RecallDose/1.0",
-      },
-      body: JSON.stringify({ from, to: [to], subject, html, text }),
-      signal: AbortSignal.timeout(12_000),
-    });
-    if (!response.ok) {
-      console.error("email provider returned status", response.status);
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error("email delivery failed:", error instanceof Error ? error.message : "unknown error");
-    return false;
-  }
+  return true;
 }
 
 /** Sends the confirmation link. Never throws: signing up must not depend on it. */

@@ -234,7 +234,7 @@ router.post("/forgot-password", async (req, res) => {
   }
 
   if (!isPasswordRecoveryConfigured()) {
-    console.error("Password recovery is not configured. Set PASSWORD_RESET_SECRET, PUBLIC_APP_URL, RESEND_API_KEY, and RESEND_FROM_EMAIL.");
+    console.error("Password recovery is not configured. Set PASSWORD_RESET_SECRET, PUBLIC_APP_URL and one mail provider: RESEND_API_KEY + RESEND_FROM_EMAIL (needs a verified domain), or BREVO_API_KEY + BREVO_FROM_EMAIL (free, no domain).");
     refundPasswordResetRequest("email:" + email);
     refundPasswordResetRequest("ip:" + ip);
     return res.status(503).json({

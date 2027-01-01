@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { Temporal } from "@js-temporal/polyfill";
 import bcrypt from "bcryptjs";
 import { db } from "../db.js";
+import { isMailConfigured, sendMail } from "./mail.js";
 
 const RESET_TOKEN_LIFETIME_SECONDS = 30 * 60;
 const DEVELOPMENT_SECRET = "recalldose-local-password-reset-only-change-before-deploy";
@@ -58,10 +59,8 @@ export function isPasswordRecoveryConfigured(): boolean {
     resetSecret();
     publicAppUrl();
     if (process.env.NODE_ENV === "production") {
-      return Boolean(
-        process.env.RESEND_API_KEY?.trim() &&
-        process.env.RESEND_FROM_EMAIL?.trim()
-      );
+      // Resend or Brevo, whichever this deployment has: see mail.ts.
+      return isMailConfigured();
     }
     return true;
   } catch {
@@ -128,41 +127,29 @@ function escapeHtml(value: string): string {
 }
 
 async function sendResetEmail(email: string, resetUrl: string): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.RESEND_FROM_EMAIL?.trim();
-  if (!apiKey || !from) {
+  if (!isMailConfigured()) {
     throw new Error("Email provider is not configured.");
   }
 
   const safeUrl = escapeHtml(resetUrl);
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
-      "User-Agent": "RecallDose/1.0",
-    },
-    body: JSON.stringify({
-      from,
-      to: [email],
-      subject: "Reset your Recalldose password",
-      html: [
-        "<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18233b\">",
-        "<h1 style=\"color:#898AC4\">Reset your password</h1>",
-        "<p>We received a request to reset your Recalldose password.</p>",
-        "<p><a href=\"" + safeUrl + "\" style=\"display:inline-block;padding:12px 20px;background:#898AC4;color:#fff;border-radius:8px;text-decoration:none\">Choose a new password</a></p>",
-        "<p>This link expires in 30 minutes and can only be used once.</p>",
-        "<p>If you did not request this, you can safely ignore this email.</p>",
-        "</div>",
-      ].join(""),
-      text: "Reset your Recalldose password using this link (expires in 30 minutes): " + resetUrl +
-        "\n\nIf you did not request this, ignore this email.",
-    }),
-    signal: AbortSignal.timeout(12_000),
+  const result = await sendMail({
+    to: email,
+    subject: "Reset your Recalldose password",
+    html: [
+      "<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#18233b\">",
+      "<h1 style=\"color:#898AC4\">Reset your password</h1>",
+      "<p>We received a request to reset your Recalldose password.</p>",
+      "<p><a href=\"" + safeUrl + "\" style=\"display:inline-block;padding:12px 20px;background:#898AC4;color:#fff;border-radius:8px;text-decoration:none\">Choose a new password</a></p>",
+      "<p>This link expires in 30 minutes and can only be used once.</p>",
+      "<p>If you did not request this, you can safely ignore this email.</p>",
+      "</div>",
+    ].join(""),
+    text: "Reset your Recalldose password using this link (expires in 30 minutes): " + resetUrl +
+      "\n\nIf you did not request this, ignore this email.",
   });
 
-  if (!response.ok) {
-    console.error("Password reset email provider returned status", response.status);
+  if (!result.sent) {
+    console.error("Password reset email was not delivered:", result.reason);
     // A refused send is an outage, not a quiet miss: remember it so the next
     // request says so instead of promising an email that will not come.
     emailProviderDownUntil = Date.now() + PROVIDER_DOWN_MS;
@@ -180,8 +167,7 @@ export async function requestPasswordReset(emailInput: string): Promise<string |
   link.searchParams.set("token", token);
   const resetUrl = link.toString();
 
-  if (process.env.NODE_ENV !== "production" &&
-      (!process.env.RESEND_API_KEY?.trim() || !process.env.RESEND_FROM_EMAIL?.trim())) {
+  if (process.env.NODE_ENV !== "production" && !isMailConfigured()) {
     return resetUrl;
   }
 
