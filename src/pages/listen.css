@@ -39,3 +39,35 @@
   .la-panel { padding: 16px; }
   .la-rates { margin-left: 0; }
 }
+
+/* Light theme: the player's controls were drawn for the dark page.
+   The rate buttons kept near-white text (#E6E9FF) on the light card, the part
+   rows #B9BDCB and the "Part 1 of 3" meta #9AA0B4 at 12.5px, so on a phone the
+   controls were invisible. These rules give the light theme its own colours;
+   the dark theme is untouched because every selector is scoped to light. */
+/* The light theme's own colours, and they have to win: the page's dark rules
+   are more specific than a plain class override, so these carry !important the
+   same way the rest of the light-theme mapping does. */
+:root[data-theme="light"] .la-rates button {
+  color: var(--rd-muted) !important;
+  border-color: var(--rd-border) !important;
+  background: var(--rd-panel-soft) !important;
+}
+:root[data-theme="light"] .la-rates button.is-on {
+  color: #2B2140 !important;
+  background: color-mix(in srgb, var(--rd-accent) 26%, transparent) !important;
+  border-color: var(--rd-accent) !important;
+}
+:root[data-theme="light"] .la-parts button {
+  color: var(--rd-text) !important;
+  border-color: var(--rd-border) !important;
+  background: var(--rd-panel-soft) !important;
+}
+:root[data-theme="light"] .la-player-head p,
+:root[data-theme="light"] .la-position {
+  color: var(--rd-muted) !important;
+}
+:root[data-theme="light"] .la-voice {
+  color: var(--rd-text) !important;
+  border-color: var(--rd-border) !important;
+}
