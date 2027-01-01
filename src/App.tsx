@@ -4,6 +4,7 @@ import {
   useLocation,
   Routes,
   Route,
+  Navigate,
   useNavigate,
 } from "react-router-dom";
 import { apiUrl } from "./lib/api";
@@ -40,6 +41,8 @@ import PharmaMemoryLab from "./pages/PharmaMemoryLab";
 import AITutor from "./pages/AITutor";
 import Plans from "./pages/Plans";
 import AdminOverview from "./pages/AdminOverview";
+import AdminPeople from "./pages/AdminPeople";
+import VisitBeacon from "./components/VisitBeacon";
 import LegalPage from "./pages/LegalPage";
 import ContactPage from "./pages/ContactPage";
 import CurriculumExplorer from "./pages/CurriculumExplorer";
@@ -63,7 +66,6 @@ import {
 import LectureExams from "./pages/LectureExams";
 import MindMap from "./pages/MindMap";
 import SharedQuestion from "./pages/SharedQuestion";
-import AdminRetention from "./pages/AdminRetention";
 import ExamBank from "./pages/ExamBank";
 import Last48 from "./pages/Last48";
 import NotesAudio from "./pages/NotesAudio";
@@ -221,6 +223,7 @@ function App() {
     <ThemeProvider>
       <BrowserRouter>
         <RouteTitle />
+        <VisitBeacon />
         <RevealOnRoute />
         <CapsuleCursor />
         <RouteErrorBoundary>
@@ -230,7 +233,8 @@ function App() {
           <Route path="/plans" element={<Plans />} />
           <Route path="/admin" element={<AdminRoute><AdminOverview /></AdminRoute>} />
           <Route path="/admin/overview" element={<AdminRoute><AdminOverview /></AdminRoute>} />
-          <Route path="/admin/retention" element={<AdminRoute><AdminRetention /></AdminRoute>} />
+          <Route path="/admin/people" element={<AdminRoute><AdminPeople /></AdminRoute>} />
+          <Route path="/admin/retention" element={<AdminRoute><Navigate to="/admin/people" replace /></AdminRoute>} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms" element={<LegalPage />} />
           <Route path="/privacy" element={<LegalPage />} />

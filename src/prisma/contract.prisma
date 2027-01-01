@@ -935,3 +935,22 @@ model PastPaper {
 
   @@index([userId])
 }
+
+/// One page a visitor opened while signed out.
+///
+/// There is no account here, and nothing that names a person: no address, no
+/// device fingerprint, no browser string. `visitorKey` is a random value this
+/// site put in its own first-party cookie, and it only exists so two hits can
+/// be told apart as "the same visitor" or "someone else". `path` is the page
+/// they opened, with the query string dropped. The owner reads this table and
+/// nobody else does; rows older than 90 days are removed.
+model PageVisit {
+  id         String   @id @default(uuid())
+  visitorKey String
+  path       String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([visitorKey, createdAt])
+}

@@ -1,6 +1,8 @@
 import { Router, type Request } from "express";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { adminOverview } from "./overview.js";
+import { adminPeople } from "./people.js";
+import { adminVisitors } from "./visitors.js";
 import { db } from "../db.js";
 import { getActivityDateKey } from "../activity/service.js";
 
@@ -26,6 +28,37 @@ router.get("/overview", async (req, res) => {
   } catch (error) {
     console.error("admin overview", error);
     return res.status(500).json({ message: "Could not build the overview right now." });
+  }
+});
+
+/**
+ * Everyone who registered, with the profile they filled in and what they have
+ * actually done since. This is the page the owner asked for: who signed up, who
+ * never did anything, and which faculty and year they are in.
+ */
+router.get("/people", async (req, res) => {
+  const owner = await ownerFor(req);
+  if (!owner) return res.status(403).json({ message: "This page is for the RecallDose owner." });
+  try {
+    return res.json(await adminPeople());
+  } catch (error) {
+    console.error("admin people", error instanceof Error ? error.message.slice(0, 200) : "unknown");
+    return res.status(500).json({ message: "Could not build the people list right now." });
+  }
+});
+
+/**
+ * People who opened the site without signing in. Nothing here identifies a
+ * visitor; the owner sees counts, the page they landed on and when.
+ */
+router.get("/visitors", async (req, res) => {
+  const owner = await ownerFor(req);
+  if (!owner) return res.status(403).json({ message: "This page is for the RecallDose owner." });
+  try {
+    return res.json(await adminVisitors());
+  } catch (error) {
+    console.error("admin visitors", error instanceof Error ? error.message.slice(0, 200) : "unknown");
+    return res.status(500).json({ message: "Could not build the visitor view right now." });
   }
 });
 

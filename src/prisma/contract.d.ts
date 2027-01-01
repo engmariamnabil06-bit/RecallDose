@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'7ef3e10d456f58914d885cd9ab8ebc841513f3c7e00ceb0ce5f71fab1cdd949e'>;
+  StorageHashBase<'d7d9ab45cd7dddf24617c6b69f7fd54d4700eb216de5226b2b2feeac486259ad'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d1ea2d6dd701ac492c484130d8448c583c7bac544041d91e4f94aad6b5d7f10c'>;
+  ExecutionHashBase<'f3b2708d6b668c324d15ee32b9fcb14f2f146bf3d99b8d15d048fa89093db3a4'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -505,6 +505,12 @@ export type FieldOutputTypes = {
       readonly score: CodecTypes['pg/int4@1']['output'];
       readonly topic: CodecTypes['pg/text@1']['output'] | null;
       readonly verdict: CodecTypes['pg/text@1']['output'] | null;
+    };
+    readonly PageVisit: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly path: CodecTypes['pg/text@1']['output'];
+      readonly visitorKey: CodecTypes['pg/text@1']['output'];
     };
     readonly PastPaper: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -988,6 +994,12 @@ export type FieldInputTypes = {
       readonly topic: CodecTypes['pg/text@1']['input'] | null;
       readonly verdict: CodecTypes['pg/text@1']['input'] | null;
     };
+    readonly PageVisit: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly path: CodecTypes['pg/text@1']['input'];
+      readonly visitorKey: CodecTypes['pg/text@1']['input'];
+    };
     readonly PastPaper: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly fileName: CodecTypes['pg/text@1']['input'] | null;
@@ -1470,6 +1482,12 @@ export type StorageColumnTypes = {
       readonly topic: CodecTypes['pg/text@1']['output'] | null;
       readonly verdict: CodecTypes['pg/text@1']['output'] | null;
     };
+    readonly PageVisit: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly path: CodecTypes['pg/text@1']['output'];
+      readonly visitorKey: CodecTypes['pg/text@1']['output'];
+    };
     readonly PastPaper: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly fileName: CodecTypes['pg/text@1']['output'] | null;
@@ -1951,6 +1969,12 @@ export type StorageColumnInputTypes = {
       readonly score: CodecTypes['pg/int4@1']['input'];
       readonly topic: CodecTypes['pg/text@1']['input'] | null;
       readonly verdict: CodecTypes['pg/text@1']['input'] | null;
+    };
+    readonly PageVisit: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly path: CodecTypes['pg/text@1']['input'];
+      readonly visitorKey: CodecTypes['pg/text@1']['input'];
     };
     readonly PastPaper: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -2495,6 +2519,13 @@ export namespace Models {
     report: public_OralExamReport;
     readonly [RelationKeys]?: 'report';
   };
+  export type public_PageVisit = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    path: CodecTypes['pg/text@1']['output'];
+    visitorKey: CodecTypes['pg/text@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_PastPaper = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     fileName: CodecTypes['pg/text@1']['output'] | null;
@@ -2843,6 +2874,7 @@ export declare const models: {
     MistakeExplanation: Models.public_MistakeExplanation;
     OralExamReport: Models.public_OralExamReport;
     OralExamReportQuestion: Models.public_OralExamReportQuestion;
+    PageVisit: Models.public_PageVisit;
     PastPaper: Models.public_PastPaper;
     Profile: Models.public_Profile;
     Progress: Models.public_Progress;
@@ -4826,6 +4858,54 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PageVisit: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly path: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly visitorKey: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PageVisit_createdAt_idx_9575dbd7';
+                  readonly prefix: 'PageVisit_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PageVisit_path_idx_a72f861c';
+                  readonly prefix: 'PageVisit_path_idx';
+                  readonly columns: readonly ['path'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PageVisit_visitorKey_createdAt_idx_d59ef7be';
+                  readonly prefix: 'PageVisit_visitorKey_createdAt_idx';
+                  readonly columns: readonly ['visitorKey', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly PastPaper: {
               columns: {
                 readonly createdAt: {
@@ -6746,6 +6826,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'OralExamReportQuestion';
     };
+    readonly PageVisit: { readonly namespace: 'public' & NamespaceId; readonly model: 'PageVisit' };
     readonly PastPaper: { readonly namespace: 'public' & NamespaceId; readonly model: 'PastPaper' };
     readonly Profile: { readonly namespace: 'public' & NamespaceId; readonly model: 'Profile' };
     readonly Progress: { readonly namespace: 'public' & NamespaceId; readonly model: 'Progress' };
@@ -8652,6 +8733,40 @@ type ContractBase = Omit<
                 readonly score: { readonly column: 'score' };
                 readonly topic: { readonly column: 'topic' };
                 readonly verdict: { readonly column: 'verdict' };
+              };
+            };
+          };
+          readonly PageVisit: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly path: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly visitorKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'PageVisit';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly path: { readonly column: 'path' };
+                readonly visitorKey: { readonly column: 'visitorKey' };
               };
             };
           };
@@ -10952,6 +11067,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'OralExamReportQuestion';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PageVisit';
             readonly field: 'id';
             readonly namespace: 'public';
           };

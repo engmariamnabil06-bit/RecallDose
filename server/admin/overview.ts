@@ -31,17 +31,22 @@ const DAY = 24 * 60 * 60 * 1000;
 const monthKey = (date: Date) => date.toISOString().slice(0, 7);
 
 export async function adminOverview(now = new Date()): Promise<AdminOverview> {
+  // Only the columns the database actually has are read. The live schema is a
+  // step behind the contract in places (Question.block, Mistake.lastReviewedAt,
+  // Profile.language, StudyCard.detail), and loading whole rows made this page
+  // fail on a database that is otherwise fine. Everything counted below comes
+  // from these fields.
   const [users, subscriptions, files, fileAccesses, questions, mistakes, sessions, attempts, aiRows, engineEvents] = await Promise.all([
-    db.orm.public.User.all(),
-    db.orm.public.Subscription.all(),
-    db.orm.public.File.all(),
-    db.orm.public.FileAccess.all(),
-    db.orm.public.Question.all(),
-    db.orm.public.Mistake.all(),
-    db.orm.public.RecallSession.all(),
-    db.orm.public.ExamAttempt.all(),
-    db.orm.public.AiUsage.all(),
-    db.orm.public.AiEngineEvent.all(),
+    db.orm.public.User.select("id", "role", "createdAt", "emailVerified").all(),
+    db.orm.public.Subscription.select("id", "plan", "status").all(),
+    db.orm.public.File.select("id", "status", "sizeBytes").all(),
+    db.orm.public.FileAccess.select("id").all(),
+    db.orm.public.Question.select("id", "subject", "isActive", "reviewStatus").all(),
+    db.orm.public.Mistake.select("id", "resolved").all(),
+    db.orm.public.RecallSession.select("id", "status").all(),
+    db.orm.public.ExamAttempt.select("id", "correctAnswers", "wrongAnswers").all(),
+    db.orm.public.AiUsage.select("id", "period", "requests").all(),
+    db.orm.public.AiEngineEvent.select("id", "createdAt", "fromEngine", "toEngine", "reason").all(),
   ]);
 
   const weekAgo = now.getTime() - 7 * DAY;

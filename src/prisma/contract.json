@@ -92,6 +92,10 @@
       "model": "OralExamReportQuestion",
       "namespace": "public"
     },
+    "PageVisit": {
+      "model": "PageVisit",
+      "namespace": "public"
+    },
     "PastPaper": {
       "model": "PastPaper",
       "namespace": "public"
@@ -3526,6 +3530,57 @@
               },
               "namespaceId": "public",
               "table": "OralExamReportQuestion"
+            }
+          },
+          "PageVisit": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "path": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "visitorKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "path": {
+                  "column": "path"
+                },
+                "visitorKey": {
+                  "column": "visitorKey"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PageVisit"
             }
           },
           "PastPaper": {
@@ -9002,6 +9057,68 @@
               },
               "uniques": []
             },
+            "PageVisit": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "path": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "visitorKey": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "PageVisit_createdAt_idx_9575dbd7",
+                  "prefix": "PageVisit_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "path"
+                  ],
+                  "name": "PageVisit_path_idx_a72f861c",
+                  "prefix": "PageVisit_path_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "visitorKey",
+                    "createdAt"
+                  ],
+                  "name": "PageVisit_visitorKey_createdAt_idx_d59ef7be",
+                  "prefix": "PageVisit_visitorKey_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "PastPaper": {
               "columns": {
                 "createdAt": {
@@ -11434,10 +11551,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7ef3e10d456f58914d885cd9ab8ebc841513f3c7e00ceb0ce5f71fab1cdd949e"
+    "storageHash": "d7d9ab45cd7dddf24617c6b69f7fd54d4700eb216de5226b2b2feeac486259ad"
   },
   "execution": {
-    "executionHash": "d1ea2d6dd701ac492c484130d8448c583c7bac544041d91e4f94aad6b5d7f10c",
+    "executionHash": "f3b2708d6b668c324d15ee32b9fcb14f2f146bf3d99b8d15d048fa89093db3a4",
     "mutations": {
       "defaults": [
         {
@@ -11817,6 +11934,17 @@
           },
           "ref": {
             "entry": "OralExamReportQuestion",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PageVisit",
             "field": "id",
             "namespace": "public"
           }

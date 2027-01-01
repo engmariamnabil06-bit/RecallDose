@@ -53,6 +53,11 @@ export default function AdminOverview() {
       <section className="plans-hero">
         <span className="plans-eyebrow">OWNER VIEW</span>
         <h1>Who is using <em>RecallDose.</em></h1>
+        <p>
+          <Link to="/admin/people" className="feature-primary-button" style={{ display: "inline-flex", marginTop: 18, textDecoration: "none" }}>
+            See who registered, and who only looked
+          </Link>
+        </p>
       </section>
       {error && <p className="rd-no-results">{error}</p>}
       {data && (

@@ -1,0 +1,222 @@
+/* ===== Owner: people and visitors ======================================
+   One screen for the two questions the owner asks: who signed up, and who
+   looked without signing up. It is read on a phone, so the person is a card
+   that stacks, never a wide table that has to be scrolled sideways. */
+
+.people-page {
+  --people-panel: var(--rd-panel, #1D1830);
+  --people-border: var(--rd-border, rgba(255, 255, 255, 0.09));
+  --people-text: var(--rd-text, #F2EFF8);
+  --people-muted: var(--rd-muted, #a7a8b9);
+  --people-accent: var(--rd-accent, #B3A6D9);
+}
+
+.people-hero { margin-bottom: 20px; }
+
+.people-back { display: flex; justify-content: center; margin-bottom: 18px; }
+.people-back .plans-back { font-size: 12px; color: var(--people-muted); text-decoration: none; }
+.people-back .plans-back:hover { color: var(--people-text); }
+
+.people-tabs-wrap { max-width: 1180px; margin: 0 auto 22px; display: flex; justify-content: center; }
+.people-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--people-panel);
+  border: 1px solid var(--people-border);
+}
+.people-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--people-muted);
+  font: 600 13px "DM Sans", sans-serif;
+  padding: 10px 18px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.people-tabs button.active {
+  background: color-mix(in srgb, var(--people-accent) 18%, transparent);
+  color: var(--people-text);
+}
+.people-tabs small {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--people-accent) 22%, transparent);
+  color: var(--people-text);
+}
+
+.people-section { max-width: 900px; margin: 0 auto; }
+
+/* The four numbers that answer the question before any list does. */
+.people-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.people-stat {
+  padding: 16px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--people-border);
+  background: var(--people-panel);
+  display: grid;
+  gap: 4px;
+}
+.people-stat strong { font-size: 26px; line-height: 1.1; color: var(--people-text); font-family: "Playfair Display", serif; }
+.people-stat span { font-size: 11px; color: var(--people-muted); line-height: 1.4; }
+.people-stat-warn { border-color: color-mix(in srgb, #E8B25C 45%, transparent); }
+.people-stat-warn strong { color: #E8B25C; }
+
+.people-controls { display: grid; gap: 12px; margin-bottom: 14px; }
+.people-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border-radius: 13px;
+  border: 1px solid var(--people-border);
+  background: var(--people-panel);
+  color: var(--people-text);
+  font: 400 14px "DM Sans", sans-serif;
+}
+.people-search::placeholder { color: color-mix(in srgb, var(--people-muted) 80%, transparent); }
+.people-search:focus { outline: 2px solid color-mix(in srgb, var(--people-accent) 55%, transparent); outline-offset: 1px; }
+
+.people-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+.people-filters button {
+  border: 1px solid var(--people-border);
+  background: transparent;
+  color: var(--people-muted);
+  font: 600 12px "DM Sans", sans-serif;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.people-filters button.active {
+  border-color: color-mix(in srgb, var(--people-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--people-accent) 16%, transparent);
+  color: var(--people-text);
+}
+
+.people-count { margin: 0 0 12px; font-size: 11.5px; color: var(--people-muted); }
+
+.people-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+
+.people-card {
+  padding: 16px 16px 14px;
+  border-radius: 17px;
+  border: 1px solid var(--people-border);
+  background: var(--people-panel);
+  display: grid;
+  gap: 10px;
+}
+.people-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.people-card h2 { margin: 0; font-size: 16px; line-height: 1.3; color: var(--people-text); font-weight: 700; }
+.people-mail { margin: 3px 0 0; font-size: 12px; color: var(--people-muted); word-break: break-all; }
+
+.people-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.people-pill-ok { color: #9BD8B0; background: rgba(92, 200, 130, 0.12); border-color: rgba(92, 200, 130, 0.3); }
+.people-pill-idle { color: #E8B25C; background: rgba(232, 178, 92, 0.12); border-color: rgba(232, 178, 92, 0.32); }
+
+.people-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.people-tags span {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--people-accent) 12%, transparent);
+  color: var(--people-text);
+}
+.people-tags span.empty { background: transparent; border: 1px dashed var(--people-border); color: var(--people-muted); }
+.people-tags .people-tag-owner { background: color-mix(in srgb, var(--people-accent) 30%, transparent); font-weight: 700; }
+.people-tags .people-tag-unverified { background: transparent; border: 1px solid rgba(232, 178, 92, 0.4); color: #E8B25C; }
+
+.people-did { margin: 0; font-size: 12.5px; color: var(--people-text); line-height: 1.6; }
+.people-nothing { margin: 0; font-size: 12.5px; color: var(--people-muted); }
+
+.people-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--people-muted); }
+
+.people-empty {
+  padding: 20px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px dashed var(--people-border);
+  color: var(--people-muted);
+  font-size: 13px;
+}
+
+.people-panel {
+  padding: 18px 16px;
+  border-radius: 17px;
+  border: 1px solid var(--people-border);
+  background: var(--people-panel);
+  margin-bottom: 12px;
+}
+.people-panel h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--people-muted); font-weight: 800; }
+
+/* Visitors per day. A day with nobody is a visible short bar, not a gap. */
+.people-bars { display: flex; align-items: flex-end; gap: 5px; height: 96px; }
+.people-bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.people-bar {
+  width: 100%;
+  border-radius: 5px 5px 3px 3px;
+  background: linear-gradient(180deg, var(--people-accent), color-mix(in srgb, var(--people-accent) 45%, transparent));
+  min-height: 3px;
+}
+.people-bar-col span { font-size: 9px; color: var(--people-muted); }
+
+.people-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.people-rank li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 34px; align-items: center; gap: 10px; }
+.people-rank-path { font-size: 12px; color: var(--people-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people-rank-bar { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--people-accent) 14%, transparent); overflow: hidden; }
+.people-rank-bar i { display: block; height: 100%; border-radius: 999px; background: var(--people-accent); }
+.people-rank-value { font-size: 12px; color: var(--people-muted); text-align: right; }
+
+.people-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; max-height: 320px; overflow: auto; }
+.people-recent li { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; padding-bottom: 7px; border-bottom: 1px solid var(--people-border); }
+.people-recent li:last-child { border-bottom: 0; padding-bottom: 0; }
+.people-recent-time { color: var(--people-muted); white-space: nowrap; }
+.people-recent-path { color: var(--people-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.people-notes { margin-top: 16px; display: grid; gap: 6px; }
+.people-notes p { margin: 0; font-size: 11px; line-height: 1.7; color: var(--people-muted); }
+
+@media (max-width: 720px) {
+  .people-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .people-stat strong { font-size: 23px; }
+}
+
+@media (max-width: 420px) {
+  .people-card { padding: 14px 13px 12px; }
+  .people-pill { font-size: 10.5px; padding: 5px 9px; }
+  .people-tabs button { padding: 9px 14px; font-size: 12px; }
+  .people-rank li { grid-template-columns: minmax(0, 1fr) 56px 28px; }
+}
+
+.people-tags .people-tag-test {
+  background: transparent;
+  border: 1px dashed rgba(232, 178, 92, 0.45);
+  color: #E8B25C;
+}
+
+/* The tab switch stays a pill in the middle of the page, not a full-width bar. */
+.people-tabs-wrap { padding: 0 22px; display: flex !important; justify-content: center; }
+.people-tabs { width: fit-content !important; max-width: 100%; margin: 0 auto !important; }
+
+/* A card's own text is left-aligned whatever the section around it does. */
+.people-card h2,
+.people-card p,
+.people-panel h2,
+.people-rank li,
+.people-recent li { text-align: left; }

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "table.PageVisit",
+    "label": "Create table \"PageVisit\"",
+    "summary": "Creates table \"PageVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PageVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PageVisit\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVisit\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PageVisit\"",
+        "sql": "CREATE TABLE \"public\".\"PageVisit\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"path\" text NOT NULL,\n  \"visitorKey\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PageVisit\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVisit\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageVisit.PageVisit_createdAt_idx_9575dbd7",
+    "label": "Create index \"PageVisit_createdAt_idx_9575dbd7\" on \"PageVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageVisit_createdAt_idx_9575dbd7",
+        "table": "PageVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageVisit_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVisit_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageVisit_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"PageVisit_createdAt_idx_9575dbd7\" ON \"public\".\"PageVisit\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageVisit_createdAt_idx_9575dbd7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVisit_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageVisit.PageVisit_path_idx_a72f861c",
+    "label": "Create index \"PageVisit_path_idx_a72f861c\" on \"PageVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageVisit_path_idx_a72f861c",
+        "table": "PageVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageVisit_path_idx_a72f861c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVisit_path_idx_a72f861c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageVisit_path_idx_a72f861c\"",
+        "sql": "CREATE INDEX \"PageVisit_path_idx_a72f861c\" ON \"public\".\"PageVisit\" (\"path\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageVisit_path_idx_a72f861c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVisit_path_idx_a72f861c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PageVisit.PageVisit_visitorKey_createdAt_idx_d59ef7be",
+    "label": "Create index \"PageVisit_visitorKey_createdAt_idx_d59ef7be\" on \"PageVisit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PageVisit_visitorKey_createdAt_idx_d59ef7be",
+        "table": "PageVisit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PageVisit_visitorKey_createdAt_idx_d59ef7be\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVisit_visitorKey_createdAt_idx_d59ef7be\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PageVisit_visitorKey_createdAt_idx_d59ef7be\"",
+        "sql": "CREATE INDEX \"PageVisit_visitorKey_createdAt_idx_d59ef7be\" ON \"public\".\"PageVisit\" (\"visitorKey\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PageVisit_visitorKey_createdAt_idx_d59ef7be\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PageVisit_visitorKey_createdAt_idx_d59ef7be\""
+        ]
+      }
+    ]
+  }
+]
