@@ -267,6 +267,10 @@ function App() {
           <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
           <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
           <Route path="/exam-bank" element={<ProtectedRoute><ExamBank /></ProtectedRoute>} />
+          {/* /practice is the name the app has always used for the recall page in
+              its own titles and links, but only /recall was routed, so a bookmarked
+              /practice landed on the not-found screen. */}
+          <Route path="/practice" element={<Navigate to="/recall" replace />} />
           <Route path="/last-48" element={<ProtectedRoute><Last48 /></ProtectedRoute>} />
           <Route path="/listen" element={<ProtectedRoute><NotesAudio /></ProtectedRoute>} />
           <Route path="/recall/session" element={<ProtectedRoute><RecallSession /></ProtectedRoute>} />
