@@ -40,7 +40,7 @@ export type VisionResult = { text: string; model: string };
  * of holding the student at a spinner for most of a minute. PDFs keep their
  * longer budget: a whole document legitimately takes longer than one page.
  */
-const PHOTO_READ_TIMEOUT_MS = 12_000;
+const PHOTO_READ_TIMEOUT_MS = 30_000;
 
 /**
  * Transcribe one page. Returns the text, or throws with a message a student can
@@ -143,7 +143,51 @@ async function readPhotoWithGroq(image: Buffer, mimeType: string, languageLine: 
   return { text: text.slice(0, 100_000), model: GROQ_VISION_MODEL };
 }
 
+/**
+ * The pixel size of a photo, read from its own header.
+ *
+ * A page that is too small to hold readable text is refused before the model is
+ * called, so a thumbnail or a downscaled screenshot fails in the same instant a
+ * student presses the button instead of after a model round trip. Formats this
+ * does not recognise are passed through: the model is the better judge there.
+ */
+function photoSize(image: Buffer): { width: number; height: number } | null {
+  if (image.length > 24 && image.readUInt32BE(0) === 0x89504e47) {
+    return { width: image.readUInt32BE(16), height: image.readUInt32BE(20) };
+  }
+  if (image.length > 4 && image[0] === 0xff && image[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 9 < image.length) {
+      if (image[offset] !== 0xff) { offset += 1; continue; }
+      const marker = image[offset + 1];
+      const length = image.readUInt16BE(offset + 2);
+      const isFrame = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+      if (isFrame) return { height: image.readUInt16BE(offset + 5), width: image.readUInt16BE(offset + 7) };
+      offset += 2 + length;
+    }
+    return null;
+  }
+  if (image.length > 30 && image.toString("ascii", 0, 4) === "RIFF" && image.toString("ascii", 8, 12) === "WEBP") {
+    const kind = image.toString("ascii", 12, 16);
+    if (kind === "VP8X") return { width: 1 + image.readUIntLE(24, 3), height: 1 + image.readUIntLE(27, 3) };
+    if (kind === "VP8 ") return { width: image.readUInt16LE(26) & 0x3fff, height: image.readUInt16LE(28) & 0x3fff };
+    if (kind === "VP8L") {
+      const bits = image.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+  }
+  return null;
+}
+
+/** Below this the page cannot hold a lecture's text at a readable size. */
+const MIN_SHORT_EDGE = 500;
+const MIN_LONG_EDGE = 800;
+
 export async function readPhotoWithModel(image: Buffer, mimeType: string, language: "eng" | "ara" | "eng+ara"): Promise<VisionResult> {
+  const size = photoSize(image);
+  if (size && (Math.min(size.width, size.height) < MIN_SHORT_EDGE || Math.max(size.width, size.height) < MIN_LONG_EDGE)) {
+    throw new Error("photo-reading-failed");
+  }
   const key = process.env.GEMINI_API_KEY?.trim();
   const languageLine = language === "ara"
     ? "The page may be in Arabic, English or both. Transcribe each word in the language it is written in."

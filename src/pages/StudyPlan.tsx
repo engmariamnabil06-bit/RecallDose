@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, Clock, Info, LoaderCircle, RefreshCw, Target, Trash2 } from "lucide-react";
+import { ArrowRight, CalendarDays, Timer, Info, LoaderCircle, RefreshCw, Target, Trash2 } from "lucide-react";
 import AppMast from "../components/AppMast";
 import AppRail from "../components/AppRail";
 import { apiUrl } from "../lib/api";
@@ -173,7 +173,7 @@ export default function StudyPlan() {
         {plan && (
           <>
             <div className="sp-summary">
-              <span><Clock size={14} /> {t("{n} minutes over {d} days").replace("{n}", String(totalMinutes)).replace("{d}", String((plan.days ?? []).length))}</span>
+              <span><Timer size={14} /> {t("{n} minutes over {d} days").replace("{n}", String(totalMinutes)).replace("{d}", String((plan.days ?? []).length))}</span>
               <button type="button" className="sp-secondary" onClick={() => load(examDate || undefined)} disabled={busy === "plan"}>
                 {busy === "plan" ? <LoaderCircle size={14} className="sp-spin" /> : <RefreshCw size={14} />} {t("Plan again")}
               </button>
@@ -187,7 +187,7 @@ export default function StudyPlan() {
                     <small>{shortDate(day.date)}</small>
                     <span className="sp-day-meta">
                       {day.reviewItems > 0 && <em>{t("{n} to review").replace("{n}", String(day.reviewItems))}</em>}
-                      {day.minutes > 0 && <em><Clock size={12} /> {t("{n} min").replace("{n}", String(day.minutes))}</em>}
+                      {day.minutes > 0 && <em><Timer size={12} /> {t("{n} min").replace("{n}", String(day.minutes))}</em>}
                     </span>
                   </div>
                   {day.blocks.length === 0 ? (
