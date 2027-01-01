@@ -271,14 +271,14 @@
    read as if they were floating over the page. The heading now spans the same
    column as the panel, and the engine note hugs its own text instead of
    stretching across the column. */
-.oe-heading {
+.oe-page .oe-heading {
   max-width: none !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
-.oe-heading .oe-engine {
+.oe-page .oe-heading .oe-engine {
   display: inline-flex !important;
   width: auto !important;
 }
@@ -286,15 +286,15 @@
    the panel's edge and, in Arabic, hung off to one side. It now takes the whole
    column, and in the light theme it stops being a black slab: the page was drawn
    dark, so the box kept its dark fill while its text turned light-theme dark. */
-.oe-heading .oe-source {
+.oe-page .oe-heading .oe-source {
   max-width: none !important;
   width: 100% !important;
   box-sizing: border-box;
 }
-:root[data-theme="light"] .oe-heading .oe-source {
+:root[data-theme="light"] .oe-page .oe-heading .oe-source {
   background: var(--rd-panel) !important;
   border-color: var(--rd-border) !important;
   border-inline-start-color: #2a7f62 !important;
 }
-:root[data-theme="light"] .oe-heading .oe-source strong { color: #1F6A50 !important; }
-:root[data-theme="light"] .oe-heading .oe-source span { color: var(--rd-muted) !important; }
+:root[data-theme="light"] .oe-page .oe-heading .oe-source strong { color: #1F6A50 !important; }
+:root[data-theme="light"] .oe-page .oe-heading .oe-source span { color: var(--rd-muted) !important; }
