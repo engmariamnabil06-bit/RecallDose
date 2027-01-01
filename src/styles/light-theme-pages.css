@@ -66,3 +66,10 @@
 :root[data-theme="light"] .eb-modal {
   background: rgba(43, 33, 64, .38) !important;
 }
+
+/* The small counts ("8 papers", "160 questions") on the exam bank sat in a dark
+   theme grey that all but disappeared on the light panel. They take the measured
+   muted colour, which clears AA on the panel. */
+:root[data-theme="light"] :is(.eb-page, .la-page, .l48-page, .lx-page, .ai-page, .at-page, .curriculum-page, .uo-page) :is([class*="total"], [class*="count"], [class*="chip"]) {
+  color: var(--rd-muted) !important;
+}
