@@ -2,6 +2,7 @@ import { Router, type Request } from "express";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { matchesStudent } from "../scoping.js";
+import { QUESTION_COLUMNS } from "../db-columns.js";
 
 const router = Router();
 const MAX_QUESTIONS_PER_ATTEMPT = 20;
@@ -38,7 +39,7 @@ function readExamInput(body: any) {
 
 async function matchingQuestionPool(subject: string | null, topic: string | null, faculty: string | null = null, year: string | null = null, block: string | null = null) {
   const [active, options] = await Promise.all([
-    db.orm.public.Question.where({ isActive: true, reviewStatus: "APPROVED" }).all(),
+    db.orm.public.Question.select(...QUESTION_COLUMNS).where({ isActive: true, reviewStatus: "APPROVED" }).all(),
     db.orm.public.QuestionOption.all(),
   ]);
   const optionsByQuestion = new Map<string, any[]>();

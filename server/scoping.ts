@@ -1,3 +1,4 @@
+import { PROFILE_COLUMNS } from "./db-columns.js";
 /**
  * Faculty and year scoping.
  *
@@ -44,7 +45,7 @@ export function matchesStudent(scope: { faculty?: unknown; year?: unknown }, stu
 /** The faculty and year the student set on their profile, read fresh every time. */
 export async function studentScope(userId: string): Promise<{ faculty: string; year: string }> {
   const { db } = await import("./db.js");
-  const profile = await db.orm.public.Profile.where({ userId }).first().catch(() => null);
+  const profile = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId }).first().catch(() => null);
   return { faculty: String((profile as any)?.faculty ?? ""), year: String((profile as any)?.year ?? "") };
 }
 

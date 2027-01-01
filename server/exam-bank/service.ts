@@ -21,6 +21,7 @@
  */
 import { db } from "../db.js";
 import { normalizeFaculty, normalizeYear } from "../scoping.js";
+import { QUESTION_COLUMNS } from "../db-columns.js";
 
 export type BankKind = "student" | "teacher" | "ai";
 
@@ -126,7 +127,7 @@ export async function publishedPapers(): Promise<BankPaperRow[]> {
     const links = (await db.orm.public.ExamQuestion.where({ examId: exam.id }).all()) as any[];
     let questionCount = 0;
     for (const link of links) {
-      const question = (await db.orm.public.Question.where({ id: link.questionId }).first()) as any;
+      const question = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: link.questionId }).first()) as any;
       if (question && question.isActive !== false && question.reviewStatus === "APPROVED") questionCount += 1;
     }
     if (!questionCount) continue;

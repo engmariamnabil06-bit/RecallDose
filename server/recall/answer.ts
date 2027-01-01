@@ -4,6 +4,7 @@ import { db } from "../db.js";
 import { updateProgress } from "../progress/service.js";
 import { detectWeakSpots } from "../weakspots/service.js";
 import { recordStudyActivity } from "../activity/service.js";
+import { QUESTION_COLUMNS } from "../db-columns.js";
 
 type SubmitRecallAnswerInput = {
   userId: string;
@@ -40,7 +41,7 @@ export async function submitRecallAnswer(
     );
   }
 
-  const question = await db.orm.public.Question
+  const question = await db.orm.public.Question.select(...QUESTION_COLUMNS)
     .where({ id: questionId })
     .first();
 

@@ -1,5 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
+import { MISTAKE_COLUMNS, PROFILE_COLUMNS, QUESTION_COLUMNS } from "../db-columns.js";
 
 const DEFAULT_QUESTION_COUNT = 5;
 const MAX_QUESTION_COUNT = 10;
@@ -144,7 +145,7 @@ export async function createRecallSession(
         await Promise.all(
           questionIds.map(
             async (questionId) =>
-              await db.orm.public.Question
+              await db.orm.public.Question.select(...QUESTION_COLUMNS)
                 .where({
                   id: questionId,
                 })
@@ -166,7 +167,7 @@ export async function createRecallSession(
 
   // 3. Get the student's profile.
   const profile =
-    await db.orm.public.Profile
+    await db.orm.public.Profile.select(...PROFILE_COLUMNS)
       .where({ userId })
       .first();
 
@@ -242,7 +243,7 @@ export async function createRecallSession(
 
   // 6. Get active questions.
   const allQuestions =
-    await db.orm.public.Question
+    await db.orm.public.Question.select(...QUESTION_COLUMNS)
       .where({
         isActive: true,
       })
@@ -335,7 +336,7 @@ export async function createRecallSession(
 
   // 8. Get unresolved mistakes.
   const previousMistakes =
-    await db.orm.public.Mistake
+    await db.orm.public.Mistake.select(...MISTAKE_COLUMNS)
       .where({
         userId,
       })
@@ -487,7 +488,7 @@ export async function recallAvailability() {
     await Promise.all([
       db.orm.public.Faculty.all(),
       db.orm.public.Subject.where({ isActive: true }).all(),
-      db.orm.public.Question.where({ isActive: true }).all(),
+      db.orm.public.Question.select(...QUESTION_COLUMNS).where({ isActive: true }).all(),
       db.orm.public.QuestionOption.all(),
     ]);
 
@@ -531,7 +532,7 @@ export async function recallAvailability() {
  * same list is right when a session was started for another faculty.
  */
 export async function recallBlocks(facultyName: string | null, userId: string) {
-  const profile: any = await db.orm.public.Profile.where({ userId }).first();
+  const profile: any = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId }).first();
 
   let facultyId = profile?.facultyId ?? null;
 
@@ -554,7 +555,7 @@ export async function recallBlocks(facultyName: string | null, userId: string) {
   const subjects = await db.orm.public.Subject.where({ facultyId, isActive: true }).all();
   const names = (subjects as any[]).map((subject) => String(subject.name));
 
-  const questions = await db.orm.public.Question.where({ isActive: true }).all();
+  const questions = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ isActive: true }).all();
   const optionRows = await db.orm.public.QuestionOption.all();
 
   const optionCount = new Map<string, number>();

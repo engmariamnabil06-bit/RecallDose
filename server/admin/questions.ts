@@ -2,6 +2,7 @@ import { Router, type Request } from "express";
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
+import { QUESTION_COLUMNS } from "../db-columns.js";
 
 const router = Router();
 
@@ -36,7 +37,7 @@ router.get("/", async (req, res) => {
   const admin = await currentAdmin(req);
   if (!admin) return res.status(403).json({ message: "Administrator access is required." });
   try {
-    const questions = await db.orm.public.Question.all();
+    const questions = await db.orm.public.Question.select(...QUESTION_COLUMNS).all();
     const rows = await Promise.all(questions.map(async (question: any) => ({
       ...question,
       options: await db.orm.public.QuestionOption.where({ questionId: question.id }).all(),
@@ -144,7 +145,7 @@ router.post("/:id/approve", async (req, res) => {
   const admin = await currentAdmin(req);
   if (!admin) return res.status(403).json({ message: "Administrator access is required." });
   try {
-    const question = await db.orm.public.Question.where({ id: req.params.id }).first();
+    const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: req.params.id }).first();
     if (!question) return res.status(404).json({ message: "Question not found." });
     const options = await db.orm.public.QuestionOption.where({ questionId: question.id }).all();
     // A written question has no options: it is ready once it has a source, a model
@@ -177,7 +178,7 @@ router.post("/:id/archive", async (req, res) => {
   const admin = await currentAdmin(req);
   if (!admin) return res.status(403).json({ message: "Administrator access is required." });
   try {
-    const question = await db.orm.public.Question.where({ id: req.params.id }).first();
+    const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: req.params.id }).first();
     if (!question) return res.status(404).json({ message: "Question not found." });
     const updated = await db.orm.public.Question.where({ id: question.id }).update({ reviewStatus: "ARCHIVED", isActive: false });
     return res.json({ question: updated, message: "Question archived." });

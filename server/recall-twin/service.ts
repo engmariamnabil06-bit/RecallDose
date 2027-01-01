@@ -1,4 +1,5 @@
 import { db } from "../db.js";
+import { MISTAKE_COLUMNS } from "../db-columns.js";
 
 type RecallTwinInput = { userId: string };
 
@@ -42,7 +43,7 @@ export async function buildRecallTwin(input: RecallTwinInput) {
   const [progressRecords, weakSpots, mistakes] = await Promise.all([
     db.orm.public.Progress.where({ userId }).all(),
     db.orm.public.WeakSpot.where({ userId, isResolved: false }).all(),
-    db.orm.public.Mistake.where({ userId, resolved: false }).all(),
+    db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ userId, resolved: false }).all(),
   ]);
 
   const now = Date.now();

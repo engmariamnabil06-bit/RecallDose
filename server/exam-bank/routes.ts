@@ -34,6 +34,7 @@ import {
   type BankMeta,
 } from "./service.js";
 import { SUBJECT_SUGGESTIONS, UNIVERSITIES, YEARS } from "./taxonomy.js";
+import { PROFILE_COLUMNS, QUESTION_COLUMNS } from "../db-columns.js";
 
 const router = Router();
 
@@ -52,7 +53,7 @@ async function userFor(req: Request) {
 async function scopeFor(req: Request) {
   const user = await userFor(req);
   if (!user) return { faculty: "", year: "", isAdmin: false };
-  const profile = await db.orm.public.Profile.where({ userId: user.id }).first().catch(() => null);
+  const profile = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId: user.id }).first().catch(() => null);
   return {
     faculty: String((profile as any)?.faculty ?? ""),
     year: String((profile as any)?.year ?? ""),
@@ -136,7 +137,7 @@ router.get("/papers/:examId", async (req, res) => {
     const subject = String((exam as any).subject ?? "");
     const questions = [];
     for (const link of links) {
-      const question = (await db.orm.public.Question.where({ id: link.questionId }).first()) as any;
+      const question = (await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: link.questionId }).first()) as any;
       if (!question || question.isActive === false) continue;
       const options = (await db.orm.public.QuestionOption.where({ questionId: question.id }).all()) as any[];
       options.sort((a, b) => Number(a.optionOrder) - Number(b.optionOrder));

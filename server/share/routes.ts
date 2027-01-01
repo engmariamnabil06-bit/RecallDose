@@ -15,6 +15,7 @@ import M from "../messages.js";
 import { randomBytes } from "node:crypto";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
+import { QUESTION_COLUMNS } from "../db-columns.js";
 
 function sessionToken(req: Request): string | null {
   const value = req.headers.cookie?.split(";").find((part) => part.trim().startsWith("session="));
@@ -29,7 +30,7 @@ async function currentUser(req: Request) {
 
 /** Only a live, approved, answerable bank question can be shared. */
 async function shareableQuestion(questionId: string) {
-  const question = await db.orm.public.Question.where({ id: questionId }).first();
+  const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: questionId }).first();
   if (!question || !question.isActive || question.reviewStatus !== "APPROVED") return null;
   const options = await db.orm.public.QuestionOption.where({ questionId }).all();
   if (options.length < 2 || !options.some((option) => option.isCorrect)) return null;

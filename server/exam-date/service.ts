@@ -12,6 +12,7 @@ import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { listExamDates } from "../planner/service.js";
 import { buildReviewSchedule } from "../review-schedule/service.js";
+import { QUESTION_COLUMNS } from "../db-columns.js";
 
 export const MIN_DOSE = 5;
 export const MAX_DOSE = 40;
@@ -89,7 +90,7 @@ export async function doseOutlook(userId: string, today = todayInCairo()): Promi
   const daysLeft = Math.max(0, Math.round((dayNumber(next.examDate) - dayNumber(today)) / DAY_MS));
 
   const [questions, progress, dates] = await Promise.all([
-    db.orm.public.Question.where({ isActive: true }).all(),
+    db.orm.public.Question.select(...QUESTION_COLUMNS).where({ isActive: true }).all(),
     db.orm.public.Progress.where({ userId }).all(),
     db.orm.public.ExamDate.where({ userId, examDate: next.examDate }).all(),
   ]);

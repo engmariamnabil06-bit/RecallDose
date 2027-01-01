@@ -16,6 +16,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { db } from "../db.js";
+import { PROFILE_COLUMNS } from "../db-columns.js";
 
 export type Teacher = {
   /** Stored on the account. Never shown to a student. */
@@ -87,7 +88,7 @@ export function defaultTeacherId(userId: string): string {
 export async function teacherForUser(userId: string): Promise<Teacher> {
   let stored: string | null = null;
   try {
-    const profile = await db.orm.public.Profile.where({ userId }).first();
+    const profile = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId }).first();
     stored = (profile as { teacherVoice?: string | null } | null)?.teacherVoice ?? null;
   } catch (error) {
     // A voice must never be the reason a page fails.
@@ -101,7 +102,7 @@ export async function setTeacherForUser(userId: string, teacherId: string): Prom
   const teacher = teacherById(teacherId);
   if (!teacher) return null;
   try {
-    const existing = await db.orm.public.Profile.where({ userId }).first();
+    const existing = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId }).first();
     if (existing) {
       // teacherVoice is not in the contract until the database has it; the cast
       // keeps this path compiling so the day it lands only the column is needed.

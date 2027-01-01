@@ -1,6 +1,7 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { db } from "../db.js";
 import { listExamDates } from "../planner/service.js";
+import { MISTAKE_COLUMNS, QUESTION_COLUMNS } from "../db-columns.js";
 
 const REVIEW_INTERVAL_DAYS = [1, 3, 7, 14, 30];
 
@@ -12,7 +13,7 @@ const REVIEW_INTERVAL_DAYS = [1, 3, 7, 14, 30];
 export async function buildReviewSchedule(userId: string) {
   const now = Temporal.Now.instant();
   const today = now.toString().slice(0, 10);
-  const mistakes = await db.orm.public.Mistake
+  const mistakes = await db.orm.public.Mistake.select(...MISTAKE_COLUMNS)
     .where({ userId, resolved: false })
     .all();
 
@@ -29,7 +30,7 @@ export async function buildReviewSchedule(userId: string) {
     : null;
 
   const items = await Promise.all(mistakes.map(async (mistake) => {
-    const question = await db.orm.public.Question
+    const question = await db.orm.public.Question.select(...QUESTION_COLUMNS)
       .where({ id: mistake.questionId })
       .first();
     const intervalDays = REVIEW_INTERVAL_DAYS[
@@ -85,7 +86,7 @@ export async function buildReviewSchedule(userId: string) {
 
 /** Records that the learner has revisited this mistake and advances its interval. */
 export async function recordMistakeReview(userId: string, mistakeId: string) {
-  const mistake = await db.orm.public.Mistake.where({ id: mistakeId }).first();
+  const mistake = await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ id: mistakeId }).first();
   if (!mistake || mistake.userId !== userId) {
     throw new Error("Review item not found");
   }

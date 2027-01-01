@@ -9,6 +9,7 @@ import { recordStudyActivity } from "../activity/service.js";
 import { callGemini, studyAiEnabled } from "../ai/study-ai.js";
 import { matchesStudent, normalizeFaculty, normalizeYear } from "../scoping.js";
 import { humanDescription, readBankMeta } from "../exam-bank/service.js";
+import { MISTAKE_COLUMNS, PROFILE_COLUMNS, QUESTION_COLUMNS } from "../db-columns.js";
 const router = Router();
 // Each attempt persists its freshly sampled questions as placeholder Answer rows (selectedOptionId=null).
 // This lets students resume the same attempt while future attempts receive a new random sample.
@@ -99,7 +100,7 @@ function shuffle<T>(items: T[]): T[] {
 const MAX_QUESTIONS_PER_ATTEMPT = 20;
 async function activeApprovedQuestionPool() {
   const [questions, options] = await Promise.all([
-    db.orm.public.Question.where({ isActive: true, reviewStatus: "APPROVED" }).all(),
+    db.orm.public.Question.select(...QUESTION_COLUMNS).where({ isActive: true, reviewStatus: "APPROVED" }).all(),
     db.orm.public.QuestionOption.all(),
   ]);
   const optionsByQuestion = new Map<string, any[]>();
@@ -169,7 +170,7 @@ router.get("/", async (req, res) => {
   if (!user) return res.status(401).json({ ...M.exam_please_sign_in_to_view_2 });
   try {
     const exams = await db.orm.public.Exam.where({ status: "PUBLISHED" }).all();
-    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    const profile = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId: user.id }).first();
     const student = { faculty: profile?.faculty ?? "", year: profile?.year ?? "" };
     const visible = [];
     for (const exam of exams as any[]) {
@@ -198,7 +199,7 @@ router.post("/:examId/start", async (req, res) => {
     }).first();
     if (active) return res.status(409).json({ ...M.exam_you_have_an_unfinished_attempt });
 
-    const profile = await db.orm.public.Profile.where({ userId: user.id }).first();
+    const profile = await db.orm.public.Profile.select(...PROFILE_COLUMNS).where({ userId: user.id }).first();
     const student = { faculty: profile?.faculty ?? "", year: profile?.year ?? "" };
     const eligible = await eligibleForExam(exam, student);
     if (!eligible.length) {
@@ -322,7 +323,7 @@ router.get("/:examId/:attemptId", async (req, res) => {
 
     const questions = await Promise.all(rows.map(async (row: any) => {
       // Do not silently drop a question from an already-started attempt if an admin later deactivates it.
-      const question = await db.orm.public.Question.where({ id: row.questionId }).first();
+      const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: row.questionId }).first();
       if (!question) return null;
       const options = await db.orm.public.QuestionOption.where({ questionId: question.id }).all();
       // The student's own typed answer comes back so a refresh does not look like a blank page.
@@ -360,7 +361,7 @@ router.post("/:examId/answer", async (req, res) => {
     }
     const sheetRow = await db.orm.public.Answer.where({ attemptId: attempt.id, questionId }).first();
     if (!sheetRow) return res.status(400).json({ ...M.exam_question_is_not_part_of });
-    const q = await db.orm.public.Question.where({ id: questionId, isActive: true }).first();
+    const q = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: questionId, isActive: true }).first();
     if (!q || (exam.subject && q.subject !== exam.subject) || (exam.topic && q.topic !== exam.topic)) {
       return res.status(400).json({ ...M.exam_question_does_not_match_this });
     }
@@ -381,7 +382,7 @@ router.post("/:examId/answer", async (req, res) => {
     // The mistake record follows the current answer, so a question the student
     // has since corrected drops out of the mistake bank and a wrong final pick
     // leaves exactly one entry.
-    const existingMistakes = (await db.orm.public.Mistake.where({ attemptId: attempt.id, questionId: q.id }).all()) as any[];
+    const existingMistakes = (await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({ attemptId: attempt.id, questionId: q.id }).all()) as any[];
     for (const mistake of existingMistakes) {
       await db.orm.public.Mistake.where({ id: mistake.id }).delete().catch(() => undefined);
     }
@@ -409,7 +410,7 @@ router.get("/history", async (req, res) => {
     // A written answer carries points, not a right-or-wrong mark, so the score
     // stored at submit only ever covers the choice questions. Rebuild the score
     // here from the marks, and say "pending" rather than 0 when they are missing.
-    const questions = await db.orm.public.Question.all();
+    const questions = await db.orm.public.Question.select(...QUESTION_COLUMNS).all();
     const typeById = new Map<string, string>((questions as any[]).map((question) => [question.id, String(question.type || "")]));
     const history = await Promise.all(attempts.map(async (attempt: any) => {
       const exam = await db.orm.public.Exam.where({ id: attempt.examId }).first();
@@ -456,7 +457,7 @@ router.get("/history", async (req, res) => {
     // and every attempt landed in one "Uncategorized" bucket.
     const subjectTotals = new Map<string, { awarded: number; possible: number; questions: number }>();
     if (scored.length) {
-      const questionBank = await db.orm.public.Question.where({ isActive: true }).all();
+      const questionBank = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ isActive: true }).all();
       const subjectOf = new Map<string, string>();
       for (const question of questionBank) {
         const subject = String((question as any).subject || "").trim();
@@ -518,7 +519,7 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
     if (attempt.status !== "COMPLETED") {
       // A written answer is not a skipped question: it has no option to select.
       for (const row of allRows.filter((item: any) => !item.selectedOptionId && !(item.textAnswer && String(item.textAnswer).trim()))) {
-        const existing = await db.orm.public.Mistake.where({
+        const existing = await db.orm.public.Mistake.select(...MISTAKE_COLUMNS).where({
           userId: user.id, questionId: row.questionId, attemptId: attempt.id,
         }).first();
         if (!existing) {
@@ -540,7 +541,7 @@ router.post("/:examId/:attemptId/finish", async (req, res) => {
     }
 
     const review = await Promise.all(allRows.map(async (row: any) => {
-      const question = await db.orm.public.Question.where({ id: row.questionId }).first();
+      const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: row.questionId }).first();
       if (!question) return null;
       const options = await db.orm.public.QuestionOption.where({ questionId: question.id }).all();
       const selectedOption = options.find((option: any) => option.id === row.selectedOptionId);
@@ -665,7 +666,7 @@ router.post("/:examId/:attemptId/grade", async (req, res) => {
 
     const questions: any[] = [];
     for (const row of written) {
-      const question = await db.orm.public.Question.where({ id: row.questionId }).first();
+      const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: row.questionId }).first();
       if (question) questions.push(question);
     }
     const answers = new Map<string, string>(written.map((row) => [row.questionId, String(row.textAnswer)]));
@@ -751,7 +752,7 @@ router.post("/:examId/:attemptId/answers/:answerId/remark", async (req, res) => 
     if (!attempt) return res.status(404).json({ ...M.exam_exam_attempt_not_found });
     const row = await db.orm.public.Answer.where({ id: req.params.answerId, attemptId: attempt.id }).first();
     if (!row || !(row as any).textAnswer) return res.status(404).json({ ...M.exam_that_written_answer_was_not });
-    const question = await db.orm.public.Question.where({ id: (row as any).questionId }).first();
+    const question = await db.orm.public.Question.select(...QUESTION_COLUMNS).where({ id: (row as any).questionId }).first();
     if (!question) return res.status(404).json({ ...M.api_question_not_found });
     const points = pointsFor(question);
     const answers = new Map<string, string>([[(row as any).questionId, String((row as any).textAnswer)]]);

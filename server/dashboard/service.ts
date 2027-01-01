@@ -1,6 +1,7 @@
 import { db } from "../db.js";
 import { calculateCurrentStreak, getActivityDateKey } from "../activity/service.js";
 import { lectureExamSittings } from "../lecture-exam/mistakes.js";
+import { MISTAKE_COLUMNS, QUESTION_COLUMNS, STUDY_CARD_COLUMNS } from "../db-columns.js";
 
 /** A timestamp for sorting records that arrive as Date, Temporal.Instant or text. */
 function timeOf(value: unknown): number {
@@ -20,7 +21,7 @@ export async function getDashboardData(userId: string) {
       .all();
 
   const mistakes =
-    await db.orm.public.Mistake
+    await db.orm.public.Mistake.select(...MISTAKE_COLUMNS)
       .where({ userId })
       .all();
 
@@ -35,10 +36,10 @@ export async function getDashboardData(userId: string) {
       .all();
 
   const questionRecords =
-    await db.orm.public.Question.all();
+    await db.orm.public.Question.select(...QUESTION_COLUMNS).all();
 
   const activities = await db.orm.public.StudyActivity.where({ userId }).all();
-  const studyCards = await db.orm.public.StudyCard.where({ userId }).all();
+  const studyCards = await db.orm.public.StudyCard.select(...STUDY_CARD_COLUMNS).where({ userId }).all();
   const studyNotes = await db.orm.public.StudyNote.where({ userId }).all();
   const todayActivity = activities.find((activity) => activity.activityDate === getActivityDateKey());
 

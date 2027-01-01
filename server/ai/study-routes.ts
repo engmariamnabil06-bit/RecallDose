@@ -5,6 +5,7 @@ import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { explainFromMaterial } from "./material-citations.js";
 import {
+import { MISTAKE_COLUMNS, QUESTION_COLUMNS } from "../db-columns.js";
   callGemini,
   explainWrongAnswer,
   generateCaseQuestion,
@@ -144,12 +145,12 @@ router.post("/study/mistake-explanation", async (req, res) => {
   const questionId = String(req.body?.questionId ?? "").trim();
   if (!questionId) return res.status(400).json({ ...M.api_questionid_is_required });
 
-  const mistake = await db.orm.public.Mistake
+  const mistake = await db.orm.public.Mistake.select(...MISTAKE_COLUMNS)
     .where({ userId: user.id, questionId })
     .first();
   if (!mistake) return res.status(404).json({ ...M.ai_no_saved_mistake_for_that });
 
-  const question = await db.orm.public.Question
+  const question = await db.orm.public.Question.select(...QUESTION_COLUMNS)
     .where({ id: questionId })
     .first();
   if (!question) return res.status(404).json({ ...M.api_question_not_found });
