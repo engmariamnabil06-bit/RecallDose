@@ -2520,7 +2520,6 @@ const ARABIC: Record<string, string> = {
   "Your photo": "صورتك",
   "Change photo": "غيّر الصورة",
   "Add a photo": "ضيف صورة",
-  "Remove": "امسح",
   "Cancel": "إلغاء",
   "A photo of you, or the place you are trying to get to.": "صورة ليك، أو للمكان اللي بتحاول توصل له.",
   "Your dream": "حلمك",
