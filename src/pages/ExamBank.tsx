@@ -6,6 +6,7 @@ import AppRail from "../components/AppRail";
 import { apiUrl } from "../lib/api";
 import { apiMessage } from "../lib/apiMessage";
 import { useLanguage } from "../lib/i18n";
+import { useIsAdmin } from "../lib/isAdmin";
 import "./exam-bank.css";
 
 type University = { name: string; nameAr: string; city: string };
@@ -50,6 +51,12 @@ const blankQuestion = (): DraftQuestion => ({ stem: "", options: ["", "", "", ""
 export default function ExamBank() {
   const { t, tn } = useLanguage();
   const navigate = useNavigate();
+  /**
+   * Reading the bank is a student's page; adding to it is not. The authoring
+   * panel and the list of what this account has contributed are drawn only for
+   * an administrator, and the two endpoints behind them refuse a student too.
+   */
+  const isAdmin = useIsAdmin();
   /**
    * Answering a paper is the exam runner, not a second one built here: the
    * bank hands the paper to the exams page, which starts the attempt and
@@ -110,7 +117,7 @@ export default function ExamBank() {
     if (response.ok) setMine(Array.isArray(payload.papers) ? payload.papers : []);
   }
 
-  useEffect(() => { void loadIndex(); void loadPapers({ university: "", year: "", subject: "" }); void loadMine(); }, []);
+  useEffect(() => { void loadIndex(); void loadPapers({ university: "", year: "", subject: "" }); if (isAdmin) void loadMine(); }, [isAdmin]);
 
   /** The subjects the chosen university actually has papers for, plus suggestions. */
   const subjectOptions = useMemo(() => {
@@ -241,9 +248,11 @@ export default function ExamBank() {
           {papers.length === 0 ? (
             <div className="eb-empty">
               <p>{t("Nothing for this combination yet. That is the honest answer, not a loading state.")}</p>
-              <button className="eb-secondary" onClick={() => { setContributing(true); setDraft((current) => ({ ...current, university: university || current.university, year: year || current.year, subject: subject || current.subject })); }}>
-                <Plus size={15} /> {t("Add the first paper for it")}
-              </button>
+              {isAdmin && (
+                <button className="eb-secondary" onClick={() => { setContributing(true); setDraft((current) => ({ ...current, university: university || current.university, year: year || current.year, subject: subject || current.subject })); }}>
+                  <Plus size={15} /> {t("Add the first paper for it")}
+                </button>
+              )}
             </div>
           ) : (
             <div className="eb-papers">
@@ -280,7 +289,7 @@ export default function ExamBank() {
           )}
         </section>
 
-        <section className="eb-panel">
+        {isAdmin && <section className="eb-panel">
           <h2><Plus size={17} /> {t("Add a paper you know")}</h2>
           <p className="eb-hint">
             {t("Type the questions yourself, from memory or from your own work. Do not upload or paste a real paper: it belongs to whoever wrote it. A reviewer publishes it before anyone else sees it.")}
@@ -369,7 +378,7 @@ export default function ExamBank() {
               </div>
             </div>
           )}
-        </section>
+        </section>}
 
         <section className="eb-panel">
           <h2><Sparkles size={17} /> {t("Practice questions for this subject")}</h2>
@@ -388,7 +397,7 @@ export default function ExamBank() {
           {!(draft.university || university) && <p className="eb-hint">{t("Choose a university, a year and a subject first.")}</p>}
         </section>
 
-        {mine.length > 0 && (
+        {isAdmin && mine.length > 0 && (
           <section className="eb-panel">
             <h2><UniversityIcon size={17} /> {t("What you have contributed")}</h2>
             <div className="eb-papers">

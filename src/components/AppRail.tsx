@@ -4,7 +4,6 @@ import { AlarmClock, Archive, BookMarked, Brain, ChartNoAxesCombined, ClipboardL
 import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
 import { useLanguage } from "../lib/i18n";
-import { useIsAdmin } from "../lib/isAdmin";
 
 const railItems = [
   { label: "Home", to: "/dashboard", icon: Home },
@@ -23,10 +22,6 @@ const railItems = [
   { label: "Plans", to: "/plans", icon: CreditCard },
 ];
 
-// Authoring pages: the rail only offers them to an admin, because a student who
-// clicked one would land on a refusal instead of a page they can use.
-const adminOnly = new Set(["/exam-bank"]);
-
 /**
  * The signed-in desktop rail. It is a fixed, narrow column of icons on the
  * left; the current page is lit, and each item shows its name on hover. On a
@@ -35,8 +30,6 @@ const adminOnly = new Set(["/exam-bank"]);
 export default function AppRail({ initials }: { initials?: string }) {
   const { t } = useLanguage();
   const { pathname } = useLocation();
-  const isAdmin = useIsAdmin();
-  const items = isAdmin ? railItems : railItems.filter((item) => !adminOnly.has(item.to));
   // The rail stays one width. Hovering an item paints its name in a panel that
   // sits beside the rail, so nothing about the rail itself has to reflow.
   const [tip, setTip] = useState<{ label: string; top: number } | null>(null);
@@ -62,7 +55,7 @@ export default function AppRail({ initials }: { initials?: string }) {
   return <nav className="ed-rail-nav" aria-label={t("Sections")} onMouseLeave={() => setTip(null)}>
     <Link to="/dashboard" className="ed-rail-brand" aria-label="RecallDose"><RdMark size={18} /></Link>
     <div className="ed-rail-items">
-      {items.map(({ label, to, icon: Icon }) => (
+      {railItems.map(({ label, to, icon: Icon }) => (
         <Link
           key={to}
           to={to}
