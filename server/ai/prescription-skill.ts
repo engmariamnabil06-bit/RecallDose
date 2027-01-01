@@ -229,6 +229,83 @@ Rules, all mandatory:
   return { raw, model: result.model };
 }
 
+/** The sentence in the material that names this drug, so the line can quote it. */
+function sentenceWith(material: string, drug: string): string | undefined {
+  const sentences = String(material ?? "").split(/(?<=[.!?؟])\s+|\n+/);
+  // Not appearsIn(): a drug name is often shorter than the dozen letters that
+  // helper demands before it accepts a quote as support.
+  const hit = sentences.find((sentence) => sentence.toLowerCase().includes(drug.toLowerCase()));
+  return hit ? hit.trim().slice(0, 300) : undefined;
+}
+
+/**
+ * A prescription line built from the student's own material, for when the model
+ * does not supply one.
+ *
+ * It only writes what the material states: the drug's name, the dose written
+ * next to it, and a direction only when the material carries that word in the
+ * same sentence. Anything a prescription usually says that this material does
+ * not is named in `notCovered` instead of being filled in, so the exercise can
+ * never teach a schedule her lecture does not contain.
+ */
+export function builtLine(material: string, language: SkillLanguage): LessonLine | null {
+  const match = String(material ?? "").match(/([A-Z][A-Za-z][A-Za-z-]{3,})\s*(?:\([^)]{0,40}\)\s*)?(\d+(?:\.\d+)?)\s*(mg|mcg|g|ml|IU|units?)\b/);
+  if (!match) return null;
+  const drug = match[1];
+  const dose = `${match[2]} ${match[3]}`;
+  const sentence = sentenceWith(material, drug);
+  const around = sentence ?? "";
+  const ar = language === "ar";
+  const components: LessonComponent[] = [
+    { key: "drug", label: ar ? "الدوا" : "Drug", expected: drug, quote: sentence },
+    { key: "dose", label: ar ? "الجرعة" : "Dose", expected: dose, quote: sentence },
+  ];
+  const route = /\b(PO|p\.o\.|oral(?:ly)?|by mouth|IV|IM|SC|topical|rectal)\b/i.exec(around);
+  if (route) {
+    const routeWord = route[1].toUpperCase() === "PO" || /p\.o\.|oral|mouth/i.test(route[1]) ? (ar ? "بالفم" : "by mouth") : route[1].toUpperCase();
+    components.push({ key: "route", label: ar ? "طريقة الاستخدام" : "Route", expected: routeWord, quote: sentence });
+  }
+  const frequency = /\b(OD|BD|BID|TDS|TID|QID|QDS|once daily|twice daily|three times a day|four times a day)\b/i.exec(around);
+  if (frequency) {
+    const table: Record<string, { en: string; ar: string }> = {
+      od: { en: "once a day", ar: "مرة واحدة يوميًا" },
+      bd: { en: "twice a day", ar: "مرتين يوميًا" },
+      bid: { en: "twice a day", ar: "مرتين يوميًا" },
+      tds: { en: "three times a day", ar: "٣ مرات يوميًا" },
+      tid: { en: "three times a day", ar: "٣ مرات يوميًا" },
+      qid: { en: "four times a day", ar: "٤ مرات يوميًا" },
+      qds: { en: "four times a day", ar: "٤ مرات يوميًا" },
+    };
+    const key = frequency[1].toLowerCase();
+    const spoken: Record<string, { en: string; ar: string }> = {
+      "once daily": { en: "once a day", ar: "مرة واحدة يوميًا" },
+      "twice daily": { en: "twice a day", ar: "مرتين يوميًا" },
+      "three times a day": { en: "three times a day", ar: "٣ مرات يوميًا" },
+      "four times a day": { en: "four times a day", ar: "٤ مرات يوميًا" },
+    };
+    const plainWord = table[key]?.[language] ?? spoken[key]?.[language] ?? frequency[1];
+    components.push({ key: "frequency", label: ar ? "عدد المرات" : "How often", expected: plainWord, quote: sentence });
+  }
+  const duration = /\b(\d{1,2})\s*(day|days|week|weeks|أيام|يوم|أسبوع|أسابيع)\b/i.exec(around);
+  if (duration) {
+    components.push({
+      key: "duration",
+      label: ar ? "المدة" : "How long",
+      expected: ar ? `${duration[1]} ${duration[2]}` : `${duration[1]} ${duration[2]}`,
+      quote: sentence,
+    });
+  }
+  // The line reads like a prescription, and every piece of it is one the
+  // material states. Nothing is added to make the line look complete.
+  const pieces = components
+    .filter((component) => component.key !== "drug" && component.key !== "dose")
+    .map((component) => component.expected);
+  const text = pieces.length
+    ? `${drug} ${dose} — ${pieces.join(ar ? "، " : ", ")}`
+    : `${drug} ${dose}`;
+  return { text: text.slice(0, 300), drug, components, quote: sentence };
+}
+
 /**
  * The lesson as it is shown: quotes checked against the material, unsupported
  * blocks dropped and named, and the parts in reading order.
@@ -284,6 +361,21 @@ export function readLesson(raw: RawLesson | null, material: string, language: Sk
     if (drug && appearsIn(material, drug) && components.length >= 2) {
       line = { text, drug, components, quote: quote && appearsIn(material, quote) ? quote : undefined };
     } else if (drug) {
+      notCovered.add(language === "ar" ? "سطر روشتة كامل مبني على دوا من مادتك" : "a full prescription line built on a drug from your material");
+    }
+  }
+
+  // No line from the model is the one case the exercise cannot be left empty:
+  // the page promises a line to read, so the material supplies one instead.
+  if (!line) {
+    const built = builtLine(material, language);
+    if (built) {
+      line = built;
+      const have = new Set(built.components.map((component) => component.key));
+      for (const key of ["frequency", "route", "duration"]) {
+        if (!have.has(key)) notCovered.add(partTitle(key, language));
+      }
+    } else {
       notCovered.add(language === "ar" ? "سطر روشتة كامل مبني على دوا من مادتك" : "a full prescription line built on a drug from your material");
     }
   }
