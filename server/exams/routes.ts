@@ -12,6 +12,19 @@ import { humanDescription, readBankMeta } from "../exam-bank/service.js";
 const router = Router();
 // Each attempt persists its freshly sampled questions as placeholder Answer rows (selectedOptionId=null).
 // This lets students resume the same attempt while future attempts receive a new random sample.
+/** The parts a paper is named from, so the page can write the name in its own language. */
+function bankParts(exam: any) {
+  const meta = readBankMeta(exam);
+  if (!meta) return null;
+  return {
+    university: String(exam.faculty ?? ""),
+    year: String(exam.year ?? ""),
+    subject: String(exam.subject ?? ""),
+    kind: meta.kind,
+    formatVerified: Boolean(meta.formatVerified),
+  };
+}
+
 function token(req: Request) { const p=req.headers.cookie?.split(";").find(x=>x.trim().startsWith("session=")); if(!p)return null; try{return decodeURIComponent(p.trim().slice(8));}catch{return null;} }
 async function userFor(req: Request) { const t=token(req); return t?getSessionUser(t):null; }
 
@@ -173,7 +186,7 @@ router.get("/", async (req, res) => {
       // general ones that name neither.
       if (!matchesStudent(exam, student)) continue;
       const eligible = (await eligibleForExam(exam, student)).length;
-      visible.push({ kind: examKind(exam), id: exam.id, title: exam.title, description: humanDescription(exam.description), subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
+      visible.push({ kind: examKind(exam), id: exam.id, title: exam.title, description: humanDescription(exam.description), parts: bankParts(exam), subject: exam.subject, topic: exam.topic, block: (exam as any).block ?? null, faculty: exam.faculty ?? null, year: exam.year ?? null, durationMinutes: exam.durationMinutes, questionCount: Math.min(MAX_QUESTIONS_PER_ATTEMPT, eligible), eligibleQuestionCount: eligible, maxQuestionsPerAttempt: MAX_QUESTIONS_PER_ATTEMPT });
     }
     visible.sort((a: any, b: any) => b.eligibleQuestionCount - a.eligibleQuestionCount);
     return res.json({ exams: visible, student });
@@ -262,6 +275,7 @@ router.get("/active", async (req, res) => {
         examId: exam.id,
         title: exam.title,
         description: humanDescription(exam.description),
+        parts: bankParts(exam),
         subject: exam.subject,
         topic: exam.topic,
         durationMinutes: exam.durationMinutes,

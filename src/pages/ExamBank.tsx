@@ -6,6 +6,7 @@ import AppRail from "../components/AppRail";
 import { apiUrl } from "../lib/api";
 import { apiMessage } from "../lib/apiMessage";
 import { useLanguage } from "../lib/i18n";
+import { bankPaperTitle } from "../lib/examCopy";
 import "./exam-bank.css";
 
 type University = { name: string; nameAr: string; city: string };
@@ -251,7 +252,7 @@ export default function ExamBank() {
                 <article key={paper.id} className="eb-paper">
                   <div className="eb-paper-head">
                     <div>
-                      <strong>{paper.title}</strong>
+                      <strong>{bankPaperTitle({ university: paper.university, year: paper.year, subject: paper.subject, kind: paper.provenance.kind, formatVerified: paper.provenance.formatVerified }, t) || paper.title}</strong>
                       <small>{tn("{n} questions", { n: paper.questionCount })} · {paper.provenance.label}</small>
                     </div>
                     <span className={`eb-tag eb-tag-${paper.provenance.kind}`}>
@@ -415,7 +416,7 @@ export default function ExamBank() {
           <div className="eb-modal-body">
             <div className="eb-modal-head">
               <div>
-                <h2>{openPaper.paper.title}</h2>
+                <h2>{bankPaperTitle({ university: openPaper.paper.university, year: openPaper.paper.year, subject: openPaper.paper.subject, kind: openPaper.paper.provenance.kind, formatVerified: openPaper.paper.provenance.formatVerified }, t) || openPaper.paper.title}</h2>
                 <p>{openPaper.paper.provenance.label}</p>
               </div>
               <button className="eb-icon" onClick={() => setOpenPaper(null)} aria-label={t("Close")}><X size={18} /></button>
