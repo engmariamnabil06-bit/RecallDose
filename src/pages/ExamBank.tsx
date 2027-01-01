@@ -207,7 +207,7 @@ export default function ExamBank() {
           <span className="eb-kicker"><Archive size={15} /> {t("PAST EXAMS, HONESTLY")}</span>
           <h1>{t("Every paper for your faculty, in one place.")}</h1>
           <p>
-            {t("Choose your university, your year and your subject, and see what exists. Nothing here is a copied exam paper: every question was written by a student, a teacher or the app itself, and each one says which. Where nobody has confirmed how a faculty sets its paper, this page shows no format and no timing rather than a guess.")}
+            {t("Choose your university, your year and your subject, and see what exists. Nothing here is a copied exam paper: every question was written by a teacher or by the app itself, and each one says which. Where nobody has confirmed how a faculty sets its paper, this page shows no format and no timing rather than a guess.")}
           </p>
           <div className="eb-totals">
             <span>{tn("{n} papers", { n: totals.papers })}</span>
