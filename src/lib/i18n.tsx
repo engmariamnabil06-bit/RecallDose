@@ -2506,6 +2506,7 @@ const ARABIC: Record<string, string> = {
   "ready": "جاهز",
   "Your browser blocked playback. Tap play again.": "المتصفح منع التشغيل. دوس تشغيل تاني.",
   "The voice is unavailable right now. Try again in a moment.": "الصوت مش متاح دلوقتي. جرّب تاني بعد لحظة.",
+  "Practical stations": "امتحان عملي",
   "Exam bank": "بنك الامتحانات",
   "Last 48 hours": "آخر ٤٨ ساعة",
 };

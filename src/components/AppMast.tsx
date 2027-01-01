@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { AlarmClock, Archive, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardList, CloudUpload, CreditCard, GraduationCap, Headphones, Home, Library, Menu, Microscope, Pill, ShieldCheck, X } from "lucide-react";
+import { AlarmClock, Archive, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardList, CloudUpload, CreditCard, GraduationCap, Headphones, Home, Library, Menu, Microscope, Pill, ShieldCheck, Stethoscope, X } from "lucide-react";
 import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
 import { useLanguage } from "../lib/i18n";
@@ -32,6 +32,7 @@ const workspaceGroup = { label: "WORKSPACE", items: [
   { label: "Upload & OCR", to: "/upload-ocr", icon: CloudUpload },
   { label: "Oral exam", to: "/oral-exam", icon: Microscope },
   { label: "Grow your skills", to: "/skills", icon: GraduationCap },
+  { label: "Practical stations", to: "/practical", icon: Stethoscope },
   { label: "Free resources", to: "/question-resources", icon: Library },
   { label: "Plans & Membership", to: "/plans", icon: CreditCard },
 ] };
@@ -49,6 +50,7 @@ const featureLinks = [
   { label: "Upload & OCR", note: "A lecture becomes study material", to: "/upload-ocr", icon: CloudUpload },
   { label: "Oral exam", note: "Practise out loud", to: "/oral-exam", icon: Microscope },
   { label: "Grow your skills", note: "Read a prescription, a strip, a report", to: "/skills", icon: GraduationCap },
+  { label: "Practical stations", note: "Practise the practical, station by station", to: "/practical", icon: Stethoscope },
 ];
 
 /**

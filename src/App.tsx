@@ -52,6 +52,7 @@ import LectureNotes from "./pages/LectureNotes";
 import UploadAndOCR from "./pages/UploadAndOCR";
 import AdvancedTutor from "./pages/AdvancedTutor";
 import OralExam from "./pages/OralExam";
+import PracticalStations from "./pages/PracticalStations";
 import QuestionResources from "./pages/QuestionResources";
 import AdminQuestionBank from "./pages/AdminQuestionBank";
 import AdminExamBuilder from "./pages/AdminExamBuilder";
@@ -182,6 +183,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/question-resources": "Free resources · RecallDose",
   "/curriculum": "Curriculum · RecallDose",
   "/oral-exam": "Oral exam · RecallDose",
+  "/practical": "Practical stations · RecallDose",
   "/pharma-memory": "Pharma memory · RecallDose",
   "/skills": "Grow your skills · RecallDose",
   "/skills/prescription": "Read a drug and a prescription · RecallDose",
@@ -257,6 +259,7 @@ function App() {
           <Route path="/upload-ocr" element={<ProtectedRoute><UploadAndOCR /></ProtectedRoute>} />
           <Route path="/advanced-tutor" element={<ProtectedRoute><AdvancedTutor /></ProtectedRoute>} />
           <Route path="/oral-exam" element={<ProtectedRoute><OralExam /></ProtectedRoute>} />
+          <Route path="/practical" element={<ProtectedRoute><PracticalStations /></ProtectedRoute>} />
           <Route path="/question-resources" element={<ProtectedRoute><QuestionResources /></ProtectedRoute>} />
           <Route path="/admin/questions" element={<AdminRoute><AdminQuestionBank /></AdminRoute>} />
           <Route path="/admin/exams" element={<AdminRoute><AdminExamBuilder /></AdminRoute>} />
