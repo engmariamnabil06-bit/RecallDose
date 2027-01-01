@@ -35,6 +35,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
 import Dashboard from "./pages/Dashboard";
+import StudyPlan from "./pages/StudyPlan";
 import Recall from "./pages/Recall";
 import RecallSession from "./pages/RecallSession";
 import PharmaMemoryLab from "./pages/PharmaMemoryLab";
@@ -273,6 +274,7 @@ function App() {
           <Route path="/dr-recall" element={<ProtectedRoute><RecallTwinPage /></ProtectedRoute>} />
           <Route path="/exams" element={<ProtectedRoute><ExamsPage /></ProtectedRoute>} />
           <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
+          <Route path="/study-plan" element={<ProtectedRoute><StudyPlan /></ProtectedRoute>} />
           <Route path="/lecture-exams" element={<ProtectedRoute><LectureExams /></ProtectedRoute>} />
           <Route path="/exam-bank" element={<ProtectedRoute><ExamBank /></ProtectedRoute>} />
           {/* /practice is the name the app has always used for the recall page in

@@ -21,6 +21,7 @@ const navGroups = [
     { label: "Recall Twin", to: "/dr-recall", icon: Brain },
     { label: "Mistake Bank", to: "/mistakes", icon: ShieldCheck },
     { label: "Review Schedule", to: "/review-schedule", icon: CalendarDays },
+    { label: "Study plan", to: "/study-plan", icon: CalendarDays },
     { label: "Flashcards", to: "/study-tools", icon: BookMarked },
   { label: "Listen to notes", to: "/listen", icon: Headphones },
     { label: "Analytics", to: "/progress", icon: ChartNoAxesCombined },
