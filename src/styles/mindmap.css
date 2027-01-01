@@ -177,3 +177,101 @@
    padding block) was leaking into these branches, so every branch was a 350px
    box with its text floating in the middle. The branches are reading rows. */
 .mm-page > section.mm-branch { padding: 20px 22px !important; }
+
+/* ===== The map itself ====================================================
+   The drawing owns the page now: one surface, the branches drawn into it,
+   and the branch a student picks read out underneath. The old stacked cards
+   stay in this file only for the empty and error states. */
+.mm-page--map { max-width: 1300px; }
+.mm-graph {
+  margin: 6px 0 18px;
+  border: 1px solid var(--rd-border);
+  border-radius: 20px;
+  background: var(--rd-panel);
+  overflow: hidden;
+}
+.mm-graph-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rd-border);
+  font-size: 12px;
+  color: var(--rd-muted);
+}
+.mm-graph-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.mm-graph-actions button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--rd-border);
+  background: transparent;
+  color: var(--rd-text);
+  cursor: pointer;
+}
+.mm-graph-actions button:hover { border-color: var(--rd-accent); color: var(--rd-accent); }
+.mm-graph-scroll { overflow-x: auto; overflow-y: hidden; }
+.mm-graph-scroll svg { min-height: 220px; }
+
+.mm-detail {
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 34%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--rd-accent) 8%, var(--rd-panel));
+}
+.mm-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mm-detail h2 { margin: 0 0 8px; font-size: 17px; line-height: 1.35; color: var(--rd-text); }
+.mm-detail p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--rd-text); }
+.mm-detail-close {
+  flex: 0 0 auto;
+  width: 28px; height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--rd-border);
+  background: transparent;
+  color: var(--rd-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mm-detail-close:hover { color: var(--rd-text); border-color: var(--rd-accent); }
+.mm-detail-source { margin-top: 10px !important; font-size: 12px !important; color: var(--rd-muted) !important; }
+.mm-tags--drugs span {
+  color: var(--rd-mauve);
+  background: color-mix(in srgb, var(--rd-mauve) 14%, transparent);
+  border-color: color-mix(in srgb, var(--rd-mauve) 30%, transparent);
+}
+.mm-hint { margin: 0 0 6px; font-size: 12.5px; color: var(--rd-muted); }
+.mm-error { margin: 10px 0 0; font-size: 13px; color: #e8837a; }
+.mm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.mm-foot .mm-note { margin: 0; }
+.mm-rebuild {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rd-border);
+  background: transparent;
+  color: var(--rd-text);
+  cursor: pointer;
+}
+.mm-rebuild:hover:not(:disabled) { border-color: var(--rd-accent); color: var(--rd-accent); }
+.mm-rebuild:disabled { opacity: 0.55; cursor: default; }
+@media (max-width: 720px) {
+  .mm-graph-bar { flex-wrap: wrap; }
+  .mm-graph { border-radius: 16px; }
+}
+
+/* A tablet is not a phone: the tree keeps its own size instead of being blown
+   up to the width of the screen, and sits in the middle of the page. */
+.mm-graph-scroll svg.mm-svg--narrow { max-width: 520px; margin-inline: auto; }

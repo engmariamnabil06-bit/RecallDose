@@ -14,7 +14,7 @@
  */
 import { callGemini } from "../ai/study-ai.js";
 
-export type MapBranch = { heading: string; body: string; tags?: string[]; drugs?: string[]; excerpt: string; page?: number; lines?: [number, number] };
+export type MapBranch = { heading: string; body: string; tags?: string[]; drugs?: string[]; nodes?: string[]; excerpt: string; page?: number; lines?: [number, number] };
 export type MapSpec = { title: string; center: string; centerEn?: string; branches: MapBranch[] };
 
 export class MapError extends Error {
@@ -28,11 +28,12 @@ export class MapError extends Error {
 export const MAP_INSTRUCTION = (languageRule: string) => `Turn this lecture into one summary card for the student who will revise from it.
 
 Answer with JSON only, no prose, no code fence:
-{"title":"...","center":"...","centerEn":"...","branches":[{"heading":"...","body":"...","tags":["..."],"drugs":["..."],"lines":[12,14]}]}
+{"title":"...","center":"...","centerEn":"...","branches":[{"heading":"...","body":"...","tags":["..."],"drugs":["..."],"nodes":["...","..."],"lines":[12,14]}]}
 
 Rules:
-- 6 branches. Each branch is ONE idea: a short heading that is a question or a claim, one body sentence of at most 22 words, and at most 3 tags.
+- 6 branches. Each branch is ONE idea: a heading of 2 to 5 words that names the idea itself (the term, the process, the drug class), never a question and never a sentence; one body sentence of at most 22 words; and at most 3 tags.
 - drugs: the drug names that the cited lines actually name for this branch, in English, at most 3. Empty array when the branch names no drug. Never add a drug the lines do not contain.
+- nodes: 3 or 4 short labels that hang off this branch, each 1 to 4 words: the term, the drug class, the mechanism, the effect or the number the branch turns on. Copy the words from the cited lines instead of rewording them, so each label can be found in the passage. Never a sentence, never a label that repeats the heading, never a fact the lines do not contain.
 - ${languageRule}
 - lines: the exact range of numbered lines from the lecture that this branch is built on, as [first, last]. The lines must be consecutive and together they must support EVERY specific fact the body names, including every drug, mechanism and effect. Choose the range first, then write the body from it: if a fact you want lives outside the range, either extend the range to include it or leave the fact out. A body that names a mechanism the cited lines do not state is rejected.
 - The body may only say what that excerpt supports. Never add a fact from outside the lecture, never widen a scoped claim, and never turn a treatment into advice.
@@ -197,6 +198,56 @@ export function excerptProblems(spec: MapSpec, pages: Page[]): { ok: boolean; pr
  * body is put back to the model against its own excerpt alone, and a verdict of
  * "not supported" refuses the map.
  */
+/**
+ * The short ideas that hang off a branch, kept only where the lecture has them.
+ *
+ * A mind map needs child nodes, but a child node is also the easiest place for a
+ * model to slip in a heading it invented. Each label has to be made mostly of
+ * words that the branch's own passage contains, so the drawing cannot grow a
+ * branch the lecture never had. A label that fails is dropped; the branch keeps
+ * whatever labels survive, and the tags stand in when none do.
+ */
+const SMALL_WORDS = new Set([
+  "the","and","for","with","that","this","from","are","was","were","its","his","her","their","which","into","not","but","they","them","has","have","had","will","can","may","also","more","than","then","when","what","how","why","all","any","one","two","both","each","such","very","via","per","use","used","using","about","over","under","between","after","before","during","within","onto","out","off","you","your","our","who","whom","whose","been","being","does","did","doing","there","here","these","those","some","most","other","another","same","only","just","like","make","makes","made",
+  "في","من","على","عن","مع","دي","ده","اللي","إن","ان","هو","هي","ما","مش","بس","كل","عشان","لأن","لان","او","أو","ثم","قد","كان","كانت","بعد","قبل","بين","هذا","هذه","ذلك","التي","الذي","اللي","عند","لدى","حتى","لو","إذا","اذا","كما","هنا","هناك","بها","به","لها","له","منه","منها","اللى",
+]);
+
+function contentWords(text: string): string[] {
+  return normalize(text)
+    .split(" ")
+    .map((word) => word.replace(/[.,;:()"'«»]/g, ""))
+    .filter((word) => word.length > 2 && !SMALL_WORDS.has(word));
+}
+
+export function groundedLabel(label: string, excerpt: string): boolean {
+  const words = contentWords(label);
+  if (!words.length) return false;
+  const source = new Set(contentWords(excerpt));
+  const hits = words.filter((word) => source.has(word)).length;
+  return hits / words.length >= 0.5;
+}
+
+export function cleanNodes(branch: MapBranch): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const heading = normalize(branch.heading);
+  const candidates = [
+    ...(Array.isArray(branch.nodes) ? branch.nodes : []),
+    ...(Array.isArray(branch.tags) ? branch.tags : []),
+  ];
+  for (const raw of candidates) {
+    const label = String(raw ?? "").replace(/\s+/g, " ").trim();
+    if (!label || label.length > 60) continue;
+    const key = normalize(label);
+    if (!key || key === heading || seen.has(key)) continue;
+    if (!groundedLabel(label, branch.excerpt ?? "")) continue;
+    seen.add(key);
+    out.push(label);
+    if (out.length === 4) break;
+  }
+  return out;
+}
+
 export async function supportProblems(spec: MapSpec): Promise<{ ok: boolean; problems: string[] }> {
   const verdicts = await callGemini({
     surface: "lecture-summary",
@@ -255,6 +306,7 @@ export async function writeMindMap(input: { material: string; lectureName: strin
       body: String(branch.body).slice(0, 240),
       tags: Array.isArray(branch.tags) ? branch.tags.slice(0, 3).map((tag: unknown) => String(tag).slice(0, 40)) : [],
       drugs: Array.isArray(branch.drugs) ? branch.drugs.slice(0, 3).map((drug: unknown) => String(drug).slice(0, 40)) : [],
+      nodes: Array.isArray(branch.nodes) ? branch.nodes.slice(0, 4).map((node: unknown) => String(node).slice(0, 60)) : [],
       excerpt: String(branch.excerpt ?? "").slice(0, 400),
       page: Number.isFinite(branch.page) ? Number(branch.page) : undefined,
       lines: Array.isArray(branch.lines) && branch.lines.length === 2 ? [Number(branch.lines[0]), Number(branch.lines[1])] : undefined,
@@ -296,6 +348,7 @@ export async function writeMindMap(input: { material: string; lectureName: strin
       body: String(branch.body).slice(0, 240),
       tags: Array.isArray(branch.tags) ? branch.tags.slice(0, 3).map((tag: unknown) => String(tag).slice(0, 40)) : [],
       drugs: Array.isArray((branch as { drugs?: unknown[] }).drugs) ? (branch as { drugs: unknown[] }).drugs.slice(0, 3).map((drug) => String(drug).slice(0, 40)) : [],
+      nodes: Array.isArray((branch as { nodes?: unknown[] }).nodes) ? (branch as { nodes: unknown[] }).nodes.slice(0, 4).map((node) => String(node).slice(0, 60)) : [],
       excerpt: "",
       lines: Array.isArray(branch.lines) && branch.lines.length === 2 ? [Number(branch.lines[0]), Number(branch.lines[1])] : undefined,
     }));
@@ -346,6 +399,6 @@ export async function writeMindMap(input: { material: string; lectureName: strin
   if (publishable.length < 3) {
     throw new MapError("UNSUPPORTED", "The map could not be tied to this lecture closely enough, so nothing was saved.");
   }
-  spec.branches = publishable;
+  spec.branches = publishable.map((branch) => ({ ...branch, nodes: cleanNodes(branch) }));
   return { spec, model: result.model ?? "gemini", pages: [...new Set(spec.branches.map((branch) => branch.page ?? 1))], language };
 }

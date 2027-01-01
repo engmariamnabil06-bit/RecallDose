@@ -74,9 +74,12 @@ router.post("/", async (req, res) => {
     // A lecture that already has a map hands it back: pressing the button twice, or a
     // reload, must not cost the student a second generation. A lecture whose text has
     // changed since the map was made is rebuilt instead of served stale.
+    // A student can ask for the map to be drawn again: a map stored before the
+    // branches had their own ideas would otherwise be handed back unchanged.
+    const rebuild = req.body?.rebuild === true;
     const existing = (await db.orm.public.MindMap.where({ createdByUserId: user.id, sourceFileId: fileId }).first()) as any;
     const noteUpdated = String((note as any)?.updatedAt ?? "");
-    if (existing && (!noteUpdated || String(existing.createdAt) >= noteUpdated)) {
+    if (!rebuild && existing && (!noteUpdated || String(existing.createdAt) >= noteUpdated)) {
       return res.status(200).json({ id: existing.id, map: JSON.parse(String(existing.mapJson)), reused: true });
     }
 
@@ -141,6 +144,7 @@ router.get("/:id", async (req, res) => {
       id: (row as any).id,
       title: (row as any).title,
       lecture: (row as any).sourceLectureName,
+      sourceFileId: (row as any).sourceFileId ?? null,
       createdAt: (row as any).createdAt,
       map: JSON.parse(String((row as any).mapJson)),
     });
