@@ -33,6 +33,16 @@ export function visionOcrAvailable(): boolean {
 export type VisionResult = { text: string; model: string };
 
 /**
+ * How long one photo read may take before the page is called unreadable.
+ *
+ * A legible page comes back in about five seconds, so this keeps headroom for a
+ * slow network while a photo that cannot be read is refused in seconds instead
+ * of holding the student at a spinner for most of a minute. PDFs keep their
+ * longer budget: a whole document legitimately takes longer than one page.
+ */
+const PHOTO_READ_TIMEOUT_MS = 12_000;
+
+/**
  * Transcribe one page. Returns the text, or throws with a message a student can
  * act on. Never invents: if the image holds no readable text it says so.
  */
@@ -118,7 +128,7 @@ async function readPhotoWithGroq(image: Buffer, mimeType: string, languageLine: 
         ],
       }],
     }),
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(PHOTO_READ_TIMEOUT_MS),
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
@@ -164,7 +174,7 @@ export async function readPhotoWithModel(image: Buffer, mimeType: string, langua
       }],
       generationConfig: { temperature: 0, maxOutputTokens: 4000 },
     }),
-    signal: AbortSignal.timeout(40_000),
+    signal: AbortSignal.timeout(PHOTO_READ_TIMEOUT_MS),
   });
 
   if (!response.ok) {
