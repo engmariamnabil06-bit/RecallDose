@@ -69,6 +69,8 @@ import MindMap from "./pages/MindMap";
 import SharedQuestion from "./pages/SharedQuestion";
 import ExamBank from "./pages/ExamBank";
 import Last48 from "./pages/Last48";
+import Skills from "./pages/Skills";
+import PrescriptionSkill from "./pages/PrescriptionSkill";
 import NotesAudio from "./pages/NotesAudio";
 
 import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
@@ -180,6 +182,8 @@ const ROUTE_TITLES: Record<string, string> = {
   "/curriculum": "Curriculum · RecallDose",
   "/oral-exam": "Oral exam · RecallDose",
   "/pharma-memory": "Pharma memory · RecallDose",
+  "/skills": "Grow your skills · RecallDose",
+  "/skills/prescription": "Read a drug and a prescription · RecallDose",
   "/upload-ocr": "Lecture upload · RecallDose",
   "/plans": "Plans · RecallDose",
   "/profile": "Profile · RecallDose",
@@ -258,6 +262,9 @@ function App() {
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/recall" element={<ProtectedRoute><Recall /></ProtectedRoute>} />
           <Route path="/pharma-memory" element={<ProtectedRoute><PharmaMemoryLab /></ProtectedRoute>} />
+          {/* «نمّي مهاراتك»: practical skills, one route per skill under /skills. */}
+          <Route path="/skills" element={<ProtectedRoute><Skills /></ProtectedRoute>} />
+          <Route path="/skills/prescription" element={<ProtectedRoute><PrescriptionSkill /></ProtectedRoute>} />
           <Route path="/daily-dose" element={<ProtectedRoute><DailyDosePage /></ProtectedRoute>} />
           <Route path="/progress" element={<ProtectedRoute><ProgressPage /></ProtectedRoute>} />
           <Route path="/weak-spots" element={<ProtectedRoute><WeakSpotsPage /></ProtectedRoute>} />

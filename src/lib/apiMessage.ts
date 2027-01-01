@@ -233,6 +233,10 @@ export const API_MESSAGE_TEXT: Record<string, string> = {
   "auth.could_not_sign_in_please": "Could not sign in. Please try again.",
   "auth.too_many_sign_in_attempts": "Too many sign-in attempts for this account. Wait 15 minutes, then try again, or use Forgot password to set a new one.",
   "auth.if_an_account_exists": "If an account exists for that email, a password reset link will be sent shortly.",
+  "skills.there_is_not_enough": "There is not enough readable text in this material to build the lesson.",
+  "skills.the_lesson_did_not_come": "The lesson did not come back this time. Your material is saved; try again in a minute.",
+  "skills.write_your_reading_first": "Write your reading of the line first.",
+  "skills.that_line_is_not": "That line is no longer available. Build the lesson again.",
 };
 
 export function apiMessage(

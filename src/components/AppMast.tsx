@@ -15,6 +15,7 @@ const navGroups = [
     { label: "Last 48 hours", to: "/last-48", icon: AlarmClock },
     { label: "Subjects & Curriculum", to: "/curriculum", icon: GraduationCap },
     { label: "Pharma Memory Lab", to: "/pharma-memory", icon: Pill },
+    { label: "Grow your skills", to: "/skills", icon: GraduationCap },
   ]},
   { label: "YOUR PROGRESS", items: [
     { label: "Recall Twin", to: "/dr-recall", icon: Brain },
@@ -29,6 +30,7 @@ const navGroups = [
 const workspaceGroup = { label: "WORKSPACE", items: [
   { label: "Upload & OCR", to: "/upload-ocr", icon: CloudUpload },
   { label: "Oral exam", to: "/oral-exam", icon: Microscope },
+  { label: "Grow your skills", to: "/skills", icon: GraduationCap },
   { label: "Free resources", to: "/question-resources", icon: Library },
   { label: "Plans & Membership", to: "/plans", icon: CreditCard },
 ] };
@@ -45,6 +47,7 @@ const featureLinks = [
   { label: "Review Schedule", note: "When each topic comes back", to: "/review-schedule", icon: CalendarDays },
   { label: "Upload & OCR", note: "A lecture becomes study material", to: "/upload-ocr", icon: CloudUpload },
   { label: "Oral exam", note: "Practise out loud", to: "/oral-exam", icon: Microscope },
+  { label: "Grow your skills", note: "Read a prescription, a strip, a report", to: "/skills", icon: GraduationCap },
 ];
 
 /**
