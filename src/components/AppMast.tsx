@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { AlarmClock, Archive, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardList, CloudUpload, CreditCard, GraduationCap, Headphones, Home, Library, Menu, Microscope, Pill, ShieldCheck, X } from "lucide-react";
+import { AlarmClock, Archive, BookMarked, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardList, CloudUpload, CreditCard, GraduationCap, Headphones, Home, Library, Menu, Microscope, Pill, ShieldCheck, Sparkles, X } from "lucide-react";
 import { ThemeToggleButton } from "./ThemeProvider";
 import RdMark from "./RdMark";
 import { useLanguage } from "../lib/i18n";
@@ -23,6 +23,7 @@ const navGroups = [
     { label: "Flashcards", to: "/study-tools", icon: BookMarked },
   { label: "Listen to notes", to: "/listen", icon: Headphones },
     { label: "Analytics", to: "/progress", icon: ChartNoAxesCombined },
+    { label: "Future page", to: "/future", icon: Sparkles },
   ]},
 ];
 
@@ -37,6 +38,7 @@ const workspaceGroup = { label: "WORKSPACE", items: [
 // a one-line explanation; ours lists the eight features a student reaches for,
 // and the rest stay in the avatar menu.
 const featureLinks = [
+  { label: "Future page", note: "Your photo, your dream, your numbers", to: "/future", icon: Sparkles },
   { label: "AI Tutor", note: "Ask anything about your material", to: "/ai-tutor", icon: Brain },
   { label: "Pharma Memory Lab", note: "Drug names that stay put", to: "/pharma-memory", icon: Pill },
   { label: "Flashcards", note: "Your cards, one at a time", to: "/study-tools", icon: BookMarked },

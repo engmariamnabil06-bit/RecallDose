@@ -66,6 +66,7 @@ import SharedQuestion from "./pages/SharedQuestion";
 import AdminRetention from "./pages/AdminRetention";
 import ExamBank from "./pages/ExamBank";
 import Last48 from "./pages/Last48";
+import FuturePage from "./pages/FuturePage";
 import NotesAudio from "./pages/NotesAudio";
 
 import { ThemeProvider, ThemeToggleButton } from "./components/ThemeProvider";
@@ -179,6 +180,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/upload-ocr": "Lecture upload · RecallDose",
   "/plans": "Plans · RecallDose",
   "/profile": "Profile · RecallDose",
+  "/future": "Future page · RecallDose",
   "/login": "Log in · RecallDose",
   "/register": "Create account · RecallDose",
   "/forgot-password": "Reset password · RecallDose",
@@ -256,6 +258,7 @@ function App() {
           <Route path="/weak-spots" element={<ProtectedRoute><WeakSpotsPage /></ProtectedRoute>} />
           <Route path="/mistakes" element={<ProtectedRoute><MistakesPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/future" element={<ProtectedRoute><FuturePage /></ProtectedRoute>} />
           <Route path="/dr-recall" element={<ProtectedRoute><RecallTwinPage /></ProtectedRoute>} />
           <Route path="/exams" element={<ProtectedRoute><ExamsPage /></ProtectedRoute>} />
           <Route path="/review-schedule" element={<ProtectedRoute><ReviewSchedulePage /></ProtectedRoute>} />
