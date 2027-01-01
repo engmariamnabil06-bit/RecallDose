@@ -15,6 +15,7 @@
  *    lecture note is as private as the material it came from - which is the rule
  *    the product already holds for uploaded material.
  */
+import { Readable } from "node:stream";
 import { Router } from "express";
 import multer from "multer";
 import { getSessionUser } from "../auth/sessionUser.js";
@@ -236,10 +237,13 @@ router.get("/figures/*key", async (req, res) => {
   );
   if (!owned) return res.status(404).json({ error: "الشكل ده مش موجود." });
   const file = await readOriginal(key);
-  if (!file) return res.status(404).json({ error: "الشكل ده مش موجود." });
+  if (!file?.stream) return res.status(404).json({ error: "الشكل ده مش موجود." });
   res.setHeader("content-type", "image/jpeg");
   res.setHeader("cache-control", "private, max-age=86400");
-  res.send(file);
+  // `readOriginal` hands back the storage result, not the bytes: its `stream` is
+  // the picture. Sending the object itself answered every figure with a JSON
+  // envelope, which is why the page showed captions with empty frames.
+  Readable.fromWeb(file.stream as Parameters<typeof Readable.fromWeb>[0]).pipe(res);
 });
 
 /** A readable title from a link, so the list does not show a URL. */
