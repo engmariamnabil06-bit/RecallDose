@@ -1,6 +1,13 @@
 /**
  * The exam bank's HTTP surface: browse, read a paper, contribute, generate.
  *
+ * The whole surface belongs to an administrator. It started out as a student
+ * page that let a student add a paper of their own, and that path is closed: the
+ * bank's questions come from the admin and from the app, never from a student's
+ * keyboard. A student's own practice questions are written elsewhere, from the
+ * material they uploaded. This router refuses anyone who is not an ADMIN, so a
+ * student who has the URL still cannot read or write the bank.
+ *
  * Nothing here is a copy of a real paper. Browsing returns what exists, with a
  * provenance line on every question and an honest "format not verified" where
  * nobody has confirmed a faculty's paper structure. A contribution is saved for
@@ -39,6 +46,24 @@ async function userFor(req: Request) {
   const token = tokenFrom(req);
   return token ? await getSessionUser(token) : null;
 }
+
+/**
+ * Nothing below this line answers a student.
+ *
+ * Signed out is 401 and signed in without the ADMIN role is 403, said out loud
+ * rather than pretending the bank does not exist, so a client that asks anyway
+ * learns why.
+ */
+router.use(async (req, res, next) => {
+  try {
+    const user = await userFor(req);
+    if (!user) return res.status(401).json({ ...M.exam_bank_please_sign_in });
+    if (user.role !== "ADMIN") return res.status(403).json({ ...M.exam_bank_admin_only });
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+});
 
 function paperView(paper: Awaited<ReturnType<typeof publishedPapers>>[number]) {
   return {
