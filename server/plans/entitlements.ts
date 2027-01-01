@@ -39,6 +39,17 @@ export type Limits = {
   aiPerMonth: number | null;
   /** Weakness analysis and the study planner: the paid study tools. */
   studyCoach: boolean;
+  /**
+   * The full lecture note: details, key terms and the self-test questions.
+   * The lecture map is free for everyone and is not behind this flag.
+   */
+  fullNotes: boolean;
+  /**
+   * Minutes of *new* audio a student may turn into notes per rolling week.
+   * A recording already in the shared transcript cache costs nothing, so a
+   * student in a big class usually spends none of this.
+   */
+  audioMinutesPerWeek: number;
   /** Uploads allowed per calendar day. */
   uploadsPerDay: number;
   /** Largest single upload, in bytes. */
@@ -88,29 +99,37 @@ const number = (name: string, fallback: number) => {
 export const PLAN_LIMITS: Record<PlanKey, Limits> = {
   FREE_TRIAL: {
     ai: true,
+    fullNotes: true,
     aiPerMonth: null,
     studyCoach: true,
+    audioMinutesPerWeek: number("PLAN_TRIAL_AUDIO_MINUTES_PER_WEEK", 30),
     uploadsPerDay: number("PLAN_TRIAL_UPLOADS_PER_DAY", 20),
     maxFileBytes: number("PLAN_TRIAL_MAX_FILE_BYTES", 12 * MB),
   },
   FREE: {
     ai: true,
+    fullNotes: false,
     aiPerMonth: number("PLAN_FREE_AI_PER_MONTH", 200),
     studyCoach: false,
+    audioMinutesPerWeek: number("PLAN_FREE_AUDIO_MINUTES_PER_WEEK", 30),
     uploadsPerDay: number("PLAN_FREE_UPLOADS_PER_DAY", 5),
     maxFileBytes: number("PLAN_FREE_MAX_FILE_BYTES", 8 * MB),
   },
   PLUS: {
     ai: true,
+    fullNotes: true,
     aiPerMonth: null,
     studyCoach: true,
+    audioMinutesPerWeek: number("PLAN_PLUS_AUDIO_MINUTES_PER_WEEK", 240),
     uploadsPerDay: number("PLAN_PLUS_UPLOADS_PER_DAY", 40),
     maxFileBytes: number("PLAN_PLUS_MAX_FILE_BYTES", 12 * MB),
   },
   PRO: {
     ai: true,
+    fullNotes: true,
     aiPerMonth: null,
     studyCoach: true,
+    audioMinutesPerWeek: number("PLAN_PRO_AUDIO_MINUTES_PER_WEEK", 600),
     uploadsPerDay: number("PLAN_PRO_UPLOADS_PER_DAY", 80),
     maxFileBytes: number("PLAN_PRO_MAX_FILE_BYTES", 12 * MB),
   },
@@ -233,6 +252,80 @@ export const AI_DAILY_CAP = (() => {
   if (Number.isFinite(raw) && raw === 0) return 0;
   return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 60;
 })();
+
+/**
+ * How many tutor questions one student may ask in a day.
+ *
+ * A student revising depends on the tutor being there every day, so the ceiling
+ * is small and resets at midnight: it bounds what a free trial can cost without
+ * ever closing the page. Set AI_TUTOR_DAILY_LIMIT to change it, or to 0 to
+ * switch the ceiling off.
+ */
+export const TUTOR_DAILY_LIMIT = (() => {
+  const raw = Number(process.env.AI_TUTOR_DAILY_LIMIT);
+  if (Number.isFinite(raw) && raw === 0) return 0;
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 5;
+})();
+
+/** The day's tutor count is kept beside the AI counts, under its own prefix. */
+const TUTOR_PERIOD_PREFIX = "T:";
+
+export type TutorAllowance =
+  | { allowed: true; limit: number; remaining: number }
+  | { allowed: false; status: number; limit: number; remaining: 0 };
+
+/** What the student reads when today's tutor questions are spent. */
+export const tutorDailyLimitMessage = (limit: number) =>
+  `You have asked your ${limit} tutor questions for today. The count starts again at midnight, and everything else keeps working now: quizzes, flashcards, your notes, recall sessions and practice exams.`;
+
+/**
+ * Counts one tutor question against today's ceiling.
+ *
+ * Deliberately separate from the AI allowance: the oral exam, the quiz and the
+ * flashcard tools must keep working when the tutor's own count is spent, so a
+ * student never finds the whole product closed in their face.
+ */
+export async function consumeTutorQuestion(userId: string): Promise<TutorAllowance> {
+  if (TUTOR_DAILY_LIMIT <= 0) return { allowed: true, limit: 0, remaining: 0 };
+
+  const now = Temporal.Now.instant();
+  const period = TUTOR_PERIOD_PREFIX + Temporal.Now.plainDateISO().toString();
+  const row = await db.orm.public.AiUsage.where({ userId, period }).first().catch(() => null);
+
+  if (!row) {
+    const created = await db.orm.public.AiUsage.create({ userId, period, requests: 1, updatedAt: now }).catch(() => null);
+    if (created) return { allowed: true, limit: TUTOR_DAILY_LIMIT, remaining: TUTOR_DAILY_LIMIT - 1 };
+    const raced = await db.orm.public.AiUsage.where({ userId, period }).first().catch(() => null);
+    if (!raced) return { allowed: true, limit: TUTOR_DAILY_LIMIT, remaining: TUTOR_DAILY_LIMIT - 1 };
+    return bumpTutorQuestion(raced as { id: string; requests: number }, now);
+  }
+  return bumpTutorQuestion(row as { id: string; requests: number }, now);
+}
+
+async function bumpTutorQuestion(row: { id: string; requests: number }, now: Temporal.Instant): Promise<TutorAllowance> {
+  const used = Number(row.requests ?? 0) + 1;
+  if (used > TUTOR_DAILY_LIMIT) {
+    return { allowed: false, status: 429, limit: TUTOR_DAILY_LIMIT, remaining: 0 };
+  }
+  await db.orm.public.AiUsage.where({ id: row.id }).update({ requests: used, updatedAt: now });
+  return { allowed: true, limit: TUTOR_DAILY_LIMIT, remaining: Math.max(0, TUTOR_DAILY_LIMIT - used) };
+}
+
+/** Gives the question back when the tutor never produced an answer. */
+export async function refundTutorQuestion(userId: string): Promise<void> {
+  if (TUTOR_DAILY_LIMIT <= 0) return;
+  try {
+    const period = TUTOR_PERIOD_PREFIX + Temporal.Now.plainDateISO().toString();
+    const row = await db.orm.public.AiUsage.where({ userId, period }).first();
+    if (!row || (row as { requests: number }).requests <= 0) return;
+    await db.orm.public.AiUsage.where({ id: (row as { id: string }).id }).update({
+      requests: (row as { requests: number }).requests - 1,
+      updatedAt: Temporal.Now.instant(),
+    });
+  } catch (error) {
+    console.warn("could not refund a tutor question", error instanceof Error ? error.message : "unknown");
+  }
+}
 
 const DAILY_PERIOD_PREFIX = "D:";
 
