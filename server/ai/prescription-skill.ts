@@ -297,7 +297,7 @@ export function readLesson(raw: RawLesson | null, material: string, language: Sk
       if (quote && !appearsIn(material, quote)) return null;
       return { id: `check-${index + 1}`, prompt, expected, quote: quote || undefined };
     })
-    .filter((check): check is LessonCheck => Boolean(check))
+    .filter((check): check is NonNullable<typeof check> => Boolean(check))
     .slice(0, 2);
 
   return { parts, line, checks, notCovered: [...notCovered] };
