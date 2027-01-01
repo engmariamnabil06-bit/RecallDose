@@ -53,8 +53,10 @@ export default function ExamBank() {
   const navigate = useNavigate();
   /**
    * Reading the bank is a student's page; adding to it is not. The authoring
-   * panel and the list of what this account has contributed are drawn only for
-   * an administrator, and the two endpoints behind them refuse a student too.
+   * panel, the subject-based writer (which publishes its papers into the shared
+   * bank, so it adds to it) and the list of what this account has contributed
+   * are drawn only for an administrator, and both write endpoints refuse a
+   * student too.
    */
   const isAdmin = useIsAdmin();
   /**
@@ -380,7 +382,7 @@ export default function ExamBank() {
           )}
         </section>}
 
-        <section className="eb-panel">
+        {isAdmin && <section className="eb-panel">
           <h2><Sparkles size={17} /> {t("Practice questions for this subject")}</h2>
           <p className="eb-hint">
             {t("The app writes practice questions for the subject you chose. They are not a past paper and they do not claim to follow your faculty's format; they are extra questions on the same material.")}
@@ -395,7 +397,7 @@ export default function ExamBank() {
             </button>
           </div>
           {!(draft.university || university) && <p className="eb-hint">{t("Choose a university, a year and a subject first.")}</p>}
-        </section>
+        </section>}
 
         {isAdmin && mine.length > 0 && (
           <section className="eb-panel">
