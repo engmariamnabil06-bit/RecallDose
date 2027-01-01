@@ -848,3 +848,59 @@ table { max-width: 100%; }
 .feature-page-inner .feature-header p {
   margin-bottom: 0 !important;
 }
+
+/* -------------------------------------------------------------------------
+   A calmer light theme (preview only, so she can compare).
+   -------------------------------------------------------------------------
+   The light theme still read as too bright even after the contrast pass, and
+   the reason is not the text: it is the surfaces. The page sat at #EAE5F4 and
+   every card was pure #FFFFFF, so a screen of cards was a screen of white
+   paper, and the page behind them barely registered as a different surface.
+
+   Here the page moves down to a soft lavender-grey and the panels move a step
+   off white, so a card still comes forward but nothing is a lamp:
+
+     page   #EAE5F4 -> #E4DFEF
+     panel  #FFFFFF -> #F4F1FA
+     soft   #F2EDF9 -> #EBE6F5
+
+   The text colours do not move. Measured against the new surfaces, every pair
+   the contrast pass fixed still clears AA for body text (4.5:1) and the accent
+   still clears it on the page:
+
+     text   #2B2140 on page  #E4DFEF ............ 11.55:1  (was 12.20:1)
+     text   #2B2140 on panel #F4F1FA ............ 13.49:1
+     muted  #5A5273 on page  #E4DFEF ............ 5.57:1   (was 5.89:1)
+     muted  #5A5273 on panel #F4F1FA ............ 6.51:1   (was 7.27:1 on white)
+     accent #6B4FA8 on page  #E4DFEF ............ 4.87:1
+     accent #6B4FA8 on panel #F4F1FA ............ 5.68:1   (was 6.35:1 on white)
+     white  on accent #6B4FA8 ................... 6.35:1
+
+   The four large surfaces that hard-coded a white end to their gradient follow
+   the same step, so the hero, the today card, the quote and the FAQ rows do not
+   stay the brightest things on the page. The dark theme is untouched: every
+   selector below is scoped to the light theme.
+   ------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  --bg: #E4DFEF;
+  --rd-bg: #E4DFEF;
+  --surface: #F4F1FA;
+  --surface-elevated: #F4F1FA;
+  --rd-panel: #F4F1FA;
+  --rd-elevated: #FAF8FE;
+  --rd-panel-soft: #EBE6F5;
+  --rd-input: #FBFAFE;
+  --border: rgba(43, 33, 64, .16);
+  --rd-border: rgba(43, 33, 64, .16);
+}
+
+:root[data-theme="light"] .rd-hero-main {
+  background:
+    radial-gradient(ellipse at 48% 22%, rgba(179, 166, 217, .26), transparent 52%),
+    linear-gradient(140deg, #F7F4FC, #E7E1F2) !important;
+  border-color: rgba(43, 33, 64, .14) !important;
+}
+:root[data-theme="light"] :where(.rd-today-card, .rd-quote, .rd-faq-item) {
+  background: linear-gradient(145deg, #F7F4FC, #EDE8F6) !important;
+  border-color: rgba(43, 33, 64, .14) !important;
+}
