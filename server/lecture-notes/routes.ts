@@ -222,12 +222,15 @@ router.delete("/:id", async (req, res) => {
  * The key is checked against the note the student owns before anything is read,
  * so a guessed key cannot pull another student's picture.
  */
-router.get("/figures/:key(*)", async (req, res) => {
+router.get("/figures/*key", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ error: "لازم تسجلي دخول الأول." });
-  // Express 5 types a `:key(*)` wildcard param as "key(*)", not "key".
-  const params = req.params as Record<string, string | undefined>;
-  const key = String(params["key(*)"] ?? params.key ?? "");
+  // Express 5 takes a named wildcard as `*key` and hands back the segments it
+  // matched as a list, so the storage key is those segments joined again. The
+  // old `:key(*)` form is not valid in this version: it throws while the router
+  // is built, which took the whole API down, not just this route.
+  const matched = (req.params as unknown as { key?: string | string[] }).key;
+  const key = Array.isArray(matched) ? matched.join("/") : String(matched ?? "");
   const owned = (await listLectureNotes(user.id, 100)).some((note) =>
     note.note?.sections.some((section) => section.figures.some((figure) => figure.storageKey === key)),
   );
