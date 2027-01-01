@@ -127,6 +127,10 @@
 }
 .oe-counter { display: inline-flex; gap: 4px; align-items: baseline; }
 .oe-counter bdi { font-weight: 700; color: #F2EFF8; }
+/* The numbers were drawn in the dark-theme near-white, so on the light theme the
+   words read dark purple and the digits almost vanished into the card. On the
+   light theme the digits take the counter's own colour and stay bold. */
+:root[data-theme="light"] .oe-counter bdi { color: inherit; }
 .oe-interim { unicode-bidi: isolate; }
 .oe-score bdi { display: inline-flex; align-items: baseline; gap: 2px; direction: ltr; unicode-bidi: isolate; }
 .oe-final bdi { display: inline-flex; align-items: baseline; gap: 6px; direction: ltr; unicode-bidi: isolate; }
