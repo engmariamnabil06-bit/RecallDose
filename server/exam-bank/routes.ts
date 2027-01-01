@@ -1,6 +1,13 @@
 /**
  * The exam bank's HTTP surface: browse, read a paper, contribute, generate.
  *
+ * Reading the bank is for everyone who is signed in: a student browses it and
+ * sits its papers. Writing it is not. The two endpoints that put a paper into
+ * the bank - /contribute and /generate - answer only an ADMIN, so no student's
+ * keyboard and no student's click can add a question to what everyone else
+ * reads. A student's own practice questions are written elsewhere, from the
+ * material they uploaded.
+ *
  * Nothing here is a copy of a real paper. Browsing returns what exists, with a
  * provenance line on every question and an honest "format not verified" where
  * nobody has confirmed a faculty's paper structure. A contribution is saved for
@@ -202,6 +209,7 @@ router.get("/mine", async (req, res) => {
 router.post("/contribute", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ ...M.exam_bank_please_sign_in });
+  if (user.role !== "ADMIN") return res.status(403).json({ ...M.exam_bank_admin_only });
 
   const checked = validateContribution(req.body);
   if (!checked.ok) return res.status(400).json({ ...M.exam_bank_check_the_form, message: checked.problem, code: "exam_bank.check_the_form" });
@@ -283,6 +291,7 @@ router.post("/contribute", async (req, res) => {
 router.post("/generate", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ ...M.exam_bank_please_sign_in });
+  if (user.role !== "ADMIN") return res.status(403).json({ ...M.exam_bank_admin_only });
   if (!studyAiEnabled()) return res.status(503).json({ ...M.exam_bank_generation_unavailable });
 
   const university = String(req.body?.university ?? "").trim().slice(0, 120);

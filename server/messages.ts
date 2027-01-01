@@ -241,6 +241,7 @@ const M = {
   exam_bank_could_not_load: { code: "exam_bank.could_not_load", message: "Could not load the exam bank. Try again." },
   exam_bank_paper_not_found: { code: "exam_bank.paper_not_found", message: "That paper is not in the bank." },
   exam_bank_please_sign_in: { code: "exam_bank.please_sign_in", message: "Please sign in to use the exam bank." },
+  exam_bank_admin_only: { code: "exam_bank.admin_only", message: "Only an administrator can add a paper to the exam bank. Your own practice questions are written from your material on the lecture and study-tools pages." },
   exam_bank_check_the_form: { code: "exam_bank.check_the_form", message: "Check the form and try again." },
   exam_bank_could_not_save: { code: "exam_bank.could_not_save", message: "Could not save that paper. Try again." },
   exam_bank_generation_unavailable: { code: "exam_bank.generation_unavailable", message: "Writing practice questions is not available right now." },

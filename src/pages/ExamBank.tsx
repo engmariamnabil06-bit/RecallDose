@@ -6,6 +6,7 @@ import AppRail from "../components/AppRail";
 import { apiUrl } from "../lib/api";
 import { apiMessage } from "../lib/apiMessage";
 import { useLanguage } from "../lib/i18n";
+import { useIsAdmin } from "../lib/isAdmin";
 import "./exam-bank.css";
 
 type University = { name: string; nameAr: string; city: string };
@@ -50,6 +51,14 @@ const blankQuestion = (): DraftQuestion => ({ stem: "", options: ["", "", "", ""
 export default function ExamBank() {
   const { t, tn } = useLanguage();
   const navigate = useNavigate();
+  /**
+   * Reading the bank is a student's page; adding to it is not. The authoring
+   * panel, the subject-based writer (which publishes its papers into the shared
+   * bank, so it adds to it) and the list of what this account has contributed
+   * are drawn only for an administrator, and both write endpoints refuse a
+   * student too.
+   */
+  const isAdmin = useIsAdmin();
   /**
    * Answering a paper is the exam runner, not a second one built here: the
    * bank hands the paper to the exams page, which starts the attempt and
@@ -110,7 +119,7 @@ export default function ExamBank() {
     if (response.ok) setMine(Array.isArray(payload.papers) ? payload.papers : []);
   }
 
-  useEffect(() => { void loadIndex(); void loadPapers({ university: "", year: "", subject: "" }); void loadMine(); }, []);
+  useEffect(() => { void loadIndex(); void loadPapers({ university: "", year: "", subject: "" }); if (isAdmin) void loadMine(); }, [isAdmin]);
 
   /** The subjects the chosen university actually has papers for, plus suggestions. */
   const subjectOptions = useMemo(() => {
@@ -198,7 +207,7 @@ export default function ExamBank() {
           <span className="eb-kicker"><Archive size={15} /> {t("PAST EXAMS, HONESTLY")}</span>
           <h1>{t("Every paper for your faculty, in one place.")}</h1>
           <p>
-            {t("Choose your university, your year and your subject, and see what exists. Nothing here is a copied exam paper: every question was written by a student, a teacher or the app itself, and each one says which. Where nobody has confirmed how a faculty sets its paper, this page shows no format and no timing rather than a guess.")}
+            {t("Choose your university, your year and your subject, and see what exists. Nothing here is a copied exam paper: every question was written by a teacher or by the app itself, and each one says which. Where nobody has confirmed how a faculty sets its paper, this page shows no format and no timing rather than a guess.")}
           </p>
           <div className="eb-totals">
             <span>{tn("{n} papers", { n: totals.papers })}</span>
@@ -241,9 +250,11 @@ export default function ExamBank() {
           {papers.length === 0 ? (
             <div className="eb-empty">
               <p>{t("Nothing for this combination yet. That is the honest answer, not a loading state.")}</p>
-              <button className="eb-secondary" onClick={() => { setContributing(true); setDraft((current) => ({ ...current, university: university || current.university, year: year || current.year, subject: subject || current.subject })); }}>
-                <Plus size={15} /> {t("Add the first paper for it")}
-              </button>
+              {isAdmin && (
+                <button className="eb-secondary" onClick={() => { setContributing(true); setDraft((current) => ({ ...current, university: university || current.university, year: year || current.year, subject: subject || current.subject })); }}>
+                  <Plus size={15} /> {t("Add the first paper for it")}
+                </button>
+              )}
             </div>
           ) : (
             <div className="eb-papers">
@@ -280,7 +291,7 @@ export default function ExamBank() {
           )}
         </section>
 
-        <section className="eb-panel">
+        {isAdmin && <section className="eb-panel">
           <h2><Plus size={17} /> {t("Add a paper you know")}</h2>
           <p className="eb-hint">
             {t("Type the questions yourself, from memory or from your own work. Do not upload or paste a real paper: it belongs to whoever wrote it. A reviewer publishes it before anyone else sees it.")}
@@ -369,9 +380,9 @@ export default function ExamBank() {
               </div>
             </div>
           )}
-        </section>
+        </section>}
 
-        <section className="eb-panel">
+        {isAdmin && <section className="eb-panel">
           <h2><Sparkles size={17} /> {t("Practice questions for this subject")}</h2>
           <p className="eb-hint">
             {t("The app writes practice questions for the subject you chose. They are not a past paper and they do not claim to follow your faculty's format; they are extra questions on the same material.")}
@@ -386,9 +397,9 @@ export default function ExamBank() {
             </button>
           </div>
           {!(draft.university || university) && <p className="eb-hint">{t("Choose a university, a year and a subject first.")}</p>}
-        </section>
+        </section>}
 
-        {mine.length > 0 && (
+        {isAdmin && mine.length > 0 && (
           <section className="eb-panel">
             <h2><UniversityIcon size={17} /> {t("What you have contributed")}</h2>
             <div className="eb-papers">
