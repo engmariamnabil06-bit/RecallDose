@@ -75,9 +75,14 @@ export async function buildNote(options: BuildNoteOptions): Promise<LectureNote>
 
   for (const window of windows) {
     const prompt = passPrompt(window, options.title, windows.length);
+    // A writer that fails is the deployment's problem, not a gap in the lecture:
+    // it throws, the job is marked failed, and the student is not shown a note
+    // that silently lost a part of their recording. Only a reply that came back
+    // and could not be read becomes a gap.
+    const reply = await options.write(prompt);
     let parsed: PassResult;
     try {
-      parsed = parsePass(await options.write(prompt));
+      parsed = parsePass(reply);
     } catch {
       gaps.push({ from: window[0]?.start ?? 0, to: window[window.length - 1]?.end ?? 0, reason: "الجزء ده من المحاضرة ماقدرناش نلخصه." });
       continue;

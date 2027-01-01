@@ -140,7 +140,9 @@ export async function processLectureNote(userId: string, id: string, mediaPath: 
     const raw = typeof error?.message === "string" ? error.message : "";
     // A job that dies on a missing media binary is a deployment problem, not the
     // student's, so the reason says which paths were looked at.
-    const message = /ENOENT/.test(raw)
+    const message = /^AI_/.test(raw)
+      ? `موديل الذكاء مش متاح دلوقتي (${raw.slice(0, 40)}). المحاضرة محفوظة، وجرّبي تاني بعد شوية.`
+      : /ENOENT/.test(raw)
       ? `أدوات الفيديو مش متاحة على السيرفر: ${(await ffmpegDiagnostics()).slice(0, 260)}`
       : raw && raw.length < 300
         ? raw
@@ -165,20 +167,61 @@ export async function lectureNoteStatus(userId: string, id: string) {
 export async function geminiWriter(prompt: string): Promise<string> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) throw new Error("AI_NOT_CONFIGURED");
-  const model = process.env.GEMINI_MODEL_DEEP?.trim() || process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
   const base = process.env.GEMINI_OPENAI_BASE?.trim() || "https://generativelanguage.googleapis.com/v1beta";
-  const response = await fetch(`${base.replace(/\/+$/, "")}/models/${model}:generateContent?key=${key}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.15, responseMimeType: "application/json", maxOutputTokens: 8192 },
-    }),
-    signal: AbortSignal.timeout(240_000),
-  });
-  if (!response.ok) throw new Error(`AI_${response.status}`);
-  const payload: any = await response.json();
-  return payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text).join("") ?? "";
+  const models = writerModels();
+  let lastError = new Error("AI_NOT_CONFIGURED");
+
+  for (const model of models) {
+    // Two tries per model: a 429 or a 503 from one model is often a moment, and
+    // the next model in the list usually has its own quota.
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      let response: Response;
+      try {
+        response = await fetch(`${base.replace(/\/+$/, "")}/models/${model}:generateContent?key=${key}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.15, responseMimeType: "application/json", maxOutputTokens: 8192 },
+          }),
+          signal: AbortSignal.timeout(90_000),
+        });
+      } catch (error: any) {
+        lastError = new Error(`AI_${String(error?.name || "network")}: ${model}`);
+        await new Promise((resolve) => setTimeout(resolve, attempt * 800));
+        continue;
+      }
+
+      if (response.ok) {
+        const payload: any = await response.json();
+        const text = payload?.candidates?.[0]?.content?.parts?.map((part: any) => part.text).join("") ?? "";
+        if (text.trim()) return text;
+        lastError = new Error(`AI_empty: ${model}`);
+        break;
+      }
+
+      lastError = new Error(`AI_${response.status}: ${model}`);
+      // A model name the key cannot use will not improve by asking again, so the
+      // loop moves on to the next model; a busy or throttled one gets one retry.
+      if (response.status !== 429 && response.status < 500) break;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 800));
+    }
+  }
+
+  throw lastError;
+}
+
+/**
+ * The models the writer may use, in order: whatever the deployment configured
+ * first, then the ones this project has quota on. A note is worth more than one
+ * particular model name, and a model that is out of quota must not cost the
+ * student their lecture.
+ */
+function writerModels(): string[] {
+  const configured = [process.env.GEMINI_MODEL_DEEP, process.env.GEMINI_MODEL]
+    .map((value) => value?.trim())
+    .filter((value): value is string => Boolean(value));
+  return [...new Set([...configured, "gemini-flash-lite-latest", "gemini-3.8-flash", "gemini-flash-latest"])];
 }
 
 /** Reads a stored file into memory, whichever storage the deployment uses. */
