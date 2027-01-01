@@ -62,8 +62,20 @@ fits in the free allowance.
 
 - Server module typechecks clean on its own (`tsc --ignoreConfig --strict` over
   `server/osce/*.ts`).
-- Deployed preview proof (a completed station with its grading and checklist,
-  desktop and phone, both languages): pending. The Vercel free plan's daily build
-  rate limit refused every build for this branch on 1 Jan 2027
-  (`upgradeToPro=build-rate-limit`), so the branch is pushed and waiting for a
-  build window.
+- `npm run test:osce` (scripts/practical-stations.selftest.ts) passes 19/19 with
+  the model stubbed: an ungrounded station is dropped, a station of a kind the
+  faculty does not use is dropped, a sealed station opens only for its own
+  student and a tampered one is rejected, and a right / wrong / empty / Arabic
+  answer is marked the way it should be.
+- Deployed preview, 1 Jan 2027, real account, real model: a physiotherapy
+  practical section that exists nowhere in the app produced four stations; a
+  station was answered and marked 10/10 with its checklist ticked step by step,
+  the model answer and the sentence from the material; the same flow was run in
+  the Arabic interface, and a pharmacy section produced a prescription station
+  marked 10/10 with a three-step checklist.
+  https://recall-dose-git-probe-osc-61451a-engmariamnabil06-bits-projects.vercel.app/practical
+  (that alias was built from a probe branch of the same commit; the feature
+  branch is feat/practical-stations)
+- Not yet verified: an uploaded lecture with figures (the image path), the spoken
+  answer on a phone's own microphone, and the deterministic grader on a
+  deployment with no model key.
