@@ -32,6 +32,10 @@ export type LectureSitting = {
   /** Every question answered in a finished sitting, right or wrong. */
   answered: number;
   correct: number;
+  /** Submitted papers, which are sittings like any other. */
+  papers: number;
+  /** Papers opened, submitted or not, so a count of completed sittings can never exceed it. */
+  papersStarted: number;
 };
 
 const asDate = (value: unknown): Date | null => {
@@ -52,9 +56,9 @@ const optionsOf = (question: any): string[] => (Array.isArray(question?.options)
  * paper still open has no mark, and its answers can still change.
  */
 export async function lectureExamSittings(userId: string): Promise<LectureSitting> {
-  const empty: LectureSitting = { mistakes: [], answered: 0, correct: 0 };
   const attempts = (await db.orm.public.LectureExamAttempt.where({ userId }).all()) as any[];
   const finished = attempts.filter((attempt) => String(attempt?.status ?? "") === "FINISHED");
+  const empty: LectureSitting = { mistakes: [], answered: 0, correct: 0, papers: 0, papersStarted: attempts.length };
   if (!finished.length) return empty;
 
   const lectureNames = new Map<string, string>();
@@ -65,7 +69,7 @@ export async function lectureExamSittings(userId: string): Promise<LectureSittin
     lectureNames.set(setId, String(set?.lectureName ?? ""));
   }
 
-  const result: LectureSitting = { mistakes: [], answered: 0, correct: 0 };
+  const result: LectureSitting = { mistakes: [], answered: 0, correct: 0, papers: finished.length, papersStarted: attempts.length };
   for (const attempt of finished) {
     const rows = (await db.orm.public.LectureExamAnswer.where({ attemptId: attempt.id }).all()) as any[];
     for (const row of rows) {

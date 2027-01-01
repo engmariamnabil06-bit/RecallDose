@@ -167,7 +167,7 @@ router.get("/mistakes", async (req, res) => {
   // here: a Mistake row points at a bank question, and a lecture question is not
   // one, so a student could miss half a paper from their own lecture and see a
   // bank that counted none of it. They are read from the sittings themselves.
-  const lecture = await lectureExamSittings(user.id).catch(() => ({ mistakes: [], answered: 0, correct: 0 }));
+  const lecture = await lectureExamSittings(user.id).catch(() => ({ mistakes: [], answered: 0, correct: 0, papers: 0, papersStarted: 0 }));
 
   const questionIds = Array.from(new Set([
     ...mistakes.map((mistake) => mistake.questionId),

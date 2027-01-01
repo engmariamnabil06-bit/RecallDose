@@ -123,7 +123,7 @@ export async function getDashboardData(userId: string) {
   // while the page above it counts their misses. `source` marks these cards so
   // the page keeps its bank-only actions off them.
   const lectureSittings = await lectureExamSittings(userId)
-    .catch(() => ({ mistakes: [] as Array<Record<string, unknown>>, answered: 0, correct: 0 }));
+    .catch(() => ({ mistakes: [] as Array<Record<string, unknown>>, answered: 0, correct: 0, papers: 0, papersStarted: 0 }));
   const lectureMistakes = (lectureSittings.mistakes as any[]).map((row) => ({
     id: `lecture-${String(row.answerId)}`,
     questionId: String(row.questionId),
@@ -213,6 +213,12 @@ export async function getDashboardData(userId: string) {
   // COMPLETED SESSIONS
   // =========================
 
+  // A submitted lecture paper is a sitting the student finished, so it counts in
+  // the same place a recall session does. Leaving it out made a student who only
+  // sat lecture papers read "0 sessions completed" with questions, accuracy and
+  // a streak beside it - the one number on the page saying they had done nothing.
+  // Papers opened but not submitted count as started, never as completed, so the
+  // completed figure can never exceed the started one.
   const completedSessions =
     sessions.filter(
       (session) =>
@@ -260,8 +266,8 @@ export async function getDashboardData(userId: string) {
       })),
 
     sessions: {
-      total: sessions.length,
-      completed: completedSessions.length,
+      total: sessions.length + lectureSittings.papersStarted,
+      completed: completedSessions.length + lectureSittings.papers,
       completedToday: todayActivity?.sessionsCompleted ?? 0,
     },
     activity: activities.sort((a, b) => b.activityDate.localeCompare(a.activityDate)).slice(0, 30).map((activity) => ({
