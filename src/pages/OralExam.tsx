@@ -198,6 +198,13 @@ export default function OralExam() {
   // The exam has its own language: switching it changes the questions and the
   // examiner, not the site the student is reading.
   const [examLanguage, setExamLanguage] = useState<Language>(language);
+  // The site language is read from the saved profile after the first render, so
+  // the exam language follows it until the student picks one for this session.
+  // Without this the setup labels stayed English for an Arabic account.
+  const [examLanguagePicked, setExamLanguagePicked] = useState(false);
+  useEffect(() => {
+    if (!examLanguagePicked) setExamLanguage(language);
+  }, [language, examLanguagePicked]);
   const copy = COPY[examLanguage];
   // The page furniture (back link, eyebrow, title, intro) reads in the site
   // language; only the viva itself follows the exam language the student picked.
@@ -565,7 +572,7 @@ export default function OralExam() {
             <div className="oe-row">
               <label className="oe-field">
                 <span>{copy.language}</span>
-                <select value={examLanguage} onChange={(event) => setExamLanguage(event.target.value as Language)}>
+                <select value={examLanguage} onChange={(event) => { setExamLanguagePicked(true); setExamLanguage(event.target.value as Language); }}>
                   <option value="en">English</option>
                   <option value="ar">العربية المصرية</option>
                 </select>

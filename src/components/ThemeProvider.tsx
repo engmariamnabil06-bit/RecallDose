@@ -67,7 +67,6 @@ export function ThemeToggleButton({
       className={"rd-theme-toggle " + className}
       onClick={toggleTheme}
       aria-label={"Switch to " + nextMode + " mode"}
-      title={"Switch to " + nextMode + " mode"}
       aria-pressed={theme === "light"}
     >
       <span className="rd-theme-toggle-icon" aria-hidden="true">
