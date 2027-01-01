@@ -231,7 +231,10 @@ function normalizeRecallTwin(raw: unknown): Record<string, any> {
     predictions: arr(source.predictions),
     timeline: arr(source.timeline),
     topics: arr(source.topics),
-    payloadIncomplete: !Array.isArray(source.predictions) && !Array.isArray(source.topics),
+    // The twin payload carries overview, knowledge states, areas and next actions;
+    // it has never carried predictions or topics, so testing for those marked a
+    // complete payload as broken and showed the warning on every load.
+    payloadIncomplete: !source.overview || !Array.isArray(source.riskAreas),
   };
 }
 
