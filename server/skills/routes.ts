@@ -140,7 +140,22 @@ router.post("/prescription/lesson", async (req, res) => {
     const message = error instanceof Error ? error.message : "";
     console.error("prescription lesson", message.slice(0, 200));
     if (message === "AI_QUOTA_EXHAUSTED") return res.status(503).json({ ...M.ai_the_free_ai_allowance_is, retryable: true });
-    if (message === "AI_NOT_CONFIGURED") return res.status(503).json({ ...M.ai_the_ai_tutor_is_not });
+    // No model is not a dead end: the lesson's own line can be built from the
+    // material, so the page still does what it promises instead of stopping at
+    // the abbreviation reference.
+    if (message === "AI_NOT_CONFIGURED") {
+      const built = readLesson(null, source.material, language);
+      if (built.line) {
+        return res.status(201).json({
+          ...built,
+          model: "built",
+          notation: notationFor(source.material),
+          sourceTitle: source.title,
+          cached: false,
+        });
+      }
+      return res.status(503).json({ ...M.ai_the_ai_tutor_is_not });
+    }
     return res.status(502).json({ ...M.skills_the_lesson_did_not_come, retryable: true });
   }
 });
