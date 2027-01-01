@@ -13,6 +13,10 @@ import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { refuse, consumeAiUse } from "../plans/entitlements.js";
 import { expectedChoiceQuestions } from "../study-tools/lecture.js";
+import { updateProgress } from "../progress/service.js";
+import { recordStudyActivity } from "../activity/service.js";
+import { detectWeakSpots } from "../weakspots/service.js";
+import { LECTURE_SUBJECT } from "./mistakes.js";
 
 const router = Router();
 
@@ -66,6 +70,48 @@ async function setPayload(setId: string, attemptId?: string) {
     }),
     answeredCount: answered.filter((row: any) => row.selectedIndex !== null && row.selectedIndex !== undefined).length,
   };
+}
+
+/** The subject the lecture was filed under, or the one uploads are stored with. */
+async function lectureSubject(userId: string, fileId: string): Promise<string> {
+  if (!fileId) return LECTURE_SUBJECT;
+  const file = await db.orm.public.File.where({ id: fileId }).first();
+  const note = file?.storageKey
+    ? await db.orm.public.StudyNote.where({ id: file.storageKey, userId }).first()
+    : null;
+  const subject = String(note?.subject ?? "").trim();
+  return subject || LECTURE_SUBJECT;
+}
+
+/**
+ * A lecture exam is a sitting like any other, so its answers feed the same
+ * Progress rows, the same daily activity and the same weak spots as a recall
+ * session. Until this ran, a student who only sat lecture exams had a Progress
+ * page reading zero answers, a streak of nothing and no weak spots: the
+ * platform telling them they had done nothing just after they finished a paper.
+ *
+ * Only questions a choice was saved for are counted. A row exists for every
+ * question from the start of a sitting, so an untouched one is unanswered, not
+ * wrong, and must not enter the accuracy.
+ */
+async function recordSittingInProgress(
+  userId: string,
+  setId: string,
+  marked: Array<{ selectedIndex: number | null; isCorrect: boolean }>
+) {
+  const answered = marked.filter((row) => row.selectedIndex !== null && row.selectedIndex !== undefined);
+  if (!answered.length) return;
+  const set = await db.orm.public.LectureExamSet.where({ id: setId }).first();
+  // The lecture's own note carries the subject it was filed under; the lecture's
+  // name is the topic, so the Progress page reads "Uploaded material / CVS
+  // lecture" instead of a row nobody can place.
+  const subject = await lectureSubject(userId, String(set?.fileId ?? ""));
+  const topic = String(set?.lectureName ?? "").slice(0, 200) || null;
+  for (const row of answered) {
+    await updateProgress({ userId, subject, topic, isCorrect: row.isCorrect === true });
+  }
+  await recordStudyActivity({ userId, sessionCompleted: true });
+  await detectWeakSpots({ userId });
 }
 
 /** Build the set for one lecture, or return the one that already exists. */
@@ -265,6 +311,11 @@ router.post("/attempts/:attemptId/finish", async (req, res) => {
       await db.orm.public.LectureExamAttempt.where({ id: attempt.id }).update({
         status: "FINISHED", correct, total, finishedAt: Temporal.Now.instant(),
       });
+      // The mark is written first: if the progress write below fails, the paper
+      // is still finished and the student can see it, and a retry of finish is
+      // refused by the status check rather than counting the paper twice.
+      await recordSittingInProgress(user.id, String(attempt.setId), breakdown)
+        .catch((error) => console.error("lecture exam progress", error instanceof Error ? error.message : "unknown error"));
     }
     return res.json({ attemptId: attempt.id, total, correct, percent, breakdown });
   } catch (error) {

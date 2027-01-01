@@ -45,6 +45,8 @@ type Mistake = {
   resolved: boolean;
   createdAt: string;
   explanationSource?: string | null;
+  /** "LECTURE_EXAM" for a wrong answer from the student's own lecture paper. */
+  source?: string | null;
 };
 
 type DashboardPayload = {
@@ -194,7 +196,18 @@ function normalizeMistakes(raw: unknown): Record<string, any> {
   const arr = (v: unknown) => (Array.isArray(v) ? v : []);
   return {
     ...source,
-    totals: { answered: num(source.totals?.answered), correct: num(source.totals?.correct), wrong: num(source.totals?.wrong) },
+    totals: {
+      answered: num(source.totals?.answered),
+      correct: num(source.totals?.correct),
+      wrong: num(source.totals?.wrong),
+      // These four were dropped here while the server sent them, so the "Topics
+      // with misses" and "Missed more than once" cards read a missing number and
+      // rendered empty above a list that filled correctly.
+      distinctQuestionsWrong: num(source.totals?.distinctQuestionsWrong),
+      topicsWrong: num(source.totals?.topicsWrong),
+      repeatedQuestions: num(source.totals?.repeatedQuestions),
+      unresolved: num(source.totals?.unresolved),
+    },
     totalMistakes: num(source.totalMistakes),
     openMistakes: num(source.openMistakes),
     byTopic: arr(source.byTopic),
@@ -637,7 +650,12 @@ export function MistakesPage() {
                 </>
               )}
               <div className="insight-ai-lesson">
-                {aiLessons[mistake.questionId]?.text ? (
+                {mistake.source === "LECTURE_EXAM" ? (
+                  // A lecture question is not in the bank, so the bank's lesson
+                  // route cannot find it; the paper's own explanation is shown
+                  // above instead of a button that would fail.
+                  null
+                ) : aiLessons[mistake.questionId]?.text ? (
                   <>
                     <span className="answer-ai-label">{t("Dr. Subject explains")}</span>
                     <p>{aiLessons[mistake.questionId].text}</p>

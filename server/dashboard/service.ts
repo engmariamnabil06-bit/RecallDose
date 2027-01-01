@@ -1,5 +1,17 @@
 import { db } from "../db.js";
 import { calculateCurrentStreak, getActivityDateKey } from "../activity/service.js";
+import { lectureExamSittings } from "../lecture-exam/mistakes.js";
+
+/** A timestamp for sorting records that arrive as Date, Temporal.Instant or text. */
+function timeOf(value: unknown): number {
+  if (!value) return 0;
+  if (value instanceof Date) return value.getTime();
+  if (value && typeof value === "object" && "epochMilliseconds" in value) {
+    return Number((value as { epochMilliseconds: number }).epochMilliseconds) || 0;
+  }
+  const parsed = new Date(String(value));
+  return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime();
+}
 
 export async function getDashboardData(userId: string) {
   const progressRecords =
@@ -70,26 +82,6 @@ export async function getDashboardData(userId: string) {
   // RECENT MISTAKES
   // =========================
 
-  const recentMistakes = mistakes
-    .filter((mistake) => !mistake.resolved)
-    .sort((a, b) =>
-      String(b.createdAt).localeCompare(
-        String(a.createdAt)
-      )
-    )
-    .slice(0, 5)
-    .map((mistake) => ({
-      id: mistake.id,
-      questionId: mistake.questionId,
-      questionText: questionById.get(mistake.questionId)?.text ?? "Question no longer available",
-      explanation: questionById.get(mistake.questionId)?.explanation ?? null,
-      type: mistake.type,
-      selectedAnswer: mistake.selectedAnswer,
-      correctAnswer: mistake.correctAnswer,
-      reviewCount: mistake.reviewCount,
-      resolved: mistake.resolved,
-      createdAt: mistake.createdAt,
-    }));
 
   // The bank explains itself: the written explanation stored for each mistake is
   // shown on the page, and the question's own course note is only the fallback.
@@ -124,6 +116,30 @@ export async function getDashboardData(userId: string) {
         createdAt: mistake.createdAt,
       };
     });
+
+  // Lecture exams write no Mistake row: a Mistake points at a bank question and a
+  // lecture question is not one. Their wrong answers are read from the sittings,
+  // so a student who only sat lecture exams no longer sees an empty mistake bank
+  // while the page above it counts their misses. `source` marks these cards so
+  // the page keeps its bank-only actions off them.
+  const lectureSittings = await lectureExamSittings(userId)
+    .catch(() => ({ mistakes: [] as Array<Record<string, unknown>>, answered: 0, correct: 0 }));
+  const lectureMistakes = (lectureSittings.mistakes as any[]).map((row) => ({
+    id: `lecture-${String(row.answerId)}`,
+    questionId: String(row.questionId),
+    questionText: String(row.text ?? "Question no longer available"),
+    explanation: row.why ?? null,
+    explanationSource: row.why ? (row.quote ? "YOUR_MATERIAL" : "GENERAL") : null,
+    type: "WRONG_ANSWER",
+    selectedAnswer: row.selectedAnswer ?? "",
+    correctAnswer: row.correctAnswer ?? "",
+    reviewCount: 0,
+    resolved: false,
+    createdAt: row.at ? (row.at as Date).toISOString() : null,
+    source: "LECTURE_EXAM",
+  }));
+  const mistakeList = [...allMistakes, ...lectureMistakes]
+    .sort((a, b) => timeOf(b.createdAt) - timeOf(a.createdAt));
 
   // =========================
   // SUBJECT PERFORMANCE
@@ -223,9 +239,9 @@ export async function getDashboardData(userId: string) {
       availableQuestions: questionRecords.filter((question) => question.isActive).length,
     },
 
-    mistakes: recentMistakes,
+    mistakes: mistakeList.slice(0, 5),
 
-    allMistakes,
+    allMistakes: mistakeList,
 
     subjects: subjectPerformance,
 

@@ -11,6 +11,7 @@ import M from "../messages.js";
 import { db } from "../db.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { callGemini } from "../ai/study-ai.js";
+import { lectureExamSittings, LECTURE_SUBJECT } from "../lecture-exam/mistakes.js";
 
 const router = Router();
 
@@ -162,6 +163,12 @@ router.get("/mistakes", async (req, res) => {
     ownAnswers.push(...rows.filter((row) => row.isCorrect !== null && row.isCorrect !== undefined));
   }
 
+  // Lecture exams are a sitting too, and their wrong answers reached nothing
+  // here: a Mistake row points at a bank question, and a lecture question is not
+  // one, so a student could miss half a paper from their own lecture and see a
+  // bank that counted none of it. They are read from the sittings themselves.
+  const lecture = await lectureExamSittings(user.id).catch(() => ({ mistakes: [], answered: 0, correct: 0 }));
+
   const questionIds = Array.from(new Set([
     ...mistakes.map((mistake) => mistake.questionId),
     ...ownAnswers.map((answer) => answer.questionId),
@@ -170,6 +177,19 @@ router.get("/mistakes", async (req, res) => {
   for (const id of questionIds.slice(0, 300)) {
     const question = (await db.orm.public.Question.where({ id }).first()) as QuestionRow | null;
     if (question) questions.set(id, question);
+  }
+  // A lecture question is not in the bank, so it is named from its own lecture:
+  // the subject is the one uploads are filed under and the topic is the lecture,
+  // which is what a student recognises on the page.
+  for (const row of lecture.mistakes) {
+    if (questions.has(row.questionId)) continue;
+    questions.set(row.questionId, {
+      id: row.questionId,
+      text: row.text,
+      subject: LECTURE_SUBJECT,
+      topic: row.lectureName || LECTURE_SUBJECT,
+      explanation: row.why,
+    });
   }
 
   const wrongByQuestion = new Map<string, { times: number; last: Date | null; selected?: string | null; correct?: string | null }>();
@@ -183,6 +203,19 @@ router.get("/mistakes", async (req, res) => {
       entry.correct = mistake.correctAnswer ?? null;
     }
     wrongByQuestion.set(mistake.questionId, entry);
+  }
+
+  // The same rule for lecture answers: a question missed in two sittings counts
+  // twice, which is exactly what "missed more than once" is asking about.
+  for (const row of lecture.mistakes) {
+    const entry = wrongByQuestion.get(row.questionId) ?? { times: 0, last: null, selected: null, correct: null };
+    entry.times += 1;
+    if (row.at && (!entry.last || row.at > entry.last)) {
+      entry.last = row.at;
+      entry.selected = row.selectedAnswer;
+      entry.correct = row.correctAnswer;
+    }
+    wrongByQuestion.set(row.questionId, entry);
   }
 
   const topicMap = new Map<string, {
@@ -272,8 +305,8 @@ router.get("/mistakes", async (req, res) => {
       : `Wrong answers on ${topic.questions} question${topic.questions === 1 ? "" : "s"}, last one ${topic.daysSince === 0 ? "today" : `${topic.daysSince} day${topic.daysSince === 1 ? "" : "s"} ago`}.`,
   }));
 
-  const answeredCount = ownAnswers.length;
-  const correctCount = ownAnswers.filter((answer) => answer.isCorrect === true).length;
+  const answeredCount = ownAnswers.length + lecture.answered;
+  const correctCount = ownAnswers.filter((answer) => answer.isCorrect === true).length + lecture.correct;
 
   return res.json({
     totals: {
