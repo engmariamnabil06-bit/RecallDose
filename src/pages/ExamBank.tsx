@@ -76,6 +76,7 @@ export default function ExamBank() {
   const [year, setYear] = useState("");
   const [subject, setSubject] = useState("");
   const [papers, setPapers] = useState<Paper[]>([]);
+  const [loadingPapers, setLoadingPapers] = useState(true);
   const [openPaper, setOpenPaper] = useState<{ paper: Paper; questions: PaperQuestion[]; formatNotice: string } | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -101,6 +102,7 @@ export default function ExamBank() {
   }
 
   async function loadPapers(next: { university?: string; year?: string; subject?: string } = {}) {
+    setLoadingPapers(true);
     const query = new URLSearchParams();
     const u = next.university ?? university;
     const y = next.year ?? year;
@@ -108,10 +110,12 @@ export default function ExamBank() {
     if (u) query.set("university", u);
     if (y) query.set("year", y);
     if (s) query.set("subject", s);
-    const response = await fetch(apiUrl(`/api/exam-bank/papers?${query.toString()}`), { credentials: "include" });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) { setError(apiMessage(payload, t, "Could not load the papers. Try again.")); return; }
-    setPapers(Array.isArray(payload.papers) ? payload.papers : []);
+    try {
+      const response = await fetch(apiUrl(`/api/exam-bank/papers?${query.toString()}`), { credentials: "include" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) { setError(apiMessage(payload, t, "Could not load the papers. Try again.")); return; }
+      setPapers(Array.isArray(payload.papers) ? payload.papers : []);
+    } finally { setLoadingPapers(false); }
   }
 
   async function loadMine() {
@@ -248,7 +252,11 @@ export default function ExamBank() {
 
         <section className="eb-panel">
           <h2><FileText size={17} /> {t("Papers that exist")}</h2>
-          {papers.length === 0 ? (
+          {loadingPapers ? (
+            <div className="eb-empty">
+              <p role="status">{t("Loading the papers…")}</p>
+            </div>
+          ) : papers.length === 0 ? (
             <div className="eb-empty">
               <p>{t("Nothing for this combination yet. That is the honest answer, not a loading state.")}</p>
               {isAdmin && (
