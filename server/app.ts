@@ -27,7 +27,7 @@ import overviewRoutes from "./admin/overview-routes.js";
 import visitRoutes from "./visits/routes.js";
 import mindMapRoutes from "./mindmaps/routes.js";
 import pastPaperRoutes from "./past-papers/routes.js";
-import { shareRouter, publicShareRouter } from "./share/routes.js";
+import { shareRouter, publicShareRouter, sharePage } from "./share/routes.js";
 import examBankRoutes from "./exam-bank/routes.js";
 import last48Routes from "./last-48/routes.js";
 import skillRoutes from "./skills/routes.js";
@@ -134,6 +134,11 @@ app.use("/api/share", shareRouter);
 // No session on anything under /api/public: a stranger holding a link is the
 // whole point of it.
 app.use("/api/public", publicShareRouter);
+// The shared question as a page, so the link carries a card into the group
+// chat. vercel.json rewrites /q/<token> here; the path is handled too, for a
+// host that reaches the app directly.
+app.get("/api", sharePage);
+app.get("/q/:token", sharePage);
 
 // Anything under /api that no route matched answers in JSON, so a probe gets a
 // sentence instead of the framework's own HTML page.

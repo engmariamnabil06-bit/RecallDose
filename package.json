@@ -10,7 +10,7 @@
     "typecheck:server": "tsc -p tsconfig.server.json",
     "preview": "vite preview",
     "postinstall": "prisma skills sync || exit 0",
-    "build:api": "tsc -p tsconfig.api.json && node -e \"const fs=require('fs');fs.mkdirSync('api/_server/src/prisma',{recursive:true});fs.cpSync('src/prisma/contract.json','api/_server/src/prisma/contract.json');\" && node scripts/copy-ffmpeg.mjs",
+    "build:api": "tsc -p tsconfig.api.json && node -e \"const fs=require('fs');fs.mkdirSync('api/_server/src/prisma',{recursive:true});fs.cpSync('src/prisma/contract.json','api/_server/src/prisma/contract.json');\" && node scripts/copy-share-shell.mjs && node scripts/copy-ffmpeg.mjs",
     "test:isolation": "tsx scripts/tenant-isolation.ts",
     "test:osce": "tsx scripts/practical-stations.selftest.ts"
   },

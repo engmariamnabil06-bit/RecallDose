@@ -202,6 +202,8 @@ const ARABIC: Record<string, string> = {
   "Could not check that answer. Try again.": "مش قادرين نصحح الإجابة. جرّب تاني.",
   "Pick one of the answers on the page.": "اختار إجابة من اللي على الصفحة.",
   "Loading…": "بنحمّل…",
+  "Upload your own lecture and practise from it.": "ارفع محاضرتك واتمرن عليها.",
+  "RecallDose turns your lectures into questions you can answer, and explains what you get wrong.": "ريكولدوز بيحوّل محاضراتك لأسئلة تجاوبها، وبيشرحلك اللي بتغلط فيه.",
   "MISTAKE BANK": "بنك الأخطاء",
   "Wrong answers worth revisiting.": "إجابات غلط تستاهل ترجع لها.",
   "Your unresolved mistakes stay visible so you can revisit the underlying concept.": "أخطاءك اللي لسه محلولة بتفضل ظاهرة عشان ترجع للفكرة اللي وراها.",

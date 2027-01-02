@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Share2, X } from "lucide-react";
 import { apiUrl } from "../lib/api";
 import { useLanguage, LanguageToggle } from "../lib/i18n";
 import "../styles/shared-question.css";
@@ -16,6 +16,40 @@ import { apiMessage } from "../lib/apiMessage";
  */
 
 type Question = { stem: string; subject: string | null; options: Array<{ id: string; text: string }> };
+
+/**
+ * The same link, passed on again. Whoever opened it can drop it into another
+ * group without an account, which is the whole point of the link.
+ */
+function PassItOn() {
+  const { t } = useLanguage();
+  const [copied, setCopied] = useState(false);
+  const url = typeof window === "undefined" ? "" : window.location.href;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return <div className="shq-pass">
+    <a
+      className="shq-pass-btn"
+      href={`https://wa.me/?text=${encodeURIComponent(`${t("Try this question")} · RecallDose ${url}`)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Share2 size={14} aria-hidden="true" /> {t("WhatsApp")}
+    </a>
+    <button type="button" className="shq-pass-btn" onClick={() => void copy()}>
+      <Copy size={14} aria-hidden="true" /> {copied ? t("Link copied") : t("Copy link")}
+    </button>
+  </div>;
+}
 type Result = { correct: boolean; correctOptionId: string | null; explanation: string | null };
 
 export default function SharedQuestion() {
@@ -109,7 +143,15 @@ export default function SharedQuestion() {
         <p>{t("Want a dose like this every day?")}</p>
         <Link to="/register" className="shq-cta">{t("Make a free account")} <ArrowRight size={15} /></Link>
         <small>{t("You are seeing one question. To practise more, make a free account.")}</small>
+        <small>{t("Upload your own lecture and practise from it.")}</small>
       </div>}
+
+      {question && <PassItOn />}
     </main>
+
+    <footer className="shq-foot">
+      <span>{t("RecallDose turns your lectures into questions you can answer, and explains what you get wrong.")}</span>
+      <Link to="/register">{t("Make a free account")}</Link>
+    </footer>
   </div>;
 }
