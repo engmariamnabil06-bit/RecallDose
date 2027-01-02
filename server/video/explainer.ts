@@ -18,6 +18,7 @@
  */
 import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { ffmpegPaths } from "../lecture-notes/ffmpeg.js";
@@ -186,7 +187,12 @@ export async function renderSlide(beat: Beat, index: number, total: number, work
   const assPath = path.join(workDir, `slide-${index}.ass`);
   const pngPath = path.join(workDir, `slide-${index}.png`);
   await writeFile(assPath, slideAss(beat, index, total), "utf8");
-  const fonts = process.env.EXPLAINER_FONTS_DIR?.trim() || path.join(process.cwd(), "server/video/fonts");
+  // The bundled font is what makes Arabic shape on a host with no Arabic font
+  // installed. It is checked in both places the build can leave it.
+  const fonts = process.env.EXPLAINER_FONTS_DIR?.trim() || [
+    path.join(process.cwd(), "server/video/fonts"),
+    path.join(process.cwd(), "api/_server/video/fonts"),
+  ].find((dir) => existsSync(dir)) || path.join(process.cwd(), "server/video/fonts");
   const subtitle = `${assPath.replace(/\\/g, "/").replace(/:/g, "\\:")}:fontsdir=${fonts.replace(/\\/g, "/").replace(/:/g, "\\:")}`;
   await run(ffmpeg, [
     "-y", "-loglevel", "error",
