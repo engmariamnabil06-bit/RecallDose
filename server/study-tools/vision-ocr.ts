@@ -40,7 +40,24 @@ export type VisionResult = { text: string; model: string };
  * of holding the student at a spinner for most of a minute. PDFs keep their
  * longer budget: a whole document legitimately takes longer than one page.
  */
-const PHOTO_READ_TIMEOUT_MS = 30_000;
+const PHOTO_READ_TIMEOUT_MS = 12_000;
+
+/**
+ * How long one model may take before the next one is tried.
+ *
+ * A working model answers a photographed page in two to five seconds, so a
+ * model still silent after eight has stopped answering, and waiting longer only
+ * keeps the student at a spinner.
+ */
+const PHOTO_ATTEMPT_TIMEOUT_MS = 8_000;
+
+/**
+ * The whole read, across every model, stays inside this budget.
+ *
+ * The route gives text extraction forty-five seconds, and a read that spends all
+ * of it failing is worse than a clear refusal a student can act on.
+ */
+const PHOTO_TOTAL_BUDGET_MS = 22_000;
 
 /**
  * Transcribe one page. Returns the text, or throws with a message a student can
@@ -196,47 +213,75 @@ export async function readPhotoWithModel(image: Buffer, mimeType: string, langua
     if (groqVisionAvailable()) return readPhotoWithGroq(image, mimeType, languageLine);
     throw new Error("photo-reading-not-configured");
   }
-  const model = visionModel();
-  const response = await fetch(`${API_BASE}/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{
-        role: "user",
-        parts: [
-          {
-            text: [
-              "Transcribe this photographed page exactly as it is written, for a medical student's own study notes.",
-              languageLine,
-              "Keep the reading order, keep headings and lists on their own lines, and keep drug names, doses, numbers and units exactly as printed.",
-              "Do not summarise, explain, translate, correct or add anything. If a word is unreadable, write [unreadable] instead of guessing.",
-              "If the image holds no readable text at all, reply with exactly: NO TEXT",
-            ].join("\n"),
-          },
-          { inline_data: { mime_type: mimeType, data: image.toString("base64") } },
-        ],
-      }],
-      generationConfig: { temperature: 0, maxOutputTokens: 4000 },
-    }),
-    signal: AbortSignal.timeout(PHOTO_READ_TIMEOUT_MS),
-  });
-
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    console.error("vision ocr failed", response.status, detail.slice(0, 200));
-    // Gemini is out of quota or refusing: the free second engine reads the page.
-    if (groqVisionAvailable()) {
-      console.warn("Gemini could not read the photo; trying Groq vision.", response.status);
-      return readPhotoWithGroq(image, mimeType, languageLine);
+  // Which model reads the photo.
+  //
+  // The vision default used to be one name, and when that model stopped
+  // answering the page hung until its timeout and then said the photo could not
+  // be read, even for a perfectly sharp page. The text surfaces kept working on
+  // a different model the whole time. So the photo now tries the models the text
+  // surfaces already use, in order, each with a short timeout of its own: a model
+  // that does not answer costs a few seconds, not the whole request.
+  //
+  // The model the text surfaces report as their engine goes first, because that
+  // is the one known to answer for this key; an operator's own choice still gets
+  // its turn right behind it.
+  const models = Array.from(new Set([
+    "gemini-3.5-flash-lite",
+    process.env.GEMINI_MODEL_FAST?.trim(),
+    process.env.GEMINI_MODEL?.trim(),
+    process.env.GEMINI_VISION_MODEL?.trim(),
+    "gemini-3.1-flash-lite",
+  ].filter((name): name is string => Boolean(name && name.trim()))));
+  const startedAt = Date.now();
+  const failures: string[] = [];
+  for (const model of models) {
+    if (Date.now() - startedAt > PHOTO_TOTAL_BUDGET_MS - 3_000) {
+      failures.push(`${model}: skipped, out of time`);
+      continue;
     }
-    throw new Error(response.status === 429 ? "photo-reading-busy" : "photo-reading-failed");
+    try {
+      const response = await fetch(`${API_BASE}/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              {
+                text: [
+                  "Transcribe this photographed page exactly as it is written, for a medical student's own study notes.",
+                  languageLine,
+                  "Keep the reading order, keep headings and lists on their own lines, and keep drug names, doses, numbers and units exactly as printed.",
+                  "Do not summarise, explain, translate, correct or add anything. If a word is unreadable, write [unreadable] instead of guessing.",
+                  "If the image holds no readable text at all, reply with exactly: NO TEXT",
+                ].join("\n"),
+              },
+              { inline_data: { mime_type: mimeType, data: image.toString("base64") } },
+            ],
+          }],
+          generationConfig: { temperature: 0, maxOutputTokens: 4000 },
+        }),
+        signal: AbortSignal.timeout(Math.max(3_000, Math.min(PHOTO_ATTEMPT_TIMEOUT_MS, PHOTO_TOTAL_BUDGET_MS - (Date.now() - startedAt)))),
+      });
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        failures.push(`${model}: ${response.status} ${detail.slice(0, 80)}`);
+        continue;
+      }
+      const payload = await response.json().catch(() => ({})) as any;
+      const parts = payload?.candidates?.[0]?.content?.parts;
+      const text = Array.isArray(parts)
+        ? parts.map((part: any) => (typeof part?.text === "string" ? part.text : "")).join("").trim()
+        : "";
+      if (!text || /^NO TEXT$/i.test(text)) return { text: "", model };
+      return { text: text.slice(0, 100_000), model };
+    } catch (error) {
+      failures.push(`${model}: ${error instanceof Error ? error.message : "failed"}`);
+    }
   }
-  const payload = await response.json().catch(() => ({})) as any;
-  const parts = payload?.candidates?.[0]?.content?.parts;
-  const text = Array.isArray(parts)
-    ? parts.map((part: any) => (typeof part?.text === "string" ? part.text : "")).join("").trim()
-    : "";
-  if (!text || /^NO TEXT$/i.test(text)) return { text: "", model };
-  return { text: text.slice(0, 100_000), model };
+
+  console.error("vision ocr failed on every model", failures.join(" | "));
+  if (groqVisionAvailable()) return readPhotoWithGroq(image, mimeType, languageLine);
+  throw new Error("photo-reading-failed");
 }
 
