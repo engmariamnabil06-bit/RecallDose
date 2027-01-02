@@ -24,6 +24,7 @@ import os from "node:os";
 import { ffmpegPaths } from "../lecture-notes/ffmpeg.js";
 import { callGemini } from "../ai/study-ai.js";
 import { synthesise } from "../study-tools/voice.js";
+import { SLIDE_FONT_BASE64 } from "./font-data.js";
 
 const DISCLAIMER_AR = "مادة مساعدة للمذاكرة فقط، مش نصيحة طبية.";
 const DISCLAIMER_EN = "Study support only, not medical advice.";
@@ -144,23 +145,19 @@ function assText(value: string): string {
  * a file copy inside the same request.
  */
 async function installSlideFont(): Promise<string> {
-  const candidates = [
-    process.env.EXPLAINER_FONTS_DIR?.trim(),
-    path.join(process.cwd(), "server/video/fonts"),
-    path.join(process.cwd(), "api/_server/video/fonts"),
-    path.join(process.cwd(), "api/video/fonts"),
-  ].filter((dir): dir is string => Boolean(dir));
-  const source = candidates.find((dir) => existsSync(path.join(dir, "NotoSansArabic-Regular.ttf")));
-  if (!source) return candidates[0] || path.join(process.cwd(), "server/video/fonts");
-  const home = path.join(os.homedir(), ".fonts");
-  const target = path.join(home, "NotoSansArabic-Regular.ttf");
+  const dir = path.join(os.tmpdir(), "explainer-fonts");
+  const target = path.join(dir, "NotoSansArabic-Regular.ttf");
   try {
-    await mkdir(home, { recursive: true });
-    if (!existsSync(target)) await copyFile(path.join(source, "NotoSansArabic-Regular.ttf"), target);
+    await mkdir(dir, { recursive: true });
+    if (!existsSync(target)) await writeFile(target, Buffer.from(SLIDE_FONT_BASE64, "base64"));
+    const home = path.join(os.homedir(), ".fonts");
+    await mkdir(home, { recursive: true }).catch(() => undefined);
+    const homeCopy = path.join(home, "NotoSansArabic-Regular.ttf");
+    if (!existsSync(homeCopy)) await copyFile(target, homeCopy).catch(() => undefined);
+    return dir;
   } catch {
-    // A read-only home is not fatal: fontsdir below still points at the source.
+    return process.env.EXPLAINER_FONTS_DIR?.trim() || path.join(process.cwd(), "server/video/fonts");
   }
-  return source;
 }
 
 /** The slide as an ASS overlay covering the whole 1080x1920 frame. */
