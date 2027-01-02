@@ -22,9 +22,9 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { ffmpegPaths } from "../lecture-notes/ffmpeg.js";
+import { callGemini } from "../ai/study-ai.js";
 
 const API_BASE = process.env.GEMINI_API_BASE?.trim().replace(/\/+$/, "") || "https://generativelanguage.googleapis.com/v1beta/models";
-const SCRIPT_MODEL = process.env.GEMINI_MODEL_SCRIPT?.trim() || "gemini-3.5-flash-lite";
 const TTS_MODEL = process.env.GEMINI_TTS_MODEL?.trim() || "gemini-2.5-flash-preview-tts";
 const VOICE = process.env.GEMINI_TTS_VOICE?.trim() || "Kore";
 const DISCLAIMER_AR = "مادة مساعدة للمذاكرة فقط، مش نصيحة طبية.";
@@ -72,7 +72,7 @@ async function gemini(key: string, model: string, body: unknown): Promise<any> {
  * an Arabic lecture gets an Arabic video even when the app is in English, and a
  * video whose narration does not match its slides is worse than no video.
  */
-export async function writeScript(key: string, notes: string, topic: string, language: "ar" | "en"): Promise<Script> {
+export async function writeScript(notes: string, topic: string, language: "ar" | "en"): Promise<Script> {
   const arabic = language === "ar";
   const prompt = arabic
     ? `أنت بتجهز شرح صوتي قصير لطالب طب من مذكراته هو.
@@ -83,10 +83,7 @@ export async function writeScript(key: string, notes: string, topic: string, lan
 رجّع JSON بس بالشكل ده:
 {"title":"","beats":[{"title":"","bullets":["",""],"narration":""}]}
 
-المادة:
-"""
-${notes.slice(0, 12000)}
-"""`
+استخدم مادة الطالب اللي تحت بس.`
     : `You are preparing a short spoken explainer for a medical student from their own notes.
 The topic is "${topic}". It must last between 40 and 90 seconds, in plain English, using only the material below.
 No number, dose or recommendation that is not in the material. If something is missing, say so.
@@ -95,15 +92,18 @@ The last scene is one line: "${DISCLAIMER_EN}".
 Return JSON only, in this shape:
 {"title":"","beats":[{"title":"","bullets":["",""],"narration":""}]}
 
-Material:
-"""
-${notes.slice(0, 12000)}
-"""`;
-  const data = await gemini(key, SCRIPT_MODEL, {
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.3, responseMimeType: "application/json", maxOutputTokens: 1800 },
+Use only the student material below.`;
+  // The script goes through the app's own model chain rather than one model:
+  // the same call that already retries and steps down when a model is busy, so a
+  // 503 from one model does not reach the student as "the video failed".
+  const result = await callGemini({
+    surface: "lecture-summary",
+    json: true,
+    instruction: prompt,
+    material: notes.slice(0, 12000),
+    maxOutputTokens: 1800,
   });
-  const text = (data.candidates?.[0]?.content?.parts ?? []).map((part: any) => part?.text ?? "").join("");
+  const text = result.text;
   let parsed: any;
   try {
     parsed = JSON.parse(text);
@@ -128,12 +128,17 @@ ${notes.slice(0, 12000)}
 
 /** One mp3 of the beat's narration, from Gemini's own voice. */
 export async function narrate(key: string, text: string, workDir: string, index: number): Promise<string> {
-  const data = await gemini(key, TTS_MODEL, {
+  const ask = () => gemini(key, TTS_MODEL, {
     contents: [{ parts: [{ text }] }],
     generationConfig: {
       responseModalities: ["AUDIO"],
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
     },
+  });
+  // A busy voice model is worth one more try: the scene is already rendered.
+  let data = await ask().catch(async (error: unknown) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return ask();
   });
   const part = data.candidates?.[0]?.content?.parts?.[0];
   const inline = part?.inlineData || part?.inline_data;

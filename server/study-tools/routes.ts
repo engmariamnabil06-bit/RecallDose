@@ -861,7 +861,7 @@ router.post("/lectures/:fileId/explainer", async (req, res) => {
     ? req.body.topic.trim().slice(0, 160)
     : lecture.file.originalName.replace(/\.[a-z0-9]+$/i, "");
   try {
-    const script = await writeScript(process.env.GEMINI_API_KEY!.trim(), lecture.material, topic, language);
+    const script = await writeScript(lecture.material, topic, language);
     const jobId = crypto.randomUUID();
     const job: ExplainerJob = {
       jobId,
