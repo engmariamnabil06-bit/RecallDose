@@ -167,10 +167,11 @@ html[dir="rtl"] .sk-card-go svg { transform: scaleX(-1); }
   /* A prescription line mixes Latin abbreviations with Arabic directions. It is
      not justified and it carries no letter-spacing, or the Arabic words are
      stretched apart to fill the line; each run keeps its own direction. */
-  /* A prescription is written left to right, even on an Arabic page, so the
-     line itself runs LTR and each Arabic direction inside it keeps its own
-     right-to-left order as an isolated run. */
-  direction: ltr; text-align: left; letter-spacing: 0; word-spacing: normal;
+  /* The line follows the page: on the Arabic page it runs right to left, so the
+     pieces are met in the order they were written, and each Arabic phrase is an
+     isolated run that keeps its own direction. Forcing LTR here put the Arabic
+     pieces in the wrong order for a reader of the Arabic page. */
+  text-align: start; letter-spacing: 0; word-spacing: normal;
 }
 .sk-rx-line span { unicode-bidi: isolate; }
 .sk-rx-source { margin: 10px 0 0; font-size: 12.5px; color: var(--rd-muted); line-height: 1.6; }
