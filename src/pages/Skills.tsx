@@ -34,17 +34,19 @@ const SKILLS: SkillCard[] = [
   },
   {
     id: "ecg",
+    to: "/skills/ecg",
     icon: Activity,
     title: "Read an ECG strip",
-    line: "Rate, rhythm, axis, and the five things to check before you call a strip normal.",
-    ready: false,
+    line: "Rate, rhythm, axis, intervals, then the pattern: the fixed order, the common patterns, and three real strips to read and be marked on.",
+    ready: true,
   },
   {
     id: "labs",
+    to: "/skills/lab-report",
     icon: FlaskConical,
     title: "Read a lab report",
-    line: "Which numbers matter, what the unit means, and which value is the one to act on.",
-    ready: false,
+    line: "What a report is made of, what the common tests mean, what a high or a low value suggests, and three realistic reports to read and be marked on.",
+    ready: true,
   },
 ];
 
