@@ -51,13 +51,19 @@ async function userFor(req: Request) {
 /** The faculty and year the signed-in student is in, or an admin who sees all. */
 async function scopeFor(req: Request) {
   const user = await userFor(req);
-  if (!user) return { faculty: "", year: "", isAdmin: false };
+  if (!user) return { faculty: "", year: "", isAdmin: false, signedIn: false };
   const profile = await db.orm.public.Profile.where({ userId: user.id }).first().catch(() => null);
   return {
     faculty: String((profile as any)?.faculty ?? ""),
     year: String((profile as any)?.year ?? ""),
     isAdmin: user.role === "ADMIN",
+    signedIn: true,
   };
+}
+
+/** What the page needs to open on the student's own year and to explain an empty list. */
+function scopeView(scope: { faculty: string; year: string; signedIn: boolean }) {
+  return { faculty: scope.faculty, year: scope.year, signedIn: scope.signedIn };
 }
 
 function paperView(paper: Awaited<ReturnType<typeof publishedPapers>>[number]) {
@@ -91,12 +97,14 @@ function paperView(paper: Awaited<ReturnType<typeof publishedPapers>>[number]) {
  */
 router.get("/", async (req, res) => {
   try {
-    const papers = scopePapersForStudent(await publishedPapers(), await scopeFor(req));
+    const scope = await scopeFor(req);
+    const papers = scopePapersForStudent(await publishedPapers(), scope);
     return res.json({
       taxonomy: buildTaxonomy(papers),
       universities: UNIVERSITIES,
       years: YEARS,
       subjectSuggestions: SUBJECT_SUGGESTIONS,
+      scope: scopeView(scope),
       totals: { papers: papers.length, questions: papers.reduce((sum, paper) => sum + paper.questionCount, 0) },
     });
   } catch (error) {
@@ -108,12 +116,13 @@ router.get("/", async (req, res) => {
 /** The papers that match the three choices. An empty result is an answer. */
 router.get("/papers", async (req, res) => {
   try {
-    const papers = filterPapers(scopePapersForStudent(await publishedPapers(), await scopeFor(req)), {
+    const scope = await scopeFor(req);
+    const papers = filterPapers(scopePapersForStudent(await publishedPapers(), scope), {
       university: String(req.query.university ?? ""),
       year: String(req.query.year ?? ""),
       subject: String(req.query.subject ?? ""),
     });
-    return res.json({ papers: papers.map(paperView) });
+    return res.json({ papers: papers.map(paperView), scope: scopeView(scope) });
   } catch (error) {
     console.error("exam bank papers", error);
     return res.status(500).json({ ...M.exam_bank_could_not_load });

@@ -71,6 +71,7 @@ export default function ExamBank() {
   const [subjects, setSubjects] = useState<string[]>([]);
   const [taxonomy, setTaxonomy] = useState<TaxonomyRow[]>([]);
   const [totals, setTotals] = useState({ papers: 0, questions: 0 });
+  const [scope, setScope] = useState<{ faculty: string; year: string; signedIn: boolean } | null>(null);
 
   const [university, setUniversity] = useState("");
   const [year, setYear] = useState("");
@@ -99,6 +100,8 @@ export default function ExamBank() {
     setSubjects(Array.isArray(payload.subjectSuggestions) ? payload.subjectSuggestions : []);
     setTaxonomy(Array.isArray(payload.taxonomy) ? payload.taxonomy : []);
     setTotals(payload.totals ?? { papers: 0, questions: 0 });
+    setScope(payload.scope ?? null);
+    return payload.scope ?? null;
   }
 
   async function loadPapers(next: { university?: string; year?: string; subject?: string } = {}) {
@@ -124,7 +127,21 @@ export default function ExamBank() {
     if (response.ok) setMine(Array.isArray(payload.papers) ? payload.papers : []);
   }
 
-  useEffect(() => { void loadIndex(); void loadPapers({ university: "", year: "", subject: "" }); if (isAdmin) void loadMine(); }, [isAdmin]);
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const own = await loadIndex();
+      if (!active) return;
+      // Open on the student's own year. The faculty is applied on the server;
+      // a year left blank hides every paper, because a paper is written for one.
+      const ownYear = String((own as any)?.year ?? "").match(/[1-6]/)?.[0] ?? "";
+      if (ownYear) setYear(ownYear);
+      await loadPapers({ university: "", year: ownYear, subject: "" });
+    })();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => { if (isAdmin) void loadMine(); }, [isAdmin]);
 
   /** The subjects the chosen university actually has papers for, plus suggestions. */
   const subjectOptions = useMemo(() => {
@@ -204,6 +221,12 @@ export default function ExamBank() {
     } finally { setBusy(""); }
   }
 
+  const scopeExplanation = !scope || !scope.signedIn
+    ? t("Sign in to see the papers for your faculty and year.")
+    : !scope.year
+      ? t("Set your faculty and year in your profile, then come back: the bank shows the papers for your year.")
+      : t("No papers for your year yet. Pick another year or subject to see what else exists.");
+
   return (
     <main className="eb-page ed-shell">
       <><AppMast /><AppRail /></>
@@ -258,7 +281,7 @@ export default function ExamBank() {
             </div>
           ) : papers.length === 0 ? (
             <div className="eb-empty">
-              <p>{t("Nothing for this combination yet. That is the honest answer, not a loading state.")}</p>
+              <p>{!university && !year && !subject ? scopeExplanation : t("Nothing for this combination yet. That is the honest answer, not a loading state.")}</p>
               {isAdmin && (
                 <button className="eb-secondary" onClick={() => { setContributing(true); setDraft((current) => ({ ...current, university: university || current.university, year: year || current.year, subject: subject || current.subject })); }}>
                   <Plus size={15} /> {t("Add the first paper for it")}
