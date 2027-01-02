@@ -183,7 +183,7 @@ type RawLesson = {
   notCovered?: string[];
 };
 
-const LESSON_PROMPT_VERSION = "prescription-lesson-v1";
+const LESSON_PROMPT_VERSION = "prescription-lesson-v2";
 
 export function lessonCacheVersion() {
   return LESSON_PROMPT_VERSION;
@@ -212,6 +212,8 @@ Rules, all mandatory:
 - Every "quote" is copied from the material character for character. Never paraphrase inside a quote, never write a quote you cannot point to in the material.
 - Never invent a dose, a unit, a frequency, a duration, a warning, a contraindication or an interaction. If the material does not say it, leave the field empty and put the gap in "notCovered".
 - Only include a part whose example the material really supports. A part with no support in the material is left out and named in "notCovered".
+- The prescription line reads the way a prescription reads: the drug with its strength and form, then every direction the material states for it - how many, how often, by which route, and for how long - so that reading it correctly means naming each piece. A line that carries only the drug and the dose teaches almost nothing.
+- "components" carries one entry per piece the line actually shows, at least three of them, and each "expected" says in plain words what that piece means.
 - The prescription line is a teaching line built from a drug this material names. Use only the drug, the dose and the directions the material states.
 - "checks" is at most two questions, and each one must be answerable from the material.
 - Write every sentence in ${inArabic ? "Arabic" : "English"}, keeping drug names and medical terms in Latin script exactly as the material writes them.
@@ -226,7 +228,30 @@ Rules, all mandatory:
   });
 
   const raw = parseJson<RawLesson>(result.text);
+  // A line that names the drug and nothing else gives the student nothing to
+  // read, so one repair pass asks for the directions. The better of the two
+  // answers is the one kept.
+  if (lineComponents(raw) >= 3) return { raw, model: result.model };
+  try {
+    const repair = await callGemini({
+      surface: "question-generation",
+      json: true,
+      maxOutputTokens: 2600,
+      instruction: `${instruction}\n\nYour previous answer was rejected: its prescription line did not carry the directions. Rewrite the line so it shows the drug with its strength and form, then how many, how often, by which route and for how long, exactly as the material states them, with one component for each piece.`,
+      material,
+    });
+    const repaired = parseJson<RawLesson>(repair.text);
+    if (lineComponents(repaired) > lineComponents(raw)) return { raw: repaired, model: repair.model };
+  } catch {
+    /* the first answer stands: a failed repair is not a failed lesson */
+  }
   return { raw, model: result.model };
+}
+
+function lineComponents(raw: RawLesson | null): number {
+  const components = raw?.line?.components;
+  if (!Array.isArray(components)) return 0;
+  return components.filter((component) => String(component?.label ?? "").trim() && String(component?.expected ?? "").trim()).length;
 }
 
 /** The sentence in the material that names this drug, so the line can quote it. */
@@ -319,6 +344,10 @@ export function readLesson(raw: RawLesson | null, material: string, language: Sk
 
   const parts: LessonPart[] = [];
   const seen = new Set<string>();
+  // A block the model offered twice - once with a quote and once without - is
+  // not a gap in the material: the block is there. Only a key that never
+  // arrived with a usable quote is named as not covered.
+  const rejected = new Set<string>();
   for (const entry of raw?.parts ?? []) {
     const key = String(entry?.key ?? "").trim();
     if (!key || seen.has(key) || !PART_TITLE[key]) continue;
@@ -326,19 +355,16 @@ export function readLesson(raw: RawLesson | null, material: string, language: Sk
     const example = String(entry?.example ?? "").trim();
     const quote = String(entry?.quote ?? "").trim();
     if (!what) continue;
-    if (quote && !appearsIn(material, quote)) {
+    if (!quote || !appearsIn(material, quote)) {
       // A quote that is not in the material is the one thing that cannot be
       // shown: it would teach a student a fact their own lecture does not carry.
-      notCovered.add(partTitle(key, language));
-      continue;
-    }
-    if (!quote) {
-      notCovered.add(partTitle(key, language));
+      rejected.add(key);
       continue;
     }
     seen.add(key);
     parts.push({ key, title: partTitle(key, language), what, example, quote });
   }
+  for (const key of rejected) if (!seen.has(key)) notCovered.add(partTitle(key, language));
   parts.sort((a, b) => PART_ORDER.indexOf(a.key) - PART_ORDER.indexOf(b.key));
 
   let line: LessonLine | null = null;
