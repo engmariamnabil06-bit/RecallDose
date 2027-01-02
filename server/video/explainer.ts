@@ -17,7 +17,7 @@
  *      request and stay inside the function limit.
  */
 import { spawn } from "node:child_process";
-import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm, copyFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -133,6 +133,36 @@ function assText(value: string): string {
   return String(value ?? "").replace(/\\/g, "\\\\").replace(/\{/g, "(").replace(/\}/g, ")").replace(/\r?\n/g, "\\N").trim();
 }
 
+
+/**
+ * Make the slide font findable before anything is drawn.
+ *
+ * The first render on the host came out as empty boxes, English included, which
+ * is what libass does when it can find no font at all: the bundled file was in
+ * the function but nothing had told the text stack about it. Copying it into the
+ * per-user font directory is the one place fontconfig always looks, and it costs
+ * a file copy inside the same request.
+ */
+async function installSlideFont(): Promise<string> {
+  const candidates = [
+    process.env.EXPLAINER_FONTS_DIR?.trim(),
+    path.join(process.cwd(), "server/video/fonts"),
+    path.join(process.cwd(), "api/_server/video/fonts"),
+    path.join(process.cwd(), "api/video/fonts"),
+  ].filter((dir): dir is string => Boolean(dir));
+  const source = candidates.find((dir) => existsSync(path.join(dir, "NotoSansArabic-Regular.ttf")));
+  if (!source) return candidates[0] || path.join(process.cwd(), "server/video/fonts");
+  const home = path.join(os.homedir(), ".fonts");
+  const target = path.join(home, "NotoSansArabic-Regular.ttf");
+  try {
+    await mkdir(home, { recursive: true });
+    if (!existsSync(target)) await copyFile(path.join(source, "NotoSansArabic-Regular.ttf"), target);
+  } catch {
+    // A read-only home is not fatal: fontsdir below still points at the source.
+  }
+  return source;
+}
+
 /** The slide as an ASS overlay covering the whole 1080x1920 frame. */
 export function slideAss(beat: Beat, index: number, total: number, brand = "RECALLDOSE"): string {
   const rtl = ARABIC.test(`${beat.title} ${beat.bullets.join(" ")}`);
@@ -171,10 +201,7 @@ export async function renderSlide(beat: Beat, index: number, total: number, work
   await writeFile(assPath, slideAss(beat, index, total), "utf8");
   // The bundled font is what makes Arabic shape on a host with no Arabic font
   // installed. It is checked in both places the build can leave it.
-  const fonts = process.env.EXPLAINER_FONTS_DIR?.trim() || [
-    path.join(process.cwd(), "server/video/fonts"),
-    path.join(process.cwd(), "api/_server/video/fonts"),
-  ].find((dir) => existsSync(dir)) || path.join(process.cwd(), "server/video/fonts");
+  const fonts = await installSlideFont();
   const subtitle = `${assPath.replace(/\\/g, "/").replace(/:/g, "\\:")}:fontsdir=${fonts.replace(/\\/g, "/").replace(/:/g, "\\:")}`;
   await run(ffmpeg, [
     "-y", "-loglevel", "error",
