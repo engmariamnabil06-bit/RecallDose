@@ -831,14 +831,20 @@ const explainerPath = (userId: string, jobId: string) => `recalldose/explainer/$
 const explainerSegmentPath = (userId: string, jobId: string, index: number) => `recalldose/explainer/${userId}/${jobId}-${index}.mp4`;
 const explainerVideoPath = (userId: string, jobId: string) => `recalldose/explainer/${userId}/${jobId}.mp4`;
 
+/**
+ * The job lives in the database, not in the object store.
+ *
+ * Blob reads come back through a cache, and a job written one second ago was
+ * read back stale: the same scene was narrated three times and the finish call
+ * was told four scenes were done when five were. A row is read after write, so
+ * the job moves forward every time.
+ */
 async function readJob(userId: string, jobId: string): Promise<ExplainerJob | null> {
   if (!safeId(jobId)) return null;
-  const stored = await readOriginal(explainerPath(userId, jobId));
-  if (!stored) return null;
+  const row = await db.orm.public.StoredFile.where({ pathname: explainerPath(userId, jobId) }).first();
+  if (!row?.bytes) return null;
   try {
-    const chunks: Uint8Array[] = [];
-    for await (const chunk of stored.stream as unknown as AsyncIterable<Uint8Array>) chunks.push(Buffer.from(chunk));
-    const job = JSON.parse(Buffer.concat(chunks).toString("utf8")) as ExplainerJob;
+    const job = JSON.parse(Buffer.from(row.bytes as unknown as Uint8Array).toString("utf8")) as ExplainerJob;
     return job.userId === userId ? job : null;
   } catch {
     return null;
@@ -846,7 +852,31 @@ async function readJob(userId: string, jobId: string): Promise<ExplainerJob | nu
 }
 
 async function writeJob(job: ExplainerJob): Promise<void> {
-  await keepOriginal(explainerPath(job.userId, job.jobId), Buffer.from(JSON.stringify(job), "utf8"), "application/json");
+  const pathname = explainerPath(job.userId, job.jobId);
+  const bytes = Buffer.from(JSON.stringify(job), "utf8");
+  const row = { contentType: "application/json", size: bytes.length, bytes: new Uint8Array(bytes) };
+  const existing = await db.orm.public.StoredFile.where({ pathname }).first();
+  if (existing) await db.orm.public.StoredFile.where({ pathname }).update(row);
+  else await db.orm.public.StoredFile.create({ pathname, ...row });
+}
+
+/** One scene's bytes, also kept in the database so a read after write is a read. */
+async function putScene(pathname: string, bytes: Buffer, contentType: string): Promise<boolean> {
+  try {
+    const row = { contentType, size: bytes.length, bytes: new Uint8Array(bytes) };
+    const existing = await db.orm.public.StoredFile.where({ pathname }).first();
+    if (existing) await db.orm.public.StoredFile.where({ pathname }).update(row);
+    else await db.orm.public.StoredFile.create({ pathname, ...row });
+    return true;
+  } catch (error) {
+    console.error("explainer scene store failed", error instanceof Error ? error.message : "unknown error");
+    return false;
+  }
+}
+
+async function getScene(pathname: string): Promise<Buffer | null> {
+  const row = await db.orm.public.StoredFile.where({ pathname }).first();
+  return row?.bytes ? Buffer.from(row.bytes as unknown as Uint8Array) : null;
 }
 
 router.post("/lectures/:fileId/explainer", async (req, res) => {
@@ -905,22 +935,20 @@ router.post("/explainer/:jobId/beat", async (req, res) => {
     if (job.narrations.length <= index) {
       const audio = await narrate(beat.narration, workDir, index);
       const pathname = explainerSegmentPath(user.id, job.jobId, index).replace(/\.mp4$/, ".mp3");
-      const saved = await keepOriginal(pathname, await readBytes(audio), "audio/mpeg");
+      const saved = await putScene(pathname, await readBytes(audio), "audio/mpeg");
       if (!saved) throw new Error("voice could not be stored");
       job.narrations.push(pathname);
       await writeJob(job);
       return res.json({ status: "voice", done: index, total: job.beats.length, title: beat.title });
     }
-    const stored = await readOriginal(job.narrations[index]);
-    if (!stored) throw new Error("voice is missing");
-    const chunks: Uint8Array[] = [];
-    for await (const chunk of stored.stream as unknown as AsyncIterable<Uint8Array>) chunks.push(Buffer.from(chunk));
+    const voice = await getScene(job.narrations[index]);
+    if (!voice) throw new Error("voice is missing");
     const audioPath = path.join(workDir, `beat-${index}.mp3`);
-    await fs.writeFile(audioPath, Buffer.concat(chunks));
+    await fs.writeFile(audioPath, voice);
     const slide = await renderSlide(beat, index, job.beats.length, workDir);
     const file = await segment(slide, audioPath, workDir, index);
     const pathname = explainerSegmentPath(user.id, job.jobId, index);
-    const saved = await keepOriginal(pathname, await readBytes(file), "video/mp4");
+    const saved = await putScene(pathname, await readBytes(file), "video/mp4");
     if (!saved) throw new Error("segment could not be stored");
     job.segments.push(pathname);
     job.status = job.segments.length >= job.beats.length ? "beats" : "script";
@@ -948,12 +976,10 @@ router.post("/explainer/:jobId/finish", async (req, res) => {
   try {
     const local: string[] = [];
     for (let index = 0; index < job.segments.length; index += 1) {
-      const stored = await readOriginal(job.segments[index]);
-      if (!stored) throw new Error(`segment ${index} is missing`);
-      const chunks: Uint8Array[] = [];
-      for await (const chunk of stored.stream as unknown as AsyncIterable<Uint8Array>) chunks.push(Buffer.from(chunk));
+      const bytes = await getScene(job.segments[index]);
+      if (!bytes) throw new Error(`segment ${index} is missing`);
       const file = path.join(workDir, `seg-${index}.mp4`);
-      await fs.writeFile(file, Buffer.concat(chunks));
+      await fs.writeFile(file, bytes);
       local.push(file);
     }
     const out = path.join(workDir, "explainer.mp4");
@@ -992,7 +1018,13 @@ router.get("/explainer/:jobId/video", async (req, res) => {
   if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   const job = await readJob(user.id, req.params.jobId);
   if (!job?.videoPath) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video is not ready yet." });
-  const stored = await readOriginal(job.videoPath);
+  // The finished file goes to the object store, whose reads are cached: one
+  // short retry covers the moment between the write and the file being servable.
+  let stored = await readOriginal(job.videoPath);
+  if (!stored) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    stored = await readOriginal(job.videoPath);
+  }
   if (!stored) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video is not here any more." });
   res.setHeader("Content-Type", "video/mp4");
   res.setHeader("Cache-Control", "private, max-age=3600");
