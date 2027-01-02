@@ -183,7 +183,7 @@ type RawLesson = {
   notCovered?: string[];
 };
 
-const LESSON_PROMPT_VERSION = "prescription-lesson-v3";
+const LESSON_PROMPT_VERSION = "prescription-lesson-v4";
 
 export function lessonCacheVersion() {
   return LESSON_PROMPT_VERSION;
@@ -278,6 +278,16 @@ function sentenceWith(material: string, drug: string): string | undefined {
 }
 
 /**
+ * Whether the material names this drug. A drug name is often shorter than the
+ * dozen letters `appearsIn` demands before it accepts a quote as support, so
+ * the line's own drug is checked on its own rule: four letters, and present.
+ */
+function namesDrug(material: string, drug: string): boolean {
+  const needle = plain(drug);
+  return needle.length >= 4 && plain(material).includes(needle);
+}
+
+/**
  * A prescription line built from the student's own material, for when the model
  * does not supply one.
  *
@@ -300,13 +310,23 @@ export function builtLine(material: string, language: SkillLanguage): LessonLine
     { key: "dose", label: ar ? "الجرعة" : "Dose", expected: dose, quote: sentence },
   ];
   const route = /\b(PO|p\.o\.|oral(?:ly)?|by mouth|IV|IM|SC|topical|rectal)\b/i.exec(around);
+  const oralForm = /\b(cap|caps|capsule|capsules|tab|tabs|tablet|tablets|susp|suspension|syrup|gtt|drops)\b/i.exec(around);
   if (route) {
-    const routeWord = route[1].toUpperCase() === "PO" || /p\.o\.|oral|mouth/i.test(route[1]) ? (ar ? "بالفم" : "by mouth") : route[1].toUpperCase();
+    const routeWord = route[1].toUpperCase() === "PO" || /p\.o\.|oral|mouth/i.test(route[1]) ? (ar ? "عن طريق الفم" : "by mouth") : route[1].toUpperCase();
     components.push({ key: "route", label: ar ? "طريقة الاستخدام" : "Route", expected: routeWord, quote: sentence });
+  } else if (oralForm) {
+    // A capsule or a tablet is taken by mouth: that is what the form means, and
+    // the form is written in the material. No other route is ever assumed.
+    components.push({ key: "route", label: ar ? "طريقة الاستخدام" : "Route", expected: ar ? "عن طريق الفم" : "by mouth", quote: sentence });
   }
-  const frequency = /\b(OD|BD|BID|TDS|TID|QID|QDS|once daily|twice daily|three times a day|four times a day)\b/i.exec(around);
-  if (frequency) {
+
+  // How often, however the prescription writes it: a Latin abbreviation, "3
+  // times daily", the 1x3 shorthand, or the Arabic word for times.
+  const frequency = /\b(QD|OD|BD|BID|TDS|TID|QID|QDS|PRN|Q\d+H|once daily|once a day|twice daily|twice a day|three times a day|four times a day|\d+\s*times?\s*(?:a\s*day|daily|per\s*day)|×\s*\d+)\b/i.exec(around);
+  const arabicFrequency = /([\u0660-\u0669\d]+)\s*مرات?/.exec(around);
+  if (frequency || arabicFrequency) {
     const table: Record<string, { en: string; ar: string }> = {
+      qd: { en: "once a day", ar: "مرة واحدة يوميًا" },
       od: { en: "once a day", ar: "مرة واحدة يوميًا" },
       bd: { en: "twice a day", ar: "مرتين يوميًا" },
       bid: { en: "twice a day", ar: "مرتين يوميًا" },
@@ -314,23 +334,66 @@ export function builtLine(material: string, language: SkillLanguage): LessonLine
       tid: { en: "three times a day", ar: "٣ مرات يوميًا" },
       qid: { en: "four times a day", ar: "٤ مرات يوميًا" },
       qds: { en: "four times a day", ar: "٤ مرات يوميًا" },
+      prn: { en: "when needed", ar: "عند اللزوم" },
     };
-    const key = frequency[1].toLowerCase();
     const spoken: Record<string, { en: string; ar: string }> = {
       "once daily": { en: "once a day", ar: "مرة واحدة يوميًا" },
+      "once a day": { en: "once a day", ar: "مرة واحدة يوميًا" },
+      "twice a day": { en: "twice a day", ar: "مرتين يوميًا" },
       "twice daily": { en: "twice a day", ar: "مرتين يوميًا" },
       "three times a day": { en: "three times a day", ar: "٣ مرات يوميًا" },
       "four times a day": { en: "four times a day", ar: "٤ مرات يوميًا" },
     };
-    const plainWord = table[key]?.[language] ?? spoken[key]?.[language] ?? frequency[1];
-    components.push({ key: "frequency", label: ar ? "عدد المرات" : "How often", expected: plainWord, quote: sentence });
+    const counted: Record<number, { en: string; ar: string }> = {
+      1: { en: "once a day", ar: "مرة واحدة يوميًا" },
+      2: { en: "twice a day", ar: "مرتين يوميًا" },
+      3: { en: "three times a day", ar: "٣ مرات يوميًا" },
+      4: { en: "four times a day", ar: "٤ مرات يوميًا" },
+    };
+    const digits = arabicFrequency
+      ? arabicFrequency[1].replace(/[\u0660-\u0669]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      : (/(\d+)\s*times?/i.exec(frequency?.[0] ?? "") ?? /×\s*(\d+)/.exec(frequency?.[0] ?? ""))?.[1];
+    const count = Number(digits ?? 0);
+    const word = (frequency?.[1] ?? "").toLowerCase();
+    const everyHours = /^q(\d+)h$/.exec(word);
+    const expected = table[word]?.[language]
+      || spoken[word]?.[language]
+      || counted[count]?.[language]
+      || (everyHours ? (ar ? `كل ${everyHours[1]} ساعات` : `every ${everyHours[1]} hours`) : "")
+      || frequency?.[1]
+      || arabicFrequency?.[0]
+      || "";
+    if (expected) components.push({ key: "frequency", label: ar ? "عدد المرات" : "How often", expected, quote: sentence });
   }
-  const duration = /\b(\d{1,2})\s*(day|days|week|weeks|أيام|يوم|أسبوع|أسابيع)\b/i.exec(around);
-  if (duration) {
+
+  // Before or after food, when the prescription says so.
+  const timing = /(بعد الأكل|قبل الأكل|after food|before food|with food)/i.exec(around);
+  if (timing) {
+    const phrase = timing[1].toLowerCase();
+    const timingWord = /بعد|after/.test(phrase)
+      ? (ar ? "بعد الأكل" : "after food")
+      : /قبل|before/.test(phrase)
+        ? (ar ? "قبل الأكل" : "before food")
+        : (ar ? "مع الأكل" : "with food");
+    components.push({ key: "timing", label: ar ? "قبل الأكل ولا بعده" : "Around food", expected: timingWord, quote: sentence });
+  }
+
+  // For how long, in either language, or in the x7d shorthand.
+  const numbered = /\b(\d{1,2})\s*(day|days|week|weeks|month|months)\b/i.exec(around)
+    ?? /لمدة\s*([\u0660-\u0669\d]+)\s*(أيام|يوم|أسابيع|أسبوع|شهور|شهر)/.exec(around)
+    ?? /×\s*(\d{1,2})\s*d\b/i.exec(around);
+  // "لمدة شهر" gives the unit and leaves the count at one.
+  const bare = numbered ? null : /لمدة\s*(يوم|أسبوع|شهر)/.exec(around);
+  if (numbered || bare) {
+    const count = String(numbered?.[1] ?? "1").replace(/[\u0660-\u0669]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+    const unit = String(numbered?.[2] ?? bare?.[1] ?? "day").toLowerCase();
+    const unitWord = ar
+      ? (/يوم|day/.test(unit) ? "أيام" : /أسبوع|week/.test(unit) ? "أسابيع" : "شهور")
+      : (/day/.test(unit) ? "days" : /week/.test(unit) ? "weeks" : "months");
     components.push({
       key: "duration",
       label: ar ? "المدة" : "How long",
-      expected: ar ? `${duration[1]} ${duration[2]}` : `${duration[1]} ${duration[2]}`,
+      expected: `${count} ${unitWord}`,
       quote: sentence,
     });
   }
@@ -408,7 +471,7 @@ export function readLesson(raw: RawLesson | null, material: string, language: Sk
     const quote = String(rawLine.quote ?? "").trim();
     // The line itself is a teaching line, but the drug it is built on has to be
     // in the material, or the exercise is about a drug the student never read.
-    if (drug && appearsIn(material, drug) && components.length >= 2) {
+    if (drug && namesDrug(material, drug) && components.length >= 2) {
       line = { text, drug, components, quote: quote && appearsIn(material, quote) ? quote : undefined };
     } else if (drug) {
       notCovered.add(language === "ar" ? "سطر روشتة كامل مبني على دوا من مادتك" : "a full prescription line built on a drug from your material");
