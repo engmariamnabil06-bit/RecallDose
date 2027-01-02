@@ -197,3 +197,6 @@ html[data-theme="light"] .st-page.ed-shell .st-primary { background: #6B4FA8 !im
 }
 
 .st-page.ed-shell .st-form-foot { border-radius: 12px; }
+
+/* The explainer video sits with the lecture it was made from. */
+.st-explainer { width: 100%; max-width: 380px; border-radius: 16px; margin: 10px 0 14px; background: #0B1425; }

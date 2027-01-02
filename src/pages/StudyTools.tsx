@@ -92,6 +92,14 @@ export default function StudyTools() {
   const [drugCards, setDrugCards] = useState<Array<{ name: string; className: string; uses: string; sideEffects: string; memoryLine: string; memoryNote: string; quotes?: string[]; quote?: string }> | null>(null);
   const [drugDropped, setDrugDropped] = useState(0);
   const [drugBusy, setDrugBusy] = useState<string | null>(null);
+  /**
+   * The explainer video is built scene by scene, because one request cannot hold
+   * a whole video inside the function limit. The student sees the scene count
+   * move instead of a spinner that says nothing.
+   */
+  const [videoBusy, setVideoBusy] = useState<string | null>(null);
+  const [videoProgress, setVideoProgress] = useState<string>("");
+  const [videoUrl, setVideoUrl] = useState<string>("");
   /** Re-reads the lecture rows, so a row that is still being read can turn ready. */
   /**
    * Deleting one uploaded lecture. It asks once, because the file and everything
@@ -145,6 +153,46 @@ export default function StudyTools() {
       setLectureError(error instanceof Error ? error.message : t("The cards did not come back this time."));
     } finally {
       setDrugBusy(null);
+    }
+  }
+
+  /**
+   * Make the explainer video for one lecture, one scene per request.
+   *
+   * The route cannot render a minute of video inside the function limit, so the
+   * client walks the job: start writes the script, each call renders one scene,
+   * and the last call joins them. A scene that fails keeps the ones already made.
+   */
+  async function lectureExplainer(fileId: string) {
+    setVideoBusy(fileId);
+    setVideoProgress("");
+    setVideoUrl("");
+    setLectureError(null);
+    try {
+      const start = await fetch(apiUrl(`/api/study-tools/lectures/${fileId}/explainer`), {
+        method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: language === "ar" ? "ar" : "en" }),
+      });
+      const started = await start.json().catch(() => ({}));
+      if (!start.ok) throw new Error(apiMessage(started, t, t("The video could not be started.")));
+      const jobId = String(started.jobId || "");
+      const total = Number(started.total) || 0;
+      setVideoProgress(tn("Scene {a} of {n}", { a: 0, n: total }));
+      for (let index = 0; index < total; index += 1) {
+        const step = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/beat`), { method: "POST", credentials: "include" });
+        const data = await step.json().catch(() => ({}));
+        if (!step.ok) throw new Error(apiMessage(data, t, t("One scene of this video could not be made.")));
+        setVideoProgress(tn("Scene {a} of {n}", { a: Number(data.done) || 0, n: total }));
+      }
+      const finish = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/finish`), { method: "POST", credentials: "include" });
+      const finished = await finish.json().catch(() => ({}));
+      if (!finish.ok) throw new Error(apiMessage(finished, t, t("The video could not be finished.")));
+      setVideoUrl(apiUrl(String(finished.videoUrl || "")));
+      setVideoProgress(t("The video is ready."));
+    } catch (error) {
+      setLectureError(error instanceof Error ? error.message : t("The video could not be made."));
+    } finally {
+      setVideoBusy(null);
     }
   }
 
@@ -489,7 +537,7 @@ export default function StudyTools() {
     {notice && <div className="st-notice"><Check size={16}/>{notice}<button aria-label={t("Dismiss")} onClick={() => setNotice("")}><X size={14}/></button></div>}
     {tab === "notes" ? <div className="st-layout"><section className="st-panel"><div className="st-panel-head"><div><h2><Plus size={19}/> {t("Create a note")}</h2><p>{t("Write a summary or upload a PDF/image to extract its text.")}</p></div><div className="st-import-actions"><label className="st-import"><Upload size={16}/> {t("Import text")}<input type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" onChange={importText}/></label><Link className="st-import" to="/upload-ocr"><Upload size={16}/> {t("PDF / Image OCR")}</Link><Link className="st-import" to="/oral-exam"><Brain size={16}/> {t("AI Oral Exam")}</Link><Link className="st-import" to="/advanced-tutor"><Brain size={16}/> {t("Lecture AI")}</Link><Link className="st-import" to="/question-resources"><BookOpen size={16}/> {t("Medical question resources")}</Link></div></div><form onSubmit={addNote} className="st-form"><label>{t(t("Note title"))}<input value={title} onChange={e => setTitle(e.target.value)} placeholder={t("e.g. Beta blockers, key facts")} maxLength={120} required/></label><label>{t("Subject")}<select value={subject} onChange={e => setSubject(e.target.value)}>{subjectOptions.map(s => <option key={s} value={s}>{t(s)}</option>)}</select></label><label>{t("Study content")}<textarea value={content} onChange={e => setContent(e.target.value)} placeholder={t("Add your own notes, lecture summary, or key concepts…")} rows={8} maxLength={30000} required/></label><div className="st-form-foot"><small>{tn("{n} / 30,000 characters", { n: content.length.toLocaleString() })}</small><button className="st-primary" type="submit"><Check size={16}/> {t("Save note")}</button></div></form></section><section className="st-panel"><div className="st-panel-head"><div><h2><BookOpen size={19}/> {t("Your lectures")}</h2><p>{t("One screen to revise from, the questions a professor would ask, and a voice for the walk home. Everything comes from your own upload.")}</p></div></div>
       {lectureError && <p className="st-notice" role="alert">{lectureError}</p>}
-      {lectures.length ? <div className="st-lecture-list">{lectures.map(lecture => <article className="st-lecture-item" key={lecture.fileId}><div><strong>{lecture.name}</strong><small>{lecture.reading ? t("Reading the text…") : lecture.readable ? tn("{n} characters read", { n: lecture.characters.toLocaleString() }) : t("The text has not been read yet")}</small></div><div className="st-lecture-actions">{!lecture.readable && !lecture.reading && <button onClick={() => void retryRead(lecture.fileId)} disabled={lectureBusy === lecture.fileId}>{lectureBusy === lecture.fileId ? t("Reading…") : t("Read the text now")}</button>}<button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => summariseLecture(lecture.fileId)}>{lectureBusy === lecture.fileId ? t("Working…") : t("One-page summary")}</button><button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => lectureQuestions(lecture.fileId)}>{t(t("Practice questions"))}</button><button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => void makeMindMap(lecture.fileId)}>{lectureBusy === lecture.fileId ? t("Working…") : t("Mind map")}</button><button disabled={!lecture.readable || drugBusy === lecture.fileId} onClick={() => void lectureDrugCards(lecture.fileId)}>{drugBusy === lecture.fileId ? t("Working…") : t("Drug cards")}</button><button disabled={!lecture.readable} onClick={() => (listening ? stopListening() : listenToLecture(lecture.fileId))}>{listening ? t("Stop reading") : t("Listen")}</button><button className="danger" aria-label={`Delete ${lecture.name}`} disabled={lectureBusy === lecture.fileId} onClick={() => void deleteLecture(lecture.fileId, lecture.name)}><Trash2 size={14}/> {t("Delete")}</button></div></article>)}</div> : <div className="st-empty"><Upload size={26}/><strong>{t(t("No lectures yet"))}</strong><p>{t("Upload a lecture PDF and it appears here with a summary, practice questions and a voice.")}</p></div>}
+      {videoProgress && <p className="st-notice" role="status">{videoProgress}</p>}{videoUrl && <video className="st-explainer" controls playsInline src={videoUrl} />}{lectures.length ? <div className="st-lecture-list">{lectures.map(lecture => <article className="st-lecture-item" key={lecture.fileId}><div><strong>{lecture.name}</strong><small>{lecture.reading ? t("Reading the text…") : lecture.readable ? tn("{n} characters read", { n: lecture.characters.toLocaleString() }) : t("The text has not been read yet")}</small></div><div className="st-lecture-actions">{!lecture.readable && !lecture.reading && <button onClick={() => void retryRead(lecture.fileId)} disabled={lectureBusy === lecture.fileId}>{lectureBusy === lecture.fileId ? t("Reading…") : t("Read the text now")}</button>}<button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => summariseLecture(lecture.fileId)}>{lectureBusy === lecture.fileId ? t("Working…") : t("One-page summary")}</button><button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => lectureQuestions(lecture.fileId)}>{t(t("Practice questions"))}</button><button disabled={!lecture.readable || lectureBusy === lecture.fileId} onClick={() => void makeMindMap(lecture.fileId)}>{lectureBusy === lecture.fileId ? t("Working…") : t("Mind map")}</button><button disabled={!lecture.readable || drugBusy === lecture.fileId} onClick={() => void lectureDrugCards(lecture.fileId)}>{drugBusy === lecture.fileId ? t("Working…") : t("Drug cards")}</button><button disabled={!lecture.readable || videoBusy === lecture.fileId} onClick={() => void lectureExplainer(lecture.fileId)}>{videoBusy === lecture.fileId ? t("Making the video…") : t("Video")}</button><button disabled={!lecture.readable} onClick={() => (listening ? stopListening() : listenToLecture(lecture.fileId))}>{listening ? t("Stop reading") : t("Listen")}</button><button className="danger" aria-label={`Delete ${lecture.name}`} disabled={lectureBusy === lecture.fileId} onClick={() => void deleteLecture(lecture.fileId, lecture.name)}><Trash2 size={14}/> {t("Delete")}</button></div></article>)}</div> : <div className="st-empty"><Upload size={26}/><strong>{t(t("No lectures yet"))}</strong><p>{t("Upload a lecture PDF and it appears here with a summary, practice questions and a voice.")}</p></div>}
       {scopeWarning && (
         <div className="st-scope-warning" role="status">
           <strong>{t("This lecture does not match your profile")}</strong>

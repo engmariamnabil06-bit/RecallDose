@@ -11,6 +11,7 @@ import { expectedQuestions, listeningText, summariseLecture } from "./lecture.js
 import { noteSegmentAudio, planNoteSegments, readCardVoice, readNoteSegment, voiceForCard } from "./voice.js";
 import { setTeacherForUser, teacherForUser, teachers } from "./teacher.js";
 import { createWorker } from "tesseract.js";
+import { concat, explainerConfigured, narrate, readBytes, renderSlide, segment, workDirFor, writeScript } from "../video/explainer.js";
 import { looksArabic, rebuildPage, tidyArabicWords } from "./arabic-text.js";
 import { readPdfWithModel, readPhotoWithModel, visionOcrAvailable } from "./vision-ocr.js";
 import { studentScope, materialScope, scopeMismatch } from "../scoping.js";
@@ -798,6 +799,185 @@ router.post("/cards/generate", async (req, res) => {
     console.error("save generated study flashcards", error);
     return res.status(500).json({ ...M.study_the_cards_were_built_but });
   }
+});
+
+
+/**
+ * The explainer video, in steps that fit the function limit.
+ *
+ * A minute of video is a script, four to six narrations, four to six rendered
+ * slides and a concat. Rendered in one request it passes the sixty-second
+ * function limit and dies with nothing to show, which is why the feature never
+ * shipped. So the work is split: the start call writes the script and saves the
+ * job, one beat call renders one beat and saves its segment, and the finish call
+ * joins the segments into the MP4. The client walks the steps and shows the
+ * count, and a request that dies loses one beat rather than the whole video.
+ */
+type ExplainerJob = {
+  jobId: string;
+  userId: string;
+  fileId: string;
+  title: string;
+  language: "ar" | "en";
+  beats: { title: string; bullets: string[]; narration: string }[];
+  segments: string[];
+  status: "script" | "beats" | "ready" | "failed";
+  videoPath?: string;
+  error?: string;
+};
+
+const explainerPath = (userId: string, jobId: string) => `recalldose/explainer/${userId}/${jobId}.json`;
+const explainerSegmentPath = (userId: string, jobId: string, index: number) => `recalldose/explainer/${userId}/${jobId}-${index}.mp4`;
+const explainerVideoPath = (userId: string, jobId: string) => `recalldose/explainer/${userId}/${jobId}.mp4`;
+
+async function readJob(userId: string, jobId: string): Promise<ExplainerJob | null> {
+  if (!safeId(jobId)) return null;
+  const stored = await readOriginal(explainerPath(userId, jobId));
+  if (!stored) return null;
+  try {
+    const chunks: Uint8Array[] = [];
+    for await (const chunk of stored.stream as unknown as AsyncIterable<Uint8Array>) chunks.push(Buffer.from(chunk));
+    const job = JSON.parse(Buffer.concat(chunks).toString("utf8")) as ExplainerJob;
+    return job.userId === userId ? job : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeJob(job: ExplainerJob): Promise<void> {
+  await keepOriginal(explainerPath(job.userId, job.jobId), Buffer.from(JSON.stringify(job), "utf8"), "application/json");
+}
+
+router.post("/lectures/:fileId/explainer", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  if (!explainerConfigured()) return res.status(503).json({ code: "EXPLAINER_NOT_CONFIGURED", message: "The video maker is not switched on for this site yet." });
+  const lecture = await lectureFor(user.id, req.params.fileId);
+  if (!lecture) return res.status(404).json({ ...M.api_that_lecture_is_not_in });
+  if (lecture.material.length < 200) return res.status(400).json({ code: "SHORT_TEXT", message: "There is not enough readable text in this lecture to make a video from." });
+  if (refuse(res, await consumeAiUse(user.id))) return;
+  const language: "ar" | "en" = req.body?.language === "en" ? "en" : "ar";
+  const topic = typeof req.body?.topic === "string" && req.body.topic.trim()
+    ? req.body.topic.trim().slice(0, 160)
+    : lecture.file.originalName.replace(/\.[a-z0-9]+$/i, "");
+  try {
+    const script = await writeScript(process.env.GEMINI_API_KEY!.trim(), lecture.material, topic, language);
+    const jobId = crypto.randomUUID();
+    const job: ExplainerJob = {
+      jobId,
+      userId: user.id,
+      fileId: lecture.file.id,
+      title: script.title || topic,
+      language,
+      beats: script.beats,
+      segments: [],
+      status: "script",
+    };
+    await writeJob(job);
+    return res.status(201).json({ jobId, title: job.title, total: job.beats.length, done: 0, beats: job.beats.map((beat) => beat.title) });
+  } catch (error) {
+    console.error("explainer script failed", error instanceof Error ? error.message : "unknown");
+    return res.status(502).json({ code: "EXPLAINER_SCRIPT_FAILED", message: "The script for this video could not be written. Try again in a moment." });
+  }
+});
+
+router.post("/explainer/:jobId/beat", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  const job = await readJob(user.id, req.params.jobId);
+  if (!job) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video job is not here any more." });
+  if (job.status === "ready") return res.json({ status: "ready", done: job.segments.length, total: job.beats.length, videoUrl: `/api/study-tools/explainer/${job.jobId}/video` });
+  const index = job.segments.length;
+  if (index >= job.beats.length) {
+    job.status = "beats";
+    await writeJob(job);
+    return res.json({ status: "beats", done: index, total: job.beats.length });
+  }
+  const workDir = await workDirFor(job.jobId, index);
+  try {
+    const beat = job.beats[index];
+    const slide = await renderSlide(beat, index, job.beats.length, workDir);
+    const audio = await narrate(process.env.GEMINI_API_KEY!.trim(), beat.narration, workDir, index);
+    const file = await segment(slide, audio, workDir, index);
+    const pathname = explainerSegmentPath(user.id, job.jobId, index);
+    const saved = await keepOriginal(pathname, await readBytes(file), "video/mp4");
+    if (!saved) throw new Error("segment could not be stored");
+    job.segments.push(pathname);
+    job.status = job.segments.length >= job.beats.length ? "beats" : "script";
+    await writeJob(job);
+    return res.json({ status: job.status, done: job.segments.length, total: job.beats.length, title: job.beats[index].title });
+  } catch (error) {
+    console.error("explainer beat failed", error instanceof Error ? error.message : "unknown");
+    job.status = "failed";
+    job.error = error instanceof Error ? error.message.slice(0, 200) : "unknown error";
+    await writeJob(job).catch(() => undefined);
+    return res.status(502).json({ code: "EXPLAINER_BEAT_FAILED", message: "One scene of this video could not be made. Try again, and the finished scenes are kept." });
+  }
+});
+
+router.post("/explainer/:jobId/finish", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  const job = await readJob(user.id, req.params.jobId);
+  if (!job) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video job is not here any more." });
+  if (job.segments.length < job.beats.length) {
+    return res.status(409).json({ code: "EXPLAINER_NOT_READY", message: "Some scenes are still being made.", done: job.segments.length, total: job.beats.length });
+  }
+  if (job.videoPath) return res.json({ status: "ready", videoUrl: `/api/study-tools/explainer/${job.jobId}/video` });
+  const workDir = await workDirFor(job.jobId, 99);
+  try {
+    const local: string[] = [];
+    for (let index = 0; index < job.segments.length; index += 1) {
+      const stored = await readOriginal(job.segments[index]);
+      if (!stored) throw new Error(`segment ${index} is missing`);
+      const chunks: Uint8Array[] = [];
+      for await (const chunk of stored.stream as unknown as AsyncIterable<Uint8Array>) chunks.push(Buffer.from(chunk));
+      const file = path.join(workDir, `seg-${index}.mp4`);
+      await fs.writeFile(file, Buffer.concat(chunks));
+      local.push(file);
+    }
+    const out = path.join(workDir, "explainer.mp4");
+    await concat(local, workDir, out);
+    const pathname = explainerVideoPath(user.id, job.jobId);
+    const saved = await keepOriginal(pathname, await readBytes(out), "video/mp4");
+    if (!saved) throw new Error("video could not be stored");
+    job.videoPath = pathname;
+    job.status = "ready";
+    await writeJob(job);
+    return res.json({ status: "ready", videoUrl: `/api/study-tools/explainer/${job.jobId}/video`, title: job.title });
+  } catch (error) {
+    console.error("explainer finish failed", error instanceof Error ? error.message : "unknown");
+    return res.status(502).json({ code: "EXPLAINER_FINISH_FAILED", message: "The scenes are ready but the video could not be joined. Try finishing it again." });
+  }
+});
+
+router.get("/explainer/:jobId", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  const job = await readJob(user.id, req.params.jobId);
+  if (!job) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video job is not here any more." });
+  return res.json({
+    jobId: job.jobId,
+    status: job.status,
+    title: job.title,
+    done: job.segments.length,
+    total: job.beats.length,
+    videoUrl: job.videoPath ? `/api/study-tools/explainer/${job.jobId}/video` : null,
+    error: job.error ?? null,
+  });
+});
+
+router.get("/explainer/:jobId/video", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  const job = await readJob(user.id, req.params.jobId);
+  if (!job?.videoPath) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video is not ready yet." });
+  const stored = await readOriginal(job.videoPath);
+  if (!stored) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video is not here any more." });
+  res.setHeader("Content-Type", "video/mp4");
+  res.setHeader("Cache-Control", "private, max-age=3600");
+  const stream = Readable.fromWeb(stored.stream as any);
+  stream.pipe(res);
 });
 
 router.post("/cards/:id/review", async (req, res) => {
