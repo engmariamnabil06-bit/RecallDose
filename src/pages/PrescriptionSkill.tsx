@@ -261,7 +261,17 @@ export default function PrescriptionSkill() {
                 <h2><Pill size={17} /> {t("Read this one")}</h2>
                 <div className="sk-rx-pad">
                   <span className="sk-rx-mark">Rx</span>
-                  <p className="sk-rx-line" dir="ltr">{lesson.line.text}</p>
+                  {/* A prescription line mixes Latin abbreviations with Arabic
+                      directions. Each piece is laid out in its own direction, so
+                      an Arabic direction never reads backwards next to a Latin
+                      one. */}
+                  <p className="sk-rx-line">
+                    {lesson.line.text.split(/\s*—\s*/).filter(Boolean).map((piece, index, all) => (
+                      <span key={`${index}-${piece}`} dir="auto">
+                        {piece}{index < all.length - 1 ? " — " : ""}
+                      </span>
+                    ))}
+                  </p>
                   {lesson.line.quote && <p className="sk-rx-source">{t("From your material")}: “{lesson.line.quote}”</p>}
                 </div>
               </section>
