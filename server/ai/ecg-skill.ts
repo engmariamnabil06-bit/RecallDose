@@ -732,11 +732,10 @@ Rules, all mandatory:
 
 /** The lesson as shown: quotes checked, unsupported steps dropped and named. */
 export function readEcgLesson(raw: RawLesson | null, material: string, language: SkillLanguage): EcgLesson {
+  // The gaps are named from the five steps this page teaches, not from the
+  // model's own wording: a step is missing when no accepted part covers it, and
+  // its name is printed in the student's language.
   const notCovered = new Set<string>();
-  for (const line of raw?.notCovered ?? []) {
-    const text = String(line ?? "").trim();
-    if (text) notCovered.add(text);
-  }
 
   const parts: LessonPart[] = [];
   const seen = new Set<string>();
@@ -757,6 +756,8 @@ export function readEcgLesson(raw: RawLesson | null, material: string, language:
     parts.push({ key, title: stepTitle(key, language), what, quote });
   }
   for (const key of rejected) if (!seen.has(key)) notCovered.add(stepTitle(key, language));
+
+  for (const step of ECG_STEPS) if (!seen.has(step.key)) notCovered.add(step.title[language]);
 
   const order = ECG_STEPS.map((step) => step.key);
   parts.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));

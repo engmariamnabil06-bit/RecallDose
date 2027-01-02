@@ -631,11 +631,9 @@ Rules, all mandatory:
 }
 
 export function readLabLesson(raw: RawLesson | null, material: string, language: SkillLanguage): LabLesson {
+  // The gaps are the four points this page teaches, named in the student's own
+  // language: a point is missing when no accepted part covers it.
   const notCovered = new Set<string>();
-  for (const line of raw?.notCovered ?? []) {
-    const text = String(line ?? "").trim();
-    if (text) notCovered.add(text);
-  }
 
   const parts: LabLessonPart[] = [];
   const seen = new Set<string>();
@@ -659,6 +657,8 @@ export function readLabLesson(raw: RawLesson | null, material: string, language:
     const known = LESSON_KEYS.find((item) => item.key === key);
     if (known) notCovered.add(known.title[language]);
   }
+
+  for (const item of LESSON_KEYS) if (!seen.has(item.key)) notCovered.add(item.title[language]);
 
   const order = LESSON_KEYS.map((item) => item.key);
   parts.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));

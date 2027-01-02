@@ -136,14 +136,12 @@ export function scoreMarks(marks: ItemMark[]) {
 export function verdictFeedback(score: number, right: number, total: number, language: SkillLanguage): string {
   const ar = language === "ar";
   if (right === total) {
-    return ar
-      ? "قراءة كاملة: كل حاجة في الرسم اتقرت صح."
-      : "A complete reading: every part of the strip was read correctly.";
+    return ar ? "قراءة كاملة: كل حاجة اتقرت صح." : "A complete reading: everything came out right.";
   }
   if (right === 0) {
     return ar
-      ? "ولا جزء طلع صح. ابدأ بالسرعة: عدّ الموجات في ٦ ثواني واضرب في ١٠، وبعدها شوف الإيقاع منتظم ولا لأ."
-      : "Nothing came out right yet. Start with the rate: count the beats in six seconds and multiply by ten, then look at whether the rhythm is regular.";
+      ? "ولا جزء طلع صح. ابدأ من أول خطوة في الترتيب وامشي عليها واحدة واحدة، وكل خطوة ليها إجابتها تحت."
+      : "Nothing came out right yet. Start from the first step in the order and work down it one at a time; every step has its answer below.";
   }
   return ar
     ? `${right} من ${total} صح. تحت مكتوب كل جزء غلط، وليه الإجابة الصح هي اللي فوق.`
