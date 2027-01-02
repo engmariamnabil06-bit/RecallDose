@@ -903,7 +903,7 @@ router.post("/explainer/:jobId/beat", async (req, res) => {
     // the sixty-second limit and returned nothing. The voice is asked for
     // first and stored, then the same scene is rendered from it.
     if (job.narrations.length <= index) {
-      const audio = await narrate(process.env.GEMINI_API_KEY!.trim(), beat.narration, workDir, index);
+      const audio = await narrate(beat.narration, workDir, index);
       const pathname = explainerSegmentPath(user.id, job.jobId, index).replace(/\.mp4$/, ".mp3");
       const saved = await keepOriginal(pathname, await readBytes(audio), "audio/mpeg");
       if (!saved) throw new Error("voice could not be stored");

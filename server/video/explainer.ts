@@ -23,10 +23,8 @@ import path from "node:path";
 import os from "node:os";
 import { ffmpegPaths } from "../lecture-notes/ffmpeg.js";
 import { callGemini } from "../ai/study-ai.js";
+import { synthesise } from "../study-tools/voice.js";
 
-const API_BASE = process.env.GEMINI_API_BASE?.trim().replace(/\/+$/, "") || "https://generativelanguage.googleapis.com/v1beta/models";
-const TTS_MODEL = process.env.GEMINI_TTS_MODEL?.trim() || "gemini-2.5-flash-preview-tts";
-const VOICE = process.env.GEMINI_TTS_VOICE?.trim() || "Kore";
 const DISCLAIMER_AR = "مادة مساعدة للمذاكرة فقط، مش نصيحة طبية.";
 const DISCLAIMER_EN = "Study support only, not medical advice.";
 const SLIDE_FONT = process.env.EXPLAINER_FONT?.trim() || "Noto Sans Arabic";
@@ -51,20 +49,6 @@ export function explainerConfigured(): boolean {
 }
 
 /** One Gemini call, returning the parsed JSON body. */
-async function gemini(key: string, model: string, body: unknown): Promise<any> {
-  const response = await fetch(`${API_BASE}/${model}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(45_000),
-  });
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(`gemini ${model} ${response.status}: ${detail.slice(0, 200)}`);
-  }
-  return response.json();
-}
-
 /**
  * The script: four to six beats, Arabic or English, grounded in the material.
  *
@@ -126,29 +110,22 @@ Use only the student material below.`;
   return { title: String(parsed?.title ?? topic).trim(), beats: beats.slice(0, 6) };
 }
 
-/** One mp3 of the beat's narration, from Gemini's own voice. */
-export async function narrate(key: string, text: string, workDir: string, index: number): Promise<string> {
-  const ask = () => gemini(key, TTS_MODEL, {
-    contents: [{ parts: [{ text }] }],
-    generationConfig: {
-      responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
-    },
-  });
-  // A busy voice model is worth one more try: the scene is already rendered.
-  let data = await ask().catch(async (error: unknown) => {
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    return ask();
-  });
-  const part = data.candidates?.[0]?.content?.parts?.[0];
-  const inline = part?.inlineData || part?.inline_data;
-  if (!inline?.data) throw new Error("tts returned no audio");
-  const { ffmpeg } = await ffmpegPaths();
-  const pcmPath = path.join(workDir, `beat-${index}.pcm`);
+/**
+ * One mp3 of the beat's narration.
+ *
+ * This is the app's own read-aloud voice (Microsoft Edge's speech service, the
+ * same one the note reader and the card videos already use), not Gemini's TTS.
+ * Gemini's speech model was the obvious first choice and it was measured on this
+ * host at over sixty seconds for one paragraph, which is longer than the
+ * function is allowed to run, so every scene died with nothing to show. The Edge
+ * voice returns in about a second, costs nothing, and sounds like the rest of
+ * the app.
+ */
+export async function narrate(text: string, workDir: string, index: number): Promise<string> {
+  const audio = await synthesise(text);
+  if (!audio || audio.length < 1000) throw new Error("tts returned no audio");
   const mp3Path = path.join(workDir, `beat-${index}.mp3`);
-  await writeFile(pcmPath, Buffer.from(inline.data, "base64"));
-  await run(ffmpeg, ["-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", pcmPath, "-b:a", "128k", mp3Path]);
-  await rm(pcmPath, { force: true });
+  await writeFile(mp3Path, audio);
   return mp3Path;
 }
 
