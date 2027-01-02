@@ -24,6 +24,26 @@ import { refuse, uploadGate, consumeAiUse, startTrialClock } from "../plans/enti
 import { generateDrugCards } from "../ai/study-ai.js";
 import { quoteAppearsIn } from "./grounding.js";
 
+
+/**
+ * The lecture's own sentence for a fact the model stated in its own words.
+ *
+ * Cards are only kept when their quote is in the lecture word for word. A model
+ * that paraphrases the quote used to lose the whole card, and a long lecture
+ * could come back with nothing at all. This finds the sentence that carries the
+ * same claim, so a real fact survives a reworded citation.
+ */
+function sentenceFromMaterial(material: string, phrase: string): string {
+  const clean = String(phrase ?? "").trim();
+  if (clean.length < 12) return "";
+  const flat = material.replace(/\s+/g, " ");
+  const at = flat.toLowerCase().indexOf(clean.replace(/\s+/g, " ").toLowerCase());
+  if (at < 0) return "";
+  const start = flat.lastIndexOf(".", at) + 1;
+  const end = flat.indexOf(".", at + clean.length);
+  return flat.slice(start, end < 0 ? Math.min(flat.length, at + clean.length + 120) : end + 1).trim();
+}
+
 const router = Router();
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dataRoot = path.resolve(process.env.STUDY_DATA_DIR || path.join(here, "../../study-data"));
@@ -621,6 +641,15 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
       }))
       // The refusal that matters: no lecture sentence, or a sentence that is not
       // in this lecture. Either way the card is not shown.
+      // A card whose quote is a paraphrase still states a fact that may be in
+      // the lecture word for word, so the lecture's own sentence is put back
+      // before the card is thrown away. Losing every card to a reworded quote
+      // is how a lecture ended with no cards and no explanation.
+      .map((card) => {
+        if (card.quote && inMaterial(card.quote)) return card;
+        const salvaged = sentenceFromMaterial(lecture.material, card.uses) || sentenceFromMaterial(lecture.material, card.sideEffects);
+        return salvaged ? { ...card, quote: salvaged } : card;
+      })
       .filter((card) => card.name && card.quote && inMaterial(card.quote));
 
     // One card per drug. A student scrolling the panel should not meet the same
@@ -670,6 +699,17 @@ router.post("/lectures/:fileId/drug-cards", async (req, res) => {
       memoryIsAid: true as const,
     }));
     const dropped = generated.length - cards.length;
+    // Nothing kept is not a success with zero cards: it is a result the student
+    // has to be told about, or the button looks broken.
+    if (!cards.length) {
+      return res.status(502).json({
+        code: "NO_GROUNDED_CARDS",
+        message: language === "ar"
+          ? "الذكاء الاصطناعي كتب كروت من غير ما يقتبس جملة من المحاضرة، فمفيش كارت اتحفظ. جرّب تاني، ولو اتكرر ارفع المحاضرة PDF."
+          : "The AI wrote cards without quoting this lecture, so none were kept. Try again, and if it keeps happening upload the lecture as a PDF.",
+        dropped,
+      });
+    }
     await writeGenerated(cacheKey, user.id, "drug-cards", { cards, dropped });
     return res.status(201).json({
       cards,
@@ -692,7 +732,7 @@ router.post("/cards/generate", async (req, res) => {
   const subject = typeof req.body?.subject === "string" && req.body.subject.trim() ? req.body.subject.trim().slice(0, 100) : "General";
   const count = Math.min(8, Math.max(1, Number(req.body?.count) || 4));
   if (material.length < 200) return res.status(400).json({ ...M.study_give_the_ai_at_least });
-  if (material.length > 12000) return res.status(400).json({ ...M.study_keep_the_material_under_12 });
+  if (material.length > 20000) return res.status(400).json({ ...M.study_keep_the_material_under_12 });
 
   const language: "ar" | "en" = req.body?.language === "en" ? "en" : "ar";
   const cacheKey = lectureKey(user.id, "drug-cards", material, String(count), language);

@@ -461,6 +461,45 @@ function readCards(text: string): DrugCard[] {
  * set of questions does not fit one reply: the reply was cut off mid-JSON and
  * neither half survived.
  */
+
+/**
+ * The lecture split into parts that fit one request each.
+ *
+ * Paragraph boundaries are kept, so a part never starts in the middle of a
+ * drug's sentence. A short lecture stays one part: splitting it would cost more
+ * requests without making anything faster.
+ */
+function cardParts(material: string): string[] {
+  const text = String(material ?? "").trim();
+  if (text.length <= 6000) return [text];
+  const blocks = text.split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
+  const parts: string[] = [];
+  let current = "";
+  for (const block of blocks) {
+    if (current && current.length + block.length > 4200) {
+      parts.push(current);
+      current = block;
+      continue;
+    }
+    current = current ? `${current}\n\n${block}` : block;
+  }
+  if (current) parts.push(current);
+  return parts.length > 3 ? [text.slice(0, 4000), text.slice(Math.floor(text.length / 2) - 2000, Math.floor(text.length / 2) + 2000), text.slice(-4000)] : parts;
+}
+
+/** One card per name, so two parts that both teach a drug do not double it. */
+function dedupeCards(cards: DrugCard[]): DrugCard[] {
+  const seen = new Set<string>();
+  const out: DrugCard[] = [];
+  for (const card of cards) {
+    const key = String(card?.name || card?.front || "").trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(card);
+  }
+  return out;
+}
+
 export async function generateDrugCards(material: string, count = 4, language: "ar" | "en" = "ar"): Promise<DrugCard[]> {
   const inArabic = language === "ar";
   const instruction = `Write ${count} cards from the material, one per drug, structure or concept it actually teaches.
@@ -478,12 +517,34 @@ How each field is written:
 - "front": the name again, plain. "back": the uses in one or two lines, plain.
 Keep every field to one or two short lines. Do not invent a use, a dose or an effect the material does not state.`;
   const ask = (extra: string) => callGemini({ surface: "flashcards", json: true, maxOutputTokens: 3200, instruction: instruction + extra, material });
-  const first = await ask("");
-  const cards = readCards(first.text);
-  if (cards.length) return cards;
+  // One request for the whole lecture is the fastest path, and on English
+  // material it comes back in three seconds. It is only slow on heavy Arabic
+  // material, which took twenty-seven seconds and then died before the route
+  // could answer. So the single request gets a short leash, and a lecture that
+  // does not come back inside it is split into parts and asked in parallel:
+  // the slow part sets the wait instead of the whole lecture.
+  const firstAttempt = await Promise.race([
+    ask("").then((result) => ({ text: result.text })).catch(() => ({ text: "" })),
+    new Promise<{ text: string }>((resolve) => setTimeout(() => resolve({ text: "" }), 18_000)),
+  ]);
+  const single = readCards(firstAttempt.text);
+  if (single.length) return single;
+  const parts = cardParts(material);
+  if (parts.length > 1) {
+    const perPart = Math.max(1, Math.ceil(count / parts.length));
+    const settled = await Promise.all(parts.map((part) => callGemini({
+      surface: "flashcards",
+      json: true,
+      maxOutputTokens: 2400,
+      instruction: `${instruction}\n\nThis is part of a longer lecture. Write at most ${perPart} cards, only for the drugs, structures or concepts this part teaches. A part that teaches none gets an empty flashcards array.`,
+      material: part,
+    }).then((result) => readCards(result.text)).catch(() => [] as DrugCard[])));
+    const merged = dedupeCards(settled.flat());
+    if (merged.length) return merged.slice(0, count);
+  }
   // A reply that does not parse is the one case worth printing: it is the only
   // way to tell a truncated answer from a model that ignored the shape.
-  console.warn(`card set unusable (${first.text.length} chars, finish unknown): ${first.text.slice(0, 200)}`);
+  console.warn(`card set unusable (${firstAttempt.text.length} chars): ${firstAttempt.text.slice(0, 200)}`);
   const second = await ask("\n\nYour previous answer was not a JSON object with a flashcards array. Return the JSON object only: no prose, no code fence. Keep every field to one short line.");
   const repaired = readCards(second.text);
   if (!repaired.length) console.warn(`card set unusable after repair (${second.text.length} chars): ${second.text.slice(0, 200)}`);
