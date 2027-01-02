@@ -183,7 +183,7 @@ type RawLesson = {
   notCovered?: string[];
 };
 
-const LESSON_PROMPT_VERSION = "prescription-lesson-v2";
+const LESSON_PROMPT_VERSION = "prescription-lesson-v3";
 
 export function lessonCacheVersion() {
   return LESSON_PROMPT_VERSION;
@@ -231,7 +231,7 @@ Rules, all mandatory:
   // A line that names the drug and nothing else gives the student nothing to
   // read, so one repair pass asks for the directions. The better of the two
   // answers is the one kept.
-  if (lineComponents(raw) >= 3) return { raw, model: result.model };
+  if (lineLooksComplete(raw?.line?.text) && lineComponents(raw) >= 3) return { raw, model: result.model };
   try {
     const repair = await callGemini({
       surface: "question-generation",
@@ -246,6 +246,20 @@ Rules, all mandatory:
     /* the first answer stands: a failed repair is not a failed lesson */
   }
   return { raw, model: result.model };
+}
+
+/**
+ * Whether the line reads like a prescription: a dose, and at least two of the
+ * directions a prescription gives. A line that says only the drug and the dose
+ * leaves the student nothing to work out, which is what the exercise is for.
+ */
+function lineLooksComplete(text: string | undefined): boolean {
+  const value = String(text ?? "");
+  const hasDose = /\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|iu|units?|%)\b/i.test(value);
+  const hasFrequency = /\b(?:qd|od|bid|bd|tid|tds|qid|qds|q\d+h|prn|stat|once|twice|three times|four times|daily)\b|×\s*\d|\d\s*×\s*\d/i.test(value);
+  const hasRouteOrForm = /\b(?:po|p\.o\.|oral(?:ly)?|by mouth|iv|im|sc|s\.c\.|pr|sl|cap|caps|tab|tabs|susp|gtt|ung|after food|before food)\b|بعد الأكل|قبل الأكل/i.test(value);
+  const hasDuration = /\bfor\s+\d+\s*(?:day|days|week|weeks|month|months)\b|\b\d+\s*(?:day|days|week|weeks|month|months)\b|×\s*\d+\s*d\b|لمدة/i.test(value);
+  return hasDose && [hasFrequency, hasRouteOrForm, hasDuration].filter(Boolean).length >= 2;
 }
 
 function lineComponents(raw: RawLesson | null): number {
@@ -366,6 +380,16 @@ export function readLesson(raw: RawLesson | null, material: string, language: Sk
   }
   for (const key of rejected) if (!seen.has(key)) notCovered.add(partTitle(key, language));
   parts.sort((a, b) => PART_ORDER.indexOf(a.key) - PART_ORDER.indexOf(b.key));
+  // The model sometimes lists a block in "notCovered" and supplies it as a part
+  // in the same answer. A block that is on the page is not missing from the
+  // material, so its own title is dropped from the gap list.
+  const acceptedTitles = parts.map((part) => plain(part.title));
+  for (const entry of [...notCovered]) {
+    const value = plain(entry);
+    if (!value) continue;
+    const contradicts = acceptedTitles.some((title) => title && (value === title || (value.includes(title) && value.length <= title.length + 8)));
+    if (contradicts) notCovered.delete(entry);
+  }
 
   let line: LessonLine | null = null;
   const rawLine = raw?.line;
