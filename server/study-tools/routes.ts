@@ -820,6 +820,7 @@ type ExplainerJob = {
   title: string;
   language: "ar" | "en";
   beats: { title: string; bullets: string[]; narration: string }[];
+  narrations: string[];
   segments: string[];
   status: "script" | "beats" | "ready" | "failed";
   videoPath?: string;
@@ -870,6 +871,7 @@ router.post("/lectures/:fileId/explainer", async (req, res) => {
       title: script.title || topic,
       language,
       beats: script.beats,
+      narrations: [],
       segments: [],
       status: "script",
     };
@@ -893,19 +895,37 @@ router.post("/explainer/:jobId/beat", async (req, res) => {
     await writeJob(job);
     return res.json({ status: "beats", done: index, total: job.beats.length });
   }
+  const beat = job.beats[index];
   const workDir = await workDirFor(job.jobId, index);
   try {
-    const beat = job.beats[index];
+    // One scene is two requests, not one: the voice and the picture are each
+    // slow enough on this host that doing both inside one invocation ran past
+    // the sixty-second limit and returned nothing. The voice is asked for
+    // first and stored, then the same scene is rendered from it.
+    if (job.narrations.length <= index) {
+      const audio = await narrate(process.env.GEMINI_API_KEY!.trim(), beat.narration, workDir, index);
+      const pathname = explainerSegmentPath(user.id, job.jobId, index).replace(/\.mp4$/, ".mp3");
+      const saved = await keepOriginal(pathname, await readBytes(audio), "audio/mpeg");
+      if (!saved) throw new Error("voice could not be stored");
+      job.narrations.push(pathname);
+      await writeJob(job);
+      return res.json({ status: "voice", done: index, total: job.beats.length, title: beat.title });
+    }
+    const stored = await readOriginal(job.narrations[index]);
+    if (!stored) throw new Error("voice is missing");
+    const chunks: Uint8Array[] = [];
+    for await (const chunk of stored.stream as unknown as AsyncIterable<Uint8Array>) chunks.push(Buffer.from(chunk));
+    const audioPath = path.join(workDir, `beat-${index}.mp3`);
+    await fs.writeFile(audioPath, Buffer.concat(chunks));
     const slide = await renderSlide(beat, index, job.beats.length, workDir);
-    const audio = await narrate(process.env.GEMINI_API_KEY!.trim(), beat.narration, workDir, index);
-    const file = await segment(slide, audio, workDir, index);
+    const file = await segment(slide, audioPath, workDir, index);
     const pathname = explainerSegmentPath(user.id, job.jobId, index);
     const saved = await keepOriginal(pathname, await readBytes(file), "video/mp4");
     if (!saved) throw new Error("segment could not be stored");
     job.segments.push(pathname);
     job.status = job.segments.length >= job.beats.length ? "beats" : "script";
     await writeJob(job);
-    return res.json({ status: job.status, done: job.segments.length, total: job.beats.length, title: job.beats[index].title });
+    return res.json({ status: job.status, done: job.segments.length, total: job.beats.length, title: beat.title });
   } catch (error) {
     console.error("explainer beat failed", error instanceof Error ? error.message : "unknown");
     job.status = "failed";

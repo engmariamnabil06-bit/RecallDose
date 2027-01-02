@@ -219,7 +219,9 @@ export async function segment(slidePath: string, audioPath: string, workDir: str
     "-loop", "1", "-i", slidePath,
     "-i", audioPath,
     "-t", String(Math.max(1.2, duration + 0.4)),
-    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-vf", "scale=1080:1920",
+    // A still image needs no motion search: ultrafast keeps the encode to a
+    // second or two, which is what makes a scene fit inside the function limit.
+    "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-pix_fmt", "yuv420p", "-r", "24", "-vf", "scale=1080:1920",
     "-c:a", "aac", "-b:a", "128k", "-shortest",
     out,
   ]);

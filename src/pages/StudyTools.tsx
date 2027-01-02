@@ -178,10 +178,13 @@ export default function StudyTools() {
       const jobId = String(started.jobId || "");
       const total = Number(started.total) || 0;
       setExplainerProgress(tn("Scene {a} of {n}", { a: 0, n: total }));
-      for (let index = 0; index < total; index += 1) {
+      // Each scene takes two calls on the server, the voice and then the
+      // picture, so the loop walks until every scene is rendered.
+      for (let guard = 0; guard < total * 2 + 2; guard += 1) {
         const step = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/beat`), { method: "POST", credentials: "include" });
         const data = await step.json().catch(() => ({}));
         if (!step.ok) throw new Error(apiMessage(data, t, t("One scene of this video could not be made.")));
+        if (String(data.status) === "beats" || String(data.status) === "ready") break;
         setExplainerProgress(tn("Scene {a} of {n}", { a: Number(data.done) || 0, n: total }));
       }
       const finish = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/finish`), { method: "POST", credentials: "include" });
