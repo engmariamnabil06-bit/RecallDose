@@ -16,6 +16,31 @@ import M from "../messages.js";
 import { getSessionUser } from "../auth/sessionUser.js";
 import { consumeAiUse, refuse } from "../plans/entitlements.js";
 import {
+  ecgLessonCacheVersion,
+  ECG_REFERENCE_STRIP,
+  ECG_SOURCES,
+  ECG_STEPS,
+  ECG_PATTERNS,
+  ECG_STRIPS,
+  generateEcgLesson,
+  gradeStrip,
+  publicStrip,
+  readEcgLesson,
+  stripById,
+} from "../ai/ecg-skill.js";
+import {
+  generateLabLesson,
+  gradeReport,
+  labLessonCacheVersion,
+  LAB_REPORTS,
+  LAB_SOURCES,
+  LAB_TESTS,
+  publicReport,
+  readLabLesson,
+  REPORT_PARTS,
+  reportById,
+} from "../ai/lab-skill.js";
+import {
   coverageGrade,
   generatePrescriptionLesson,
   gradeReading,
@@ -77,10 +102,10 @@ async function materialFor(userId: string, fileId: string, pasted: string) {
 }
 
 /** One lesson per material, language and prompt version, kept in the database. */
-async function cacheKeyFor(userId: string, material: string, language: SkillLanguage) {
+async function cacheKeyFor(userId: string, material: string, language: SkillLanguage, prefix = "rx") {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material.replace(/\s+/g, " ").trim().toLowerCase()));
   const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  return `rx:${userId}:${language}:${lessonCacheVersion()}:${hex}`;
+  return `${prefix}:${userId}:${language}:${prefix === "rx" ? lessonCacheVersion() : prefix === "ecg" ? ecgLessonCacheVersion() : labLessonCacheVersion()}:${hex}`;
 }
 
 router.get("/prescription/status", (_req, res) => {
@@ -198,6 +223,164 @@ router.post("/prescription/grade", async (req, res) => {
     console.warn("prescription grade fell back to coverage", error instanceof Error ? error.message : "unknown");
     return res.json(coverageGrade({ components, answer, language }));
   }
+});
+
+/* ------------------------------------------------------------------- ECG */
+
+router.get("/ecg/status", (_req, res) => {
+  res.json({ enabled: Boolean(process.env.GEMINI_API_KEY?.trim() || process.env.GROQ_API_KEY?.trim()) });
+});
+
+/**
+ * The fixed part of the skill: the reading order, the patterns, and the strips.
+ * None of it depends on the student's material, so it is served as it is - and
+ * the strips arrive without their answers, which stay on the server until the
+ * student has written their own reading.
+ */
+router.get("/ecg/guide", (_req, res) => {
+  res.json({
+    steps: ECG_STEPS,
+    patterns: ECG_PATTERNS,
+    sources: ECG_SOURCES,
+    reference: ECG_REFERENCE_STRIP,
+    strips: ECG_STRIPS.map(publicStrip),
+  });
+});
+
+/** Build the lesson from the student's own material, and cache it there. */
+router.post("/ecg/lesson", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
+
+  const language = languageOf(req.body?.language);
+  const fileId = String(req.body?.fileId ?? "").trim();
+  const pasted = String(req.body?.text ?? "").slice(0, 20_000);
+
+  const source = await materialFor(user.id, fileId, pasted);
+  if (!source) return res.status(404).json({ ...M.api_that_lecture_is_not_in });
+  if (source.material.length < 200) return res.status(400).json({ code: "skills.there_is_not_enough", message: "There is not enough readable text in this material to build the lesson." });
+
+  const cacheKey = await cacheKeyFor(user.id, source.material, language, "ecg");
+  const stored = await db.orm.public.GeneratedSet.where({ cacheKey }).first().catch(() => null);
+  if (stored?.payload && stored.userId === user.id) {
+    try {
+      const payload = JSON.parse(String(stored.payload));
+      return res.json({ ...payload, sourceTitle: source.title, cached: true });
+    } catch { /* a corrupt row is regenerated below */ }
+  }
+
+  if (refuse(res, await consumeAiUse(user.id))) return;
+
+  try {
+    const { raw, model } = await generateEcgLesson(source.material, language);
+    const lesson = readEcgLesson(raw, source.material, language);
+    const payload = { ...lesson, model };
+    try {
+      await db.orm.public.GeneratedSet.create({ cacheKey, userId: user.id, kind: "ecg-lesson", payload: JSON.stringify(payload), model });
+    } catch (error) {
+      console.error("store ecg lesson failed", error instanceof Error ? error.message : "unknown");
+    }
+    return res.status(201).json({ ...payload, sourceTitle: source.title, cached: false });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    console.error("ecg lesson", message.slice(0, 200));
+    if (message === "AI_QUOTA_EXHAUSTED") return res.status(503).json({ ...M.ai_the_free_ai_allowance_is, retryable: true });
+    if (message === "AI_NOT_CONFIGURED") return res.status(503).json({ ...M.ai_the_ai_tutor_is_not });
+    return res.status(502).json({ ...M.skills_the_lesson_did_not_come, retryable: true });
+  }
+});
+
+/**
+ * Mark one strip. The answer is the finding the image's own source records, so
+ * this needs no model: it cannot drift, and it costs the student nothing.
+ */
+router.post("/ecg/grade", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+
+  const strip = stripById(String(req.body?.stripId ?? "").trim());
+  if (!strip) return res.status(404).json({ code: "skills.that_strip_is_not", message: "That strip is not in the bank." });
+
+  const answers = (req.body?.answers ?? {}) as Record<string, unknown>;
+  const cleaned: Record<string, string> = {};
+  for (const [key, value] of Object.entries(answers)) cleaned[String(key)] = String(value ?? "").slice(0, 400);
+
+  const answered = Object.values(cleaned).filter((value) => value.trim().length > 0).length;
+  if (answered === 0) return res.status(400).json({ code: "skills.write_your_reading_first", message: "Write your reading first." });
+
+  return res.json(gradeStrip(strip, cleaned, languageOf(req.body?.language)));
+});
+
+/* ------------------------------------------------------------------ labs */
+
+router.get("/labs/guide", (_req, res) => {
+  res.json({
+    parts: REPORT_PARTS,
+    tests: LAB_TESTS,
+    sources: LAB_SOURCES,
+    reports: LAB_REPORTS.map(publicReport),
+  });
+});
+
+router.post("/labs/lesson", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  if (!rateAllowed(user.id)) return res.status(429).json({ ...M.ai_you_ve_reached_the_short });
+
+  const language = languageOf(req.body?.language);
+  const fileId = String(req.body?.fileId ?? "").trim();
+  const pasted = String(req.body?.text ?? "").slice(0, 20_000);
+
+  const source = await materialFor(user.id, fileId, pasted);
+  if (!source) return res.status(404).json({ ...M.api_that_lecture_is_not_in });
+  if (source.material.length < 200) return res.status(400).json({ code: "skills.there_is_not_enough", message: "There is not enough readable text in this material to build the lesson." });
+
+  const cacheKey = await cacheKeyFor(user.id, source.material, language, "lab");
+  const stored = await db.orm.public.GeneratedSet.where({ cacheKey }).first().catch(() => null);
+  if (stored?.payload && stored.userId === user.id) {
+    try {
+      const payload = JSON.parse(String(stored.payload));
+      return res.json({ ...payload, sourceTitle: source.title, cached: true });
+    } catch { /* regenerate */ }
+  }
+
+  if (refuse(res, await consumeAiUse(user.id))) return;
+
+  try {
+    const { raw, model } = await generateLabLesson(source.material, language);
+    const lesson = readLabLesson(raw, source.material, language);
+    const payload = { ...lesson, model };
+    try {
+      await db.orm.public.GeneratedSet.create({ cacheKey, userId: user.id, kind: "lab-lesson", payload: JSON.stringify(payload), model });
+    } catch (error) {
+      console.error("store lab lesson failed", error instanceof Error ? error.message : "unknown");
+    }
+    return res.status(201).json({ ...payload, sourceTitle: source.title, cached: false });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    console.error("lab lesson", message.slice(0, 200));
+    if (message === "AI_QUOTA_EXHAUSTED") return res.status(503).json({ ...M.ai_the_free_ai_allowance_is, retryable: true });
+    if (message === "AI_NOT_CONFIGURED") return res.status(503).json({ ...M.ai_the_ai_tutor_is_not });
+    return res.status(502).json({ ...M.skills_the_lesson_did_not_come, retryable: true });
+  }
+});
+
+router.post("/labs/grade", async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+
+  const report = reportById(String(req.body?.reportId ?? "").trim());
+  if (!report) return res.status(404).json({ code: "skills.that_report_is_not", message: "That report is not in the bank." });
+
+  const answers = (req.body?.answers ?? {}) as Record<string, unknown>;
+  const cleaned: Record<string, string> = {};
+  for (const [key, value] of Object.entries(answers)) cleaned[String(key)] = String(value ?? "").slice(0, 600);
+
+  const answered = Object.values(cleaned).filter((value) => value.trim().length > 0).length;
+  if (answered === 0) return res.status(400).json({ code: "skills.write_your_reading_first", message: "Write your reading first." });
+
+  return res.json(gradeReport(report, cleaned, languageOf(req.body?.language)));
 });
 
 export default router;
