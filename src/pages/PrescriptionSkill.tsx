@@ -267,8 +267,12 @@ export default function PrescriptionSkill() {
                       one. */}
                   <p className="sk-rx-line">
                     {lesson.line.text.split(/\s*—\s*/).filter(Boolean).map((piece, index, all) => (
-                      <span key={`${index}-${piece}`} dir="auto">
-                        {piece}{index < all.length - 1 ? " — " : ""}
+                      <span key={`${index}-${piece}`}>
+                        {/* The piece keeps its own direction; the dash between
+                            pieces belongs to the line, not to the Arabic run, so
+                            it stays where it is written. */}
+                        <bdi>{piece}</bdi>
+                        {index < all.length - 1 ? <span className="sk-rx-dash"> — </span> : null}
                       </span>
                     ))}
                   </p>
