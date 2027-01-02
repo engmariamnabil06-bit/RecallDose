@@ -37,10 +37,14 @@ export const STUDY_MODELS: Record<StudySurface, string> = {
   // lecture spends three calls, so the model string is what decides whether the
   // app carries one student a day or a class.
   "question-generation": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
-  // Explanations are short and frequent, and they are answered from a single
-  // excerpt rather than a whole lecture, so they run on the smaller Gemma model
-  // and leave the Gemini free allowance to the work that needs it.
-  "wrong-answer-explanation": process.env.GEMINI_MODEL_EXPLAIN?.trim() || "gemma-4-31b-it",
+  // Marking a reading is a short answer a student waits for with the button in
+  // front of them, so this surface runs on the same Flash-Lite as the rest: it
+  // answers this prompt in about a second. The smaller Gemma model that used to
+  // sit here does not answer on this key at all - a call to it hung past a
+  // minute - so every mark spent its whole first attempt waiting on a model that
+  // was never going to reply, and the student watched a frozen button for about
+  // forty-five seconds before the next model in the chain was even tried.
+  "wrong-answer-explanation": process.env.GEMINI_MODEL_EXPLAIN?.trim() || "gemini-3.5-flash-lite",
   "review-planner": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",
   "case-exam": process.env.GEMINI_MODEL_DEEP?.trim() || "gemini-3.5-flash-lite",
   "oral-exam": process.env.GEMINI_MODEL_FAST?.trim() || "gemini-3.5-flash-lite",

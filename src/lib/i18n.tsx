@@ -680,7 +680,7 @@ const ARABIC: Record<string, string> = {
   "Finish and see my mark": "خلّص وشوف درجتك",
   "Generate fresh questions (spends one AI request)": "ولّد أسئلة جديدة (بيستهلك طلب ذكاء اصطناعي واحد)",
   "Generating fresh questions…": "بنولّد أسئلة جديدة…",
-  "Marking…": "بنتصحح…",
+  "Marking…": "بيصحح…",
   "No lecture exam yet. Build one above.": "مفيش امتحان محاضرة لسه. اعمل واحد من فوق.",
   "Sit it again": "امتحنه تاني",
   "Sit the exam": "امتحن",

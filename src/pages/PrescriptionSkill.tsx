@@ -305,7 +305,7 @@ export default function PrescriptionSkill() {
                   <div className="sk-actions">
                     <button type="button" className="sk-primary" onClick={() => void mark(exercise)} disabled={busy === exercise.id}>
                       {busy === exercise.id ? <LoaderCircle size={16} className="sk-spin" /> : <Check size={16} />}
-                      {busy === exercise.id ? t("Checking...") : t("Check my reading")}
+                      {busy === exercise.id ? t("Marking…") : t("Check my reading")}
                     </button>
                     {grade && <button type="button" className="sk-secondary" onClick={() => {
                       setGrades((current) => { const next = { ...current }; delete next[exercise.id]; return next; });
