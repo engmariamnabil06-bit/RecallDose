@@ -19,6 +19,7 @@
  * its questions are Question rows - so nothing here needs a database migration
  * on a live deployment.
  */
+import pg from "pg";
 import { db } from "../db.js";
 import { normalizeFaculty, normalizeYear } from "../scoping.js";
 
@@ -116,19 +117,50 @@ export type BankPaperRow = {
   contributorId: string | null;
 };
 
+
+let bankPool: pg.Pool | null = null;
+
+/** One pool per process, opened on first use, the same shape the lecture notes use. */
+function pool(): pg.Pool {
+  if (bankPool) return bankPool;
+  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+  if (!connectionString) throw new Error("DATABASE_URL is not set");
+  bankPool = new pg.Pool({ connectionString, max: 3, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 });
+  return bankPool;
+}
+
+/**
+ * How many live questions each paper holds, in one query.
+ *
+ * The bank shows every published paper, so counting per paper and then per
+ * question made one page load wait on hundreds of round trips - ten seconds on
+ * a good day. This asks the database once for all of them.
+ */
+export async function approvedQuestionCounts(examIds: string[]): Promise<Map<string, number>> {
+  if (!examIds.length) return new Map();
+  const result = await pool().query(
+    `SELECT eq."examId" AS "examId", count(*)::int AS "count"
+       FROM "ExamQuestion" eq
+       JOIN "Question" q ON q."id" = eq."questionId"
+      WHERE eq."examId" = ANY($1::text[])
+        AND q."isActive" IS NOT FALSE
+        AND q."reviewStatus" = 'APPROVED'
+      GROUP BY eq."examId"`,
+    [examIds],
+  );
+  return new Map(result.rows.map((row: any) => [String(row.examId), Number(row.count)]));
+}
+
 /** Every published bank paper, newest first, with its live question count. */
 export async function publishedPapers(): Promise<BankPaperRow[]> {
   const exams = (await db.orm.public.Exam.where({ status: "PUBLISHED" }).all()) as any[];
+  if (!exams.length) return [];
+  const counts = await approvedQuestionCounts(exams.map((exam) => String(exam.id)));
   const rows: BankPaperRow[] = [];
   for (const exam of exams) {
     const meta = readBankMeta(exam);
     if (!meta) continue;
-    const links = (await db.orm.public.ExamQuestion.where({ examId: exam.id }).all()) as any[];
-    let questionCount = 0;
-    for (const link of links) {
-      const question = (await db.orm.public.Question.where({ id: link.questionId }).first()) as any;
-      if (question && question.isActive !== false && question.reviewStatus === "APPROVED") questionCount += 1;
-    }
+    const questionCount = counts.get(String(exam.id)) ?? 0;
     if (!questionCount) continue;
     rows.push({
       id: exam.id,
