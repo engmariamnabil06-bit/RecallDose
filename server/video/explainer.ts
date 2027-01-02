@@ -31,7 +31,7 @@ const DISCLAIMER_EN = "Study support only, not medical advice.";
 const SLIDE_FONT = process.env.EXPLAINER_FONT?.trim() || "Noto Sans Arabic";
 const ARABIC = /[\u0600-\u06FF]/;
 
-export type Beat = { title: string; bullets: string[]; narration: string };
+export type Beat = { title: string; bullets: string[]; narration: string; figure?: number | null };
 export type Script = { title: string; beats: Beat[] };
 
 function run(cmd: string, args: string[]): Promise<string> {
@@ -57,27 +57,34 @@ export function explainerConfigured(): boolean {
  * an Arabic lecture gets an Arabic video even when the app is in English, and a
  * video whose narration does not match its slides is worse than no video.
  */
-export async function writeScript(notes: string, topic: string, language: "ar" | "en"): Promise<Script> {
+export async function writeScript(notes: string, topic: string, language: "ar" | "en", figures: { page: number; width?: number; height?: number }[] = []): Promise<Script> {
   const arabic = language === "ar";
+  // The pictures come from the lecture itself. The writer picks one per scene by
+  // its number, and a scene that gets no picture is drawn as a diagram instead.
+  const figureLine = figures.length
+    ? (arabic
+      ? `\n\nالصور المتاحة من المحاضرة (رقم الصورة = صفحتها):\n${figures.map((figure, index) => `${index}: صفحة ${figure.page}${figure.width && figure.height ? ` (${figure.width}x${figure.height})` : ""}`).join("\n")}\nحط رقم الصورة في "figure"، ولو مفيش صورة مناسبة حط null.`
+      : `\n\nPictures available from the lecture (picture number = its page):\n${figures.map((figure, index) => `${index}: page ${figure.page}${figure.width && figure.height ? ` (${figure.width}x${figure.height})` : ""}`).join("\n")}\nPut the picture number in "figure", or null when none fits.`)
+    : "";
   const prompt = arabic
     ? `أنت بتجهز شرح صوتي قصير لطالب طب من مذكراته هو.
 المطلوب شرح عن: "${topic}"، مدته من 40 لـ 90 ثانية، عربي مصري بسيط، من المادة اللي تحت وبس.
 ممنوع أي رقم أو جرعة أو توصية مش موجودة في المادة. لو حاجة ناقصة متقولها.
-قسّم الشرح لـ 4 إلى 6 مشاهد. كل مشهد: عنوان قصير (٤ كلمات كتحديد)، ونقطتين أو تلاتة قصار للشاشة، ونص التعليق الصوتي اللي هيتقرأ (جملتين كتحديد).
+قسّم الشرح لـ 4 إلى 6 مشاهد. كل مشهد: عنوان قصير (٤ كلمات كتحديد)، ونقطتين أو تلاتة قصار للشاشة، ونص التعليق الصوتي اللي هيتقرأ (جملتين كتحديد)، ورقم الصورة الأنسب من قايمة الصور اللي تحت (أو null لو مفيش صورة مناسبة).
 آخر مشهد يكون سطر واحد: "${DISCLAIMER_AR}".
 رجّع JSON بس بالشكل ده:
-{"title":"","beats":[{"title":"","bullets":["",""],"narration":""}]}
+{"title":"","beats":[{"title":"","bullets":["",""],"narration":"","figure":null}]}
 
-استخدم مادة الطالب اللي تحت بس.`
+استخدم مادة الطالب اللي تحت بس.` + figureLine
     : `You are preparing a short spoken explainer for a medical student from their own notes.
 The topic is "${topic}". It must last between 40 and 90 seconds, in plain English, using only the material below.
 No number, dose or recommendation that is not in the material. If something is missing, say so.
-Split it into 4 to 6 scenes. Each scene: a short title (four words at most), two or three short bullets for the screen, and the narration that will be read aloud (two sentences at most).
+Split it into 4 to 6 scenes. Each scene: a short title (four words at most), two or three short bullets for the screen, the narration that will be read aloud (two sentences at most), and the number of the most relevant picture from the list below (or null when none fits).
 The last scene is one line: "${DISCLAIMER_EN}".
 Return JSON only, in this shape:
-{"title":"","beats":[{"title":"","bullets":["",""],"narration":""}]}
+{"title":"","beats":[{"title":"","bullets":["",""],"narration":"","figure":null}]}
 
-Use only the student material below.`;
+Use only the student material below.` + figureLine;
   // The script goes through the app's own model chain rather than one model:
   // the same call that already retries and steps down when a model is busy, so a
   // 503 from one model does not reach the student as "the video failed".
@@ -104,6 +111,7 @@ Use only the student material below.`;
           title: String(beat?.title ?? "").trim(),
           bullets: Array.isArray(beat?.bullets) ? beat.bullets.map((b: any) => String(b ?? "").trim()).filter(Boolean).slice(0, 3) : [],
           narration: String(beat?.narration ?? "").trim(),
+          figure: Number.isInteger(beat?.figure) && Number(beat.figure) >= 0 && Number(beat.figure) < figures.length ? Number(beat.figure) : null,
         }))
         .filter((beat: Beat) => beat.title && beat.narration)
     : [];

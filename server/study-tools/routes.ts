@@ -819,7 +819,7 @@ type ExplainerJob = {
   fileId: string;
   title: string;
   language: "ar" | "en";
-  beats: { title: string; bullets: string[]; narration: string }[];
+  beats: { title: string; bullets: string[]; narration: string; figure?: number | null }[];
   narrations: string[];
   slides: string[];
   segments: string[];
@@ -880,6 +880,62 @@ async function getScene(pathname: string): Promise<Buffer | null> {
   return row?.bytes ? Buffer.from(row.bytes as unknown as Uint8Array) : null;
 }
 
+
+/**
+ * The pictures the video may use, taken from the lecture itself.
+ *
+ * A medical lecture is mostly figures, and a scene that shows the student's own
+ * diagram is worth more than a slide of bullet text. The figures are the ones
+ * the upload already produced; if this lecture has none yet, one window of
+ * pages is extracted here so the first video still has pictures to choose from.
+ */
+async function figuresForExplainer(userId: string, fileId: string): Promise<{ id: string; page: number; width: number; height: number; url: string }[]> {
+  const toView = (rows: any[]) => rows
+    .sort((a: any, b: any) => a.page - b.page || a.indexOnPage - b.indexOnPage)
+    .map((figure: any) => ({
+      id: figure.id,
+      page: figure.page,
+      width: figure.width,
+      height: figure.height,
+      url: "/api/study-tools/figures/" + figure.id + "/image",
+    }));
+  try {
+    const existing = await db.orm.public.Figure.where({ userId, fileId }).all();
+    if (existing.length) return toView(existing).slice(0, 24);
+    const record = await db.orm.public.File.where({ id: fileId }).first();
+    const extension = String((record as any)?.extension || "").toLowerCase();
+    if (!record || extension !== ".pdf") return [];
+    const stored = await readOriginal(originalPathname(userId, record.id, extension));
+    if (!stored) return [];
+    const bytes = Buffer.from(await new Response(stored.stream as any).arrayBuffer());
+    const list = await extractFigures(bytes, { fromPage: 1, toPage: 8, maxFigures: 16 });
+    for (const figure of list) {
+      const storageKey = "recalldose/figures/" + userId + "/" + record.id + "/p" + figure.page + "-" + figure.index + ".png";
+      const existingRow = await db.orm.public.Figure.where({ storageKey }).first().catch(() => null);
+      if (existingRow) continue;
+      const kept = await keepOriginal(storageKey, figure.png, "image/png");
+      if (!kept) continue;
+      await db.orm.public.Figure.create({
+        fileId: record.id,
+        userId,
+        page: figure.page,
+        indexOnPage: figure.index,
+        storageKey,
+        width: figure.width,
+        height: figure.height,
+        bytes: figure.png.length,
+        source: "OWN_MATERIAL",
+        attributionRequired: false,
+      });
+    }
+    const after = await db.orm.public.Figure.where({ userId, fileId }).all();
+    return toView(after).slice(0, 24);
+  } catch (error) {
+    console.error("explainer figures", error instanceof Error ? error.message : "unknown");
+    return [];
+  }
+}
+
 router.post("/lectures/:fileId/explainer", async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ ...M.api_please_sign_in });
@@ -893,7 +949,8 @@ router.post("/lectures/:fileId/explainer", async (req, res) => {
     ? req.body.topic.trim().slice(0, 160)
     : lecture.file.originalName.replace(/\.[a-z0-9]+$/i, "");
   try {
-    const script = await writeScript(lecture.material, topic, language);
+    const figures = await figuresForExplainer(user.id, lecture.file.id);
+    const script = await writeScript(lecture.material, topic, language, figures.map((figure) => ({ page: figure.page, width: figure.width, height: figure.height })));
     const jobId = crypto.randomUUID();
     const job: ExplainerJob = {
       jobId,
@@ -910,7 +967,13 @@ router.post("/lectures/:fileId/explainer", async (req, res) => {
     await writeJob(job);
     // The beats travel to the client in full: the slide for each scene is drawn
     // in the student's browser, which is the only place a font is guaranteed.
-    return res.status(201).json({ jobId, title: job.title, total: job.beats.length, done: 0, beats: job.beats });
+    // Each scene carries the picture chosen for it, as a URL the page can draw.
+    const beats = job.beats.map((beat) => ({
+      ...beat,
+      figureUrl: typeof beat.figure === "number" && figures[beat.figure] ? figures[beat.figure].url : null,
+      figurePage: typeof beat.figure === "number" && figures[beat.figure] ? figures[beat.figure].page : null,
+    }));
+    return res.status(201).json({ jobId, title: job.title, total: job.beats.length, done: 0, beats, figures: figures.length });
   } catch (error) {
     console.error("explainer script failed", error instanceof Error ? error.message : "unknown");
     return res.status(502).json({ code: "EXPLAINER_SCRIPT_FAILED", message: "The script for this video could not be written. Try again in a moment." });
