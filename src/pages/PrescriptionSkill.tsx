@@ -140,6 +140,12 @@ export default function PrescriptionSkill() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(apiMessage(payload, t, t("The marker did not answer. Try again in a minute.")));
+      // A reply that arrived without the marks is a reply the page cannot draw.
+      // Said as a sentence, it is one retry; drawn as an empty result, it looks
+      // like the marker marked nothing.
+      if (!Array.isArray(payload.got) || !Array.isArray(payload.missed) || typeof payload.score !== "number") {
+        throw new Error(t("The marker did not answer. Try again in a minute."));
+      }
       setGrades((current) => ({ ...current, [exercise.id]: payload as Grade }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("The marker did not answer. Try again in a minute."));

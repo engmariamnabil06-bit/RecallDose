@@ -112,6 +112,43 @@ function parseJson(text: string): Record<string, unknown> | null {
   }
 }
 
+/**
+ * The complete items of one list out of a reply that was cut off before its
+ * JSON closed.
+ *
+ * A summary is up to nineteen items, each with an explanation and a quote, and
+ * the model spends part of its budget thinking before it writes. When the reply
+ * runs out mid-object the whole answer used to be thrown away and the student
+ * got an empty page for a lecture the model had in fact summarised. The items
+ * that did arrive are kept instead, and each one still has to pass the same
+ * quote check as the rest.
+ */
+function salvageList(text: string, key: string): unknown[] {
+  const named = text.indexOf(`"${key}"`);
+  if (named < 0) return [];
+  const open = text.indexOf("[", named);
+  if (open < 0) return [];
+  const rows: unknown[] = [];
+  let depth = 0;
+  let start = -1;
+  for (let index = open + 1; index < text.length; index += 1) {
+    const char = text[index];
+    if (char === "{") {
+      if (depth === 0) start = index;
+      depth += 1;
+    } else if (char === "}") {
+      depth -= 1;
+      if (depth === 0 && start >= 0) {
+        try { rows.push(JSON.parse(text.slice(start, index + 1))); } catch { /* skip a broken fragment */ }
+        start = -1;
+      }
+    } else if (char === "]" && depth === 0) {
+      break;
+    }
+  }
+  return rows;
+}
+
 const asString = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
 /** Keeps only the lines whose quote is found in the lecture. */
@@ -164,6 +201,12 @@ export async function summariseLecture(material: string, profile: { faculty?: st
   const result = await callGemini({
     surface: "lecture-summary",
     json: true,
+    // Nineteen items at most, each with an explanation and a quote, and the
+    // model spends part of the budget thinking before it writes. At the shared
+    // default of 1200 the JSON was cut off before it closed, the whole answer
+    // was discarded, and the student saw an empty summary for a lecture that had
+    // been summarised.
+    maxOutputTokens: 3000,
     instruction: `Explain this lecture to a student, in ${language === "ar" ? "simple Egyptian Arabic" : "plain English"}, for one phone screen of revision. You are not transcribing it: you are teaching what it means.
 Return JSON: {"title":"","structure":[{"text":"","quote":""}],"definitions":[{"term":"","meaning":"","quote":""}],"numbers":[{"fact":"","value":"","quote":""}],"traps":[{"text":"","quote":""}]}
 How to write each field:
@@ -176,6 +219,9 @@ One fact per point: if a point needs two facts, split it into two points, and th
   });
 
   const parsed = parseJson(result.text) ?? {};
+  // A reply that was cut off still holds the items that arrived before it was.
+  const rowsOf = (key: string): unknown =>
+    Array.isArray(parsed[key]) ? parsed[key] : salvageList(result.text, key);
   // A definition or a number is worth keeping when the model's quote is found in
   // the lecture OR when the term it is about is plainly in the lecture. Arabic
   // lectures lose exact quotes to diacritics and line breaks, and dropping every
@@ -212,21 +258,21 @@ One fact per point: if a point needs two facts, split it into two points, and th
     return { kept, failed };
   };
 
-  const structure = pick(parsed.structure, (row) => {
+  const structure = pick(rowsOf("structure"), (row) => {
     const text = asString(row.text);
     return text ? { text, quote: asString(row.quote) } : null;
   }, (item) => item.text.slice(0, 40));
-  const definitions = pick(parsed.definitions, (row) => {
+  const definitions = pick(rowsOf("definitions"), (row) => {
     const term = asString(row.term);
     const meaning = asString(row.meaning);
     return term && meaning ? { term, meaning, quote: asString(row.quote) } : null;
   }, (item) => item.term);
-  const numbers = pick(parsed.numbers, (row) => {
+  const numbers = pick(rowsOf("numbers"), (row) => {
     const fact = asString(row.fact);
     const value = asString(row.value);
     return fact && value ? { fact, value, quote: asString(row.quote) } : null;
   }, (item) => item.value);
-  const traps = pick(parsed.traps, (row) => {
+  const traps = pick(rowsOf("traps"), (row) => {
     const text = asString(row.text);
     return text ? { text, quote: asString(row.quote) } : null;
   }, (item) => item.text.slice(0, 40));

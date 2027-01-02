@@ -149,11 +149,20 @@ async function upsertNote(userId: string, input: { id?: unknown; title: string; 
  */
 const CARD_PROMPT_VERSION = "drug-cards-v7";
 
+/**
+ * The version of the check that decides what reaches the screen, per artifact.
+ *
+ * A summary written while the quote check was emptying every lecture is stored
+ * as an empty summary, and the cache would keep that lecture empty on every
+ * later visit. Naming the check in the key writes those summaries again instead.
+ */
+const GUARD_VERSION: Record<string, string | undefined> = { "lecture-summary": "quotes-v2" };
+
 function lectureKey(userId: string, kind: string, material: string, extra = "", language = "ar"): string {
   const normalised = material.replace(/\s+/g, " ").trim().toLowerCase();
   return crypto
     .createHash("sha256")
-    .update(`${userId}|${kind}|${CARD_PROMPT_VERSION}|${language}|${extra}|${normalised}`)
+    .update(`${userId}|${kind}|${CARD_PROMPT_VERSION}|${GUARD_VERSION[kind] ?? ""}|${language}|${extra}|${normalised}`)
     .digest("hex");
 }
 
