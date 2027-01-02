@@ -1,6 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import M from "../messages.js";
-import { Router, type Request } from "express";
+import express, { Router, type Request } from "express";
 import multer from "multer";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
@@ -821,6 +821,7 @@ type ExplainerJob = {
   language: "ar" | "en";
   beats: { title: string; bullets: string[]; narration: string }[];
   narrations: string[];
+  slides: string[];
   segments: string[];
   status: "script" | "beats" | "ready" | "failed";
   videoPath?: string;
@@ -902,15 +903,44 @@ router.post("/lectures/:fileId/explainer", async (req, res) => {
       language,
       beats: script.beats,
       narrations: [],
+      slides: [],
       segments: [],
       status: "script",
     };
     await writeJob(job);
-    return res.status(201).json({ jobId, title: job.title, total: job.beats.length, done: 0, beats: job.beats.map((beat) => beat.title) });
+    // The beats travel to the client in full: the slide for each scene is drawn
+    // in the student's browser, which is the only place a font is guaranteed.
+    return res.status(201).json({ jobId, title: job.title, total: job.beats.length, done: 0, beats: job.beats });
   } catch (error) {
     console.error("explainer script failed", error instanceof Error ? error.message : "unknown");
     return res.status(502).json({ code: "EXPLAINER_SCRIPT_FAILED", message: "The script for this video could not be written. Try again in a moment." });
   }
+});
+
+/**
+ * The slide for one scene, drawn in the student's browser and uploaded as a PNG.
+ *
+ * This host has no font stack worth using: libass rendered every letter as an
+ * empty box, English included, whatever font was bundled. The browser already
+ * draws Arabic correctly everywhere else in the app, so the client draws the
+ * slide at 1080x1920 and the server keeps it, then muxes it with the voice.
+ */
+router.post("/explainer/:jobId/slide", express.raw({ type: "image/png", limit: "8mb" }), async (req, res) => {
+  const user = await userFor(req);
+  if (!user) return res.status(401).json({ ...M.api_please_sign_in });
+  const job = await readJob(user.id, req.params.jobId);
+  if (!job) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video job is not here any more." });
+  const index = Math.max(0, Math.min(job.beats.length - 1, Number(req.query.index) || 0));
+  const body = req.body as unknown;
+  if (!Buffer.isBuffer(body) || body.length < 2000) {
+    return res.status(400).json({ code: "EXPLAINER_SLIDE_EMPTY", message: "The slide image did not arrive." });
+  }
+  const pathname = explainerSegmentPath(user.id, job.jobId, index).replace(/\.mp4$/, ".png");
+  const saved = await putScene(pathname, body, "image/png");
+  if (!saved) return res.status(502).json({ code: "EXPLAINER_SLIDE_FAILED", message: "The slide could not be stored." });
+  job.slides[index] = pathname;
+  await writeJob(job);
+  return res.json({ stored: true, index });
 });
 
 router.post("/explainer/:jobId/beat", async (req, res) => {
@@ -945,7 +975,16 @@ router.post("/explainer/:jobId/beat", async (req, res) => {
     if (!voice) throw new Error("voice is missing");
     const audioPath = path.join(workDir, `beat-${index}.mp3`);
     await fs.writeFile(audioPath, voice);
-    const slide = await renderSlide(beat, index, job.beats.length, workDir);
+    // The browser's slide when it arrived, the host's renderer only as a
+    // fallback for a client that could not draw.
+    let slide = "";
+    const uploaded = job.slides?.[index] ? await getScene(job.slides[index]) : null;
+    if (uploaded) {
+      slide = path.join(workDir, `slide-${index}.png`);
+      await fs.writeFile(slide, uploaded);
+    } else {
+      slide = await renderSlide(beat, index, job.beats.length, workDir);
+    }
     const file = await segment(slide, audioPath, workDir, index);
     const pathname = explainerSegmentPath(user.id, job.jobId, index);
     const saved = await putScene(pathname, await readBytes(file), "video/mp4");

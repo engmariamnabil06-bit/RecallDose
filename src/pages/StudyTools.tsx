@@ -12,6 +12,7 @@ import AppRail from "../components/AppRail";
 import { ArrowLeft, BookOpen, Brain, Check, ChevronLeft, ChevronRight, FileText, Layers, Plus, Send, Trash2, Upload, X } from "lucide-react";
 import "./study-tools.css";
 import { apiMessage } from "../lib/apiMessage";
+import { drawExplainerSlide, type ExplainerBeat } from "../lib/explainer-slide";
 
 type Note = { id: string; title: string; subject: string; content: string; updatedAt: string };
 type Flashcard = { id: string; front: string; back: string; subject: string; createdAt: string; figureId?: string | null; mnemonic?: string | null };
@@ -177,15 +178,29 @@ export default function StudyTools() {
       if (!start.ok) throw new Error(apiMessage(started, t, t("The video could not be started.")));
       const jobId = String(started.jobId || "");
       const total = Number(started.total) || 0;
+      const beats: ExplainerBeat[] = Array.isArray(started.beats) ? started.beats : [];
       setExplainerProgress(tn("Scene {a} of {n}", { a: 0, n: total }));
-      // Each scene takes two calls on the server, the voice and then the
-      // picture, so the loop walks until every scene is rendered.
-      for (let guard = 0; guard < total * 2 + 2; guard += 1) {
-        const step = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/beat`), { method: "POST", credentials: "include" });
-        const data = await step.json().catch(() => ({}));
-        if (!step.ok) throw new Error(apiMessage(data, t, t("One scene of this video could not be made.")));
-        if (String(data.status) === "beats" || String(data.status) === "ready") break;
-        setExplainerProgress(tn("Scene {a} of {n}", { a: Number(data.done) || 0, n: total }));
+      for (let index = 0; index < total; index += 1) {
+        // The slide is drawn here, where the fonts are, and sent to the server
+        // that muxes it with the voice. Each scene is then two server steps:
+        // the voice, then the picture.
+        if (beats[index]) {
+          const png = await drawExplainerSlide(beats[index], index, total);
+          const upload = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/slide?index=${index}`), {
+            method: "POST", credentials: "include", headers: { "Content-Type": "image/png" }, body: png,
+          });
+          if (!upload.ok) {
+            const failed = await upload.json().catch(() => ({}));
+            throw new Error(apiMessage(failed, t, t("The slide for this scene could not be sent.")));
+          }
+        }
+        for (let step = 0; step < 2; step += 1) {
+          const response = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/beat`), { method: "POST", credentials: "include" });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(apiMessage(data, t, t("One scene of this video could not be made.")));
+          if (String(data.status) === "beats" || String(data.status) === "ready") break;
+        }
+        setExplainerProgress(tn("Scene {a} of {n}", { a: index + 1, n: total }));
       }
       const finish = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/finish`), { method: "POST", credentials: "include" });
       const finished = await finish.json().catch(() => ({}));
