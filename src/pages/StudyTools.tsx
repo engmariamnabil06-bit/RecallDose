@@ -12,7 +12,7 @@ import AppRail from "../components/AppRail";
 import { ArrowLeft, BookOpen, Brain, Check, ChevronLeft, ChevronRight, FileText, Layers, Plus, Send, Trash2, Upload, X } from "lucide-react";
 import "./study-tools.css";
 import { apiMessage } from "../lib/apiMessage";
-import { drawExplainerSlide, type ExplainerBeat } from "../lib/explainer-slide";
+import { recordExplainerScene, type ExplainerBeat } from "../lib/explainer-slide";
 
 type Note = { id: string; title: string; subject: string; content: string; updatedAt: string };
 type Flashcard = { id: string; front: string; back: string; subject: string; createdAt: string; figureId?: string | null; mnemonic?: string | null };
@@ -185,9 +185,11 @@ export default function StudyTools() {
         // that muxes it with the voice. Each scene is then two server steps:
         // the voice, then the picture.
         if (beats[index]) {
-          const png = await drawExplainerSlide(beats[index], index, total);
+          // The scene is motion: a few seconds drawn here and recorded, so the
+          // server has a moving picture to loop under the voice.
+          const scene = await recordExplainerScene(beats[index], index, total);
           const upload = await fetch(apiUrl(`/api/study-tools/explainer/${jobId}/slide?index=${index}`), {
-            method: "POST", credentials: "include", headers: { "Content-Type": "image/png" }, body: png,
+            method: "POST", credentials: "include", headers: { "Content-Type": scene.type }, body: scene.blob,
           });
           if (!upload.ok) {
             const failed = await upload.json().catch(() => ({}));

@@ -223,11 +223,28 @@ export async function segment(slidePath: string, audioPath: string, workDir: str
   const { ffmpeg, ffprobe } = await ffmpegPaths();
   const out = path.join(workDir, `seg-${index}.mp4`);
   const duration = Number((await run(ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", audioPath])).trim()) || 3;
+  const hold = String(Math.max(1.2, duration + 0.4));
+  const moving = slidePath.endsWith(".webm");
+  if (moving) {
+    // The scene is drawn as motion in the student's browser and arrives as a
+    // short WebM. It is looped under the narration and re-encoded once, because
+    // the browser's WebM and the MP4 the phone plays are different containers.
+    await run(ffmpeg, [
+      "-y", "-loglevel", "error",
+      "-stream_loop", "-1", "-i", slidePath,
+      "-i", audioPath,
+      "-t", hold,
+      "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-r", "24", "-vf", "scale=1080:1920",
+      "-c:a", "aac", "-b:a", "128k", "-shortest",
+      out,
+    ]);
+    return out;
+  }
   await run(ffmpeg, [
     "-y", "-loglevel", "error",
     "-loop", "1", "-i", slidePath,
     "-i", audioPath,
-    "-t", String(Math.max(1.2, duration + 0.4)),
+    "-t", hold,
     // A still image needs no motion search: ultrafast keeps the encode to a
     // second or two, which is what makes a scene fit inside the function limit.
     "-c:v", "libx264", "-preset", "ultrafast", "-tune", "stillimage", "-pix_fmt", "yuv420p", "-r", "24", "-vf", "scale=1080:1920",

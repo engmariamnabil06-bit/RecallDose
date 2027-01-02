@@ -988,18 +988,21 @@ router.post("/lectures/:fileId/explainer", async (req, res) => {
  * draws Arabic correctly everywhere else in the app, so the client draws the
  * slide at 1080x1920 and the server keeps it, then muxes it with the voice.
  */
-router.post("/explainer/:jobId/slide", express.raw({ type: "image/png", limit: "8mb" }), async (req, res) => {
+router.post("/explainer/:jobId/slide", express.raw({ type: ["image/png", "video/webm"], limit: "12mb" }), async (req, res) => {
   const user = await userFor(req);
   if (!user) return res.status(401).json({ ...M.api_please_sign_in });
   const job = await readJob(user.id, req.params.jobId);
   if (!job) return res.status(404).json({ code: "EXPLAINER_NOT_FOUND", message: "That video job is not here any more." });
   const index = Math.max(0, Math.min(job.beats.length - 1, Number(req.query.index) || 0));
   const body = req.body as unknown;
-  if (!Buffer.isBuffer(body) || body.length < 2000) {
+  if (!Buffer.isBuffer(body) || body.length < 1000) {
     return res.status(400).json({ code: "EXPLAINER_SLIDE_EMPTY", message: "The slide image did not arrive." });
   }
-  const pathname = explainerSegmentPath(user.id, job.jobId, index).replace(/\.mp4$/, ".png");
-  const saved = await putScene(pathname, body, "image/png");
+  // A scene arrives either as one still or as a short piece of motion drawn in
+  // the browser; the extension is what tells the muxer which it has.
+  const moving = String(req.headers["content-type"] || "").includes("webm");
+  const pathname = explainerSegmentPath(user.id, job.jobId, index).replace(/\.mp4$/, moving ? ".webm" : ".png");
+  const saved = await putScene(pathname, body, moving ? "video/webm" : "image/png");
   if (!saved) return res.status(502).json({ code: "EXPLAINER_SLIDE_FAILED", message: "The slide could not be stored." });
   job.slides[index] = pathname;
   await writeJob(job);
@@ -1043,7 +1046,8 @@ router.post("/explainer/:jobId/beat", async (req, res) => {
     let slide = "";
     const uploaded = job.slides?.[index] ? await getScene(job.slides[index]) : null;
     if (uploaded) {
-      slide = path.join(workDir, `slide-${index}.png`);
+      const extension = String(job.slides[index]).endsWith(".webm") ? ".webm" : ".png";
+      slide = path.join(workDir, `slide-${index}${extension}`);
       await fs.writeFile(slide, uploaded);
     } else {
       slide = await renderSlide(beat, index, job.beats.length, workDir);
