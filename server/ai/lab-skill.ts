@@ -589,7 +589,7 @@ type RawLesson = {
   notCovered?: string[];
 };
 
-const LESSON_PROMPT_VERSION = "lab-lesson-v1";
+const LESSON_PROMPT_VERSION = "lab-lesson-v2";
 
 export function labLessonCacheVersion() {
   return LESSON_PROMPT_VERSION;

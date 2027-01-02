@@ -690,7 +690,7 @@ type RawLesson = {
   notCovered?: string[];
 };
 
-const LESSON_PROMPT_VERSION = "ecg-lesson-v1";
+const LESSON_PROMPT_VERSION = "ecg-lesson-v2";
 
 export function ecgLessonCacheVersion() {
   return LESSON_PROMPT_VERSION;
