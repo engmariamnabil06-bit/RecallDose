@@ -517,11 +517,18 @@ How each field is written:
 - "front": the name again, plain. "back": the uses in one or two lines, plain.
 Keep every field to one or two short lines. Do not invent a use, a dose or an effect the material does not state.`;
   const ask = (extra: string) => callGemini({ surface: "flashcards", json: true, maxOutputTokens: 3200, instruction: instruction + extra, material });
-  // A whole lecture in one request is slow: an Arabic lecture of twelve
-  // thousand characters took twenty-seven seconds, which is longer than the
-  // route may take, so the request died before any card came back. The lecture
-  // is split into parts and the parts are asked in parallel, each for its own
-  // share of the cards: the slow part sets the wait, not the sum of the parts.
+  // One request for the whole lecture is the fastest path, and on English
+  // material it comes back in three seconds. It is only slow on heavy Arabic
+  // material, which took twenty-seven seconds and then died before the route
+  // could answer. So the single request gets a short leash, and a lecture that
+  // does not come back inside it is split into parts and asked in parallel:
+  // the slow part sets the wait instead of the whole lecture.
+  const firstAttempt = await Promise.race([
+    ask("").then((result) => ({ text: result.text })).catch(() => ({ text: "" })),
+    new Promise<{ text: string }>((resolve) => setTimeout(() => resolve({ text: "" }), 18_000)),
+  ]);
+  const single = readCards(firstAttempt.text);
+  if (single.length) return single;
   const parts = cardParts(material);
   if (parts.length > 1) {
     const perPart = Math.max(1, Math.ceil(count / parts.length));
@@ -535,12 +542,9 @@ Keep every field to one or two short lines. Do not invent a use, a dose or an ef
     const merged = dedupeCards(settled.flat());
     if (merged.length) return merged.slice(0, count);
   }
-  const first = await ask("");
-  const cards = readCards(first.text);
-  if (cards.length) return cards;
   // A reply that does not parse is the one case worth printing: it is the only
   // way to tell a truncated answer from a model that ignored the shape.
-  console.warn(`card set unusable (${first.text.length} chars, finish unknown): ${first.text.slice(0, 200)}`);
+  console.warn(`card set unusable (${firstAttempt.text.length} chars): ${firstAttempt.text.slice(0, 200)}`);
   const second = await ask("\n\nYour previous answer was not a JSON object with a flashcards array. Return the JSON object only: no prose, no code fence. Keep every field to one short line.");
   const repaired = readCards(second.text);
   if (!repaired.length) console.warn(`card set unusable after repair (${second.text.length} chars): ${second.text.slice(0, 200)}`);
