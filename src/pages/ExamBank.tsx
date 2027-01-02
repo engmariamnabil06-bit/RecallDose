@@ -71,6 +71,7 @@ export default function ExamBank() {
   const [subjects, setSubjects] = useState<string[]>([]);
   const [taxonomy, setTaxonomy] = useState<TaxonomyRow[]>([]);
   const [totals, setTotals] = useState({ papers: 0, questions: 0 });
+  const [totalsReady, setTotalsReady] = useState(false);
   const [scope, setScope] = useState<{ faculty: string; year: string; signedIn: boolean } | null>(null);
 
   const [university, setUniversity] = useState("");
@@ -101,6 +102,7 @@ export default function ExamBank() {
     setTaxonomy(Array.isArray(payload.taxonomy) ? payload.taxonomy : []);
     setTotals(payload.totals ?? { papers: 0, questions: 0 });
     setScope(payload.scope ?? null);
+    setTotalsReady(true);
     return payload.scope ?? null;
   }
 
@@ -224,8 +226,8 @@ export default function ExamBank() {
   const scopeExplanation = !scope || !scope.signedIn
     ? t("Sign in to see the papers for your faculty and year.")
     : !scope.year
-      ? t("Set your faculty and year in your profile, then come back: the bank shows the papers for your year.")
-      : t("No papers for your year yet. Pick another year or subject to see what else exists.");
+      ? t("Your profile has no year yet. Open your profile, set your faculty and year, then come back: the bank shows the papers for your year.")
+      : t("No papers for this year and subject yet. Try another year or another subject from the lists above.");
 
   return (
     <main className="eb-page ed-shell">
@@ -237,9 +239,15 @@ export default function ExamBank() {
           <p>
             {t("Choose your university, your year and your subject, and see what exists. Nothing here is a copied exam paper: every question was written by a teacher or by the app itself, and each one says which. Where nobody has confirmed how a faculty sets its paper, this page shows no format and no timing rather than a guess.")}
           </p>
-          <div className="eb-totals">
-            <span>{tn("{n} papers", { n: totals.papers })}</span>
-            <span>{tn("{n} questions", { n: totals.questions })}</span>
+          <div className="eb-totals" aria-live="polite">
+            {totalsReady ? (
+              <>
+                <span>{tn("{n} papers", { n: totals.papers })}</span>
+                <span>{tn("{n} questions", { n: totals.questions })}</span>
+              </>
+            ) : (
+              <span className="eb-totals-waiting">{t("Counting the papers…")}</span>
+            )}
           </div>
         </div>
 
@@ -277,7 +285,7 @@ export default function ExamBank() {
           <h2><FileText size={17} /> {t("Papers that exist")}</h2>
           {loadingPapers ? (
             <div className="eb-empty">
-              <p role="status">{t("Loading the papers…")}</p>
+              <p role="status" className="eb-waiting"><LoaderCircle size={16} className="eb-spin" /> {t("Loading the papers…")}</p>
             </div>
           ) : papers.length === 0 ? (
             <div className="eb-empty">
